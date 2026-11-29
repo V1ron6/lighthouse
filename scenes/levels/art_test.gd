@@ -682,7 +682,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_camera.position = Vector3(0.0, 3.5, 20.0)
 			_yaw = 0.0
 			_pitch = -0.12
-			_apply_look()		if VIEWS.has(key):
+			_apply_look()
+		if VIEWS.has(key):
 			var view: Array = VIEWS[key]
 			_camera.position = view[0]
 			_yaw = view[1]
