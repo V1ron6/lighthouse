@@ -12,6 +12,7 @@ signal died
 enum State { CIRCLE, DIVE, BREAK_OFF, RETREAT }
 
 const Fx := preload("res://scripts/fx.gd")
+const Kit := preload("res://scripts/character_kit.gd")
 
 const MAX_HEALTH := 45
 const CIRCLE_RADIUS := 14.0
@@ -48,6 +49,7 @@ var _retreats := 0
 var _dead := false
 var _shape: CollisionShape3D
 var _body_material: StandardMaterial3D
+var _rig: Node3D
 
 
 func _ready() -> void:
@@ -61,42 +63,15 @@ func _ready() -> void:
 	_shape.shape = sphere
 	add_child(_shape)
 
-	_body_material = StandardMaterial3D.new()
-	_body_material.albedo_color = FLESH_COLOR
-	var body := MeshInstance3D.new()
-	var body_mesh := SphereMesh.new()
-	body_mesh.radius = 0.6
-	body_mesh.height = 1.0
-	body_mesh.material = _body_material
-	body.mesh = body_mesh
-	add_child(body)
-
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = METAL_COLOR
-	metal.metallic = 0.8
-	for side in [-1.0, 1.0]:
-		var wing := MeshInstance3D.new()
-		var wing_mesh := BoxMesh.new()
-		wing_mesh.size = Vector3(1.8, 0.06, 0.8)
-		wing_mesh.material = metal
-		wing.mesh = wing_mesh
-		wing.position = Vector3(side * 1.2, 0.0, 0.1)
-		wing.rotation.z = side * -0.25
-		add_child(wing)
-
-	var eye := MeshInstance3D.new()
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.12
-	eye_mesh.height = 0.24
-	eye_mesh.material = Fx.glow_material(EYE_COLOR)
-	eye.mesh = eye_mesh
-	eye.position = Vector3(0.0, 0.1, -0.55)
-	add_child(eye)
+	_rig = Kit.flyer(FLESH_COLOR, METAL_COLOR, EYE_COLOR)
+	add_child(_rig)
+	_body_material = Kit.body_material(_rig)
 
 
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
+	Kit.animate(_rig, delta, velocity.length())
 	_state_time += delta
 	_fire_cooldown -= delta
 	_think_timer -= delta

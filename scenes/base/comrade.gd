@@ -14,6 +14,7 @@ extends CharacterBody3D
 enum State { GUARD, ENGAGE, FALL_BACK, DOWN }
 
 const Fx := preload("res://scripts/fx.gd")
+const Kit := preload("res://scripts/character_kit.gd")
 
 const MAX_HEALTH := 100
 const SPEED := 5.5
@@ -47,6 +48,7 @@ var _wall_normal := Vector3.ZERO
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _think_timer := randf() * THINK_INTERVAL
 var _fire_cooldown := 0.0
+var _rig: Node3D
 var _strafe := 1.0 if randf() < 0.5 else -1.0
 var _down_timer := 0.0
 var _shape: CollisionShape3D
@@ -65,32 +67,8 @@ func _ready() -> void:
 
 	_visual = Node3D.new()
 	add_child(_visual)
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = BODY_COLOR
-	var body := MeshInstance3D.new()
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.4
-	body_mesh.height = 1.8
-	body_mesh.material = body_material
-	body.mesh = body_mesh
-	body.position = Vector3(0.0, 0.9, 0.0)
-	_visual.add_child(body)
-
-	var visor := MeshInstance3D.new()
-	var visor_mesh := BoxMesh.new()
-	visor_mesh.size = Vector3(0.5, 0.14, 0.12)
-	visor_mesh.material = Fx.glow_material(ARMOUR_COLOR)
-	visor.mesh = visor_mesh
-	visor.position = Vector3(0.0, 1.5, -0.34)
-	_visual.add_child(visor)
-
-	var plate := MeshInstance3D.new()
-	var plate_mesh := BoxMesh.new()
-	plate_mesh.size = Vector3(0.7, 0.5, 0.2)
-	plate_mesh.material = Fx.glow_material(ARMOUR_COLOR.darkened(0.5))
-	plate.mesh = plate_mesh
-	plate.position = Vector3(0.0, 1.1, -0.28)
-	_visual.add_child(plate)
+	_rig = Kit.comrade(BODY_COLOR, ARMOUR_COLOR, randi())
+	_visual.add_child(_rig)
 
 
 func _physics_process(delta: float) -> void:
@@ -100,6 +78,7 @@ func _physics_process(delta: float) -> void:
 			_stand_up()
 		return
 
+	Kit.animate(_rig, delta, Vector2(velocity.x, velocity.z).length())
 	_fire_cooldown -= delta
 	_think_timer -= delta
 	if _think_timer <= 0.0:

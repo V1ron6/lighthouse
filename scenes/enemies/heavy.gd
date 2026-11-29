@@ -26,24 +26,17 @@ func _ready() -> void:
 	shot_damage = 14
 	enemy_type = "heavy"
 
-	for child in get_children():
-		if child is MeshInstance3D:
-			child.scale = Vector3.ONE * 1.5
-			child.position *= 1.5
+	# Replace the soldier's body with the heavy's, which carries the chest core.
+	remove_child(_rig)
+	_rig.queue_free()
+	_rig = Kit.heavy(FLESH_COLOR, METAL_COLOR, EYE_COLOR, CLOSED_COLOR)
+	add_child(_rig)
+	_body_material = Kit.body_material(_rig)
+	_core_material = Kit.core_material(_rig)
 	var capsule := _shape.shape as CapsuleShape3D
 	capsule.height = 2.5
 	capsule.radius = 0.6
 	_shape.position = Vector3(0.0, 1.25, 0.0)
-
-	_core_material = Fx.glow_material(CLOSED_COLOR)
-	var core := MeshInstance3D.new()
-	var core_mesh := SphereMesh.new()
-	core_mesh.radius = 0.22
-	core_mesh.height = 0.44
-	core_mesh.material = _core_material
-	core.mesh = core_mesh
-	core.position = Vector3(0.0, 1.55, -0.72)
-	add_child(core)
 
 
 func _physics_process(delta: float) -> void:

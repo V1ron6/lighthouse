@@ -5,6 +5,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14b] - 2026-11-29
+
+### Added
+- `scripts/character_kit.gd`: low-poly, flat-shaded characters built in code from primitives, with procedural animation (leg and arm swing, body bob, wing flap, tail sway, attack lunge). Builders: `scout`, `soldier`, `heavy`, `flyer` (bio-mechanical aliens, one silhouette each) and `comrade` (humanoid agency soldier with four skin tones, helmet, rifle and pack). About a few hundred triangles each.
+- `scenes/levels/character_preview.tscn`: turntable of every character with triangle counts, idle, walk, run and attack buttons, orbit and zoom. Reached from the hub ("Characters (14b)").
+
+### Changed
+- Scout, soldier, heavy, flyer and comrade now use the kit instead of spheres and capsules. They animate from their speed; scouts and soldiers lunge when they bite or fire. The heavy's chest core is part of its body and still glows when it fires. Hit flash, collision shapes and AI are unchanged.
+- Mothership untouched (Stage 14d).
+
+### Notes
+- Not yet run in Godot. Facing is -Z, as before.
+
 ## [Stage 14a] - 2026-11-29
 
 ### Changed (14a, fifth pass)

@@ -16,6 +16,7 @@ signal died
 enum State { ADVANCE, ENGAGE, FLANK, RETREAT, REGROUP }
 
 const Fx := preload("res://scripts/fx.gd")
+const Kit := preload("res://scripts/character_kit.gd")
 
 const BASE_MAX_HEALTH := 70
 const TURN_SPEED := 8.0
@@ -66,6 +67,7 @@ var _loss_times: Array[float] = []
 var _dead := false
 var _shape: CollisionShape3D
 var _body_material: StandardMaterial3D
+var _rig: Node3D
 
 
 func _ready() -> void:
@@ -81,42 +83,15 @@ func _ready() -> void:
 	_shape.position = Vector3(0.0, 0.8, 0.0)
 	add_child(_shape)
 
-	_body_material = StandardMaterial3D.new()
-	_body_material.albedo_color = FLESH_COLOR
-	var body := MeshInstance3D.new()
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.4
-	body_mesh.height = 1.6
-	body_mesh.material = _body_material
-	body.mesh = body_mesh
-	body.position = Vector3(0.0, 0.8, 0.0)
-	add_child(body)
-
-	var metal_material := StandardMaterial3D.new()
-	metal_material.albedo_color = METAL_COLOR
-	metal_material.metallic = 0.8
-	var armour := MeshInstance3D.new()
-	var armour_mesh := BoxMesh.new()
-	armour_mesh.size = Vector3(0.75, 0.5, 0.3)
-	armour_mesh.material = metal_material
-	armour.mesh = armour_mesh
-	armour.position = Vector3(0.0, 1.0, -0.15)
-	add_child(armour)
-
-	var eye_material := Fx.glow_material(EYE_COLOR)
-	var eye := MeshInstance3D.new()
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.1
-	eye_mesh.height = 0.2
-	eye_mesh.material = eye_material
-	eye.mesh = eye_mesh
-	eye.position = Vector3(0.0, 1.35, -0.36)
-	add_child(eye)
+	_rig = Kit.soldier(FLESH_COLOR, METAL_COLOR, EYE_COLOR)
+	add_child(_rig)
+	_body_material = Kit.body_material(_rig)
 
 
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
+	Kit.animate(_rig, delta, Vector2(velocity.x, velocity.z).length())
 	_state_time += delta
 	_fire_cooldown -= delta
 	_think_timer -= delta
@@ -382,6 +357,7 @@ func _try_fire(distance: float) -> void:
 	else:
 		to += Vector3(randf_range(-1.2, 1.2), randf_range(-0.5, 0.5), randf_range(-1.2, 1.2))
 	Fx.tracer(self, from, to, BOLT_COLOR)
+	Kit.attack(_rig)
 	Sfx.play("alien_bolt", -10.0)
 
 

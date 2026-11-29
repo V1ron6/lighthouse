@@ -7,6 +7,8 @@ extends CharacterBody3D
 
 signal died
 
+const Kit := preload("res://scripts/character_kit.gd")
+
 const MAX_HEALTH := 40
 const SPEED := 7.0
 const ATTACK_RANGE := 1.8
@@ -34,6 +36,7 @@ var _weave_phase := randf() * TAU
 var _dead := false
 var _shape: CollisionShape3D
 var _body_material: StandardMaterial3D
+var _rig: Node3D
 
 
 func _ready() -> void:
@@ -47,46 +50,15 @@ func _ready() -> void:
 	_shape.position = Vector3(0.0, 0.5, 0.0)
 	add_child(_shape)
 
-	_body_material = StandardMaterial3D.new()
-	_body_material.albedo_color = FLESH_COLOR
-	var body := MeshInstance3D.new()
-	var body_mesh := SphereMesh.new()
-	body_mesh.radius = 0.4
-	body_mesh.height = 0.8
-	body_mesh.material = _body_material
-	body.mesh = body_mesh
-	body.position = Vector3(0.0, 0.5, 0.0)
-	add_child(body)
-
-	var metal_material := StandardMaterial3D.new()
-	metal_material.albedo_color = METAL_COLOR
-	metal_material.metallic = 0.8
-	var plate := MeshInstance3D.new()
-	var plate_mesh := BoxMesh.new()
-	plate_mesh.size = Vector3(0.5, 0.12, 0.35)
-	plate_mesh.material = metal_material
-	plate.mesh = plate_mesh
-	plate.position = Vector3(0.0, 0.85, 0.05)
-	add_child(plate)
-
-	var eye_material := StandardMaterial3D.new()
-	eye_material.albedo_color = EYE_COLOR
-	eye_material.emission_enabled = true
-	eye_material.emission = EYE_COLOR
-	eye_material.emission_energy_multiplier = 1.5
-	var eye := MeshInstance3D.new()
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.1
-	eye_mesh.height = 0.2
-	eye_mesh.material = eye_material
-	eye.mesh = eye_mesh
-	eye.position = Vector3(0.0, 0.55, -0.34)
-	add_child(eye)
+	_rig = Kit.scout(FLESH_COLOR, METAL_COLOR, EYE_COLOR)
+	add_child(_rig)
+	_body_material = Kit.body_material(_rig)
 
 
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
+	Kit.animate(_rig, delta, Vector2(velocity.x, velocity.z).length())
 	_pick_target()
 	if target == null:
 		return
@@ -140,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	_attack_cooldown -= delta
 	if edge_distance <= ATTACK_RANGE and _attack_cooldown <= 0.0 and target.has_method("take_damage"):
 		target.take_damage(ATTACK_DAMAGE)
+		Kit.attack(_rig)
 		_attack_cooldown = ATTACK_INTERVAL
 
 
