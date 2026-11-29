@@ -11,6 +11,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Imported Quaternius CC0 packs under `assets/models/`: Ultimate Modular Sci-Fi, Nature pack vol. 3, Spaceship pack, animated Monsters (Bat, Dragon, Skeleton, Slime) and RPG Characters (6 humans). See `CREDITS.md`.
 - `scenes/levels/art_test.tscn`: art test scene reached from the hub ("Art test (14a)"). Shows the aliens (monsters tinted), comrades (RPG characters), a modular hangar mock-up, the ships, vegetation and a lighthouse built from shapes, with a day-to-night slider (moons, stars, sunset, rotating lighthouse beam), FPS and draw-call counters, shadow and vegetation toggles, and animation switching.
 
+### Changed (14a, second pass)
+- Art test: animation names now matched per model (Bat and Dragon have Flying instead of Idle; Skeleton has Running). Raw model sizes are listed with the animation names.
+- Added a triangle counter, toggles for Aliens, Humans, Hangar, Ships, Beam, Fog and animation pause (hidden groups also stop processing), jump keys 1 to 5 to view each group, fewer plants, and distance culling for plants. These are for finding what costs frames: the first run gave 8 to 10 FPS.
+
+### Changed (14a, third pass)
+- The nature pack's files carry only plain grey materials (no colours were exported), which is why its models look white. They are now coloured in code by material name (leaves green, trunks brown, rocks grey, grass green). Tree1's two unnamed materials are a guess.
+- Tinting now keeps each model's shading and brightness instead of washing it with a flat glow.
+- The info line shows how many models loaded and how many failed.
+
 ### Notes
 - Not yet run in Godot. First open will re-import the models (this takes a while). Models that fail to load are skipped with a warning in the Output panel.
 - Model scale is auto-fitted in code because the pack scales are unknown. The "Animation names" button lists what each model contains, which is what the next step needs.

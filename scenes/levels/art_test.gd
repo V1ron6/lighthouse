@@ -18,7 +18,16 @@ const ALIEN_SOLDIER := Color(0.8, 0.45, 1.0)
 const ALIEN_HEAVY := Color(1.0, 0.45, 0.7)
 const ALIEN_FLYER := Color(0.45, 0.9, 1.0)
 const AGENCY := Color(0.8, 0.95, 1.0)
-const ANIM_KEYWORDS := ["idle", "run", "walk", "attack", "death"]
+## Each step tries its names in order; the shortest matching animation name wins.
+## Bat and Dragon have no Idle, only Flying.
+const ANIM_SETS := [["idle", "flying"], ["run", "running", "flying"], ["walk"], ["attack"], ["death"]]
+const VIEWS := {
+	KEY_1: [Vector3(-2.0, 4.0, 14.0), 0.0, -0.12],
+	KEY_2: [Vector3(0.0, 2.6, 15.0), 0.0, -0.05],
+	KEY_3: [Vector3(0.0, 7.0, -6.0), 0.0, 0.12],
+	KEY_4: [Vector3(32.0, 9.0, 24.0), 0.0, -0.3],
+	KEY_5: [Vector3(0.0, 10.0, 10.0), 0.0, 0.22],
+}
 
 var _sun: DirectionalLight3D
 var _env: Environment
@@ -38,6 +47,14 @@ var _time := 0.42
 var _auto := false
 var _keyword_index := 0
 var _players: Array[AnimationPlayer] = []
+var _group: Node3D
+var _aliens_root: Node3D
+var _people_root: Node3D
+var _hangar_root: Node3D
+var _ships_root: Node3D
+var _paused := false
+var _loaded := 0
+var _failed := 0
 var _fliers: Array = []
 var _ships: Array[Node3D] = []
 var _report: Array[String] = []
@@ -85,9 +102,11 @@ func _process(delta: float) -> void:
 	for ship in _ships:
 		ship.rotation.y += delta * 0.25
 
-	_info.text = "FPS %d   draw calls %d   time %s\nWASD move, Q/E down/up, Shift fast, hold right mouse to look" % [
+	_info.text = "FPS %d   draw calls %d   triangles %d   models %d ok, %d failed   time %s\nWASD move, Q/E down/up, Shift fast, hold right mouse to look.  Keys 1 aliens, 2 humans, 3 lighthouse, 4 hangar, 5 ships" % [
 		Engine.get_frames_per_second(),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		_loaded, _failed,
 		_time_text(),
 	]
 
@@ -281,6 +300,9 @@ func _add_cylinder(parent: Node3D, top: float, bottom: float, height: float, sid
 # --- Characters ---
 
 func _build_aliens() -> void:
+	_aliens_root = Node3D.new()
+	add_child(_aliens_root)
+	_group = _aliens_root
 	# Row at z = 0. Fantasy models stand in for the bio-mechanical aliens, tinted.
 	_place_character("monsters/FBX/Slime.fbx", Vector3(-12.0, 0.0, 0.0), 1.1, ALIEN_SCOUT, "Scout (Slime)", 0.0)
 	_place_character("monsters/FBX/Skeleton.fbx", Vector3(-7.0, 0.0, 0.0), 2.0, ALIEN_SOLDIER, "Soldier (Skeleton)", 0.0)
@@ -289,6 +311,9 @@ func _build_aliens() -> void:
 
 
 func _build_people() -> void:
+	_people_root = Node3D.new()
+	add_child(_people_root)
+	_group = _people_root
 	var names := ["Warrior", "Ranger", "Rogue", "Wizard", "Cleric", "Monk"]
 	for i in names.size():
 		var x := -7.5 + 3.0 * i
@@ -299,15 +324,16 @@ func _place_character(path: String, at: Vector3, height: float, tint: Color, tit
 	var model := _load_model(path)
 	if model == null:
 		return
+	var raw := _bounds(model).size
 	var holder := _fit_height(model, height)
 	holder.position = at
-	add_child(holder)
-	_tint(model, tint, 0.2)
+	_group.add_child(holder)
+	_tint(model, tint, 0.15)
 	_label(holder, title, height + 0.6)
-	var player := _setup_animation(model, "idle")
+	var player := _setup_animation(model, ANIM_SETS[0])
 	if player != null:
 		_players.append(player)
-		_report.append("%s animations: %s" % [title, ", ".join(player.get_animation_list())])
+		_report.append("%s | raw size %.1f x %.1f x %.1f | animations: %s" % [title, raw.x, raw.y, raw.z, ", ".join(player.get_animation_list())])
 	else:
 		_report.append("%s: no AnimationPlayer found" % title)
 	if hover > 0.0:
@@ -315,22 +341,23 @@ func _place_character(path: String, at: Vector3, height: float, tint: Color, tit
 		_fliers.append({"node": holder, "y": hover, "phase": randf() * TAU})
 
 
-## Plays the shortest animation whose name contains the keyword; falls back to the first one.
-func _play_like(player: AnimationPlayer, keyword: String) -> void:
-	var best := ""
-	for anim_name in player.get_animation_list():
-		var lower := String(anim_name).to_lower()
-		if lower.contains(keyword) and (best == "" or lower.length() < best.length()):
-			best = String(anim_name)
-	if best == "":
-		var all := player.get_animation_list()
-		if all.size() > 0:
-			best = String(all[0])
-	if best != "":
-		player.play(best)
+## Plays the shortest animation matching the first keyword that has a match.
+func _play_like(player: AnimationPlayer, keywords: Array) -> void:
+	for keyword in keywords:
+		var best := ""
+		for anim_name in player.get_animation_list():
+			var lower := String(anim_name).to_lower()
+			if lower.contains(String(keyword)) and (best == "" or lower.length() < best.length()):
+				best = String(anim_name)
+		if best != "":
+			player.play(best)
+			return
+	var all := player.get_animation_list()
+	if all.size() > 0:
+		player.play(String(all[0]))
 
 
-func _setup_animation(model: Node, keyword: String) -> AnimationPlayer:
+func _setup_animation(model: Node, keywords: Array) -> AnimationPlayer:
 	var found := model.find_children("*", "AnimationPlayer", true, false)
 	if found.is_empty():
 		return null
@@ -339,15 +366,15 @@ func _setup_animation(model: Node, keyword: String) -> AnimationPlayer:
 		var anim := player.get_animation(anim_name)
 		if anim != null:
 			anim.loop_mode = Animation.LOOP_LINEAR
-	_play_like(player, keyword)
+	_play_like(player, keywords)
 	return player
 
 
 func _next_animation() -> void:
-	_keyword_index = (_keyword_index + 1) % ANIM_KEYWORDS.size()
-	var keyword: String = ANIM_KEYWORDS[_keyword_index]
+	_keyword_index = (_keyword_index + 1) % ANIM_SETS.size()
+	var keywords: Array = ANIM_SETS[_keyword_index]
 	for player in _players:
-		_play_like(player, keyword)
+		_play_like(player, keywords)
 
 
 # --- Hangar mock-up from the sci-fi pack ---
@@ -356,6 +383,7 @@ func _build_hangar(at: Vector3) -> void:
 	var root := Node3D.new()
 	root.position = at
 	add_child(root)
+	_hangar_root = root
 
 	var tile := _load_model("scifi_modular/fbx/FloorTile_Basic.fbx")
 	if tile == null:
@@ -399,6 +427,8 @@ func _build_hangar(at: Vector3) -> void:
 
 
 func _build_ships() -> void:
+	_ships_root = Node3D.new()
+	add_child(_ships_root)
 	for i in 5:
 		var file := "Spaceship.fbx" if i == 0 else "Spaceship%d.fbx" % (i + 1)
 		var ship := _load_model("spaceships/fbx/" + file)
@@ -406,7 +436,7 @@ func _build_ships() -> void:
 			continue
 		var holder := _fit_width(ship, 8.0)
 		holder.position = Vector3(-24.0 + 12.0 * i, 14.0, -12.0)
-		add_child(holder)
+		_ships_root.add_child(holder)
 		_ships.append(holder)
 		_label(holder, file.get_basename(), 4.0)
 
@@ -419,10 +449,10 @@ func _build_vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 14
 	var kinds := [
-		{"file": "Tree", "count": 4, "total": 18, "height": 6.0},
-		{"file": "Bush", "count": 3, "total": 16, "height": 1.3},
-		{"file": "Grass", "count": 3, "total": 40, "height": 0.7},
-		{"file": "Rock", "count": 3, "total": 12, "height": 1.4},
+		{"file": "Tree", "count": 4, "total": 10, "height": 6.0},
+		{"file": "Bush", "count": 3, "total": 8, "height": 1.3},
+		{"file": "Grass", "count": 3, "total": 20, "height": 0.7},
+		{"file": "Rock", "count": 3, "total": 6, "height": 1.4},
 	]
 	for kind in kinds:
 		var total: int = kind["total"]
@@ -442,6 +472,7 @@ func _build_vegetation() -> void:
 				continue
 			holder.position = pos
 			holder.rotation.y = rng.randf() * TAU
+			_limit_range(holder, 70.0)
 			_vegetation.add_child(holder)
 
 
@@ -451,12 +482,49 @@ func _load_model(relative_path: String) -> Node3D:
 	var path := MODELS + relative_path
 	if not ResourceLoader.exists(path):
 		push_warning("Art test: missing model " + path)
+		_failed += 1
 		return null
 	var scene := load(path) as PackedScene
 	if scene == null:
 		push_warning("Art test: could not load " + path)
+		_failed += 1
 		return null
-	return scene.instantiate() as Node3D
+	var model := scene.instantiate() as Node3D
+	if model == null:
+		_failed += 1
+		return null
+	_loaded += 1
+	if relative_path.begins_with("nature_vol3/"):
+		_paint_nature(model, relative_path.get_file().get_basename())
+	return model
+
+
+## The nature pack ships with plain grey materials (colours were not exported), so colour
+## it here by material name. Tree1 has unnamed materials; which one is the trunk is a guess.
+func _paint_nature(model: Node, file: String) -> void:
+	for child in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := child as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for i in mesh_instance.mesh.get_surface_count():
+			var material := mesh_instance.get_active_material(i)
+			if not (material is BaseMaterial3D):
+				continue
+			var key := material.resource_name.to_lower()
+			var color := Color(0.5, 0.5, 0.5)
+			if file.begins_with("Rock"):
+				color = Color(0.52, 0.5, 0.48)
+			elif file.begins_with("Grass"):
+				color = Color(0.46, 0.74, 0.3)
+			elif key.contains("leaves"):
+				color = Color(0.27, 0.62, 0.3)
+			elif key == "tree" or key == "tree.001":
+				color = Color(0.42, 0.28, 0.18)
+			elif file == "Tree1":
+				color = Color(0.27, 0.62, 0.3) if key == "material.005" else Color(0.42, 0.28, 0.18)
+			var copy := (material as BaseMaterial3D).duplicate() as BaseMaterial3D
+			copy.albedo_color = color
+			mesh_instance.set_surface_override_material(i, copy)
 
 
 ## Bounds of all meshes under the node, in the node's own space.
@@ -507,7 +575,14 @@ func _fit_width(model: Node3D, width: float) -> Node3D:
 	return holder
 
 
-## Multiplies every material's colour by the tint and adds a faint glow.
+## Hides meshes beyond a distance, so far-away plants cost nothing.
+func _limit_range(node: Node, distance: float) -> void:
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		(child as MeshInstance3D).visibility_range_end = distance
+
+
+## Recolours a model towards the tint, keeping its shading. Textured materials are multiplied
+## (keeps the texture); plain-colour materials take the tint at their own brightness.
 func _tint(node: Node, color: Color, glow: float) -> void:
 	for child in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := child as MeshInstance3D
@@ -517,10 +592,15 @@ func _tint(node: Node, color: Color, glow: float) -> void:
 			var material := mesh_instance.get_active_material(i)
 			if material is BaseMaterial3D:
 				var copy := (material as BaseMaterial3D).duplicate() as BaseMaterial3D
-				copy.albedo_color = copy.albedo_color * color
+				var base := copy.albedo_color
+				if copy.albedo_texture != null:
+					copy.albedo_color = base * color
+				else:
+					var lum := base.get_luminance() * 1.6
+					copy.albedo_color = Color(clampf(color.r * lum, 0.0, 1.0), clampf(color.g * lum, 0.0, 1.0), clampf(color.b * lum, 0.0, 1.0), base.a)
 				if glow > 0.0:
 					copy.emission_enabled = true
-					copy.emission = color
+					copy.emission = copy.albedo_color
 					copy.emission_energy_multiplier = glow
 				mesh_instance.set_surface_override_material(i, copy)
 
@@ -565,6 +645,14 @@ func _apply_look() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key := (event as InputEventKey).keycode
+		if VIEWS.has(key):
+			var view: Array = VIEWS[key]
+			_camera.position = view[0]
+			_yaw = view[1]
+			_pitch = view[2]
+			_apply_look()
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		if (motion.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_LEFT)) != 0:
@@ -619,6 +707,30 @@ func _build_ui() -> void:
 	bar.add_theme_constant_override("separation", 8)
 	layer.add_child(bar)
 
+	var bar2 := HBoxContainer.new()
+	bar2.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar2.offset_top = -118.0
+	bar2.offset_left = 12.0
+	bar2.offset_right = -12.0
+	bar2.offset_bottom = -68.0
+	bar2.add_theme_constant_override("separation", 8)
+	layer.add_child(bar2)
+	_toggle_node(bar2, "Aliens", _aliens_root)
+	_toggle_node(bar2, "Humans", _people_root)
+	_toggle_node(bar2, "Hangar", _hangar_root)
+	_toggle_node(bar2, "Ships", _ships_root)
+	_toggle_node(bar2, "Beam", _beam_pivot)
+	var fog_button := _button(bar2, "Fog: on", func(): pass)
+	fog_button.pressed.connect(func():
+		_env.fog_enabled = not _env.fog_enabled
+		fog_button.text = "Fog: %s" % ("on" if _env.fog_enabled else "off"))
+	var pause_button := _button(bar2, "Animations: playing", func(): pass)
+	pause_button.pressed.connect(func():
+		_paused = not _paused
+		for player in _players:
+			player.speed_scale = 0.0 if _paused else 1.0
+		pause_button.text = "Animations: %s" % ("paused" if _paused else "playing"))
+
 	_slider = HSlider.new()
 	_slider.min_value = 0.0
 	_slider.max_value = 1.0
@@ -645,6 +757,15 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
+
+
+## Shows or hides a group and stops it processing, to find what costs frames.
+func _toggle_node(parent: Node, label: String, node: Node3D) -> void:
+	var button := _button(parent, label + ": on", func(): pass)
+	button.pressed.connect(func():
+		node.visible = not node.visible
+		node.process_mode = Node.PROCESS_MODE_INHERIT if node.visible else Node.PROCESS_MODE_DISABLED
+		button.text = "%s: %s" % [label, "on" if node.visible else "off"])
 
 
 func _toggle_auto() -> void:
