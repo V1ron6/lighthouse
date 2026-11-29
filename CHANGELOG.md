@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Stage 14a] - 2026-11-29
 
+### Changed (14a, cleanup)
+- Removed the Quaternius monster and RPG character packs (heavy, and aliens and comrades will be built in code in 14b). Kept: sci-fi modular, nature, spaceships.
+- Art test: aliens and humans groups are empty until 14b. CREDITS.md and PROGRESS.md updated.
+
 ### Added
 - Imported Quaternius CC0 packs under `assets/models/`: Ultimate Modular Sci-Fi, Nature pack vol. 3, Spaceship pack, animated Monsters (Bat, Dragon, Skeleton, Slime) and RPG Characters (6 humans). See `CREDITS.md`.
 - `scenes/levels/art_test.tscn`: art test scene reached from the hub ("Art test (14a)"). Shows the aliens (monsters tinted), comrades (RPG characters), a modular hangar mock-up, the ships, vegetation and a lighthouse built from shapes, with a day-to-night slider (moons, stars, sunset, rotating lighthouse beam), FPS and draw-call counters, shadow and vegetation toggles, and animation switching.
@@ -19,6 +23,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - The nature pack's files carry only plain grey materials (no colours were exported), which is why its models look white. They are now coloured in code by material name (leaves green, trunks brown, rocks grey, grass green). Tree1's two unnamed materials are a guess.
 - Tinting now keeps each model's shading and brightness instead of washing it with a flat glow.
 - The info line shows how many models loaded and how many failed.
+
+### Changed (14a, fourth pass)
+- First readings: 7 FPS, 837,820 triangles, 536 draw calls, 91 of 91 models loaded. The triangle count is the problem. The info line now lists triangles per group (aliens, humans, hangar, ships, plants, lighthouse).
+- Removed the lighthouse SpotLight (each light adds another pass over every object in the OpenGL renderer); the beam is now only the glowing cone.
+- Camera: arrow keys look, click the view to capture the mouse (Esc releases), R resets the view. Three bright unlit cubes sit ahead of the start position as a rendering check.
 
 ### Notes
 - Not yet run in Godot. First open will re-import the models (this takes a while). Models that fail to load are skipped with a warning in the Output panel.

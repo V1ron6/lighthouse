@@ -36,7 +36,6 @@ var _sky_follow: Node3D
 var _moons: Node3D
 var _stars: MultiMeshInstance3D
 var _beam_pivot: Node3D
-var _beam_light: SpotLight3D
 var _beam_cone: MeshInstance3D
 var _lamp_material: StandardMaterial3D
 var _vegetation: Node3D
@@ -53,6 +52,8 @@ var _people_root: Node3D
 var _hangar_root: Node3D
 var _ships_root: Node3D
 var _paused := false
+var _tri_text := ""
+var _lighthouse_root: Node3D
 var _loaded := 0
 var _failed := 0
 var _fliers: Array = []
@@ -76,8 +77,13 @@ func _ready() -> void:
 	_build_ships()
 	_build_vegetation()
 	_build_camera()
+	_build_sanity_cubes()
 	_build_ui()
 	_set_time(_time)
+	_tri_text = "Triangles by group: aliens %d, humans %d, hangar %d, ships %d, plants %d, lighthouse %d" % [
+		_tri_count(_aliens_root), _tri_count(_people_root), _tri_count(_hangar_root),
+		_tri_count(_ships_root), _tri_count(_vegetation), _tri_count(_lighthouse_root)]
+	print(_tri_text)
 	for line in _report:
 		print(line)
 	_anim_label.text = "\n".join(PackedStringArray(_report))
@@ -102,12 +108,13 @@ func _process(delta: float) -> void:
 	for ship in _ships:
 		ship.rotation.y += delta * 0.25
 
-	_info.text = "FPS %d   draw calls %d   triangles %d   models %d ok, %d failed   time %s\nWASD move, Q/E down/up, Shift fast, hold right mouse to look.  Keys 1 aliens, 2 humans, 3 lighthouse, 4 hangar, 5 ships" % [
+	_info.text = "FPS %d   draw calls %d   triangles %d   models %d ok, %d failed   time %s\nWASD move, Q/E down/up, Shift fast, hold right mouse to look.  Keys 1 aliens, 2 humans, 3 lighthouse, 4 hangar, 5 ships, R reset.\nArrow keys also look. Click the view to capture the mouse, Esc to release.\n%s" % [
 		Engine.get_frames_per_second(),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 		_loaded, _failed,
 		_time_text(),
+		_tri_text,
 	]
 
 
@@ -212,7 +219,6 @@ func _set_time(t: float) -> void:
 	_stars.visible = night > 0.3
 
 	_lamp_material.emission_energy_multiplier = lerpf(0.4, 4.0, night)
-	_beam_light.visible = night > 0.2
 	_beam_cone.visible = night > 0.3
 
 
@@ -228,6 +234,7 @@ func _build_lighthouse(at: Vector3) -> void:
 	var root := Node3D.new()
 	root.position = at
 	add_child(root)
+	_lighthouse_root = root
 
 	# Rocks from the nature pack, scaled up into a cliff. Falls back to nothing if missing.
 	for i in 5:
@@ -259,12 +266,6 @@ func _build_lighthouse(at: Vector3) -> void:
 	_beam_pivot = Node3D.new()
 	_beam_pivot.position = Vector3(0.0, 10.0, 0.0)
 	root.add_child(_beam_pivot)
-	_beam_light = SpotLight3D.new()
-	_beam_light.spot_range = 70.0
-	_beam_light.spot_angle = 16.0
-	_beam_light.light_energy = 6.0
-	_beam_light.light_color = Color(1.0, 0.92, 0.65)
-	_beam_pivot.add_child(_beam_light)
 	_beam_cone = MeshInstance3D.new()
 	var cone := CylinderMesh.new()
 	cone.top_radius = 6.0
@@ -299,25 +300,16 @@ func _add_cylinder(parent: Node3D, top: float, bottom: float, height: float, sid
 
 # --- Characters ---
 
+## Aliens and comrades will be built in code in Stage 14b. Empty groups for now,
+## so the toggles and the triangle counter keep working.
 func _build_aliens() -> void:
 	_aliens_root = Node3D.new()
 	add_child(_aliens_root)
-	_group = _aliens_root
-	# Row at z = 0. Fantasy models stand in for the bio-mechanical aliens, tinted.
-	_place_character("monsters/FBX/Slime.fbx", Vector3(-12.0, 0.0, 0.0), 1.1, ALIEN_SCOUT, "Scout (Slime)", 0.0)
-	_place_character("monsters/FBX/Skeleton.fbx", Vector3(-7.0, 0.0, 0.0), 2.0, ALIEN_SOLDIER, "Soldier (Skeleton)", 0.0)
-	_place_character("monsters/FBX/Dragon.fbx", Vector3(-1.0, 0.0, 0.0), 4.5, ALIEN_HEAVY, "Heavy (Dragon)", 0.0)
-	_place_character("monsters/FBX/Bat.fbx", Vector3(6.0, 0.0, 0.0), 1.4, ALIEN_FLYER, "Flyer (Bat)", 3.5)
 
 
 func _build_people() -> void:
 	_people_root = Node3D.new()
 	add_child(_people_root)
-	_group = _people_root
-	var names := ["Warrior", "Ranger", "Rogue", "Wizard", "Cleric", "Monk"]
-	for i in names.size():
-		var x := -7.5 + 3.0 * i
-		_place_character("rpg_characters/FBX/%s.fbx" % names[i], Vector3(x, 0.0, 7.0), 1.9, AGENCY, names[i], 0.0)
 
 
 func _place_character(path: String, at: Vector3, height: float, tint: Color, title: String, hover: float) -> void:
@@ -630,6 +622,40 @@ func _lit(color: Color) -> StandardMaterial3D:
 	return material
 
 
+## Three bright unlit cubes just ahead of the start position. If you cannot see these,
+## the problem is the camera or rendering, not the models.
+func _build_sanity_cubes() -> void:
+	var colors := [Color(1.0, 0.1, 0.1), Color(0.1, 1.0, 0.1), Color(0.2, 0.4, 1.0)]
+	for i in 3:
+		var cube := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(1.2, 1.2, 1.2)
+		box.material = _unshaded(colors[i])
+		cube.mesh = box
+		cube.position = Vector3(-2.5 + 2.5 * i, 3.5, 14.0)
+		add_child(cube)
+
+
+func _tri_count(node: Node) -> int:
+	if node == null:
+		return 0
+	var total := 0
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := child as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for i in mesh_instance.mesh.get_surface_count():
+			var arrays := mesh_instance.mesh.surface_get_arrays(i)
+			var indices = arrays[Mesh.ARRAY_INDEX]
+			if indices != null and indices.size() > 0:
+				total += indices.size() / 3
+			else:
+				var verts = arrays[Mesh.ARRAY_VERTEX]
+				if verts != null:
+					total += verts.size() / 3
+	return total
+
+
 # --- Camera and UI ---
 
 func _build_camera() -> void:
@@ -637,6 +663,7 @@ func _build_camera() -> void:
 	_camera.far = 1200.0
 	_camera.position = Vector3(0.0, 3.5, 20.0)
 	add_child(_camera)
+	_camera.make_current()
 	_apply_look()
 
 
@@ -645,9 +672,17 @@ func _apply_look() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := (event as InputEventKey).keycode
-		if VIEWS.has(key):
+		if key == KEY_R:
+			_camera.position = Vector3(0.0, 3.5, 20.0)
+			_yaw = 0.0
+			_pitch = -0.12
+			_apply_look()		if VIEWS.has(key):
 			var view: Array = VIEWS[key]
 			_camera.position = view[0]
 			_yaw = view[1]
@@ -655,13 +690,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			_apply_look()
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		if (motion.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_LEFT)) != 0:
+		var held := (motion.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_LEFT)) != 0
+		if held or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_yaw -= motion.relative.x * 0.004
 			_pitch = clampf(_pitch - motion.relative.y * 0.004, -1.5, 1.5)
 			_apply_look()
 
 
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _move_camera(delta: float) -> void:
+	var turn := 1.8 * delta
+	if Input.is_key_pressed(KEY_LEFT):
+		_yaw += turn
+	if Input.is_key_pressed(KEY_RIGHT):
+		_yaw -= turn
+	if Input.is_key_pressed(KEY_UP):
+		_pitch = minf(_pitch + turn, 1.5)
+	if Input.is_key_pressed(KEY_DOWN):
+		_pitch = maxf(_pitch - turn, -1.5)
+	_apply_look()
 	var dir := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W):
 		dir.z -= 1.0
@@ -693,7 +743,7 @@ func _build_ui() -> void:
 	layer.add_child(_info)
 
 	_anim_label = Label.new()
-	_anim_label.position = Vector2(16.0, 70.0)
+	_anim_label.position = Vector2(16.0, 110.0)
 	_anim_label.add_theme_font_size_override("font_size", 13)
 	_anim_label.visible = false
 	layer.add_child(_anim_label)
