@@ -17,6 +17,7 @@ const ITEMS := {
 	"beam_amplifier": {"name": "Beam amplifier", "type": "defence", "min_rank": 5, "price": 12000},
 
 	"fighter_jet": {"name": "Fighter jet", "type": "vehicle", "min_rank": 0, "price": 3000},
+	"helicopter": {"name": "Helicopter", "type": "vehicle", "min_rank": 1, "price": 4500},
 	"interceptor": {"name": "Interceptor jet", "type": "vehicle", "min_rank": 2, "price": 7000},
 	"gunship": {"name": "Gunship", "type": "vehicle", "min_rank": 4, "price": 15000},
 

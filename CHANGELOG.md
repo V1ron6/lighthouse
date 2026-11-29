@@ -5,6 +5,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14c] - 2026-11-29
+
+### Added
+- `scenes/vehicles/aircraft.gd`: shared base for flyable aircraft (boarding, launch, landing, damage, weapons, chase camera, readout).
+- Jet flight model (`fighter_jet.gd`): thrust from a manual throttle, lift from airspeed and angle of attack, stall, drag, airbrake, gravity. Controls bite harder with speed.
+- `helicopter.gd`: rotor physics (thrust along the rotor axis, tilt to fly), spinning rotors.
+- `scripts/aircraft_kit.gd`: code-built low-poly jet (with twin fins and glowing engines) and helicopter. Interceptor and gunship variants.
+- Manual control: R/F throttle, B brake (airbrake in the jet, wheel brake on the ground), W/S pitch, A/D roll or turn, Space fire. On touch: THR +, THR -, BRAKE buttons.
+- Flight assist (T, default on): wings and flight path level when you let go, stall protection with power added when slow, pull-up near the ground; in the helicopter the collective becomes a climb-rate command so it hovers when you let go. Off gives raw control.
+- Launch assist (G, default on): jets leave by catapult (40 m/s in 1.25 s), helicopters spin up and rise straight up to 9 m. Off: take off on your own from the pad.
+- Landing assist (L, default off): near the pad, [E] hands over to an autopilot that sets you down safely. Off: you land yourself. Touchdown is judged on sink rate, speed and attitude: smooth is free, rough costs 12 to 45 hull, a crash 60 to 140 and may down the aircraft. Landing damage is paid in qubits (6 per hull) when you leave the aircraft; if you cannot pay, it is grounded for 40 s. Combat damage is still repaired free.
+- Any number of aircraft: one per owned vehicle item, each on its own pad (six shown). New item: Helicopter (rank 1, 4,500 qubits).
+- HUD: ASSIST, AUTO-LAND, LAUNCH toggles and flight readout (speed, altitude, throttle, hull, warnings such as STALL and PULL UP).
+
+### Changed
+- The base-defence ground is 500 by 500 and the flight area is 170 m in radius.
+- Aircraft hull is now `max_hull`, set per type.
+
+### Notes
+- Not yet run in Godot; the flight tuning (lift, drag, thrust) is calculated, not flown. Expect to adjust numbers after you try it. Settings reset each session.
+
 ## [Stage 14b] - 2026-11-29
 
 ### Added

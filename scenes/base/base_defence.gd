@@ -7,7 +7,9 @@ const HudScript := preload("res://scenes/ui/game_hud.gd")
 const BaseScript := preload("res://scenes/base/lighthouse_base.gd")
 const TurretScript := preload("res://scenes/base/turret.gd")
 const ComradeScript := preload("res://scenes/base/comrade.gd")
+const AircraftScript := preload("res://scenes/vehicles/aircraft.gd")
 const JetScript := preload("res://scenes/vehicles/fighter_jet.gd")
+const HeliScript := preload("res://scenes/vehicles/helicopter.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 
@@ -20,16 +22,18 @@ const TURRET_SPOTS: Array[Vector3] = [
 ## The hangar and its launch pad. The jet is boarded from the pad.
 const HANGAR_POS := Vector3(16, 0, 17)
 const PAD_POS := Vector3(16, 0, 9)
+## One pad per parked aircraft, in a row. Any number may be owned; this many are shown.
+const PAD_X: Array[float] = [16.0, 8.0, 24.0, 32.0, 40.0, 48.0]
+const VEHICLE_ORDER: Array[String] = ["fighter_jet", "interceptor", "helicopter", "gunship"]
 const BOARD_DISTANCE := 6.0
-const LAND_DISTANCE := 14.0
-const LAND_ALTITUDE := 14.0
 ## Base health restored when a wave is cleared (endless mode only).
 const WAVE_REPAIR := 150
 
 var _hud = null
 var _player = null
 var _waves = null
-var _jet = null
+var _craft: Array = []
+var _current = null
 var _flying := false
 var _prompt_shown := false
 ## True when the player chose to defend the base during a mission.
@@ -66,6 +70,8 @@ func _ready() -> void:
 	add_child(_waves)
 
 	_hud.back_pressed.connect(_go_back)
+	_hud.flight_toggle.connect(_on_flight_toggle)
+	_hud.set_flight_states(AircraftScript.settings)
 	_hud.panel_choice.connect(_on_panel_choice)
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.wave_cleared.connect(_on_wave_cleared)
@@ -81,16 +87,18 @@ func _process(_delta: float) -> void:
 		wave_line = "Wave %d   |   %d left" % [_waves.wave, _waves.enemies_left()]
 	else:
 		wave_line = "Next wave in %d" % ceili(_waves.seconds_to_next_wave())
-	if _flying:
-		wave_line += "\nJET   altitude %d   hull %d/%d" % [int(_jet.altitude()), _jet.hull, _jet.MAX_HULL]
-	elif _jet != null and not _jet.can_board():
-		wave_line += "\nJet under repair: %d s" % ceili(_jet.repair_left)
+	if _flying and _current != null:
+		wave_line += "\n" + _current.status_text()
+	else:
+		for craft in _craft:
+			if not craft.can_board():
+				wave_line += "\n%s under repair: %d s" % [craft.display_name, ceili(craft.repair_left)]
 	_hud.set_status("Base %d/%d   Core %d/%d\n%s" % [
 		GameManager.base_health, GameManager.MAX_BASE_HEALTH,
 		GameManager.core_integrity, GameManager.MAX_CORE_INTEGRITY,
 		wave_line,
 	])
-	_update_jet_prompt()
+	_update_prompt()
 
 
 func _build_environment() -> void:
@@ -116,12 +124,12 @@ func _build_ground() -> void:
 	ground.position = Vector3(0, -0.5, 0)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(100, 1, 100)
+	box.size = Vector3(500, 1, 500)
 	shape.shape = box
 	ground.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
-	box_mesh.size = Vector3(100, 1, 100)
+	box_mesh.size = Vector3(500, 1, 500)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.08, 0.13, 0.22)
 	box_mesh.material = material
@@ -194,36 +202,71 @@ func _build_hangar() -> void:
 	wall.add_child(sign_light)
 	add_child(wall)
 
-	var pad := MeshInstance3D.new()
-	var pad_mesh := CylinderMesh.new()
-	pad_mesh.top_radius = 3.0
-	pad_mesh.bottom_radius = 3.0
-	pad_mesh.height = 0.1
-	pad_mesh.material = Fx.glow_material(Color(0.3, 0.88, 1.0).darkened(0.55))
-	pad.mesh = pad_mesh
-	pad.position = PAD_POS + Vector3(0.0, 0.05, 0.0)
-	add_child(pad)
+	# One aircraft per owned vehicle, each on its own pad.
+	var index := 0
+	for id in VEHICLE_ORDER:
+		if not GameManager.can_use(id):
+			continue
+		for n in int(GameManager.inventory.get(id, 0)):
+			if index >= PAD_X.size():
+				break
+			var craft = (JetScript if String(AircraftScript.SPECS[id]["kind"]) == "jet" else HeliScript).new()
+			craft.setup(id)
+			add_child(craft)
+			craft.park(_pad_position(index))
+			craft.shot_down.connect(_on_craft_shot_down.bind(craft))
+			craft.landed.connect(_on_craft_landed.bind(craft))
+			_craft.append(craft)
+			index += 1
+	for i in maxi(index, 1):
+		var pad := MeshInstance3D.new()
+		var pad_mesh := CylinderMesh.new()
+		pad_mesh.top_radius = 3.0
+		pad_mesh.bottom_radius = 3.0
+		pad_mesh.height = 0.1
+		pad_mesh.material = Fx.glow_material(Color(0.3, 0.88, 1.0).darkened(0.55))
+		pad.mesh = pad_mesh
+		pad.position = _pad_position(i) + Vector3(0.0, 0.05, 0.0)
+		add_child(pad)
 
-	if GameManager.can_use("fighter_jet"):
-		_jet = JetScript.new()
-		add_child(_jet)
-		_jet.park(PAD_POS)
-		_jet.shot_down.connect(_on_jet_shot_down)
+
+func _pad_position(index: int) -> Vector3:
+	return Vector3(PAD_X[index % PAD_X.size()], 0.0, PAD_POS.z)
 
 
 func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func _update_jet_prompt() -> void:
-	if _jet == null:
+## The parked aircraft the player could board right now, or null.
+func _nearest_craft(max_distance: float = BOARD_DISTANCE):
+	var best = null
+	var best_distance := max_distance
+	for craft in _craft:
+		if not craft.can_board():
+			continue
+		var d := _flat_distance(_player.global_position, craft.global_position)
+		if d <= best_distance:
+			best_distance = d
+			best = craft
+	return best
+
+
+func _update_prompt() -> void:
+	if _craft.is_empty():
 		return
 	var text := ""
-	if _flying:
-		if _flat_distance(_jet.global_position, PAD_POS) <= LAND_DISTANCE and _jet.altitude() <= LAND_ALTITUDE:
-			text = "Land the jet [E]"
-	elif _flat_distance(_player.global_position, PAD_POS) <= BOARD_DISTANCE and _jet.can_board():
-		text = "Board the jet [E]"
+	if _flying and _current != null:
+		if _current.can_exit():
+			text = "Leave the %s [E]" % _current.display_name.to_lower()
+		elif _current.can_autoland():
+			text = "Auto-land [E]"
+		_hud.show_flight_bar(2)
+	else:
+		var near = _nearest_craft()
+		if near != null:
+			text = "Board the %s [E]" % near.display_name.to_lower()
+		_hud.show_flight_bar(1 if _nearest_craft(BOARD_DISTANCE * 3.0) != null else 0)
 	if text != "":
 		_hud.show_action(text)
 	else:
@@ -232,47 +275,98 @@ func _update_jet_prompt() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E and _prompt_shown:
-		_on_action_pressed()
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_E:
+			if _prompt_shown:
+				_on_action_pressed()
+		KEY_T:
+			_on_flight_toggle("assist")
+		KEY_L:
+			_on_flight_toggle("land")
+		KEY_G:
+			_on_flight_toggle("launch")
+
+
+func _on_flight_toggle(which: String) -> void:
+	AircraftScript.toggle(which)
+	_hud.set_flight_states(AircraftScript.settings)
 
 
 func _on_action_pressed() -> void:
-	if _jet == null or not _prompt_shown:
+	if not _prompt_shown:
 		return
-	if _flying:
-		_land()
-	else:
-		_board()
+	if _flying and _current != null:
+		if _current.can_exit():
+			_exit_craft()
+		elif _current.can_autoland():
+			_current.start_autoland()
+			_hud.hide_action()
+	elif not _flying:
+		var near = _nearest_craft()
+		if near != null:
+			_board(near)
 
 
-## The player steps into the jet. Aliens stop seeing the player while the jet is up.
-func _board() -> void:
+## The player steps into the aircraft. Aliens stop seeing the player while it is up.
+func _board(craft) -> void:
 	_flying = true
+	_current = craft
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_player.remove_from_group("player")
 	_player.visible = false
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
-	_jet.touch = _hud.touch
-	_jet.take_off(PAD_POS)
+	craft.touch = _hud.touch
+	craft.take_off(craft.home_pad)
 	_hud.hide_action()
-	_hud.show_banner("Airborne", 1.5)
+	_hud.show_banner("%s: R/F throttle, B brake, T assist, L auto-land" % craft.display_name, 3.5)
 
 
-func _on_jet_shot_down() -> void:
-	_land()
-	_hud.show_banner("Shot down! The jet needs %d s of repairs" % int(_jet.REPAIR_TIME), 3.0)
+func _on_craft_shot_down(craft) -> void:
+	if craft != _current:
+		return
+	_exit_craft()
+	_hud.show_banner("Shot down! The %s needs %d s of repairs" % [craft.display_name.to_lower(), int(craft.REPAIR_TIME)], 3.0)
 
 
-func _land() -> void:
+func _on_craft_landed(info: Dictionary, craft) -> void:
+	if craft != _current:
+		return
+	var quality := String(info["quality"])
+	if quality == "rough":
+		_hud.show_banner("Rough landing: -%d hull" % int(info["damage"]), 2.5)
+	elif quality == "crash":
+		_hud.show_banner("CRASH LANDING: -%d hull" % int(info["damage"]), 3.0)
+	elif quality == "smooth":
+		_hud.show_banner("Smooth landing", 1.5)
+	if bool(info["auto_exit"]):
+		_exit_craft()
+
+
+func _exit_craft() -> void:
+	var craft = _current
+	if craft == null:
+		return
+	var pad: Vector3 = craft.home_pad
+	var result: Dictionary = craft.park(pad)
 	_flying = false
-	_jet.park(PAD_POS)
-	_player.global_position = PAD_POS + Vector3(-4.5, 0.1, 0.0)
+	_current = null
+	_player.global_position = pad + Vector3(-4.5, 0.1, 0.0)
 	_player.velocity = Vector3.ZERO
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.visible = true
 	_player.add_to_group("player")
 	_player.camera.make_current()
 	_hud.hide_action()
-	_hud.show_banner("Landed", 1.5)
+	var cost := int(result["cost"])
+	if cost > 0 and bool(result["paid"]):
+		_hud.show_banner("Landing damage repaired: -%d qubits" % cost, 3.0)
+	elif cost > 0:
+		_hud.show_banner("Not enough qubits for repairs (%d). The %s is grounded for %d s" % [cost, craft.display_name.to_lower(), int(craft.repair_left)], 4.0)
+	else:
+		_hud.show_banner("Landed", 1.5)
 
 
 func _spawn_player() -> void:

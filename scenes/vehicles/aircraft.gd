@@ -1,0 +1,462 @@
+extends Node3D
+## Base for everything the player can fly. Subclasses: fighter_jet.gd (plane physics) and
+## helicopter.gd (rotor physics). Shared here: boarding and parking, the launch and landing
+## flow, damage, weapons, the chase camera and the readout.
+##
+## Controls (touch has matching buttons):
+##   W/S pitch (or climb/descend speed in the helicopter), A/D roll or turn,
+##   R/F throttle up/down, B brake, Space fire.
+##   T flight assist, L landing assist, G launch assist (catapult / vertical take-off).
+##
+## Landing: with landing assist on, the autopilot brings you onto the pad when you are
+## close. With it off you touch down yourself. A rough landing costs hull, a crash costs a lot,
+## and landing damage is paid for in qubits when you leave the aircraft (combat damage is free).
+
+signal shot_down
+## Emitted on touch-down and when the autopilot finishes. Keys: quality, damage, auto_exit.
+signal landed(info: Dictionary)
+
+const Fx := preload("res://scripts/fx.gd")
+
+const GROUND_Y := 0.6
+const REPAIR_TIME := 20.0
+const REPAIR_COST_PER_HULL := 6
+const ARENA_RADIUS := 170.0
+const MAX_ALTITUDE := 140.0
+const ASSIST_DOT := 0.985
+const BOLT_COLOR := Color(1.0, 0.85, 0.35)
+const AUTOLAND_TIME := 5.0
+const EXIT_DISTANCE := 10.0
+const LAND_ZONE := 70.0
+const LAND_ZONE_ALT := 45.0
+const PAD_RADIUS := 8.0
+const WEAPON_RANGE := 160.0
+
+## What each owned vehicle item flies as.
+const SPECS := {
+	"fighter_jet": {"kind": "jet", "name": "Fighter jet", "hull": 200, "thrust": 24.0, "cannon": 20,
+		"interval": 0.1, "hull_color": Color(0.55, 0.62, 0.72), "accent": Color(0.3, 0.88, 1.0)},
+	"interceptor": {"kind": "jet", "name": "Interceptor", "hull": 160, "thrust": 32.0, "cannon": 24,
+		"interval": 0.09, "hull_color": Color(0.4, 0.45, 0.62), "accent": Color(1.0, 0.55, 0.3)},
+	"helicopter": {"kind": "heli", "name": "Helicopter", "hull": 240, "thrust": 20.0, "cannon": 14,
+		"interval": 0.14, "hull_color": Color(0.5, 0.58, 0.5), "accent": Color(0.3, 0.88, 1.0)},
+	"gunship": {"kind": "heli", "name": "Gunship", "hull": 420, "thrust": 23.0, "cannon": 26,
+		"interval": 0.12, "hull_color": Color(0.32, 0.36, 0.42), "accent": Color(1.0, 0.45, 0.3)},
+}
+
+## Shared by every aircraft for this session. Assists start on.
+static var settings := {"assist": true, "land": false, "launch": true}
+
+var item_id := "fighter_jet"
+var spec: Dictionary = SPECS["fighter_jet"]
+var display_name := "Fighter jet"
+var max_hull := 200
+
+## False while parked or under repair.
+var active := false
+## Anything with move_vector, fire_held, throttle_axis, brake_held and consume_look().
+var touch = null
+var camera: Camera3D
+var hull := 200
+## Seconds until a shot-down aircraft can fly again.
+var repair_left := 0.0
+var throttle := 0.0
+var vel := Vector3.ZERO
+var home_pad := Vector3.ZERO
+## "parked", "launching", "flying" or "autoland".
+var phase := "parked"
+
+var _model: Node3D
+var _cooldown := 0.0
+var _side := 1.0
+var _airborne := false
+var _has_flown := false
+var _crash_damage := 0
+var _warning := ""
+var _last_input := {}
+var _auto_time := 0.0
+var _auto_from := Vector3.ZERO
+var _auto_from_rot := Vector3.ZERO
+var _cam_pos := Vector3.ZERO
+
+
+## Call before adding to the tree.
+func setup(id: String) -> void:
+	item_id = id
+	spec = SPECS[id]
+	display_name = String(spec["name"])
+	max_hull = int(spec["hull"])
+	hull = max_hull
+
+
+static func toggle(which: String) -> void:
+	settings[which] = not bool(settings[which])
+
+
+func _ready() -> void:
+	_model = Node3D.new()
+	add_child(_model)
+	_build_model()
+	camera = Camera3D.new()
+	camera.fov = 80.0
+	camera.top_level = true
+	add_child(camera)
+
+
+# --- Hooks for subclasses ---
+
+func _build_model() -> void:
+	pass
+
+
+## Position the aircraft for take-off and set `phase`.
+func _begin_launch() -> void:
+	phase = "flying"
+
+
+func _launch_step(_delta: float) -> void:
+	phase = "flying"
+
+
+func _flight_step(_delta: float, _input: Dictionary) -> void:
+	pass
+
+
+func _animate_parts(_delta: float) -> void:
+	pass
+
+
+## Keys: rough_sink, crash_sink, rough_speed, crash_speed.
+func _touchdown_limits() -> Dictionary:
+	return {"rough_sink": 3.0, "crash_sink": 7.0, "rough_speed": 48.0, "crash_speed": 70.0}
+
+
+func _ground_steer(_delta: float, _speed: float) -> void:
+	pass
+
+
+## Turn the nose by `angle` radians about the vertical (positive = left).
+func _nudge_heading(angle: float) -> void:
+	rotate_y(angle)
+
+
+# --- Boarding and parking ---
+
+## Sit on the pad, engines off. Returns {"cost": int, "paid": bool} for landing damage.
+func park(pad: Vector3) -> Dictionary:
+	var result := {"cost": 0, "paid": true}
+	active = false
+	phase = "parked"
+	remove_from_group("jet")
+	if repair_left <= 0.0:
+		if _crash_damage > 0:
+			var cost := _crash_damage * REPAIR_COST_PER_HULL
+			result["cost"] = cost
+			if GameManager.spend_qubits(cost):
+				hull = max_hull
+			else:
+				result["paid"] = false
+				repair_left = REPAIR_TIME * 2.0
+		else:
+			hull = max_hull
+	_crash_damage = 0
+	home_pad = pad
+	global_position = pad + Vector3(0.0, GROUND_Y, 0.0)
+	rotation = Vector3.ZERO
+	_model.rotation = Vector3.ZERO
+	vel = Vector3.ZERO
+	throttle = 0.0
+	_airborne = false
+	_has_flown = false
+	return result
+
+
+func take_off(pad: Vector3) -> void:
+	active = true
+	add_to_group("jet")
+	home_pad = pad
+	_airborne = false
+	_has_flown = false
+	_last_input = {}
+	_begin_launch()
+	_cam_pos = _camera_target()
+	camera.global_position = _cam_pos
+	camera.make_current()
+	_aim_camera()
+
+
+func can_board() -> bool:
+	return repair_left <= 0.0
+
+
+## Stopped on the ground near its own pad.
+func can_exit() -> bool:
+	return active and phase == "flying" and not _airborne \
+		and Vector2(vel.x, vel.z).length() < 3.0 \
+		and global_position.y <= GROUND_Y + 0.3 \
+		and _flat_distance(global_position, home_pad) <= EXIT_DISTANCE
+
+
+func can_autoland() -> bool:
+	return active and bool(settings["land"]) and phase == "flying" and _airborne \
+		and _flat_distance(global_position, home_pad) <= LAND_ZONE \
+		and altitude() <= LAND_ZONE_ALT
+
+
+func start_autoland() -> void:
+	phase = "autoland"
+	_auto_time = 0.0
+	_auto_from = global_position
+	_auto_from_rot = rotation
+
+
+func take_damage(amount: int) -> void:
+	if not active or amount <= 0:
+		return
+	hull = maxi(0, hull - amount)
+	if hull == 0:
+		repair_left = REPAIR_TIME
+		shot_down.emit()
+
+
+# --- Per-frame ---
+
+func _physics_process(delta: float) -> void:
+	if not active:
+		if repair_left > 0.0:
+			repair_left -= delta
+			if repair_left <= 0.0:
+				hull = max_hull
+				_crash_damage = 0
+		return
+	_cooldown -= delta
+	_warning = ""
+	match phase:
+		"launching":
+			_launch_step(delta)
+		"autoland":
+			_autoland_step(delta)
+		_:
+			_fly(delta)
+	transform = transform.orthonormalized()
+	_animate_parts(delta)
+	_update_camera(delta)
+
+
+func _fly(delta: float) -> void:
+	var input := _read_input()
+	_last_input = input
+	_flight_step(delta, input)
+	global_position += vel * delta
+	_after_move(delta)
+	if bool(input["fire"]) and _cooldown <= 0.0 and active:
+		_cooldown = float(spec["interval"])
+		_fire(-global_transform.basis.z)
+
+
+func _read_input() -> Dictionary:
+	var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var firing := Input.is_action_pressed("fire")
+	var thr := 0.0
+	if Input.is_key_pressed(KEY_R):
+		thr += 1.0
+	if Input.is_key_pressed(KEY_F):
+		thr -= 1.0
+	var brake := Input.is_key_pressed(KEY_B)
+	if touch != null:
+		stick += touch.move_vector
+		firing = firing or touch.fire_held
+		thr += touch.throttle_axis
+		brake = brake or touch.brake_held
+		touch.consume_look()
+	stick = stick.limit_length(1.0)
+	return {"roll": stick.x, "pitch": -stick.y, "throttle": clampf(thr, -1.0, 1.0), "brake": brake, "fire": firing}
+
+
+func _after_move(delta: float) -> void:
+	if global_position.y > MAX_ALTITUDE:
+		global_position.y = MAX_ALTITUDE
+		vel.y = minf(vel.y, 0.0)
+
+	if global_position.y <= GROUND_Y:
+		_ground_contact(delta)
+	elif global_position.y > GROUND_Y + 2.0:
+		_airborne = true
+		_has_flown = true
+
+	# Past the edge of the map: the assist turns you back, otherwise you get a warning.
+	var flat := Vector2(global_position.x, global_position.z)
+	if flat.length() > ARENA_RADIUS:
+		_warning = "LEAVING AREA"
+		if bool(settings["assist"]) or flat.length() > ARENA_RADIUS * 1.2:
+			var forward := -global_transform.basis.z
+			var angle := Vector2(forward.x, forward.z).angle_to(-flat)
+			var step := -clampf(angle, -delta, delta)
+			_nudge_heading(step)
+			vel = vel.rotated(Vector3.UP, step)
+
+
+func _ground_contact(delta: float) -> void:
+	global_position.y = GROUND_Y
+	if _airborne:
+		_airborne = false
+		_evaluate_touchdown()
+		if not active:
+			return
+	vel.y = maxf(vel.y, 0.0)
+	var flat := Vector3(vel.x, 0.0, vel.z)
+	var speed := flat.length()
+	var braking := bool(_last_input.get("brake", false))
+	var decel := 3.0 + (14.0 if braking else 0.0)
+	speed = maxf(0.0, speed - decel * delta)
+	if flat.length() > 0.001:
+		flat = flat.normalized() * speed
+	vel.x = flat.x
+	vel.z = flat.z
+	_ground_steer(delta, speed)
+	rotation.z = lerpf(rotation.z, 0.0, minf(1.0, 8.0 * delta))
+	if rotation.x < 0.0:
+		rotation.x = lerpf(rotation.x, 0.0, minf(1.0, 8.0 * delta))
+
+
+func _evaluate_touchdown() -> void:
+	var limits := _touchdown_limits()
+	var sink := maxf(0.0, -vel.y)
+	var ground_speed := Vector2(vel.x, vel.z).length()
+	var tilt_roll := absf(rotation.z)
+	var tilt_pitch := absf(rotation.x)
+	var severity := 0
+	if sink > float(limits["crash_sink"]) or ground_speed > float(limits["crash_speed"]) or tilt_roll > 0.5 or tilt_pitch > 0.5:
+		severity = 2
+	elif sink > float(limits["rough_sink"]) or ground_speed > float(limits["rough_speed"]) or tilt_roll > 0.25:
+		severity = 1
+
+	var damage := 0
+	var quality := "smooth"
+	if severity == 1:
+		quality = "rough"
+		damage = int(clampf((sink - float(limits["rough_sink"])) * 10.0 + (ground_speed - float(limits["rough_speed"])) * 1.2, 12.0, 45.0))
+		vel *= 0.7
+	elif severity == 2:
+		quality = "crash"
+		damage = int(clampf(60.0 + (sink - float(limits["crash_sink"])) * 12.0, 60.0, 140.0))
+		vel *= 0.4
+	if damage > 0:
+		hull = maxi(0, hull - damage)
+		_crash_damage += damage
+	landed.emit({"quality": quality, "damage": damage, "auto_exit": false})
+	if hull == 0:
+		repair_left = REPAIR_TIME
+		shot_down.emit()
+
+
+func _autoland_step(delta: float) -> void:
+	_auto_time += delta
+	var t := clampf(_auto_time / AUTOLAND_TIME, 0.0, 1.0)
+	var e := smoothstep(0.0, 1.0, t)
+	var target := home_pad + Vector3(0.0, GROUND_Y, 0.0)
+	var old := global_position
+	var flat_from := Vector3(_auto_from.x, 0.0, _auto_from.z)
+	var flat_to := Vector3(target.x, 0.0, target.z)
+	var flat_now := flat_from.lerp(flat_to, e)
+	global_position = Vector3(flat_now.x, lerpf(_auto_from.y, GROUND_Y, pow(e, 1.4)), flat_now.z)
+	var heading := _auto_from_rot.y
+	if _is_plane():
+		var to_pad := flat_to - flat_from
+		if to_pad.length() > 1.0:
+			heading = lerp_angle(_auto_from_rot.y, atan2(-to_pad.x, -to_pad.z), minf(1.0, e * 2.0))
+	rotation = Vector3(lerpf(_auto_from_rot.x, 0.0, e), heading, lerpf(_auto_from_rot.z, 0.0, e))
+	vel = (global_position - old) / maxf(delta, 0.0001)
+	if t >= 1.0:
+		phase = "flying"
+		vel = Vector3.ZERO
+		_airborne = false
+		_has_flown = true
+		landed.emit({"quality": "assisted", "damage": 0, "auto_exit": true})
+
+
+func _is_plane() -> bool:
+	return String(spec["kind"]) == "jet"
+
+
+# --- Weapons ---
+
+func _fire(forward: Vector3) -> void:
+	_side = -_side
+	var nose := global_position + forward * 3.0 + global_transform.basis.x * _side * 1.2
+	var end := nose + forward * WEAPON_RANGE
+	var victim: Node = null
+
+	# Aim assist: the enemy closest to straight ahead.
+	var best_dot := ASSIST_DOT
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var node := enemy as Node3D
+		if node == null:
+			continue
+		var aim := node.global_position + Vector3(0.0, 0.6, 0.0) - global_position
+		var distance := aim.length()
+		if distance > WEAPON_RANGE or distance < 1.0:
+			continue
+		var dot := forward.dot(aim / distance)
+		if dot > best_dot:
+			best_dot = dot
+			victim = node
+			end = node.global_position + Vector3(0.0, 0.6, 0.0)
+
+	if victim == null:
+		var query := PhysicsRayQueryParameters3D.create(nose, nose + forward * WEAPON_RANGE)
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			end = hit["position"]
+			victim = hit["collider"] as Node
+
+	if victim != null and victim.has_method("take_hit"):
+		victim.take_hit(int(spec["cannon"]))
+	Fx.tracer(self, nose, end, BOLT_COLOR, 0.08)
+	Sfx.play("cannon", -6.0)
+
+
+# --- Camera ---
+
+func _camera_target() -> Vector3:
+	var forward := -global_transform.basis.z
+	var flat := Vector3(forward.x, 0.0, forward.z)
+	if flat.length() < 0.01:
+		flat = Vector3(0.0, 0.0, -1.0)
+	flat = flat.normalized()
+	return global_position - flat * 10.0 + Vector3(0.0, 3.2 - forward.y * 5.0, 0.0)
+
+
+func _aim_camera() -> void:
+	var forward := -global_transform.basis.z
+	camera.look_at(global_position + forward * 12.0, Vector3.UP)
+
+
+func _update_camera(delta: float) -> void:
+	_cam_pos = _cam_pos.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
+	camera.global_position = _cam_pos
+	_aim_camera()
+
+
+# --- Readout ---
+
+func altitude() -> float:
+	return global_position.y
+
+
+func speed_kmh() -> float:
+	return vel.length() * 3.6
+
+
+func status_text() -> String:
+	var text := "%s   speed %d km/h   altitude %d m   throttle %d%%   hull %d/%d" % [
+		display_name.to_upper(), int(speed_kmh()), int(altitude()), int(throttle * 100.0), hull, max_hull]
+	text += "\nASSIST %s   AUTO-LAND %s   (T / L)   R/F throttle, B brake" % [
+		"ON" if bool(settings["assist"]) else "OFF", "ON" if bool(settings["land"]) else "OFF"]
+	if _warning != "":
+		text += "\n!! " + _warning
+	return text
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()

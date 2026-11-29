@@ -8,6 +8,8 @@ signal back_pressed
 signal panel_choice(index: int)
 ## The context button (board the jet, land) was pressed.
 signal action_pressed
+## "assist", "land" or "launch": the player pressed a flight toggle.
+signal flight_toggle(which: String)
 
 const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 
@@ -23,6 +25,9 @@ var _status: Label
 var _banner: Label
 var _banner_tween: Tween
 var _action_button: Button
+var _flight_bar: HBoxContainer
+var _hold_buttons: Array[Button] = []
+var _toggle_buttons := {}
 var _over_panel: ColorRect
 var _over_label: Label
 var _over_buttons: VBoxContainer
@@ -106,6 +111,7 @@ func _ready() -> void:
 	_action_button.visible = false
 	add_child(_action_button)
 
+	_build_flight_bar()
 	_build_panel()
 
 	EventBus.qubits_changed.connect(_refresh_info)
@@ -197,6 +203,51 @@ func _build_panel() -> void:
 	_over_buttons = VBoxContainer.new()
 	_over_buttons.add_theme_constant_override("separation", 14)
 	box.add_child(_over_buttons)
+
+
+func _build_flight_bar() -> void:
+	_flight_bar = HBoxContainer.new()
+	_flight_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_flight_bar.offset_left = -660.0
+	_flight_bar.offset_right = -16.0
+	_flight_bar.offset_top = 84.0
+	_flight_bar.alignment = BoxContainer.ALIGNMENT_END
+	_flight_bar.add_theme_constant_override("separation", 6)
+	_flight_bar.visible = false
+	add_child(_flight_bar)
+	for which in ["assist", "land", "launch"]:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(104, 46)
+		button.pressed.connect(func(): flight_toggle.emit(which))
+		_flight_bar.add_child(button)
+		_toggle_buttons[which] = button
+	_hold_button("THR +", func(down): touch.throttle_axis = 1.0 if down else 0.0)
+	_hold_button("THR -", func(down): touch.throttle_axis = -1.0 if down else 0.0)
+	_hold_button("BRAKE", func(down): touch.brake_held = down)
+	set_flight_states({"assist": true, "land": false, "launch": true})
+
+
+func _hold_button(text: String, handler: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(104, 46)
+	button.button_down.connect(func(): handler.call(true))
+	button.button_up.connect(func(): handler.call(false))
+	_flight_bar.add_child(button)
+	_hold_buttons.append(button)
+
+
+## 0 hidden, 1 toggles only (near the hangar), 2 toggles and throttle/brake (flying).
+func show_flight_bar(mode: int) -> void:
+	_flight_bar.visible = mode > 0
+	for button in _hold_buttons:
+		button.visible = mode >= 2
+
+
+func set_flight_states(states: Dictionary) -> void:
+	var names := {"assist": "ASSIST", "land": "AUTO-LAND", "launch": "LAUNCH"}
+	for which in _toggle_buttons:
+		(_toggle_buttons[which] as Button).text = "%s %s" % [names[which], "ON" if bool(states[which]) else "OFF"]
 
 
 func _make_button(text: String, action: Callable) -> Button:

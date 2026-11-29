@@ -16,6 +16,9 @@ const SPLIT := 0.45
 ## Same convention as Input.get_vector: x right, y positive is backward.
 var move_vector := Vector2.ZERO
 var fire_held := false
+## Set by the HUD's flight buttons while flying.
+var throttle_axis := 0.0
+var brake_held := false
 
 var _look_accum := Vector2.ZERO
 var _move_finger := -1
