@@ -15,6 +15,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Scout, soldier, heavy, flyer and comrade now use the kit instead of spheres and capsules. They animate from their speed; scouts and soldiers lunge when they bite or fire. The heavy's chest core is part of its body and still glows when it fires. Hit flash, collision shapes and AI are unchanged.
 - Mothership untouched (Stage 14d).
 
+### Changed (14b, second pass)
+- Aliens made less human. Soldier: hunched stalker with reverse-jointed legs, a faceless wedge head, two scythe arms, two small arms and a whip tail. Heavy: four-legged armoured crawler with shell, horns, club tail and the core under its chin (collision capsule resized to match). Flyer: manta-like glider with rippling two-part wings, segmented whip tail, three eyes and a glowing underside, no beak or feathers. Scout and comrade unchanged.
+
 ### Notes
 - Not yet run in Godot. Facing is -Z, as before.
 

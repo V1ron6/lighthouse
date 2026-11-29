@@ -20,29 +20,129 @@ static func comrade(body_color: Color, glow: Color, variant: int = 0) -> Node3D:
 		"kind": "comrade", "size": 1.0, "width": 1.0,
 		"skin": COMRADE_SKINS[abs(variant) % COMRADE_SKINS.size()],
 		"suit": body_color, "armour": body_color.lightened(0.25), "glow": glow,
-		"head": "helmet", "rifle": true, "pack": true,
-		"arm_base": 1.2, "lean": 0.0, "lunge": 0.0,
+		"arm_base": 1.2, "lunge": 0.0,
 	})
 
 
-## Alien soldier: hunched, long-armed, with a blade arm and spine spikes.
+## Alien soldier: a hunched stalker. Reverse-jointed legs, a long wedge head with no face,
+## two scythe arms, two small grasping arms and a whip tail.
 static func soldier(flesh: Color, metal: Color, eye: Color) -> Node3D:
-	return _biped({
-		"kind": "soldier", "size": 0.95, "width": 1.0,
-		"skin": flesh, "suit": flesh, "armour": metal, "glow": eye,
-		"head": "alien", "blade": true, "spikes": true,
-		"arm_base": 0.5, "lean": 0.28, "lunge": 0.4, "body_is_flesh": true,
-	})
+	var rig := _new_rig("soldier")
+	rig.scale = Vector3.ONE * 0.95
+	rig.set_meta("lunge", 0.4)
+	var skin := _mat(flesh)
+	var plate := _mat(metal, 0.3)
+	var glow := Fx.glow_material(eye)
+	rig.set_meta("body_material", skin)
+
+	# Digitigrade legs: the thigh points forward, the shin folds back to the foot.
+	for side in [-1.0, 1.0]:
+		var hip := _node(rig, Vector3(side * 0.2, 0.75, 0.25))
+		hip.rotation.x = 0.55
+		_part(hip, _box(Vector3(0.15, 0.5, 0.17)), skin, Vector3(0.0, -0.25, 0.0))
+		var knee := _node(hip, Vector3(0.0, -0.5, 0.0))
+		knee.rotation.x = -1.15
+		_part(knee, _box(Vector3(0.1, 0.4, 0.12)), skin, Vector3(0.0, -0.2, 0.0))
+		_part(knee, _prism(Vector3(0.14, 0.24, 0.1)), plate, Vector3(0.0, -0.42, -0.08), Vector3(-PI * 0.5, 0.0, 0.0))
+		_swing(rig, hip, 0, 0.6, 0.0 if side < 0.0 else PI, 0.55)
+
+	# Torso tilted far forward, so the back faces up.
+	var upper := _node(rig, Vector3(0.0, 0.8, 0.25))
+	upper.rotation.x = -1.0
+	rig.set_meta("bob", {"n": upper, "y": 0.8})
+	_part(upper, _blob(0.3), skin, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.0))
+	_part(upper, _box(Vector3(0.38, 0.8, 0.34)), skin, Vector3(0.0, 0.45, 0.0))
+	_part(upper, _box(Vector3(0.32, 0.55, 0.06)), plate, Vector3(0.0, 0.5, -0.2))
+	for i in 4:
+		_part(upper, _prism(Vector3(0.1, 0.22, 0.1)), plate, Vector3(0.0, 0.15 + 0.18 * i, 0.2), Vector3(PI * 0.5 + 0.3, 0.0, 0.0))
+
+	# Head: long wedge, one glowing sensor slit, a crest and mandibles.
+	var head := _node(upper, Vector3(0.0, 0.95, -0.05))
+	head.rotation.x = 1.0
+	_part(head, _blob(0.2), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.8, 0.8, 1.7))
+	_part(head, _box(Vector3(0.06, 0.12, 0.55)), plate, Vector3(0.0, 0.17, 0.1))
+	_part(head, _box(Vector3(0.2, 0.05, 0.04)), glow, Vector3(0.0, 0.03, -0.34))
+	for side in [-1.0, 1.0]:
+		_part(head, _blob(0.045), glow, Vector3(side * 0.14, 0.06, -0.22))
+		_part(head, _prism(Vector3(0.06, 0.24, 0.06)), plate, Vector3(side * 0.09, -0.1, -0.36), Vector3(-PI * 0.5, 0.0, 0.0))
+
+	# Scythe arms: the upper arm reaches forward and down, the forearm blade sweeps up.
+	for side in [-1.0, 1.0]:
+		var shoulder := _node(upper, Vector3(side * 0.27, 0.85, -0.05))
+		shoulder.rotation = Vector3(1.9, 0.0, side * 0.3)
+		_part(shoulder, _box(Vector3(0.11, 0.55, 0.11)), skin, Vector3(0.0, -0.27, 0.0))
+		var elbow := _node(shoulder, Vector3(0.0, -0.55, 0.0))
+		elbow.rotation.x = 1.4
+		_part(elbow, _box(Vector3(0.09, 0.45, 0.09)), skin, Vector3(0.0, -0.22, 0.0))
+		_part(elbow, _prism(Vector3(0.07, 0.6, 0.18)), plate, Vector3(0.0, -0.72, 0.0), Vector3(0.0, 0.0, PI))
+		_swing(rig, shoulder, 0, 0.12, 0.0 if side < 0.0 else PI, 1.9, true)
+		var small := _node(upper, Vector3(side * 0.13, 0.5, -0.17))
+		small.rotation.x = 1.6
+		_part(small, _box(Vector3(0.06, 0.32, 0.06)), skin, Vector3(0.0, -0.16, 0.0))
+		_swing(rig, small, 0, 0.35, 0.0 if side < 0.0 else PI, 1.6, true)
+
+	# Whip tail.
+	var tail1 := _node(rig, Vector3(0.0, 0.75, 0.4))
+	tail1.rotation.x = -0.25
+	_part(tail1, _box(Vector3(0.16, 0.16, 0.6)), skin, Vector3(0.0, 0.0, 0.3))
+	var tail2 := _node(tail1, Vector3(0.0, 0.0, 0.6))
+	tail2.rotation.x = 0.4
+	_part(tail2, _box(Vector3(0.1, 0.1, 0.55)), skin, Vector3(0.0, 0.0, 0.27))
+	_part(tail2, _prism(Vector3(0.12, 0.35, 0.12)), glow, Vector3(0.0, 0.0, 0.7), Vector3(PI * 0.5, 0.0, 0.0))
+	_swing(rig, tail1, 1, 0.3, 0.0, 0.0, true)
+	_swing(rig, tail2, 1, 0.4, 0.8, 0.0, true)
+	return rig
 
 
-## Alien heavy: broad and armoured, with a shell on its back and an exposed core.
+## Alien heavy: a four-legged armoured crawler with a shell, horns and an exposed core
+## under its chin.
 static func heavy(flesh: Color, metal: Color, eye: Color, core_color: Color) -> Node3D:
-	return _biped({
-		"kind": "heavy", "size": 1.4, "width": 1.5,
-		"skin": flesh, "suit": flesh, "armour": metal, "glow": eye,
-		"head": "alien", "blade": false, "spikes": true, "shell": true, "core": core_color,
-		"arm_base": 0.35, "lean": 0.18, "lunge": 0.3, "body_is_flesh": true,
-	})
+	var rig := _new_rig("heavy")
+	rig.scale = Vector3.ONE * 1.15
+	rig.set_meta("lunge", 0.3)
+	var skin := _mat(flesh)
+	var plate := _mat(metal, 0.3)
+	var glow := Fx.glow_material(eye)
+	var core := Fx.glow_material(core_color)
+	rig.set_meta("body_material", skin)
+	rig.set_meta("core_material", core)
+
+	var upper := _node(rig, Vector3(0.0, 0.95, 0.0))
+	rig.set_meta("bob", {"n": upper, "y": 0.95})
+	_part(upper, _blob(0.6), skin, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.7, 1.45))
+	for i in 3:
+		var z := -0.4 + 0.4 * i
+		_part(upper, _box(Vector3(1.0 - 0.1 * i, 0.12, 0.42)), plate, Vector3(0.0, 0.42 - 0.03 * i, z))
+		for side in [-1.0, 1.0]:
+			_part(upper, _prism(Vector3(0.14, 0.4, 0.14)), plate, Vector3(side * 0.66, 0.2, z), Vector3(0.0, 0.0, -side * PI * 0.5))
+	_part(upper, _blob(0.2), core, Vector3(0.0, -0.3, -0.7))
+
+	var head := _node(upper, Vector3(0.0, -0.1, -0.95))
+	_part(head, _blob(0.32), skin, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.7, 1.2))
+	_part(head, _box(Vector3(0.34, 0.06, 0.04)), glow, Vector3(0.0, 0.03, -0.36))
+	for side in [-1.0, 1.0]:
+		_part(head, _prism(Vector3(0.1, 0.45, 0.1)), plate, Vector3(side * 0.18, 0.25, -0.1), Vector3(-0.6, 0.0, 0.0))
+		_part(head, _prism(Vector3(0.12, 0.5, 0.12)), plate, Vector3(side * 0.2, -0.2, -0.4), Vector3(-PI * 0.5, 0.0, 0.0))
+
+	# Four legs, diagonal pairs move together.
+	for side in [-1.0, 1.0]:
+		for z in [-0.5, 0.5]:
+			var leg := _node(rig, Vector3(side * 0.62, 0.9, z))
+			leg.rotation.z = side * 0.5
+			_part(leg, _box(Vector3(0.22, 0.55, 0.22)), skin, Vector3(0.0, -0.27, 0.0))
+			var shin := _node(leg, Vector3(0.0, -0.55, 0.0))
+			shin.rotation.z = -side * 0.5
+			_part(shin, _box(Vector3(0.17, 0.45, 0.17)), skin, Vector3(0.0, -0.22, 0.0))
+			_part(shin, _box(Vector3(0.26, 0.08, 0.34)), plate, Vector3(0.0, -0.45, -0.04))
+			var off := 0.0 if (side < 0.0) == (z < 0.0) else PI
+			_swing(rig, leg, 0, 0.5, off)
+
+	# Club tail.
+	var tail := _node(rig, Vector3(0.0, 0.9, 0.85))
+	_part(tail, _box(Vector3(0.3, 0.3, 0.6)), skin, Vector3(0.0, 0.0, 0.3))
+	_part(tail, _blob(0.3), plate, Vector3(0.0, 0.0, 0.8))
+	_swing(rig, tail, 1, 0.25, 0.0, 0.0, true)
+	return rig
 
 
 ## Alien scout: low, insect-like, six-eyed face, four legs and a tail spike.
@@ -76,24 +176,45 @@ static func scout(flesh: Color, metal: Color, eye: Color) -> Node3D:
 	return rig
 
 
-## Alien flyer: faceted body, beak, tail and flapping wings. Wings flap even when still.
+## Alien flyer: a manta-like glider. Flat faceted body, two-part wings that ripple,
+## a segmented whip tail with a stinger, three eyes and a glowing core underneath.
+## The wings ripple even when it hovers.
 static func flyer(flesh: Color, metal: Color, eye: Color) -> Node3D:
 	var rig := _new_rig("flyer")
 	var skin := _mat(flesh)
 	var plate := _mat(metal, 0.3)
+	var glow := Fx.glow_material(eye)
 	rig.set_meta("body_material", skin)
 
-	_part(rig, _blob(0.55), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.7, 0.55, 1.1))
-	_part(rig, _box(Vector3(0.4, 0.1, 0.6)), plate, Vector3(0.0, 0.27, 0.05))
-	_part(rig, _blob(0.25), skin, Vector3(0.0, 0.05, -0.6), Vector3.ZERO, Vector3(0.9, 0.8, 1.1))
-	_part(rig, _blob(0.1), Fx.glow_material(eye), Vector3(0.0, 0.1, -0.8))
-	_part(rig, _prism(Vector3(0.12, 0.4, 0.12)), plate, Vector3(0.0, 0.0, -0.95), Vector3(-PI * 0.5, 0.0, 0.0))
-	_part(rig, _prism(Vector3(0.3, 0.6, 0.06)), plate, Vector3(0.0, 0.05, 0.85), Vector3(PI * 0.5, 0.0, 0.0))
+	_part(rig, _blob(0.55), skin, Vector3.ZERO, Vector3.ZERO, Vector3(0.6, 0.22, 1.0))
+	_part(rig, _box(Vector3(0.5, 0.08, 0.7)), plate, Vector3(0.0, 0.14, 0.05))
+	_part(rig, _blob(0.16), glow, Vector3(0.0, -0.17, -0.05))
+	for x in [-0.16, 0.0, 0.16]:
+		_part(rig, _blob(0.05), glow, Vector3(x, 0.05, -0.55 - 0.05 * (1.0 - absf(x) * 4.0)))
 	for side in [-1.0, 1.0]:
-		var pivot := _node(rig, Vector3(side * 0.3, 0.12, 0.0))
-		_part(pivot, _box(Vector3(1.3, 0.05, 0.7)), plate, Vector3(side * 0.65, 0.0, 0.05))
-		_part(pivot, _box(Vector3(0.8, 0.04, 0.4)), skin, Vector3(side * 1.5, 0.06, 0.12), Vector3(0.0, 0.0, side * 0.2))
-		_swing(rig, pivot, 2, side * 0.7, 0.0, side * -0.1, true)
+		_part(rig, _prism(Vector3(0.07, 0.4, 0.07)), plate, Vector3(side * 0.13, -0.2, -0.5), Vector3(PI, 0.0, 0.0))
+
+	for side in [-1.0, 1.0]:
+		var inner := _node(rig, Vector3(side * 0.3, 0.05, 0.0))
+		_part(inner, _box(Vector3(0.9, 0.04, 0.9)), skin, Vector3(side * 0.45, 0.0, 0.1))
+		_part(inner, _box(Vector3(0.9, 0.06, 0.07)), plate, Vector3(side * 0.45, 0.03, -0.3))
+		var outer := _node(inner, Vector3(side * 0.9, 0.0, 0.0))
+		outer.rotation.y = -side * 0.35
+		_part(outer, _box(Vector3(0.9, 0.04, 0.55)), skin, Vector3(side * 0.42, 0.0, 0.2))
+		_part(outer, _box(Vector3(0.9, 0.06, 0.06)), plate, Vector3(side * 0.42, 0.03, -0.05))
+		_swing(rig, inner, 2, side * 0.45, 0.0, side * 0.05, true)
+		_swing(rig, outer, 2, side * 0.5, 0.9, 0.0, true)
+
+	var tail1 := _node(rig, Vector3(0.0, 0.0, 0.7))
+	_part(tail1, _box(Vector3(0.14, 0.1, 0.5)), skin, Vector3(0.0, 0.0, 0.25))
+	var tail2 := _node(tail1, Vector3(0.0, 0.0, 0.5))
+	_part(tail2, _box(Vector3(0.1, 0.08, 0.5)), skin, Vector3(0.0, 0.0, 0.25))
+	var tail3 := _node(tail2, Vector3(0.0, 0.0, 0.5))
+	_part(tail3, _box(Vector3(0.07, 0.07, 0.4)), skin, Vector3(0.0, 0.0, 0.2))
+	_part(tail3, _prism(Vector3(0.1, 0.3, 0.1)), glow, Vector3(0.0, 0.0, 0.5), Vector3(PI * 0.5, 0.0, 0.0))
+	_swing(rig, tail1, 1, 0.3, 0.0, 0.0, true)
+	_swing(rig, tail2, 1, 0.35, 0.6, 0.0, true)
+	_swing(rig, tail3, 1, 0.4, 1.2, 0.0, true)
 	return rig
 
 
@@ -162,77 +283,50 @@ static func triangles(root: Node) -> int:
 	return total
 
 
-# --- The two-legged builder ---
+# --- The comrade builder ---
 
 static func _biped(cfg: Dictionary) -> Node3D:
 	var rig := _new_rig(String(cfg["kind"]))
 	rig.scale = Vector3.ONE * float(cfg["size"])
 	rig.set_meta("lunge", float(cfg["lunge"]))
-	var w: float = float(cfg["width"])
 	var skin := _mat(cfg["skin"])
-	var suit := skin if cfg.get("body_is_flesh", false) else _mat(cfg["suit"])
+	var suit := _mat(cfg["suit"])
 	var armour := _mat(cfg["armour"], 0.3)
 	var glow := Fx.glow_material(cfg["glow"])
 	rig.set_meta("body_material", suit)
 
-	# Legs.
 	for side in [-1.0, 1.0]:
-		var hip := _node(rig, Vector3(side * 0.16 * w, 0.92, 0.0))
-		_part(hip, _box(Vector3(0.2 * w, 0.88, 0.22)), suit, Vector3(0.0, -0.46, 0.0))
-		_part(hip, _box(Vector3(0.22 * w, 0.1, 0.36)), armour, Vector3(0.0, -0.89, -0.06))
+		var hip := _node(rig, Vector3(side * 0.16, 0.92, 0.0))
+		_part(hip, _box(Vector3(0.2, 0.88, 0.22)), suit, Vector3(0.0, -0.46, 0.0))
+		_part(hip, _box(Vector3(0.22, 0.1, 0.36)), armour, Vector3(0.0, -0.89, -0.06))
 		_swing(rig, hip, 0, 0.8, 0.0 if side < 0.0 else PI)
 
-	# Upper body, so the lean and bob move everything above the hips together.
 	var upper := _node(rig, Vector3(0.0, 0.92, 0.0))
-	upper.rotation.x = float(cfg["lean"])
 	rig.set_meta("bob", {"n": upper, "y": 0.92})
-	_part(upper, _box(Vector3(0.46 * w, 0.14, 0.28)), armour, Vector3(0.0, 0.0, 0.0))
-	_part(upper, _box(Vector3(0.56 * w, 0.62, 0.32)), suit, Vector3(0.0, 0.32, 0.0))
-	_part(upper, _box(Vector3(0.5 * w, 0.32, 0.08)), armour, Vector3(0.0, 0.4, -0.19))
+	_part(upper, _box(Vector3(0.46, 0.14, 0.28)), armour, Vector3.ZERO)
+	_part(upper, _box(Vector3(0.56, 0.62, 0.32)), suit, Vector3(0.0, 0.32, 0.0))
+	_part(upper, _box(Vector3(0.5, 0.32, 0.08)), armour, Vector3(0.0, 0.4, -0.19))
 	for side in [-1.0, 1.0]:
-		_part(upper, _box(Vector3(0.2 * w, 0.12, 0.26)), armour, Vector3(side * 0.36 * w, 0.64, 0.0))
+		_part(upper, _box(Vector3(0.2, 0.12, 0.26)), armour, Vector3(side * 0.36, 0.64, 0.0))
 
-	# Head.
 	var head := _node(upper, Vector3(0.0, 0.78, 0.0))
-	if String(cfg["head"]) == "helmet":
-		_part(head, _box(Vector3(0.08, 0.08, 0.1)), skin, Vector3(0.0, -0.12, -0.02))
-		_part(head, _blob(0.2), armour, Vector3(0.0, 0.0, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 1.05))
-		_part(head, _box(Vector3(0.28, 0.07, 0.06)), glow, Vector3(0.0, 0.0, -0.19))
-	else:
-		_part(head, _blob(0.2), skin, Vector3(0.0, 0.0, -0.04), Vector3.ZERO, Vector3(0.8, 1.0, 1.25))
-		_part(head, _box(Vector3(0.22, 0.05, 0.05)), glow, Vector3(0.0, 0.02, -0.26))
-		_part(head, _prism(Vector3(0.14, 0.3, 0.06)), armour, Vector3(0.0, 0.12, 0.16), Vector3(PI * 0.5 - 0.5, 0.0, 0.0))
+	_part(head, _box(Vector3(0.08, 0.08, 0.1)), skin, Vector3(0.0, -0.12, -0.02))
+	_part(head, _blob(0.2), armour, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 1.05))
+	_part(head, _box(Vector3(0.28, 0.07, 0.06)), glow, Vector3(0.0, 0.0, -0.19))
 
-	# Arms. The left arm swings; the right one holds the weapon.
 	var arm_base: float = float(cfg["arm_base"])
-	var left := _node(upper, Vector3(-0.36 * w, 0.58, 0.0))
-	_part(left, _box(Vector3(0.14 * w, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
+	var left := _node(upper, Vector3(-0.36, 0.58, 0.0))
+	_part(left, _box(Vector3(0.14, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
 	_swing(rig, left, 0, 0.7, PI, 0.1)
-	var right := _node(upper, Vector3(0.36 * w, 0.58, 0.0))
-	_part(right, _box(Vector3(0.14 * w, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
+	var right := _node(upper, Vector3(0.36, 0.58, 0.0))
+	_part(right, _box(Vector3(0.14, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
 	right.rotation.x = arm_base
 	_swing(rig, right, 0, 0.1, 0.0, arm_base)
-	if cfg.get("rifle", false):
-		_part(right, _box(Vector3(0.09, 0.55, 0.1)), armour, Vector3(0.0, -0.6, 0.0))
-		_part(right, _box(Vector3(0.095, 0.4, 0.03)), glow, Vector3(0.0, -0.62, -0.05))
-	if cfg.get("blade", false):
-		_part(right, _prism(Vector3(0.05, 0.8, 0.16)), armour, Vector3(0.0, -0.95, 0.0), Vector3(0.0, 0.0, PI))
+	_part(right, _box(Vector3(0.09, 0.55, 0.1)), armour, Vector3(0.0, -0.6, 0.0))
+	_part(right, _box(Vector3(0.095, 0.4, 0.03)), glow, Vector3(0.0, -0.62, -0.05))
 
-	# Back and extras.
-	if cfg.get("pack", false):
-		_part(upper, _box(Vector3(0.34, 0.4, 0.16)), armour, Vector3(0.0, 0.4, 0.24))
-		_part(upper, _box(Vector3(0.06, 0.06, 0.04)), glow, Vector3(0.0, 0.52, 0.33))
-	if cfg.get("spikes", false):
-		for i in 3:
-			_part(upper, _prism(Vector3(0.1, 0.3, 0.1)), armour, Vector3(0.0, 0.2 + 0.18 * i, 0.22), Vector3(PI * 0.5 - 0.4, 0.0, 0.0))
-	if cfg.get("shell", false):
-		_part(upper, _box(Vector3(0.5 * w, 0.7, 0.12)), armour, Vector3(0.0, 0.34, 0.27))
-		for side in [-1.0, 1.0]:
-			_part(upper, _box(Vector3(0.1, 0.5, 0.3)), armour, Vector3(side * 0.3 * w, 0.35, 0.24), Vector3(0.0, 0.0, side * 0.3))
-	if cfg.has("core"):
-		var core := Fx.glow_material(cfg["core"])
-		rig.set_meta("core_material", core)
-		_part(upper, _blob(0.13), core, Vector3(0.0, 0.42, -0.24 * 1.0))
+	_part(upper, _box(Vector3(0.34, 0.4, 0.16)), armour, Vector3(0.0, 0.4, 0.24))
+	_part(upper, _box(Vector3(0.06, 0.06, 0.04)), glow, Vector3(0.0, 0.52, 0.33))
 	return rig
 
 

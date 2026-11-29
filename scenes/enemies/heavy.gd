@@ -34,9 +34,9 @@ func _ready() -> void:
 	_body_material = Kit.body_material(_rig)
 	_core_material = Kit.core_material(_rig)
 	var capsule := _shape.shape as CapsuleShape3D
-	capsule.height = 2.5
-	capsule.radius = 0.6
-	_shape.position = Vector3(0.0, 1.25, 0.0)
+	capsule.height = 1.9
+	capsule.radius = 0.8
+	_shape.position = Vector3(0.0, 0.95, 0.0)
 
 
 func _physics_process(delta: float) -> void:
