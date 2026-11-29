@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14d] - 2026-11-29
+
+### Changed
+- The Mothership is now a floating island: a faceted rock top, an inverted cone with spikes underneath, a hive tower with four glowing spires, a rotating ring of eight glowing segments, small rocks drifting around it, and its core hanging underneath in claws (the core pulses, and glows brighter when the shield is down). It bobs and rotates slowly. Bolts now come from the core.
+- It breaks apart as it is hurt: three rim chunks fall away entering phase 2, three more entering phase 3. In phase 3 it also sinks (altitude 20, 15, then 9 m), so the core is within reach on foot.
+- Bigger hit shape and shield to match. Health, shield rule, phases, escorts and AI are unchanged.
+
+### Notes
+- Not yet run in Godot. Try mission "The Mothership".
+
 ## [Stage 14c] - 2026-11-29
 
 ### Added

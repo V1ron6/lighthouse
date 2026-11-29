@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stage 14c done. Next: 14d floating-island Mothership.
+**Current stage:** Stage 14d done. Next: 14e environment, HUD, Baloo 2, icons, crosshair.
 
 | Stage | Goal | Status |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 | 14a | Test scene: imported models, lighthouse, trees, day-to-night slider (checks look and performance) | Done (untested in Godot) |
 | 14b | Aliens (bio-mechanical, one silhouette per type) and humanoid comrades, built in code with procedural animation | Done (untested in Godot) |
 | 14c | Aircraft: realistic flight, manual throttle and brake, assists on by default, jet catapult launch, helicopter vertical take-off, unlimited fleet | Done (untested in Godot) |
-| 14d | Mothership as a floating island (breaks apart by phase, core exposed last) | Planned |
+| 14d | Mothership as a floating island (breaks apart by phase, core exposed last) | Done (untested in Godot) |
 | 14e | Environment (vegetation by biome, day and night), HUD restyle with the Baloo 2 font, crosshair and hit markers, and the icon set (items, ranks, HUD, resources) | Planned |
 | 14f | Audio: varied sound effects, orchestral music with dynamic layers, radio text-to-speech | Planned |
 | 14g | Menu rework (real main menu, restyled hub, mission, Market and Armoury screens, using the icons) | Planned |
