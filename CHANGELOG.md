@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Stage 14a] - 2026-11-29
 
+### Changed (14a, fifth pass)
+- Readings after the camera fix: 4 FPS, 3,852 draw calls; real mesh triangles are only about 30,000, so the cost is draw calls, not triangles. Hangar, ships and plants are now merged into one mesh per model (one surface per distinct material). Info line shows "Draw surfaces" per group.
+
 ### Changed (14a, cleanup)
 - Removed the Quaternius monster and RPG character packs (heavy, and aliens and comrades will be built in code in 14b). Kept: sci-fi modular, nature, spaceships.
 - Art test: aliens and humans groups are empty until 14b. CREDITS.md and PROGRESS.md updated.

@@ -83,6 +83,8 @@ func _ready() -> void:
 	_tri_text = "Triangles by group: aliens %d, humans %d, hangar %d, ships %d, plants %d, lighthouse %d" % [
 		_tri_count(_aliens_root), _tri_count(_people_root), _tri_count(_hangar_root),
 		_tri_count(_ships_root), _tri_count(_vegetation), _tri_count(_lighthouse_root)]
+	_tri_text += "\nDraw surfaces: hangar %d, ships %d, plants %d, lighthouse %d" % [
+		_mesh_count(_hangar_root), _mesh_count(_ships_root), _mesh_count(_vegetation), _mesh_count(_lighthouse_root)]
 	print(_tri_text)
 	for line in _report:
 		print(line)
@@ -415,6 +417,7 @@ func _build_hangar(at: Vector3) -> void:
 		prop.scale = Vector3.ONE * k
 		prop.position = props[key]
 		root.add_child(prop)
+	_flatten(root)
 	_label(root, "Sci-fi pack: modular hangar test", 6.0, Vector3(6.0, 0.0, 6.0))
 
 
@@ -430,6 +433,7 @@ func _build_ships() -> void:
 		holder.position = Vector3(-24.0 + 12.0 * i, 14.0, -12.0)
 		_ships_root.add_child(holder)
 		_ships.append(holder)
+		_flatten(holder)
 		_label(holder, file.get_basename(), 4.0)
 
 
@@ -464,6 +468,7 @@ func _build_vegetation() -> void:
 				continue
 			holder.position = pos
 			holder.rotation.y = rng.randf() * TAU
+			_flatten(holder)
 			_limit_range(holder, 70.0)
 			_vegetation.add_child(holder)
 
@@ -565,6 +570,98 @@ func _fit_width(model: Node3D, width: float) -> Node3D:
 		model.scale = Vector3.ONE * s
 		model.position = -(box.position + box.size * 0.5) * s
 	return holder
+
+
+## Transform of a node relative to an ancestor, without needing the scene tree.
+func _relative(node: Node3D, ancestor: Node) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var walker: Node = node
+	while walker != null and walker != ancestor:
+		if walker is Node3D:
+			t = (walker as Node3D).transform * t
+		walker = walker.get_parent()
+	return t
+
+
+func _material_key(material: Material) -> String:
+	if material is BaseMaterial3D:
+		var m := material as BaseMaterial3D
+		return "%s|%s|%s|%s|%s" % [m.albedo_color.to_html(), m.metallic, m.roughness,
+			m.emission_enabled, m.emission.to_html() if m.emission_enabled else ""]
+	return str(material.get_instance_id()) if material != null else "none"
+
+
+## Merges every mesh under the root into one mesh with a surface per distinct material,
+## so a whole model costs a few draw calls instead of hundreds. Static geometry only.
+func _flatten(root: Node3D) -> void:
+	var buckets := {}
+	var old: Array = []
+	for child in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		old.append(mi)
+		var t := _relative(mi, root)
+		var normal_basis := t.basis.inverse().transposed()
+		for surface in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			if verts.is_empty():
+				continue
+			var material := mi.get_active_material(surface)
+			var key := _material_key(material)
+			if not buckets.has(key):
+				buckets[key] = {"material": material, "v": PackedVector3Array(), "n": PackedVector3Array(), "i": PackedInt32Array()}
+			var bucket: Dictionary = buckets[key]
+			var out_v: PackedVector3Array = bucket["v"]
+			var out_n: PackedVector3Array = bucket["n"]
+			var out_i: PackedInt32Array = bucket["i"]
+			var offset := out_v.size()
+			var normals = arrays[Mesh.ARRAY_NORMAL]
+			for k in verts.size():
+				out_v.append(t * verts[k])
+				if normals != null and normals.size() == verts.size():
+					out_n.append((normal_basis * normals[k]).normalized())
+				else:
+					out_n.append(Vector3.UP)
+			var indices = arrays[Mesh.ARRAY_INDEX]
+			if indices != null and indices.size() > 0:
+				for k in indices.size():
+					out_i.append(offset + indices[k])
+			else:
+				for k in verts.size():
+					out_i.append(offset + k)
+			bucket["v"] = out_v
+			bucket["n"] = out_n
+			bucket["i"] = out_i
+	if buckets.is_empty():
+		return
+	var merged := ArrayMesh.new()
+	for key in buckets:
+		var bucket: Dictionary = buckets[key]
+		var out := []
+		out.resize(Mesh.ARRAY_MAX)
+		out[Mesh.ARRAY_VERTEX] = bucket["v"]
+		out[Mesh.ARRAY_NORMAL] = bucket["n"]
+		out[Mesh.ARRAY_INDEX] = bucket["i"]
+		merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+		merged.surface_set_material(merged.get_surface_count() - 1, bucket["material"])
+	for mi in old:
+		mi.get_parent().remove_child(mi)
+		mi.queue_free()
+	var holder := MeshInstance3D.new()
+	holder.name = "Merged"
+	holder.mesh = merged
+	root.add_child(holder)
+
+
+func _mesh_count(node: Node) -> int:
+	if node == null:
+		return 0
+	var total := 0
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		total += (child as MeshInstance3D).mesh.get_surface_count() if (child as MeshInstance3D).mesh != null else 0
+	return total
 
 
 ## Hides meshes beyond a distance, so far-away plants cost nothing.
@@ -744,7 +841,7 @@ func _build_ui() -> void:
 	layer.add_child(_info)
 
 	_anim_label = Label.new()
-	_anim_label.position = Vector2(16.0, 110.0)
+	_anim_label.position = Vector2(16.0, 140.0)
 	_anim_label.add_theme_font_size_override("font_size", 13)
 	_anim_label.visible = false
 	layer.add_child(_anim_label)
