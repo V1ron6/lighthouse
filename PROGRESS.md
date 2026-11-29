@@ -21,7 +21,15 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 | 12 | Heavy and flyer aliens with the thinking AI; flyers hunt the jet | Done (untested in Godot) |
 | 12b | Placeholder sound effects and a sound manager (`Sfx`) | Done (untested in Godot) |
 | 13 | Mothership boss, machete and more weapons, the full 20 missions | Done (untested in Godot) |
-| 14 | Polish (real menu, music, icons and font, art pass), Android export | Planned |
+| 14a | Test scene: imported models, lighthouse, trees, day-to-night slider (checks look and performance) | Done (untested in Godot) |
+| 14b | All alien models (bio-mechanical, one silhouette per type) and humanoid comrades | Planned |
+| 14c | Aircraft: realistic flight, manual throttle and brake, assists on by default, jet catapult launch, helicopter vertical take-off, unlimited fleet | Planned |
+| 14d | Mothership as a floating island (breaks apart by phase, core exposed last) | Planned |
+| 14e | Environment (vegetation by biome, day and night), HUD restyle with the Baloo 2 font, crosshair and hit markers, and the icon set (items, ranks, HUD, resources) | Planned |
+| 14f | Audio: varied sound effects, orchestral music with dynamic layers, radio text-to-speech | Planned |
+| 14g | Menu rework (real main menu, restyled hub, mission, Market and Armoury screens, using the icons) | Planned |
+| 14h | Walkable lighthouse interior with ambient NPCs (daily routines by time of day, talk to them, they react when the base is attacked); menu screens become in-world stations | Planned |
+| 15 | Polish (Android launcher icon, final art pass), Android export | Planned |
 
 ## Decisions so far
 
@@ -70,3 +78,12 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Alien AI numbers (retreat thresholds, ranges, accuracy, soldier share) are untested guesses. Report how fights feel.
 - Colonies cannot fall yet (Stage 9), so the fallen-colony prices are in place but unused. Raw goods are tradable but nothing consumes them yet.
 - Only 4 turret spots exist in the base scene, but slots reach 7 at the top rank.
+
+## Imported assets
+
+- `assets/models/scifi_modular/`: Quaternius Ultimate Modular Sci-Fi (91 modular floor, wall, roof, door, stair, column and prop pieces). Not yet used in any scene.
+- `assets/models/nature_vol3/`: Quaternius Nature pack vol. 3 (4 trees, 3 bushes, 3 grass, 3 rocks). Not yet used in any scene.
+- `assets/models/spaceships/`: Quaternius Spaceship Pack (5 ships). Not yet used in any scene.
+- `assets/models/monsters/`: Quaternius animated monsters (Bat, Dragon, Skeleton, Slime). Not yet used.
+- `assets/models/rpg_characters/`: Quaternius RPG characters (Cleric, Monk, Ranger, Rogue, Warrior, Wizard) with animations (Idle, Run, Death, attack idles). Not yet used.
+- Credits and licences in `CREDITS.md`. Still wanted: sci-fi soldier characters and more alien types if possible, a helicopter, and more vegetation.

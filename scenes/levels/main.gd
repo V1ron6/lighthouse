@@ -45,6 +45,7 @@ func _ready() -> void:
 	if GameManager.can_make_final_choice():
 		_add_button(main_col, "FINAL TRANSMISSION", _open_final)
 
+	_add_button(test_col, "Art test (14a)", func(): get_tree().change_scene_to_file("res://scenes/levels/art_test.tscn"))
 	_add_button(test_col, "Start test arena", func(): get_tree().change_scene_to_file("res://scenes/levels/test_arena.tscn"))
 	_add_button(test_col, "+100 points", func(): GameManager.add_points(100))
 	_add_button(test_col, "-100 points (demotion test)", func(): GameManager.remove_points(100))
@@ -113,7 +114,7 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	var ending_line := ""
 	if GameManager.ending != "":
 		ending_line = "   Ending reached: %s" % ("The Dark Dawn" if GameManager.ending == "sever" else "The Eternal Watch")
-	_label.text = "LIGHTHOUSE  |  Stage 13\nRank: %s  (%d pts, %d to next)   Qubits: %d\nBase: %d/%d   Core: %d/%d   Colonies standing: %d/10%s" % [
+	_label.text = "LIGHTHOUSE  |  Stage 14a\nRank: %s  (%d pts, %d to next)   Qubits: %d\nBase: %d/%d   Core: %d/%d   Colonies standing: %d/10%s" % [
 		GameManager.get_rank_name(),
 		GameManager.points,
 		GameManager.points_to_next_rank(),

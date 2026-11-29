@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14a] - 2026-11-29
+
+### Added
+- Imported Quaternius CC0 packs under `assets/models/`: Ultimate Modular Sci-Fi, Nature pack vol. 3, Spaceship pack, animated Monsters (Bat, Dragon, Skeleton, Slime) and RPG Characters (6 humans). See `CREDITS.md`.
+- `scenes/levels/art_test.tscn`: art test scene reached from the hub ("Art test (14a)"). Shows the aliens (monsters tinted), comrades (RPG characters), a modular hangar mock-up, the ships, vegetation and a lighthouse built from shapes, with a day-to-night slider (moons, stars, sunset, rotating lighthouse beam), FPS and draw-call counters, shadow and vegetation toggles, and animation switching.
+
+### Notes
+- Not yet run in Godot. First open will re-import the models (this takes a while). Models that fail to load are skipped with a warning in the Output panel.
+- Model scale is auto-fitted in code because the pack scales are unknown. The "Animation names" button lists what each model contains, which is what the next step needs.
+- Several packs have no licence file; confirm CC0 on their pages.
+
 ## [Stage 13] - 2026-11-28
 
 ### Added
