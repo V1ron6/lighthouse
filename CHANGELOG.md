@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14g] - 2026-11-30
+
+### Added
+- Hub rebuilt as a proper main menu: logo and title, status card (rank with progress bar, qubits, base and core bars, colonies standing, ending), and big icon buttons (Missions, Defend the lighthouse, Market, Armoury, Radio log, Colonies, Audio, Final transmission when unlocked).
+- `scenes/ui/menu_backdrop.gd`: animated night scene (stars, moon, sea, cliff, lighthouse with sweeping beam) behind the hub, mission list, market, armoury and story pages.
+- Test buttons moved into a closed-by-default Dev tools panel.
+- Icons: colonies, audio, dev.
+
+### Notes
+- Not run in Godot. Mission list, market and armoury keep their layouts and pick up the new backdrop and theme; deeper rework of those lists can follow if wanted.
+- Next: 14h walkable lighthouse interior.
+
 ## [Stage 14f] - 2026-11-30
 
 ### Added

@@ -12,6 +12,7 @@ const TYPE_TITLES := {
 	"vehicle": "VEHICLES",
 }
 const SECTION_ORDER: Array[String] = ["raw", "weapon", "defence", "crew", "vehicle"]
+const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 
 var _colony_ids: Array[String] = []
 var _colony_pick: OptionButton
@@ -21,6 +22,7 @@ var _list: VBoxContainer
 
 
 func _ready() -> void:
+	MenuBackdrop.add_to(self)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:

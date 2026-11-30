@@ -28,6 +28,12 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.02, 0.04, 0.09)
 	add_child(bg)
+	load("res://scenes/ui/menu_backdrop.gd").add_to(self)
+	var dim := ColorRect.new()  # keeps long text readable over the scene
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.0, 0.02, 0.05, 0.6)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)

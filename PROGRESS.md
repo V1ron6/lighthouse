@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stage 14f done (synth SFX, dynamic music, TTS radio, audio panel). Next: 14g menu rework, then 14h lighthouse interior, 15 polish and Android export.
+**Current stage:** Stage 14g done (hub rework, animated backdrop, dev tools panel). Next: 14h lighthouse interior, then 15 polish and Android export.
 
 | Stage | Goal | Status |
 | --- | --- | --- |

@@ -2,6 +2,7 @@ extends Control
 ## Mission list. Pick a mission, check base status, repair the base.
 
 const MissionData := preload("res://data/mission_data.gd")
+const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 
 var _status: Label
 var _repair_button: Button
@@ -10,6 +11,7 @@ var _mission_buttons: Array = []
 
 
 func _ready() -> void:
+	MenuBackdrop.add_to(self)
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

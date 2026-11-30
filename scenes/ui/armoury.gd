@@ -4,12 +4,14 @@ extends Control
 
 const ItemData := preload("res://data/item_data.gd")
 const TYPE_TITLES := {"weapon": "WEAPONS", "defence": "LIGHTHOUSE DEFENCES", "crew": "CREW", "vehicle": "VEHICLES"}
+const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 
 var _list: VBoxContainer
 var _header: Label
 
 
 func _ready() -> void:
+	MenuBackdrop.add_to(self)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
