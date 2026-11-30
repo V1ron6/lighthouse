@@ -1,0 +1,197 @@
+# UI
+
+Folder: `scenes/ui`
+
+Back to [index](README.md).
+
+
+---
+
+## `scenes/ui/armoury.gd`
+
+**What it is:** Armoury screen: every item grouped by type, with the rank it needs, what you own and what is still locked. Read-only; buying happens in the Market.
+
+**Script:** extends `Control`.
+
+**Constants:** `TYPE_TITLES`
+
+**Used by:**
+
+- `scenes/ui/armoury.tscn` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/armoury.tscn`
+
+**What it is:** Scene for the Armoury screen.
+
+**Scene file.** Root node type: `Script`. Script: `scenes/ui/armoury.gd`.
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/audio_panel.gd`
+
+**What it is:** Volume sliders for music, effects and radio voice, plus a subtitles switch. Changes apply at once and are saved when the panel closes.
+
+**Script:** extends `PanelContainer`.
+
+**Signals:** `closed`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/crosshair.gd`
+
+**What it is:** Aim reticle in the middle of the screen, a different shape per weapon, plus hit and kill markers. Kicks outward when you fire. Hidden while a panel is up.
+
+**Script:** extends `Control`.
+
+**Public functions:** `set_weapon()`, `kick()`
+
+**Constants:** `STYLES`
+
+**Used by:**
+
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/game_hud.gd`
+
+**What it is:** Shared in-game HUD: touch controls, rank and qubits, a status line, heat bar, damage flash, banner messages, Back button and a game-over panel. Keeps working while the game is paused.
+
+**Script:** extends `CanvasLayer`.
+
+**Signals:** `back_pressed`, `panel_choice(index: int)`, `action_pressed`, `flight_toggle(which: String)`
+
+**Public functions:** `bind_player()`, `set_status()`, `show_action()`, `hide_action()`, `show_banner()`, `show_game_over()`, `show_panel()`, `show_flight_bar()`, `set_flight_states()`, `set_aircraft_mode()`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/loans.gd`
+
+**What it is:** Loans desk. Colonies lend to each other (shown in the ledger) and ask the player for loans; the player can also borrow. Repayment is principal plus interest, due in missions.
+
+**Script:** extends `Control`.
+
+**Constants:** `BACK_SCENE`
+
+**Used by:**
+
+- `scenes/ui/loans.tscn` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/loans.tscn`
+
+**What it is:** Scene for the Loans desk screen.
+
+**Scene file.** Root node type: `Script`. Script: `scenes/ui/loans.gd`.
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/market.gd`
+
+**What it is:** Market: buy and sell everything with a chosen colony, and set up automated trades that run once after every mission. Fallen colonies pay less and charge less.
+
+**Script:** extends `Control`.
+
+**Constants:** `TYPE_TITLES`, `SECTION_ORDER`
+
+**Used by:**
+
+- `scenes/ui/market.tscn` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/market.tscn`
+
+**What it is:** Scene for the Market screen.
+
+**Scene file.** Root node type: `Script`. Script: `scenes/ui/market.gd`.
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/menu_backdrop.gd`
+
+**What it is:** Animated night scene behind every menu: starry sky, moon, sea, cliff and a lighthouse whose beam sweeps across. Drawn with a few polygons, so it costs almost nothing. Use: MenuBackdrop.add_to(self) as the first thing in a screen's _ready.
+
+**Script:** extends `Control`.
+
+**Public functions:** `add_to()`
+
+**Constants:** `STAR_COUNT`
+
+**Used by:**
+
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
+- `scenes/story/story_screen.gd` (path reference (preload/load/scene change))
+- `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
+- `scenes/ui/loans.gd` (path reference (preload/load/scene change))
+- `scenes/ui/market.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/touch_controls.gd`
+
+**What it is:** On-screen controls for phones. Left side: a floating move joystick. Right side: drag to look; fire button; plus throttle and brake input for aircraft. Exposes `move_vector`, `fire_held`, `throttle_axis`, `brake_held` and `consume_look()`. Handles raw touch events itself.
+
+**Script:** extends `Control`.
+
+**Public functions:** `consume_look()`
+
+**Constants:** `JOY_RADIUS`, `KNOB_RADIUS`, `FIRE_RADIUS`, `SPLIT`
+
+**Used by:**
+
+- `scenes/ui/touch_controls.tscn` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/touch_controls.tscn`
+
+**What it is:** On-screen touch controls (joystick, look area, fire button). Instanced by `game_hud.gd` and the interior on touch devices.
+
+**Scene file.** Root node type: `Script`. Script: `scenes/ui/touch_controls.gd`.
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/test_arena.gd` (path reference (preload/load/scene change))
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+

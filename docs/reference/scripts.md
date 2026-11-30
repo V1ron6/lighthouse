@@ -1,0 +1,179 @@
+# Shared scripts (builders, kits, helpers)
+
+Folder: `scripts`
+
+Back to [index](README.md).
+
+
+---
+
+## `scripts/aircraft_kit.gd`
+
+**What it is:** Code-built low-poly aircraft (same flat-shaded style as the character kit). Both face -Z, with the origin where the aircraft sits 0.6 m above the ground. The jet's rig carries meta "afterburner" (a material); the helicopter's carries "rotor" and "tail_rotor" (nodes the aircraft script spins).
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `jet()`, `helicopter()`
+
+**Used by:**
+
+- `scenes/vehicles/fighter_jet.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/helicopter.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/character_kit.gd`
+
+**What it is:** Low-poly characters built from primitives, with simple procedural animation. Every part is flat-shaded (faceted). A "rig" is a Node3D facing -Z whose limbs are pivots; `animate` swings them from the character's speed, `attack` adds a lunge. Each builder returns a rig; `body_material(rig)` is the material that flashes on hits.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `comrade()`, `soldier()`, `heavy()`, `scout()`, `flyer()`, `animate()`, `attack()`, `body_material()`, `core_material()`, `triangles()`
+
+**Constants:** `ATTACK_TIME`, `COMRADE_SKINS`
+
+**Notes:** All alien and crew bodies come from here. Add a new creature as a new static builder that returns a rig built with `_new_rig()`, then call `Kit.animate(rig, delta, speed)` every frame.
+
+**Used by:**
+
+- `scenes/base/comrade.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+- `scenes/interior/interior_npc.gd` (path reference (preload/load/scene change))
+- `scenes/levels/character_preview.gd` (path reference (preload/load/scene change))
+- `scripts/aircraft_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/fx.gd`
+
+**What it is:** Small visual-effect helpers shared by weapons and turrets.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `glow_material()`, `tracer()`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/comrade.gd` (path reference (preload/load/scene change))
+- `scenes/base/turret.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
+- `scripts/aircraft_kit.gd` (path reference (preload/load/scene change))
+- `scripts/character_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/icons.gd`
+
+**What it is:** The game's own icon set (assets/icons/*.svg, white strokes so they can be tinted).
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `get_icon()`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+- `scenes/ui/loans.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/level_builder.gd`
+
+**What it is:** Helpers for building simple levels in code.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build_environment()`, `build_ground()`, `add_box()`
+
+**Used by:**
+
+- `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/loan_system.gd`
+
+**What it is:** Loans between colonies, and between the player and the colonies. State lives in GameManager (loans, loan_requests, loan_news, next_loan_id) so it is saved. A loan: {id, lender, borrower, principal, rate, due, late}. lender and borrower are a colony id or "player". `due` counts missions (won or lost) until repayment. Repayment = principal x (1 + rate). A fallen colony cannot repay: the lender loses it.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `owed()`, `name_of()`, `borrow_limit()`, `total_debt()`, `total_lent()`, `standing_colonies()`, `fund_request()`, `borrow()`, `repay()`, `tick()`, `clean_loans()`, `clean_requests()`
+
+**Constants:** `PLAYER`, `MAX_COLONY_LOANS`, `MAX_REQUESTS`, `REQUEST_LIFETIME`, `BORROW_RATE`, `BORROW_TERM`, `LATE_RATE`, `LATE_TERM`, `LATE_PENALTY_POINTS`, `NEWS_LIMIT`
+
+**Notes:** Pure logic; the data lives in GameManager so it saves. `tick()` is called by GameManager after every mission. GameManager loads this script with `load()` (not `preload`) because this file refers back to the GameManager autoload.
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/ui/loans.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/nature_kit.gd`
+
+**What it is:** Scatters plants and rocks from the nature pack, coloured by biome, merged per kind so the whole field costs a handful of draw calls.
+
+**Script:** extends `RefCounted`, class name `NatureKit`.
+
+**Public functions:** `scatter()`
+
+**Constants:** `MODELS`, `KINDS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (class name `NatureKit`)
+- `scenes/missions/mission_level.gd` (class name `NatureKit`)
+
+
+---
+
+## `scripts/synth.gd`
+
+**What it is:** Builds sound effects from maths, so the game needs no audio files. Every recipe takes a random generator, so each call gives a slightly different variant.
+
+**Script:** extends `RefCounted`, class name `Synth`.
+
+**Public functions:** `to_wav()`, `make()`
+
+**Constants:** `RATE`
+
+**Used by:**
+
+- `autoload/music.gd` (class name `Synth`)
+- `autoload/sfx.gd` (class name `Synth`)
+
+
+---
+
+## `scripts/world_env.gd`
+
+**What it is:** Sky, sun, fog and ambient light driven by one time-of-day value (0..1, 0.5 = noon). Night is darker AND shortens vision through denser fog. Set `cycle_speed` > 0 for a slow day/night cycle (the hub); missions keep a fixed time.
+
+**Script:** extends `Node3D`, class name `WorldEnv`.
+
+**Public functions:** `setup()`, `is_night()`
+
+**Constants:** `DAY_TOP`, `DAY_HORIZON`, `NIGHT_TOP`, `NIGHT_HORIZON`, `DUSK_TOP`, `DUSK_HORIZON`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (class name `WorldEnv`)
+- `scenes/missions/mission_level.gd` (class name `WorldEnv`)
+

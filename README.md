@@ -18,11 +18,11 @@ Missions take you out into the world, but the base can be attacked at any moment
 
 ## Status
 
-Planning phase. The design is settled and no game code exists yet.
+In active development (see `PROGRESS.md`). The home screen is a walkable lighthouse interior; missions, base defence, aircraft, market, loans, ranks, audio and story are in. Not yet tested on a phone.
 
 ## Tech
 
-- Engine: Godot 4 (Mobile renderer)
+- Engine: Godot 4.3 (Compatibility / OpenGL renderer)
 - Language: GDScript
 - First platform: Android
 
@@ -30,7 +30,7 @@ Planning phase. The design is settled and no game code exists yet.
 
 1. Install Godot 4.3 or newer (standard version, not .NET).
 2. Open Godot, choose Import, and select `project.godot`.
-3. Press F5 to run. The test screen shows rank, qubits and base health, with buttons to try the game state, and a **Start test arena** button.
+3. Press F5 to run. You start inside the lighthouse: walk to a console and press E.
 
 ### Controls
 
@@ -57,15 +57,20 @@ Rewards (qubits and points) are paid on completion. Missions need a minimum rank
 
 Press **Defend the lighthouse** on the test screen. Waves of scouts attack the tower. Damage hits the base health first, then the power core. If the core reaches 0 it is game over. A turret from your starting loadout helps. Between waves the base is repaired a little.
 
+## Documentation
+
+Developer docs are in [`docs/`](docs/README.md): architecture, game design, a reference for every file (what it does and where it is used), and how to add missions, items, weapons and aliens.
+
 ## Project structure
 
 ```
-autoload/    global singletons (game manager, event bus)
-scenes/      player, weapons, enemies, jet, base, colonies, missions, levels, ui
-scripts/     shared code not tied to one scene
+autoload/    global singletons (game manager, event bus, audio, theme)
+scenes/      interior, base, missions, enemies, player, weapons, vehicles, ui, story, levels
+scripts/     shared code not tied to one scene (character and aircraft builders, loans, synth)
+docs/        developer documentation
 assets/      models, textures, fonts, icons, logo
 audio/       music, sfx, radio
-data/        ranks, mission and enemy stats
+data/        items, missions, weapons, colonies, story, biomes
 ```
 
 ## Logo
@@ -78,4 +83,4 @@ To be decided (personal or open source).
 
 ## Audio
 
-Placeholder sound effects are generated and live in `audio/sfx/`. Replace any file with a better one of the same name. See `assets/README.md` for the other (currently empty) asset folders.
+Sound effects and music are generated in code. Radio is spoken by the system voice with subtitles. See `docs/ASSETS.md`.

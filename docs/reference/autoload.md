@@ -1,0 +1,191 @@
+# Autoloads (global singletons)
+
+Folder: `autoload`
+
+Back to [index](README.md).
+
+
+---
+
+## `autoload/audio_mix.gd`
+
+**What it is:** Audio buses and volume settings (autoload: AudioMix). Creates the Music, Sfx and Voice buses at start-up, applies saved volumes and saves changes to user://audio.cfg.
+
+**Script:** extends `Node`, **autoload** as `AudioMix`.
+
+**Public functions:** `set_volume()`, `set_subtitles()`, `save()`
+
+**Constants:** `PATH`, `BUSES`
+
+**Used by:**
+
+- `autoload/radio_voice.gd` (autoload `AudioMix`)
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/ui/audio_panel.gd` (autoload `AudioMix`)
+- `scenes/ui/game_hud.gd` (autoload `AudioMix`)
+
+
+---
+
+## `autoload/event_bus.gd`
+
+**What it is:** Global signal hub (autoload: EventBus). Scenes emit and listen here so they never depend on each other directly.
+
+**Script:** extends `Node`, **autoload** as `EventBus`.
+
+**Signals:** `qubits_changed(new_amount: int)`, `item_purchased(item_id: String, price: int)`, `item_sold(item_id: String, price: int)`, `points_changed(new_points: int)`, `rank_changed(new_index: int, old_index: int)`, `base_health_changed(current: int, maximum: int)`, `core_integrity_changed(current: int, maximum: int)`, `core_destroyed`, `base_attacked(strength: int)`, `base_attack_resolved(choice: String)`, `enemy_killed(enemy_type: String)`, `hit_landed`, `wave_started(wave: int)`, `wave_cleared(wave: int)`, `mission_started(mission_id: String)`, `mission_completed(mission_id: String, success: bool)`, `mission_abandoned(mission_id: String)`, `colony_fell(colony_id: String)`, `colony_retaken(colony_id: String)`, `radio_message(message_id: String)`, `radio_spoken(title: String, text: String)`
+
+**Notes:** To add an event: declare the signal here, `emit` it where it happens, `connect` where it matters. See docs/reference/events.md for who uses each.
+
+**Used by:**
+
+- `autoload/game_manager.gd` (autoload `EventBus`)
+- `autoload/music.gd` (autoload `EventBus`)
+- `autoload/radio_voice.gd` (autoload `EventBus`)
+- `autoload/sfx.gd` (autoload `EventBus`)
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/base/base_defence.gd` (autoload `EventBus`)
+- `scenes/base/wave_manager.gd` (autoload `EventBus`)
+- `scenes/enemies/flyer.gd` (autoload `EventBus`)
+- `scenes/enemies/mothership.gd` (autoload `EventBus`)
+- `scenes/enemies/scout.gd` (autoload `EventBus`)
+- `scenes/enemies/soldier.gd` (autoload `EventBus`)
+- `scenes/interior/lighthouse_interior.gd` (autoload `EventBus`)
+- `scenes/levels/main.gd` (autoload `EventBus`)
+- `scenes/levels/test_arena.gd` (autoload `EventBus`)
+- `scenes/missions/mission_level.gd` (autoload `EventBus`)
+- `scenes/missions/mission_select.gd` (autoload `EventBus`)
+- `scenes/ui/crosshair.gd` (autoload `EventBus`)
+- `scenes/ui/game_hud.gd` (autoload `EventBus`)
+- `scenes/ui/loans.gd` (autoload `EventBus`)
+- `scenes/vehicles/aircraft.gd` (autoload `EventBus`)
+- `scenes/weapons/energy_rifle.gd` (autoload `EventBus`)
+- `scenes/weapons/machete.gd` (autoload `EventBus`)
+
+
+---
+
+## `autoload/game_manager.gd`
+
+**What it is:** Central game state (autoload: GameManager). Tracks qubits, points and rank, base health, mission state and inventory. Other scenes read from here and listen to EventBus for changes.
+
+**Script:** extends `Node`, **autoload** as `GameManager`.
+
+**Public functions:** `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `save_game()`, `load_game()`
+
+**Constants:** `LOAN_SCRIPT`, `STORY_SCENE`, `SAVE_PATH`, `STARTING_QUBITS`, `MAX_BASE_HEALTH`, `MAX_CORE_INTEGRITY`, `RANK_NAMES`, `RANK_THRESHOLDS`, `DEFENDED_PER_TURRET`, `DEFENDED_PER_COMRADE`, `BASE_COMRADE_SLOTS`, `DAMAGE_PER_LEAKED`, `BASE_TURRET_SLOTS`, `SELL_SHARE`, `FALLEN_SELL_FACTOR`, `FALLEN_BUY_FACTOR`, `MAX_TRADE_ORDERS`, `PRICE_SWING`, `FALL_CHANCE_WIN`, `FALL_CHANCE_LOSS`, `MAX_FALLEN`, `RETAKE_AFTER`, `PENALTY_BASE`, `PENALTY_PER_LEAKED` ...
+
+**Notes:** Biggest file. Sections in order: new game, qubits, points and rank, base health, repairs, missions, market (prices, trading, automated trade orders), inventory, colonies (fall and retake), radio and story, save/load (JSON at user://lighthouse_save.json). Anything that must persist is added in BOTH `save_game()` and `load_game()` (and reset in `new_game()`).
+
+**Used by:**
+
+- `data/item_data.gd` (autoload `GameManager`)
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/base/base_defence.gd` (autoload `GameManager`)
+- `scenes/base/comrade.gd` (autoload `GameManager`)
+- `scenes/base/lighthouse_base.gd` (autoload `GameManager`)
+- `scenes/enemies/soldier.gd` (autoload `GameManager`)
+- `scenes/interior/lighthouse_interior.gd` (autoload `GameManager`)
+- `scenes/levels/main.gd` (autoload `GameManager`)
+- `scenes/levels/test_arena.gd` (autoload `GameManager`)
+- `scenes/missions/mission_level.gd` (autoload `GameManager`)
+- `scenes/missions/mission_select.gd` (autoload `GameManager`)
+- `scenes/player/player.gd` (autoload `GameManager`)
+- `scenes/story/story_screen.gd` (autoload `GameManager`)
+- `scenes/ui/armoury.gd` (autoload `GameManager`)
+- `scenes/ui/game_hud.gd` (autoload `GameManager`)
+- `scenes/ui/loans.gd` (autoload `GameManager`)
+- `scenes/ui/market.gd` (autoload `GameManager`)
+- `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
+- `scripts/loan_system.gd` (autoload `GameManager`)
+
+
+---
+
+## `autoload/music.gd`
+
+**What it is:** Dynamic orchestral-style music (autoload: Music), synthesised in code on a background thread. Four layers loop in sync; combat intensity fades them in and out: strings pad (always) -> tremolo strings (alert) -> war drums (fight) -> brass (heavy fight) Intensity rises with kills and attacks and drifts back down on its own.
+
+**Script:** extends `Node`, **autoload** as `Music`.
+
+**Public functions:** `bump()`, `set_floor()`
+
+**Constants:** `RATE`, `LOOP`, `ROOTS`, `CHORDS`, `THRESHOLDS`, `LAYER_DB`
+
+**Notes:** Music is synthesised on a thread at start-up, so it starts about a second after launch. Intensity rises with kills, hits, waves and base attacks and falls on its own; `Music.set_floor(x)` sets the calm level for a scene.
+
+**Used by:**
+
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/enemies/mothership.gd` (autoload `Music`)
+- `scenes/interior/lighthouse_interior.gd` (autoload `Music`)
+- `scenes/levels/main.gd` (autoload `Music`)
+
+
+---
+
+## `autoload/radio_voice.gd`
+
+**What it is:** Radio voice and subtitles (autoload: RadioVoice). Speaks each radio message with the system text-to-speech voice (where one exists) and always sends a subtitle to the HUD. Messages queue so none talk over each other.
+
+**Script:** extends `Node`, **autoload** as `RadioVoice`.
+
+**Signals:** `subtitle(text: String, seconds: float)`, `subtitle_cleared`
+
+**Public functions:** `has_voice()`, `stop()`, `say()`
+
+**Used by:**
+
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/ui/audio_panel.gd` (autoload `RadioVoice`)
+- `scenes/ui/game_hud.gd` (autoload `RadioVoice`)
+
+
+---
+
+## `autoload/sfx.gd`
+
+**What it is:** Sound effects (autoload: Sfx). Every sound is synthesised in code by `scripts/synth.gd` (four random variants each) at start-up; the .wav files in audio/sfx/ are only a fallback and for the engine hum. Plays through a pool of 12 players on the Sfx bus, reacts to some EventBus signals, and is called directly for gunfire (`Sfx.play(name, volume_db)`).
+
+**Script:** extends `Node`, **autoload** as `Sfx`.
+
+**Public functions:** `play()`, `start_ambience()`, `stop_ambience()`
+
+**Constants:** `SOUNDS`, `SYNTH`, `VARIANTS`, `HUM_PATH`, `POOL_SIZE`, `MIN_GAP`
+
+**Notes:** To add a sound: add a recipe name to `Synth.make()` and to the SYNTH list here, then call `Sfx.play("name")`.
+
+**Used by:**
+
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/base/comrade.gd` (autoload `Sfx`)
+- `scenes/base/turret.gd` (autoload `Sfx`)
+- `scenes/enemies/flyer.gd` (autoload `Sfx`)
+- `scenes/enemies/mothership.gd` (autoload `Sfx`)
+- `scenes/enemies/scout.gd` (autoload `Sfx`)
+- `scenes/enemies/soldier.gd` (autoload `Sfx`)
+- `scenes/interior/lighthouse_interior.gd` (autoload `Sfx`)
+- `scenes/levels/main.gd` (autoload `Sfx`)
+- `scenes/ui/audio_panel.gd` (autoload `Sfx`)
+- `scenes/ui/game_hud.gd` (autoload `Sfx`)
+- `scenes/vehicles/aircraft.gd` (autoload `Sfx`)
+- `scenes/weapons/energy_rifle.gd` (autoload `Sfx`)
+- `scenes/weapons/machete.gd` (autoload `Sfx`)
+
+
+---
+
+## `autoload/ui_theme.gd`
+
+**What it is:** Autoload: UiTheme. One look for every menu and HUD: Baloo 2 type, rounded dark glass panels with a cyan edge, set on the root window so it reaches every scene.
+
+**Script:** extends `Node`, **autoload** as `UiTheme`.
+
+**Constants:** `ACCENT`, `INK`
+
+**Notes:** The theme is set once on the root Window, so every scene (including ones added later) inherits it. Change colours here, not per scene.
+
+**Used by:**
+
+- `project.godot` (project setting (autoload or main scene))
+

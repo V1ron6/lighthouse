@@ -1,0 +1,125 @@
+# Data tables
+
+Folder: `data`
+
+Back to [index](README.md).
+
+
+---
+
+## `data/colony_data.gd`
+
+**What it is:** The ten NPC colonies. Trade partners for the Market. A fallen colony pays less when you sell and charges less when you buy.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `colony_name()`, `ids()`
+
+**Constants:** `COLONIES`
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/ui/loans.gd` (path reference (preload/load/scene change))
+- `scenes/ui/market.gd` (path reference (preload/load/scene change))
+- `scripts/loan_system.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/environment_data.gd`
+
+**What it is:** Biome looks and the fixed time of day for each mission. Time is 0..1 (0.5 = noon, 0 = midnight).
+
+**Script:** extends `RefCounted`, class name `EnvironmentData`.
+
+**Public functions:** `for_mission()`
+
+**Constants:** `BIOMES`, `MISSIONS`
+
+**Notes:** Biomes: meadow, badlands, alien, frost. `for_mission(id)` returns [biome, time].
+
+**Used by:**
+
+- `scenes/missions/mission_level.gd` (class name `EnvironmentData`)
+- `scripts/nature_kit.gd` (class name `EnvironmentData`)
+
+
+---
+
+## `data/item_data.gd`
+
+**What it is:** Every item in the game (weapons, defences, crew, vehicles, raw goods) with its type, the rank needed to use it (`min_rank`, an index into GameManager.RANK_NAMES) and its base price in qubits. Helper functions look items up.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `base_price()`, `is_raw()`, `exists()`, `get_item()`, `item_name()`, `min_rank()`, `ids_of_type()`
+
+**Constants:** `ITEMS`, `TYPE_ORDER`
+
+**Notes:** Add a new item here first; the Market and Armoury list items from this table automatically. Weapons also need an entry in weapon_data.gd; vehicles need a spec in scenes/vehicles/aircraft.gd.
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
+- `scenes/ui/market.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/mission_data.gd`
+
+**What it is:** Mission definitions: 20 main missions. type             "eliminate" (kill `goal` aliens), "survive" (last `goal` seconds), "hunt" (kill `goal` of `target`), "boss" (destroy the Mothership) goal             kills, seconds, or number of the target type target           alien type to hunt (hunt missions only) mix              spawn weights: scout, soldier, flyer, heavy risk             1 to 3, shown to the player. Higher risk pays more. min_rank         rank index needed (0 = Recruit) attack_chance    chance (0 to 1) that the base is attacked during the mission attack_after     seconds into the mission when the attack hits (plus or minus 5) attack_strength  number of attackers in the base attack
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `get_mission()`
+
+**Constants:** `MISSIONS`
+
+**Notes:** To add a mission: add an entry here and an entry for its id in data/environment_data.gd (biome and time of day).
+
+**Used by:**
+
+- `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
+- `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/story_data.gd`
+
+**What it is:** All story text: the first-launch intro, radio transmissions and the two endings. Radio messages play once, when their trigger fires (see GameManager).
+
+**Script:** extends `RefCounted`.
+
+**Constants:** `INTRO_PAGES`, `RADIO`, `FINAL_PAGES`, `ENDINGS`
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/weapon_data.gd`
+
+**What it is:** Firing stats for the ranged weapons. The machete is separate (scenes/weapons/machete.gd). `pellets` shots per trigger pull, `spread` in radians, `splash` radius of an area blast, `chain` extra enemies an arc jumps to. All numbers are placeholders to tune.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `stats()`
+
+**Constants:** `ORDER`, `STATS`
+
+**Used by:**
+
+- `scenes/player/player.gd` (path reference (preload/load/scene change))
+- `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
+

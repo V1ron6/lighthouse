@@ -1,0 +1,104 @@
+# Base defence scene
+
+Folder: `scenes/base`
+
+Back to [index](README.md).
+
+
+---
+
+## `scenes/base/base_defence.gd`
+
+**What it is:** Defend the lighthouse. Waves of scouts attack the base. The player and the turrets hold them off. If the power core is destroyed, it is game over.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `PLAYER_START`, `TURRET_SPOTS`, `HANGAR_POS`, `PAD_POS`, `PAD_X`, `VEHICLE_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`
+
+**Used by:**
+
+- `scenes/base/base_defence.tscn` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/base_defence.tscn`
+
+**What it is:** Scene for defending the lighthouse at the base: waves, turrets, comrades, hangar with aircraft.
+
+**Scene file.** Root node type: `Script`. Script: `scenes/base/base_defence.gd`.
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/comrade.gd`
+
+**What it is:** Comrade: one of the player's own soldiers, stationed at the lighthouse. Fights beside the player when the base is attacked. The player goes on missions alone, so while away the comrades hold the base (see GameManager.DEFENDED_PER_COMRADE).  Decision loop every 0.3s: GUARD      stand at an assigned post near the lighthouse ENGAGE     pick the best target in range (enemies closest to the base first, weakest first among those), keep distance, strafe, shoot FALL_BACK  below 35% health: take cover on the far side of the lighthouse from the nearest enemy, heal, return at 70% DOWN       out of the fight; back at the post after a delay (never lost for good)
+
+**Script:** extends `CharacterBody3D`.
+
+**Signals:** `downed`
+
+**Public functions:** `take_damage()`
+
+**Constants:** `MAX_HEALTH`, `SPEED`, `TURN_SPEED`, `FIRE_RANGE`, `PREFERRED_RANGE`, `FIRE_INTERVAL`, `DAMAGE`, `ACCURACY`, `THINK_INTERVAL`, `LEASH`, `FALL_BACK_HEALTH`, `RECOVER_HEALTH`, `REGEN_PER_SECOND`, `RESPAWN_TIME`, `BODY_COLOR`, `ARMOUR_COLOR`, `BOLT_COLOR`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/lighthouse_base.gd`
+
+**What it is:** The lighthouse. Enemies attack it. Damage hits the structure (base health) first. Once that is gone, damage goes to the power core. Core at 0 is game over. Built at unit size; the base scene scales the node (2x).
+
+**Script:** extends `StaticBody3D`.
+
+**Public functions:** `get_attack_radius()`, `take_damage()`
+
+**Constants:** `ATTACK_RADIUS`, `DAMAGE_FACTOR`, `STEEL`, `DARK`, `CYAN`, `AMBER`, `CORE_LOW`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/turret.gd`
+
+**What it is:** Automatic defence turret. Aims at the nearest enemy in range and fires. One turret is part of the starting loadout.
+
+**Script:** extends `StaticBody3D`.
+
+**Constants:** `RANGE`, `FIRE_INTERVAL`, `DAMAGE`, `BOLT_COLOR`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/wave_manager.gd`
+
+**What it is:** Spawns scouts in waves around the edge of the map. Wave n has 4 + 2 * (n - 1) aliens, at most 8 alive at once. Waves 1 and 2 are all scouts. Soldiers join from wave 3 (15% more each wave, up to 60%), flyers from wave 4 (up to 30%), heavies from wave 5 (up to 25%). Short break between waves. Waves keep coming until the core falls.
+
+**Script:** extends `Node`.
+
+**Public functions:** `is_active()`, `seconds_to_next_wave()`, `enemies_left()`
+
+**Constants:** `FIRST_WAVE_DELAY`, `INTERMISSION`, `BASE_COUNT`, `COUNT_STEP`, `MAX_ALIVE`, `SPAWN_INTERVAL`, `SPAWN_RADIUS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
