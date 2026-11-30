@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Lighthouse"
 config/description="A futuristic first-person shooter with base defence."
-run/main_scene="res://scenes/interior/lighthouse_interior.tscn"
+run/main_scene="res://scenes/title/title_screen.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://assets/logo/logo.png"
 

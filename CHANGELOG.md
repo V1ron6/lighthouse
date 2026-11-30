@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14i] - 2026-11-30
+
+### Added
+- Title screen (`scenes/title/`) is now the first page on launch, following the supplied wireframe: New game, Load game and Settings stacked on the left, a framed picture on the right. New game asks for a second tap before erasing a save; Load game is greyed out with no save; Settings opens the audio panel.
+- The picture is `assets/title/title.png` if present, otherwise the animated lighthouse scene. Drop your artwork there to replace it.
+- `GameManager.has_save()`.
+
 ## [Stage 14h] - 2026-11-30
 
 ### Added

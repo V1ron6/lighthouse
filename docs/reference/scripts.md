@@ -84,6 +84,7 @@ Back to [index](README.md).
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 

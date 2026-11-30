@@ -572,6 +572,10 @@ func choose_ending(choice: String) -> void:
 
 # --- Save / load ---
 
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
 func save_game() -> void:
 	var data := {
 		"qubits": qubits,

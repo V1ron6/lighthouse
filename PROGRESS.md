@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stage 14h done (walkable lighthouse interior as home screen, ambient crew, loan system). Next: 15 polish and Android export.
+**Current stage:** Stage 14h done (walkable lighthouse interior as home screen, ambient crew, loan system). Stage 14i done (title screen from wireframe). Next: more UI screens from the user's designs, then 15 polish and Android export.
 
 | Stage | Goal | Status |
 | --- | --- | --- |

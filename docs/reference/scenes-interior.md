@@ -64,12 +64,12 @@ Back to [index](README.md).
 
 **Used by:**
 
-- `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
 - `scenes/story/story_screen.gd` (path reference (preload/load/scene change))
+- `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
