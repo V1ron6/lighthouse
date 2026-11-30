@@ -529,6 +529,7 @@ func add_radio_entry(title: String, text: String) -> void:
 	while radio_log.size() > 60:
 		radio_log.pop_front()
 	EventBus.radio_message.emit(title)
+	EventBus.radio_spoken.emit(title, text)
 
 
 ## Set up the story screen and open it.

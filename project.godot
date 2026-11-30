@@ -19,8 +19,11 @@ config/icon="res://assets/logo/logo.png"
 [autoload]
 
 EventBus="*res://autoload/event_bus.gd"
+AudioMix="*res://autoload/audio_mix.gd"
 GameManager="*res://autoload/game_manager.gd"
 Sfx="*res://autoload/sfx.gd"
+Music="*res://autoload/music.gd"
+RadioVoice="*res://autoload/radio_voice.gd"
 UiTheme="*res://autoload/ui_theme.gd"
 
 [display]

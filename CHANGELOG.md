@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14f] - 2026-11-30
+
+### Added
+- `scripts/synth.gd`: sound effects built from maths, four random variants each (rifle, carbine, scatter, cannon, turret, hit, die, alien bolt, alert, radio, click, promote, explosion). `autoload/sfx.gd` picks a variant per play; old .wav files are only a fallback.
+- `autoload/music.gd`: orchestral-style dynamic music synthesised on a background thread. Four synced layers (strings, tremolo strings, war drums, brass) fade in with combat intensity: kills, hits, waves and base attacks raise it, and it falls back on its own.
+- `autoload/radio_voice.gd`: radio messages are spoken with the system text-to-speech voice (if the device has one), queued, with subtitles in the HUD. `EventBus.radio_spoken(title, text)`.
+- `autoload/audio_mix.gd`: Music, Sfx and Voice buses, saved volumes (`user://audio.cfg`), subtitles switch.
+- `scenes/ui/audio_panel.gd`: volume sliders, subtitles toggle, test radio and test shot. Opened from the hub's Audio button.
+- Scatter blaster and pulse carbine get their own shot sounds; aircraft shot-down and Mothership death get an explosion.
+
+### Notes
+- Not run in Godot. Music takes about a second to appear after launch while it is built.
+- TTS depends on the device voices; on Android it uses the system engine. Subtitles always work.
+- Menu rework is 14g.
+
 ## [Stage 14e] - 2026-11-30
 
 ### Added

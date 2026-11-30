@@ -15,6 +15,9 @@ const SOUNDS := {
 	"click": "res://audio/sfx/click.wav",
 	"promote": "res://audio/sfx/promote.wav",
 }
+## Sounds built in code (scripts/synth.gd), several variants each. Files above are the fallback.
+const SYNTH := ["rifle", "carbine", "scatter", "cannon", "turret", "hit", "die", "alien_bolt", "alert", "radio", "click", "promote", "explosion"]
+const VARIANTS := 4
 const HUM_PATH := "res://audio/sfx/hum.wav"
 const POOL_SIZE := 12
 ## The same sound will not start again within this many seconds.
@@ -33,9 +36,20 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for key in SOUNDS:
 		if ResourceLoader.exists(SOUNDS[key]):
-			_streams[key] = load(SOUNDS[key])
+			_streams[key] = [load(SOUNDS[key])]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2024
+	for key in SYNTH:
+		var variants: Array = []
+		for v in VARIANTS:
+			var wav := Synth.make(key, rng)
+			if wav != null:
+				variants.append(wav)
+		if not variants.is_empty():
+			_streams[key] = variants
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
+		player.bus = "Sfx"
 		add_child(player)
 		_players.append(player)
 
@@ -49,6 +63,7 @@ func _ready() -> void:
 			_hum = AudioStreamPlayer.new()
 			_hum.stream = hum_stream
 			_hum.volume_db = -14.0
+			_hum.bus = "Sfx"
 			add_child(_hum)
 
 	EventBus.enemy_killed.connect(func(_type): play("die", -6.0))
@@ -72,7 +87,8 @@ func play(sound: String, volume_db: float = 0.0) -> void:
 		if not player.playing:
 			chosen = player
 			break
-	chosen.stream = _streams[sound]
+	var options: Array = _streams[sound]
+	chosen.stream = options[randi() % options.size()]
 	chosen.volume_db = volume_db
 	chosen.pitch_scale = randf_range(0.94, 1.06)
 	chosen.play()

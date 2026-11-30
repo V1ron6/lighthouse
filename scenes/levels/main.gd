@@ -4,6 +4,7 @@ extends Control
 
 const StoryData := preload("res://data/story_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 
 var _label: Label
 
@@ -42,6 +43,7 @@ func _ready() -> void:
 	_add_button(main_col, "Defend the lighthouse (hangar and jet)", func(): get_tree().change_scene_to_file("res://scenes/base/base_defence.tscn"))
 	_add_button(main_col, "Radio log", _open_radio_log)
 	_add_button(main_col, "Colonies", _open_colonies)
+	_add_button(main_col, "Audio", func(): add_child(AudioPanel.new()))
 	if GameManager.can_make_final_choice():
 		_add_button(main_col, "FINAL TRANSMISSION", _open_final)
 
@@ -115,7 +117,7 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	var ending_line := ""
 	if GameManager.ending != "":
 		ending_line = "   Ending reached: %s" % ("The Dark Dawn" if GameManager.ending == "sever" else "The Eternal Watch")
-	_label.text = "LIGHTHOUSE  |  Stage 14b\nRank: %s  (%d pts, %d to next)   Qubits: %d\nBase: %d/%d   Core: %d/%d   Colonies standing: %d/10%s" % [
+	_label.text = "LIGHTHOUSE  |  Stage 14f\nRank: %s  (%d pts, %d to next)   Qubits: %d\nBase: %d/%d   Core: %d/%d   Colonies standing: %d/10%s" % [
 		GameManager.get_rank_name(),
 		GameManager.points,
 		GameManager.points_to_next_rank(),

@@ -331,6 +331,8 @@ func _restore_color() -> void:
 
 func _die() -> void:
 	_dead = true
+	Sfx.play("explosion", 0.0)
+	Music.set_floor(0.1)
 	remove_from_group("enemies")
 	_shape.set_deferred("disabled", true)
 	_shield_mesh.visible = false

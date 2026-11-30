@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stage 14e done (theme, icons, HUD, crosshair, day/night, biomes). Next: 14f audio.
+**Current stage:** Stage 14f done (synth SFX, dynamic music, TTS radio, audio panel). Next: 14g menu rework, then 14h lighthouse interior, 15 polish and Android export.
 
 | Stage | Goal | Status |
 | --- | --- | --- |

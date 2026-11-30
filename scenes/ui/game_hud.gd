@@ -15,6 +15,8 @@ const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const CrosshairScript := preload("res://scenes/ui/crosshair.gd")
 const Icons := preload("res://scripts/icons.gd")
 
+var _subtitle_panel: PanelContainer
+var _subtitle_label: Label
 ## The touch controls node. Hand this to the player as `touch`.
 var touch: Control
 
@@ -154,11 +156,14 @@ func _ready() -> void:
 	EventBus.rank_changed.connect(_refresh_info)
 	EventBus.rank_changed.connect(_on_rank_changed)
 	EventBus.radio_message.connect(_on_radio_message)
+	_build_subtitles()
 	_refresh_info()
 
 
 func _exit_tree() -> void:
 	Sfx.stop_ambience()
+	if RadioVoice.subtitle.is_connected(_on_subtitle):
+		RadioVoice.subtitle.disconnect(_on_subtitle)
 
 
 ## Connect the player's health and rifle heat to the HUD.
@@ -340,7 +345,33 @@ func _refresh_info(_a: Variant = null, _b: Variant = null) -> void:
 
 
 func _on_radio_message(title: String) -> void:
-	show_banner("RADIO: " + title, 4.0)
+	if not AudioMix.subtitles:
+		show_banner("RADIO: " + title, 4.0)
+
+
+## Subtitle bar for radio messages, bottom centre.
+func _build_subtitles() -> void:
+	_subtitle_panel = PanelContainer.new()
+	_subtitle_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_subtitle_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_subtitle_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_subtitle_panel.offset_bottom = -90
+	_subtitle_panel.custom_minimum_size = Vector2(760, 0)
+	_subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle_panel.visible = false
+	_subtitle_label = Label.new()
+	_subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle_label.add_theme_font_size_override("font_size", 20)
+	_subtitle_panel.add_child(_subtitle_label)
+	add_child(_subtitle_panel)
+	RadioVoice.subtitle.connect(_on_subtitle)
+	RadioVoice.subtitle_cleared.connect(func(): _subtitle_panel.visible = false)
+
+
+func _on_subtitle(text: String, _seconds: float) -> void:
+	_subtitle_label.text = text
+	_subtitle_panel.visible = true
 
 
 func _on_rank_changed(new_index: int, old_index: int) -> void:

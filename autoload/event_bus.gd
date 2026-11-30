@@ -37,3 +37,5 @@ signal colony_retaken(colony_id: String)
 
 # --- Story ---
 signal radio_message(message_id: String)
+## Same moment as radio_message, with the full text for the voice and subtitles.
+signal radio_spoken(title: String, text: String)

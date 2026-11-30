@@ -216,6 +216,7 @@ func take_damage(amount: int) -> void:
 	hull = maxi(0, hull - amount)
 	if hull == 0:
 		repair_left = REPAIR_TIME
+		Sfx.play("explosion", -2.0)
 		shot_down.emit()
 
 
