@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stage 14d done. Next: 14e environment, HUD, Baloo 2, icons, crosshair.
+**Current stage:** Stage 14e done (theme, icons, HUD, crosshair, day/night, biomes). Next: 14f audio.
 
 | Stage | Goal | Status |
 | --- | --- | --- |

@@ -113,6 +113,7 @@ func _fire_ray(from: Vector3, dir: Vector3) -> void:
 		var collider: Object = hit["collider"]
 		if collider != null and collider.has_method("take_hit"):
 			collider.take_hit(damage)
+			EventBus.hit_landed.emit()
 		if splash > 0.0:
 			_apply_splash(end, collider)
 		if chain > 0 and collider != null:
@@ -127,6 +128,7 @@ func _apply_splash(centre: Vector3, direct: Object) -> void:
 			continue
 		if enemy.global_position.distance_to(centre) <= splash:
 			enemy.take_hit(int(damage * 0.6))
+			EventBus.hit_landed.emit()
 
 
 func _apply_chain(start: Vector3, first: Object) -> void:
@@ -147,6 +149,7 @@ func _apply_chain(start: Vector3, first: Object) -> void:
 			return
 		dmg = int(dmg * 0.7)
 		best.take_hit(dmg)
+		EventBus.hit_landed.emit()
 		var to: Vector3 = best.global_position + Vector3(0.0, 1.0, 0.0)
 		_spawn_tracer(at, to)
 		done.append(best)

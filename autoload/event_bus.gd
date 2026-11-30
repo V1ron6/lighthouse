@@ -21,6 +21,8 @@ signal base_attack_resolved(choice: String)
 
 # --- Combat ---
 signal enemy_killed(enemy_type: String)
+## The player (on foot or flying) damaged an enemy. Drives the hit marker.
+signal hit_landed
 signal wave_started(wave: int)
 signal wave_cleared(wave: int)
 

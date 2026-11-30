@@ -15,9 +15,9 @@ const WaveScript := preload("res://scenes/base/wave_manager.gd")
 
 const MAIN_SCENE := "res://scenes/levels/main.tscn"
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
-const PLAYER_START := Vector3(0, 1, 11)
+const PLAYER_START := Vector3(0, 1, 16)
 const TURRET_SPOTS: Array[Vector3] = [
-	Vector3(7, 0, 6), Vector3(-7, 0, 6), Vector3(7, 0, -6), Vector3(-7, 0, -6),
+	Vector3(14, 0, 11), Vector3(-14, 0, 11), Vector3(14, 0, -11), Vector3(-14, 0, -11),
 ]
 ## The hangar and its launch pad. The jet is boarded from the pad.
 const HANGAR_POS := Vector3(16, 0, 17)
@@ -52,7 +52,9 @@ func _ready() -> void:
 	_build_environment()
 	_build_ground()
 
-	add_child(BaseScript.new())
+	var lighthouse := BaseScript.new()
+	lighthouse.scale = Vector3.ONE * 2.0  # twice the original size
+	add_child(lighthouse)
 	_build_turrets()
 	_build_comrades()
 	_build_hangar()
@@ -102,21 +104,11 @@ func _process(_delta: float) -> void:
 
 
 func _build_environment() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.02, 0.04, 0.09)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.35, 0.5, 0.75)
-	env.ambient_light_energy = 0.7
-	var world_env := WorldEnvironment.new()
-	world_env.environment = env
-	add_child(world_env)
-
-	var moon := DirectionalLight3D.new()
-	moon.rotation_degrees = Vector3(-50.0, 40.0, 0.0)
-	moon.light_energy = 0.6
-	moon.light_color = Color(0.7, 0.8, 1.0)
-	add_child(moon)
+	# Slow day/night cycle at the base (about twelve minutes per day).
+	var world := WorldEnv.new()
+	add_child(world)
+	world.setup(0.3, 1.0 / 720.0)
+	NatureKit.scatter(self, "meadow", 55.0, 120.0, [[Vector3(0, 0, -26), 14.0], [Vector3(34, 0, 4), 16.0]], 0.7, 31)
 
 
 func _build_ground() -> void:
@@ -131,7 +123,7 @@ func _build_ground() -> void:
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = Vector3(500, 1, 500)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.08, 0.13, 0.22)
+	material.albedo_color = Color(0.2, 0.36, 0.2)
 	box_mesh.material = material
 	mesh.mesh = box_mesh
 	ground.add_child(mesh)
@@ -169,7 +161,7 @@ func _build_comrades() -> void:
 	for i in count:
 		var angle := TAU * float(i) / maxf(1.0, float(count)) + 0.4
 		var comrade: CharacterBody3D = ComradeScript.new()
-		comrade.post = Vector3(cos(angle) * 5.5, 0.0, sin(angle) * 5.5)
+		comrade.post = Vector3(cos(angle) * 14.0, 0.0, sin(angle) * 14.0)
 		comrade.position = comrade.post + Vector3(0.0, 0.1, 0.0)
 		add_child(comrade)
 
@@ -320,6 +312,7 @@ func _board(craft) -> void:
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	craft.touch = _hud.touch
 	craft.take_off(craft.home_pad)
+	_hud.set_aircraft_mode(true)
 	_hud.hide_action()
 	_hud.show_banner("%s: R/F throttle, B brake, T assist, L auto-land" % craft.display_name, 3.5)
 
@@ -359,6 +352,7 @@ func _exit_craft() -> void:
 	_player.visible = true
 	_player.add_to_group("player")
 	_player.camera.make_current()
+	_hud.set_aircraft_mode(false)
 	_hud.hide_action()
 	var cost := int(result["cost"])
 	if cost > 0 and bool(result["paid"]):

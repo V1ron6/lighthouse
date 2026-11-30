@@ -68,4 +68,5 @@ func _swipe() -> void:
 		var offset: Vector3 = enemy.global_position + Vector3(0.0, 1.0, 0.0) - origin
 		if offset.length() <= REACH + 1.0 and offset.normalized().dot(forward) >= CONE_DOT:
 			enemy.take_hit(DAMAGE)
+			EventBus.hit_landed.emit()
 	Sfx.play("hit", -3.0)

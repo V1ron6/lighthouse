@@ -5,6 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14e] - 2026-11-30
+
+### Added
+- UI: Baloo 2 font (OFL) and a rounded dark-glass theme (`autoload/ui_theme.gd`), 27 original SVG icons (`assets/icons`, `scripts/icons.gd`).
+- HUD rework: stats panel with rank, qubits and health icons/bar; weapon icon; flight bar and buttons with icons.
+- Crosshair per weapon (`scenes/ui/crosshair.gd`), fire kick, white hit marker and red kill marker (`EventBus.hit_landed`); aircraft reticle.
+- Environment: `scripts/world_env.gd` (sky, sun, fog, ambient, stars driven by time of day; night shortens vision with denser fog), `scripts/nature_kit.gd` (biome-coloured, mesh-merged plants and rocks), `data/environment_data.gd` (four biomes: meadow, badlands, alien, frost; biome and fixed time for all 20 missions).
+- Lighthouse scaled 2x at the base; turrets, comrades and player spawn moved outward to match.
+- Base: slow day/night cycle (about 12 minutes per day) and meadow vegetation outside the walls.
+
+### Notes
+- Not run in Godot. Plant counts are modest for the Intel HD laptop; `density` in `NatureKit.scatter` lowers them.
+- Audio is Stage 14f.
+
 ## [Stage 14d] - 2026-11-29
 
 ### Changed

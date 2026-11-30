@@ -21,6 +21,7 @@ config/icon="res://assets/logo/logo.png"
 EventBus="*res://autoload/event_bus.gd"
 GameManager="*res://autoload/game_manager.gd"
 Sfx="*res://autoload/sfx.gd"
+UiTheme="*res://autoload/ui_theme.gd"
 
 [display]
 

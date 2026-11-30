@@ -12,6 +12,8 @@ signal action_pressed
 signal flight_toggle(which: String)
 
 const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
+const CrosshairScript := preload("res://scenes/ui/crosshair.gd")
+const Icons := preload("res://scripts/icons.gd")
 
 ## The touch controls node. Hand this to the player as `touch`.
 var touch: Control
@@ -20,7 +22,12 @@ var _flash: ColorRect
 var _heat_bar: ProgressBar
 var _swap_button: Button
 var _weapon_label: Label
-var _info: Label
+var _rank_label: Label
+var _qubit_label: Label
+var _health_bar: ProgressBar
+var _weapon_icon: TextureRect
+var _crosshair: Control
+var _player = null
 var _status: Label
 var _banner: Label
 var _banner_tween: Tween
@@ -47,6 +54,9 @@ func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flash)
 
+	_crosshair = CrosshairScript.new()
+	add_child(_crosshair)
+
 	_heat_bar = ProgressBar.new()
 	_heat_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_heat_bar.offset_left = -150.0
@@ -58,13 +68,28 @@ func _ready() -> void:
 	_heat_bar.modulate = Color(0.3, 0.88, 1.0)
 	add_child(_heat_bar)
 
-	_info = Label.new()
-	_info.position = Vector2(24, 20)
-	_info.add_theme_font_size_override("font_size", 22)
-	add_child(_info)
+	var stats := PanelContainer.new()
+	stats.position = Vector2(20.0, 16.0)
+	add_child(stats)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	stats.add_child(column)
+	_rank_label = _stat_row(column, "rank")
+	_qubit_label = _stat_row(column, "qubit")
+	var health_row := HBoxContainer.new()
+	health_row.add_theme_constant_override("separation", 10)
+	health_row.add_child(_icon_rect("health"))
+	_health_bar = ProgressBar.new()
+	_health_bar.custom_minimum_size = Vector2(180.0, 16.0)
+	_health_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_health_bar.max_value = 100.0
+	_health_bar.value = 100.0
+	_health_bar.show_percentage = false
+	health_row.add_child(_health_bar)
+	column.add_child(health_row)
 
 	_status = Label.new()
-	_status.position = Vector2(24, 54)
+	_status.position = Vector2(24.0, 150.0)
 	_status.add_theme_font_size_override("font_size", 22)
 	add_child(_status)
 
@@ -83,6 +108,7 @@ func _ready() -> void:
 	back.offset_right = -20.0
 	back.offset_top = 20.0
 	back.offset_bottom = 76.0
+	back.icon = Icons.get_icon("back")
 	add_child(back)
 
 	_swap_button = _make_button("Swap weapon", func(): pass)
@@ -91,6 +117,7 @@ func _ready() -> void:
 	_swap_button.offset_right = -20.0
 	_swap_button.offset_top = 84.0
 	_swap_button.offset_bottom = 140.0
+	_swap_button.icon = Icons.get_icon("swap")
 	add_child(_swap_button)
 
 	_weapon_label = Label.new()
@@ -101,6 +128,14 @@ func _ready() -> void:
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_weapon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_weapon_label)
+
+	_weapon_icon = _icon_rect("energy_rifle")
+	_weapon_icon.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_weapon_icon.offset_left = -190.0
+	_weapon_icon.offset_right = -158.0
+	_weapon_icon.offset_top = 46.0
+	_weapon_icon.offset_bottom = 78.0
+	add_child(_weapon_icon)
 
 	_action_button = _make_button("", func(): action_pressed.emit())
 	_action_button.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -128,6 +163,11 @@ func _exit_tree() -> void:
 
 ## Connect the player's health and rifle heat to the HUD.
 func bind_player(player) -> void:
+	_player = player
+	_health_bar.max_value = player.MAX_HEALTH
+	_health_bar.value = player.health
+	for weapon in player.weapons:
+		weapon.fired.connect(_crosshair.kick)
 	player.health_changed.connect(_on_player_health_changed)
 	player.weapon_heat_changed.connect(_on_heat_changed)
 	player.weapon_changed.connect(_on_weapon_changed)
@@ -173,11 +213,13 @@ func show_panel(text: String, labels: Array) -> void:
 		var index := i
 		_over_buttons.add_child(_make_button(labels[i], func(): _on_panel_button(index)))
 	_over_panel.visible = true
+	_crosshair.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _on_panel_button(index: int) -> void:
 	_over_panel.visible = false
+	_crosshair.visible = true
 	panel_choice.emit(index)
 
 
@@ -208,7 +250,7 @@ func _build_panel() -> void:
 func _build_flight_bar() -> void:
 	_flight_bar = HBoxContainer.new()
 	_flight_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_flight_bar.offset_left = -660.0
+	_flight_bar.offset_left = -690.0
 	_flight_bar.offset_right = -16.0
 	_flight_bar.offset_top = 84.0
 	_flight_bar.alignment = BoxContainer.ALIGNMENT_END
@@ -217,20 +259,22 @@ func _build_flight_bar() -> void:
 	add_child(_flight_bar)
 	for which in ["assist", "land", "launch"]:
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(104, 46)
+		button.custom_minimum_size = Vector2(124, 46)
+		button.icon = Icons.get_icon(which)
 		button.pressed.connect(func(): flight_toggle.emit(which))
 		_flight_bar.add_child(button)
 		_toggle_buttons[which] = button
-	_hold_button("THR +", func(down): touch.throttle_axis = 1.0 if down else 0.0)
-	_hold_button("THR -", func(down): touch.throttle_axis = -1.0 if down else 0.0)
-	_hold_button("BRAKE", func(down): touch.brake_held = down)
+	_hold_button("THR", "plus", func(down): touch.throttle_axis = 1.0 if down else 0.0)
+	_hold_button("THR", "minus", func(down): touch.throttle_axis = -1.0 if down else 0.0)
+	_hold_button("BRAKE", "brake", func(down): touch.brake_held = down)
 	set_flight_states({"assist": true, "land": false, "launch": true})
 
 
-func _hold_button(text: String, handler: Callable) -> void:
+func _hold_button(text: String, icon_name: String, handler: Callable) -> void:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(104, 46)
+	button.icon = Icons.get_icon(icon_name)
+	button.custom_minimum_size = Vector2(88, 46)
 	button.button_down.connect(func(): handler.call(true))
 	button.button_up.connect(func(): handler.call(false))
 	_flight_bar.add_child(button)
@@ -250,6 +294,36 @@ func set_flight_states(states: Dictionary) -> void:
 		(_toggle_buttons[which] as Button).text = "%s %s" % [names[which], "ON" if bool(states[which]) else "OFF"]
 
 
+func _icon_rect(icon_name: String) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = Icons.get_icon(icon_name)
+	rect.custom_minimum_size = Vector2(28.0, 28.0)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.modulate = Color(0.3, 0.88, 1.0)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+func _stat_row(parent: Control, icon_name: String) -> Label:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_icon_rect(icon_name))
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", 22)
+	row.add_child(label)
+	parent.add_child(row)
+	return label
+
+
+## True while the player is in an aircraft: swaps the reticle.
+func set_aircraft_mode(on: bool) -> void:
+	if on:
+		_crosshair.set_weapon("aircraft")
+	else:
+		_on_weapon_changed("")
+
+
 func _make_button(text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -261,7 +335,8 @@ func _make_button(text: String, action: Callable) -> Button:
 func _refresh_info(_a: Variant = null, _b: Variant = null) -> void:
 	var to_next := GameManager.points_to_next_rank()
 	var progress := "MAX" if to_next == 0 else "%d to next" % to_next
-	_info.text = "%s (%s)   |   %d qubits" % [GameManager.get_rank_name(), progress, GameManager.qubits]
+	_rank_label.text = "%s  (%s)" % [GameManager.get_rank_name(), progress]
+	_qubit_label.text = "%d" % GameManager.qubits
 
 
 func _on_radio_message(title: String) -> void:
@@ -274,6 +349,9 @@ func _on_rank_changed(new_index: int, old_index: int) -> void:
 
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
+	_health_bar.max_value = maximum
+	_health_bar.value = current
+	_health_bar.modulate = Color(1.0, 0.35, 0.35) if current * 3 < maximum else Color.WHITE
 	if current < _last_health:
 		_flash.color.a = 0.35
 		create_tween().tween_property(_flash, "color:a", 0.0, 0.3)
@@ -281,7 +359,14 @@ func _on_player_health_changed(current: int, maximum: int) -> void:
 
 
 func _on_weapon_changed(weapon_name: String) -> void:
-	_weapon_label.text = weapon_name + "  (Q to swap)"
+	if _player == null or _player.rifle == null:
+		return
+	var weapon = _player.rifle
+	_weapon_label.text = String(weapon.weapon_name) + "  (Q to swap)"
+	_weapon_icon.texture = Icons.get_icon(String(weapon.weapon_id))
+	var color = weapon.get("bolt_color")
+	var spread = weapon.get("spread")
+	_crosshair.set_weapon(String(weapon.weapon_id), color if color != null else Color(0.3, 0.88, 1.0), float(spread) if spread != null else 0.0)
 
 
 func _on_heat_changed(heat: float, overheated: bool) -> void:

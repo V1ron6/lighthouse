@@ -20,8 +20,8 @@ static func build_environment(parent: Node3D) -> void:
 
 
 ## Flat square floor with invisible walls around the edge.
-static func build_ground(parent: Node3D, size: float) -> void:
-	add_box(parent, Vector3(0, -0.5, 0), Vector3(size, 1, size), Color(0.08, 0.13, 0.22))
+static func build_ground(parent: Node3D, size: float, color: Color = Color(0.08, 0.13, 0.22)) -> void:
+	add_box(parent, Vector3(0, -0.5, 0), Vector3(size, 1, size), color)
 	var half := size / 2.0
 	for wall in [
 		[Vector3(0, 2, -half - 0.5), Vector3(size + 1, 4, 1)],

@@ -39,8 +39,13 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn")
 		return
 
-	Builder.build_environment(self)
-	Builder.build_ground(self, FIELD_SIZE)
+	var look: Array = EnvironmentData.for_mission(str(_mission["id"]))
+	var biome: Dictionary = EnvironmentData.BIOMES[look[0]]
+	var world := WorldEnv.new()
+	add_child(world)
+	world.setup(float(look[1]))
+	Builder.build_ground(self, FIELD_SIZE, biome["ground"])
+	NatureKit.scatter(self, str(look[0]), 6.0, FIELD_SIZE / 2.0 - 2.0, [[Vector3.ZERO, 5.0]], 0.8, hash(str(_mission["id"])))
 	_build_cover()
 
 	_hud = HudScript.new()

@@ -1,6 +1,7 @@
 extends StaticBody3D
 ## The lighthouse. Enemies attack it. Damage hits the structure (base health)
 ## first. Once that is gone, damage goes to the power core. Core at 0 is game over.
+## Built at unit size; the base scene scales the node (2x).
 
 const ATTACK_RADIUS := 3.2
 ## Enemy bites are scaled down against the lighthouse so it can take a beating.

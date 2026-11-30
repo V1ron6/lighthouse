@@ -96,14 +96,6 @@ func _draw() -> void:
 	var cyan := Color(0.3, 0.88, 1.0)
 	var amber := Color(1.0, 0.8, 0.4)
 
-	# Crosshair
-	var c := size / 2.0
-	var cross := Color(cyan.r, cyan.g, cyan.b, 0.85)
-	draw_line(c + Vector2(-14, 0), c + Vector2(-5, 0), cross, 2.0)
-	draw_line(c + Vector2(5, 0), c + Vector2(14, 0), cross, 2.0)
-	draw_line(c + Vector2(0, -14), c + Vector2(0, -5), cross, 2.0)
-	draw_line(c + Vector2(0, 5), c + Vector2(0, 14), cross, 2.0)
-
 	# Joystick (faint hint when idle)
 	var active := _move_finger != -1
 	var origin := _joy_origin if active else Vector2(200.0, size.y - 200.0)
