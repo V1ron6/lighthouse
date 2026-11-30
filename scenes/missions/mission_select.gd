@@ -49,7 +49,7 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = "Back to menu"
 	back.custom_minimum_size = Vector2(620, 56)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/levels/main.tscn"))
+	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/interior/lighthouse_interior.tscn"))
 	box.add_child(back)
 
 	EventBus.qubits_changed.connect(_refresh)

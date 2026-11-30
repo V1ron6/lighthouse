@@ -6,6 +6,8 @@ extends Node
 const ItemData := preload("res://data/item_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const StoryData := preload("res://data/story_data.gd")
+## Loaded when needed, not preloaded: the loan script refers back to this autoload.
+const LOAN_SCRIPT := "res://scripts/loan_system.gd"
 const STORY_SCENE := "res://scenes/story/story_screen.tscn"
 
 enum MissionState { NONE, ACTIVE, BASE_UNDER_ATTACK, COMPLETE, FAILED, ABANDONED }
@@ -85,6 +87,11 @@ var last_trade_log: Array[String] = []
 var missions_completed: int = 0
 ## Fallen colony id -> missions won since it fell.
 var colony_progress: Dictionary = {}
+## Loans (see scripts/loan_system.gd).
+var loans: Array[Dictionary] = []
+var loan_requests: Array[Dictionary] = []
+var loan_news: Array[String] = []
+var next_loan_id := 0
 ## Ids of the once-only radio messages already heard.
 var radio_heard: Array[String] = []
 ## Every transmission received: {"title", "text"}.
@@ -121,6 +128,10 @@ func new_game() -> void:
 	last_trade_log.clear()
 	missions_completed = 0
 	colony_progress = {}
+	loans.clear()
+	loan_requests.clear()
+	loan_news.clear()
+	next_loan_id = 0
 	radio_heard.clear()
 	radio_log.clear()
 	ending = ""
@@ -477,6 +488,7 @@ func _on_mission_completed(_id: String, success: bool) -> void:
 	if success:
 		missions_completed += 1
 		broadcast("mission_%d" % missions_completed)
+	load(LOAN_SCRIPT).tick()
 	_advance_colonies(success)
 
 
@@ -576,6 +588,10 @@ func save_game() -> void:
 		"radio_heard": radio_heard,
 		"radio_log": radio_log,
 		"ending": ending,
+		"loans": loans,
+		"loan_requests": loan_requests,
+		"loan_news": loan_news,
+		"next_loan_id": next_loan_id,
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -645,6 +661,14 @@ func load_game() -> bool:
 			var order: Variant = saved_orders[key]
 			if typeof(order) == TYPE_DICTIONARY and ItemData.exists(str(key)):
 				trade_orders[str(key)] = {"mode": str(order.get("mode", "buy")), "colony": str(order.get("colony", "ashgrove"))}
+	loans = load(LOAN_SCRIPT).clean_loans(data.get("loans", []))
+	loan_requests = load(LOAN_SCRIPT).clean_requests(data.get("loan_requests", []))
+	loan_news.clear()
+	var saved_news: Variant = data.get("loan_news", [])
+	if typeof(saved_news) == TYPE_ARRAY:
+		for line in saved_news:
+			loan_news.append(str(line))
+	next_loan_id = int(data.get("next_loan_id", 0))
 	rank_index = 0
 	_update_rank()
 	_emit_all()

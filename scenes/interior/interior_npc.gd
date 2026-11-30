@@ -1,0 +1,62 @@
+extends Node3D
+## An ambient crew member. Strolls around the inner ring of the room, stops now and then,
+## and will talk when the player walks up and presses E.
+
+const Kit := preload("res://scripts/character_kit.gd")
+const SPEED := 1.2
+
+var display_name := "Crew"
+var ring_radius := 5.6
+var angle := 0.0
+var _target_angle := 0.0
+var _wait := 0.0
+var _rig: Node3D
+var _walking := false
+
+
+func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int) -> void:
+	display_name = npc_name
+	angle = start_angle
+	ring_radius = radius
+	_target_angle = angle
+	_rig = Kit.comrade(body_color, body_color.lightened(0.4), variant)
+	add_child(_rig)
+	_wait = randf_range(0.5, 4.0)
+	_place()
+
+
+func _process(delta: float) -> void:
+	if _walking:
+		var diff := wrapf(_target_angle - angle, -PI, PI)
+		var step := SPEED / ring_radius * delta
+		if absf(diff) <= step:
+			angle = _target_angle
+			_walking = false
+			_wait = randf_range(2.5, 7.0)
+		else:
+			angle += signf(diff) * step
+		_place()
+		Kit.animate(_rig, delta, SPEED * 3.0 if _walking else 0.0)
+		if _walking:
+			var facing := signf(diff)
+			# Tangent direction of travel around the ring.
+			var tangent := Vector3(-sin(angle), 0.0, cos(angle)) * facing
+			rotation.y = atan2(-tangent.x, -tangent.z)
+	else:
+		Kit.animate(_rig, delta, 0.0)
+		_wait -= delta
+		if _wait <= 0.0:
+			_target_angle = angle + randf_range(-1.6, 1.6)
+			_walking = true
+
+
+func _place() -> void:
+	position = Vector3(cos(angle) * ring_radius, 0.0, sin(angle) * ring_radius)
+
+
+## Turn to look at a point (used while talking).
+func face(point: Vector3) -> void:
+	var d := point - global_position
+	d.y = 0.0
+	if d.length() > 0.01:
+		rotation.y = atan2(-d.x, -d.z)

@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14h] - 2026-11-30
+
+### Added
+- Lighthouse interior (`scenes/interior/`) is now the home screen: log in and you stand in a round control room around the glowing power core (colour and pulse follow core integrity). Walk with WASD and mouse, or the touch joystick.
+- Consoles for Missions, Market (trade with colonies), Loans, Armoury, Ranks (all ranks, thresholds, what each unlocks, where you are), Radio log, Colonies, Hangar and defence, Audio, and the Command desk (save, old hub menu). The Final transmission console appears when unlocked. Walk up and press E (touch: the fire button). You come back standing at the console you last used.
+- Five ambient crew members stroll the room. Press E near one to hear a line that reflects the game: rank, fallen colonies, core damage, debts and loan requests.
+- Every Back button now returns to the interior. Dev scenes still return to the old hub; the hub has a "Back to the lighthouse" button.
+- Loan system (`scripts/loan_system.gd`, `scenes/ui/loans.tscn`): colonies lend to each other with interest (ledger and news on the Loans desk); colonies ask you for loans and you may lend (principal plus 6-15% interest repaid after 3-5 missions; a fallen colony defaults and you lose it); you may borrow from a standing colony (10%, 4 missions, limit 1,000 qubits per rank step); repay early any time. An unpaid debt pays what it can, rolls over at 10% for 2 missions, and costs 20 points. Loans tick after every mission and are saved.
+
+### Notes
+- Not run in Godot. Crew do not collide with the player. Room layout, lighting and loan numbers are first guesses to tune after testing.
+
 ## [Stage 14g] - 2026-11-30
 
 ### Added

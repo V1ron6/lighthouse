@@ -7,7 +7,7 @@ extends Control
 ##   done     key passed to GameManager.finish_story when the last page is closed
 ##   choices  optional: [{label, key}]. Shown on the last page instead of Done.
 
-const MAIN_SCENE := "res://scenes/levels/main.tscn"
+const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
 
 var _pages: Array = []
 var _index := 0

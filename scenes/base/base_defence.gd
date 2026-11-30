@@ -13,7 +13,7 @@ const HeliScript := preload("res://scenes/vehicles/helicopter.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 
-const MAIN_SCENE := "res://scenes/levels/main.tscn"
+const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
 const PLAYER_START := Vector3(0, 1, 16)
 const TURRET_SPOTS: Array[Vector3] = [

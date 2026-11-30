@@ -142,8 +142,9 @@ func _build_right() -> Control:
 	grid.add_theme_constant_override("v_separation", 16)
 	wrap.add_child(grid)
 
+	_menu_button(grid, "Back to the lighthouse", "base", func(): get_tree().change_scene_to_file("res://scenes/interior/lighthouse_interior.tscn"), true)
 	_menu_button(grid, "Missions", "missions", func(): get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn"), true)
-	_menu_button(grid, "Defend the lighthouse", "base", func(): get_tree().change_scene_to_file("res://scenes/base/base_defence.tscn"))
+	_menu_button(grid, "Defend the lighthouse", "jet", func(): get_tree().change_scene_to_file("res://scenes/base/base_defence.tscn"))
 	_menu_button(grid, "Market", "market", func(): get_tree().change_scene_to_file("res://scenes/ui/market.tscn"))
 	_menu_button(grid, "Armoury", "armoury", func(): get_tree().change_scene_to_file("res://scenes/ui/armoury.tscn"))
 	_menu_button(grid, "Radio log", "radio", _open_radio_log)

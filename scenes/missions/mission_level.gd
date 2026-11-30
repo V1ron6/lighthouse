@@ -217,7 +217,7 @@ func _on_panel_choice(index: int) -> void:
 			if index == 0:
 				get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn")
 			else:
-				get_tree().change_scene_to_file("res://scenes/levels/main.tscn")
+				get_tree().change_scene_to_file("res://scenes/interior/lighthouse_interior.tscn")
 
 
 func _defend_base() -> void:

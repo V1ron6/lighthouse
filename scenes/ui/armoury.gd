@@ -39,7 +39,7 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(0, 64)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/levels/main.tscn"))
+	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/interior/lighthouse_interior.tscn"))
 	root.add_child(back)
 
 	_rebuild()
