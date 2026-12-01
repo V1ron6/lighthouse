@@ -87,7 +87,7 @@ func _refresh() -> void:
 	if mine == 0:
 		_note("You have no loans.")
 
-	_section("BORROW FROM A COLONY  (10% interest, due in %d missions)" % LoanSystem.BORROW_TERM)
+	_section("BORROW FROM A COLONY  (%d%% interest, due in %d missions)" % [int(round(LoanSystem.BORROW_RATE * 100.0)), LoanSystem.BORROW_TERM])
 	_borrow_row()
 
 	_section("COLONY LEDGER  (loans between colonies)")
