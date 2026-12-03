@@ -1124,7 +1124,7 @@ func _open_repair() -> void:
 		int(100.0 * GameManager.base_health / GameManager.MAX_BASE_HEALTH),
 		int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY)]
 	box.add_child(info)
-	var cost := GameManager.repair_cost()
+	var cost: int = GameManager.repair_cost()
 	var repair := Button.new()
 	repair.custom_minimum_size = Vector2(0, 58)
 	if cost == 0:

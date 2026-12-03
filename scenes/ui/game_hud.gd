@@ -458,7 +458,7 @@ func _close_pause() -> void:
 
 
 func _pause_settings() -> void:
-	var panel := (load("res://scenes/ui/audio_panel.gd") as GDScript).new()
+	var panel = (load("res://scenes/ui/audio_panel.gd") as GDScript).new()
 	_pause_panel.add_child(panel)
 
 

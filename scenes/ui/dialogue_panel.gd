@@ -19,7 +19,7 @@ var _option_defs: Array = []
 
 
 static func create(id: String) -> Control:
-	var panel := (load("res://scenes/ui/dialogue_panel.gd") as GDScript).new()
+	var panel = (load("res://scenes/ui/dialogue_panel.gd") as GDScript).new()
 	panel.person_id = id
 	return panel
 

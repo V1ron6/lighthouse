@@ -51,7 +51,7 @@ func build(fence_centre: Vector3, fence_radius: float, gates: Array = []) -> voi
 		if gated:
 			_hide(i)
 		else:
-			var body: StaticBody3D = SegmentScript.new()
+			var body = SegmentScript.new()
 			body.fence = self
 			body.index = i
 			body.health = SEGMENT_HEALTH
@@ -162,7 +162,7 @@ static func target_for(from_pos: Vector3, tree: SceneTree) -> Node3D:
 	if out.length() < fence.radius - 1.0:
 		return null
 	var angle := fposmod(atan2(out.y, out.x), TAU)
-	var index := int(angle / TAU * float(fence.count)) % fence.count
+	var index: int = int(angle / TAU * float(fence.count)) % int(fence.count)
 	var seg: Dictionary = fence._segments[index]
 	if not bool(seg["alive"]):
 		return null

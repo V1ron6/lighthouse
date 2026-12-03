@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+- First-load parse errors: type inference from Variant in `game_hud.gd`, `dialogue_panel.gd` and `perimeter_fence.gd` (the scout, soldier, wave manager, base and interior errors were knock-on effects).
+
 ## [Stage 15c] - 2026-12-03 - Pause menu
 
 ### Changed
