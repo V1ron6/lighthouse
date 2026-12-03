@@ -1,5 +1,6 @@
 extends PanelContainer
-## Volume sliders for music, effects and radio voice, plus a subtitles switch.
+## Settings: volume sliders for music, effects and radio voice, a subtitles switch, graphics
+## quality (Low, Medium, High) and an FPS counter switch.
 ## Changes apply at once and are saved when the panel closes.
 
 signal closed
@@ -14,7 +15,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	var title := Label.new()
-	title.text = "AUDIO"
+	title.text = "SETTINGS"
 	title.add_theme_font_size_override("font_size", 24)
 	box.add_child(title)
 	for bus in AudioMix.BUSES:
@@ -24,6 +25,27 @@ func _ready() -> void:
 	subs.button_pressed = AudioMix.subtitles
 	subs.toggled.connect(func(on): AudioMix.set_subtitles(on))
 	box.add_child(subs)
+	var graphics := HBoxContainer.new()
+	graphics.add_theme_constant_override("separation", 8)
+	box.add_child(graphics)
+	var gl := Label.new()
+	gl.text = "Graphics"
+	gl.custom_minimum_size = Vector2(130, 0)
+	graphics.add_child(gl)
+	var group := ButtonGroup.new()
+	for level in Quality.ORDER:
+		var b := Button.new()
+		b.text = level
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = (level == Quality.preset)
+		b.pressed.connect(func(): Quality.set_preset(level))
+		graphics.add_child(b)
+	var fps := CheckButton.new()
+	fps.text = "Show FPS"
+	fps.button_pressed = Quality.show_fps
+	fps.toggled.connect(func(on): Quality.set_show_fps(on))
+	box.add_child(fps)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)

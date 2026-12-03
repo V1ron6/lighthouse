@@ -38,7 +38,7 @@ Back to [index](README.md).
 
 ## `scenes/ui/audio_panel.gd`
 
-**What it is:** Volume sliders for music, effects and radio voice, plus a subtitles switch. Changes apply at once and are saved when the panel closes.
+**What it is:** Settings: volume sliders for music, effects and radio voice, a subtitles switch, graphics quality (Low, Medium, High) and an FPS counter switch. Changes apply at once and are saved when the panel closes.
 
 **Script:** extends `PanelContainer`.
 

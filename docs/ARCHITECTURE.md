@@ -69,7 +69,7 @@ When you add persistent state, edit all three places in `game_manager.gd`: `new_
 
 ## 6. Coordinates and conventions that cause bugs
 
-- Characters and aircraft **face -Z** (Godot forward). Yaw positive turns left.
+- Characters and aircraft **face -Z** (Godot forward). Ben positive turns left.
 - Node `rotation.x` positive = nose up. `rotate_object_local(Vector3.FORWARD, +)` rolls right.
 - A character "rig" is a `Node3D` with metadata (`swing`, `phase`, `clock`...). `CharacterKit.animate(rig, delta, speed)` must be called every frame; `speed` is metres per second.
 - Rank is an **index** (0 = Recruit ... 6 = Keeper of the Light) into `GameManager.RANK_NAMES`; `min_rank` fields use the same index.

@@ -117,5 +117,12 @@
  },
  "scenes/base/fence_segment.gd": {
   "what": "One fence section (StaticBody3D) with health; aliens call take_damage on it."
+ },
+ "autoload/quality.gd": {
+  "what": "Graphics quality presets (Low, Medium, High) and the FPS counter. Applies render scale and anti-aliasing to the root viewport; saved to user://graphics.cfg.",
+  "notes": "Autoload, listed last in project.godot. Change preset numbers in PRESETS."
+ },
+ "export_presets.cfg": {
+  "what": "Godot export preset for Android. Needs SDK and keystore paths set in the editor; see docs/ANDROID.md."
  }
 }

@@ -25,6 +25,7 @@ Sfx="*res://autoload/sfx.gd"
 Music="*res://autoload/music.gd"
 RadioVoice="*res://autoload/radio_voice.gd"
 UiTheme="*res://autoload/ui_theme.gd"
+Quality="*res://autoload/quality.gd"
 
 [display]
 
@@ -38,3 +39,4 @@ window/handheld/orientation=0
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

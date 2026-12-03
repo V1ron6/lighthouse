@@ -5,6 +5,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 15b] - 2026-12-03 - Android export setup
+
+### Added
+- `export_presets.cfg` with an Android preset (arm64, immersive, `com.bytebandit.lighthouse`), ETC2/ASTC texture import, and `docs/ANDROID.md` with the build steps (SDK, keystore, export).
+
+### Notes
+- Needs your Android SDK, JDK 17 and keystore paths set in Godot's editor settings; I cannot build an APK from here.
+
+## [Stage 15a] - 2026-12-03 - Graphics quality
+
+### Added
+- `Quality` autoload: Low (60% render size), Medium (80%), High (full size, 2x anti-aliasing), plus a Show FPS switch. Saved in `user://graphics.cfg`. The audio panel is now the Settings panel and holds these.
+
+### Changed
+- All people have English names: Oliver, Irene, Ken, Jack (crew with Tamsin); Grandma Rose, Daniel, Sarah, Ben, Lily (family); Charlie, Hazel, Walt, Doctor Finch, Marsh, Rachel.
+
 ## [Stage 14l] - 2026-12-03 - Grounds and perimeter fence
 
 ### Added
@@ -24,8 +40,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Stage 14j] - 2026-12-03 - Conversations
 
 ### Added
-- Real conversations: press E on anyone and choose from options (keys 1-9 or tap). `data/dialogue_data.gd` holds 16 people; options depend on your rank, debts, fallen colonies, core and base damage, and earlier choices. Kind choices raise a bond (0-5) that unlocks gifts and secrets (Esi's drawing, Nana's tea, Mensah's warning). Flags and bonds are saved.
-- Civilian occupants who are not soldiers: Nana Efua, Kojo, Ama, Yaw and Esi (a family, kids are smaller), cook Baako, gardener Abena, mechanic Dede, Doctor Fiifi, old keeper Mensah and engineer Zara. The five crew stay on floor 1.
+- Real conversations: press E on anyone and choose from options (keys 1-9 or tap). `data/dialogue_data.gd` holds 16 people; options depend on your rank, debts, fallen colonies, core and base damage, and earlier choices. Kind choices raise a bond (0-5) that unlocks gifts and secrets (Lily's drawing, Grandma's tea, Marsh's warning). Flags and bonds are saved.
+- Civilian occupants who are not soldiers: Grandma Rose, Daniel, Sarah, Ben and Lily (a family, kids are smaller), cook Charlie, gardener Hazel, mechanic Walt, Doctor Finch, old keeper Marsh and engineer Rachel. The five crew stay on floor 1.
 - `scripts/dialogue_engine.gd`, `scenes/ui/dialogue_panel.gd`.
 
 ## [Stage 14i] - 2026-11-30

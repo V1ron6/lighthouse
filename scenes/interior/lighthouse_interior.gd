@@ -1,7 +1,7 @@
 extends Node3D
 ## The lighthouse interior: the game's home. Five round floors joined by an elevator.
 ##   Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here.
-##   Floor 2        Family quarters: Nana Efua, Kojo, Ama, Yaw and Esi live here. Bunk = rest and save.
+##   Floor 2        Family quarters: Grandma Rose, Daniel, Sarah, Ben and Lily live here. Bunk = rest and save.
 ##   Floor 3        Galley and garden: the cook and the gardener.
 ##   Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds.
 ##   Floor 5        Core chamber: the power core, its terminal, the old keeper and the engineer.
@@ -220,7 +220,7 @@ func _polar(radius: float, degrees: float, y: float = 0.0) -> Vector3:
 	return Vector3(cos(a) * radius, y, sin(a) * radius)
 
 
-## Yaw that makes a node's local +Z point at the room centre.
+## Ben that makes a node's local +Z point at the room centre.
 func _yaw_in(pos: Vector3) -> float:
 	var to_centre := -pos
 	return atan2(to_centre.x, to_centre.z)

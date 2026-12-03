@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stages 14j (conversations), 14k (five floors, elevator, status screen) and 14l (grounds and perimeter fence) written, untested. Next: test them, then more UI screens from the user's designs, then 15 polish and Android export.
+**Current stage:** 14j-14l and 15a (graphics quality) and 15b (Android export setup) written, untested. Next: 15c pause menu and polish from test feedback, more UI screens from the user's designs, then a release build.
 
 | Stage | Goal | Status |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 | 14j | Conversations: 16 people with branching dialogue, bonds, saved flags | Done (untested in Godot) |
 | 14k | Five-floor lighthouse, elevator, family quarters, big status screen | Done (untested in Godot) |
 | 14l | Walkable grounds (hangar, runway, tower, starport) and the perimeter fence | Done (untested in Godot) |
+| 15a | Graphics quality presets and FPS counter | Done (untested in Godot) |
+| 15b | Android export preset and build guide | Done (untested in Godot) |
 | 15 | Polish (Android launcher icon, final art pass), Android export | Planned |
 
 ## Decisions so far

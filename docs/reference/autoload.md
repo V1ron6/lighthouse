@@ -129,6 +129,26 @@ Back to [index](README.md).
 
 ---
 
+## `autoload/quality.gd`
+
+**What it is:** Graphics quality presets (Low, Medium, High) and the FPS counter. Applies render scale and anti-aliasing to the root viewport; saved to user://graphics.cfg.
+
+**Script:** extends `Node`, **autoload** as `Quality`.
+
+**Public functions:** `set_preset()`, `set_show_fps()`, `apply()`, `save()`
+
+**Constants:** `PATH`, `PRESETS`, `ORDER`
+
+**Notes:** Autoload, listed last in project.godot. Change preset numbers in PRESETS.
+
+**Used by:**
+
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/ui/audio_panel.gd` (autoload `Quality`)
+
+
+---
+
 ## `autoload/radio_voice.gd`
 
 **What it is:** Radio voice and subtitles (autoload: RadioVoice). Speaks each radio message with the system text-to-speech voice (where one exists) and always sends a subtitle to the HUD. Messages queue so none talk over each other.
