@@ -12,10 +12,20 @@ const JetScript := preload("res://scenes/vehicles/fighter_jet.gd")
 const HeliScript := preload("res://scenes/vehicles/helicopter.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
+const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
+const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
 const PLAYER_START := Vector3(0, 1, 16)
+## Peaceful visits start at the lighthouse door.
+const DOOR_POS := Vector3(0, 0, 5.2)
+const DOOR_RANGE := 4.5
+## The fenced perimeter: a ring around the grounds. Ground aliens break it before the tower.
+const FENCE_CENTRE := Vector3(14, 0, 0)
+const FENCE_RADIUS := 88.0
+## Where the runway leaves the fence (left open as a gate).
+const RUNWAY_GATE := Vector3(84, 0, -53.3)
 const TURRET_SPOTS: Array[Vector3] = [
 	Vector3(14, 0, 11), Vector3(-14, 0, 11), Vector3(14, 0, -11), Vector3(-14, 0, -11),
 ]
@@ -36,6 +46,11 @@ var _craft: Array = []
 var _current = null
 var _flying := false
 var _prompt_shown := false
+## True when the player walked out of the lighthouse for a stroll: no waves, free roaming.
+var _peaceful := false
+var _bobbers: Array = []
+var _fence = null
+var _t := 0.0
 ## True when the player chose to defend the base during a mission.
 var _attack_mode := false
 var _attack_strength := 0
@@ -44,13 +59,20 @@ var _panel_mode := ""
 
 
 func _ready() -> void:
-	_attack_mode = not GameManager.pending_attack.is_empty()
+	_peaceful = GameManager.grounds_visit
+	GameManager.grounds_visit = false
+	_attack_mode = not GameManager.pending_attack.is_empty() and not _peaceful
 	if _attack_mode:
 		_attack_strength = int(GameManager.pending_attack["strength"])
-	else:
+	elif not _peaceful:
 		GameManager.reset_base()
 	_build_environment()
 	_build_ground()
+	GroundsKit.build(self, _bobbers)
+	_fence = FenceScript.new()
+	add_child(_fence)
+	_fence.build(FENCE_CENTRE, FENCE_RADIUS, [RUNWAY_GATE])
+	_fence.segment_destroyed.connect(_on_fence_breached)
 
 	var lighthouse := BaseScript.new()
 	lighthouse.scale = Vector3.ONE * 2.0  # twice the original size
@@ -66,6 +88,10 @@ func _ready() -> void:
 
 	_waves = WaveScript.new()
 	_waves.enemy_parent = self
+	_waves.spawn_centre = FENCE_CENTRE
+	_waves.spawn_radius = FENCE_RADIUS + 16.0
+	if _peaceful:
+		_waves.running = false
 	if _attack_mode:
 		_waves.single_wave = true
 		_waves.wave_size_override = _attack_strength
@@ -78,12 +104,22 @@ func _ready() -> void:
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.wave_cleared.connect(_on_wave_cleared)
 	EventBus.core_destroyed.connect(_on_core_destroyed)
-	_hud.show_banner("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
+	if _peaceful:
+		_hud.show_banner("The grounds. Walk to the door to go back inside.", 3.5)
+		Music.set_floor(0.1)
+	else:
+		_hud.show_banner("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_t += delta
+	for item in _bobbers:
+		var node: Node3D = item[0]
+		node.position.y = float(item[1]) + sin(_t * 0.8 + float(item[2])) * 0.35
 	var wave_line := ""
-	if _attack_mode:
+	if _peaceful:
+		wave_line = "Free roam"
+	elif _attack_mode:
 		wave_line = "Attackers left: %d" % _waves.enemies_left()
 	elif _waves.is_active():
 		wave_line = "Wave %d   |   %d left" % [_waves.wave, _waves.enemies_left()]
@@ -108,7 +144,7 @@ func _build_environment() -> void:
 	var world := WorldEnv.new()
 	add_child(world)
 	world.setup(0.3, 1.0 / 720.0)
-	NatureKit.scatter(self, "meadow", 55.0, 120.0, [[Vector3(0, 0, -26), 14.0], [Vector3(34, 0, 4), 16.0]], 0.7, 31)
+	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9, 31)
 
 
 func _build_ground() -> void:
@@ -130,10 +166,11 @@ func _build_ground() -> void:
 	add_child(ground)
 
 	# Invisible walls so nobody walks off the map.
-	_add_wall(Vector3(0, 2, -50.5), Vector3(101, 4, 1))
-	_add_wall(Vector3(0, 2, 50.5), Vector3(101, 4, 1))
-	_add_wall(Vector3(-50.5, 2, 0), Vector3(1, 4, 101))
-	_add_wall(Vector3(50.5, 2, 0), Vector3(1, 4, 101))
+	var edge := 190.0
+	_add_wall(Vector3(0, 2, -edge), Vector3(edge * 2.0, 4, 1))
+	_add_wall(Vector3(0, 2, edge), Vector3(edge * 2.0, 4, 1))
+	_add_wall(Vector3(-edge, 2, 0), Vector3(1, 4, edge * 2.0))
+	_add_wall(Vector3(edge, 2, 0), Vector3(1, 4, edge * 2.0))
 
 
 func _add_wall(pos: Vector3, wall_size: Vector3) -> void:
@@ -169,31 +206,6 @@ func _build_comrades() -> void:
 # --- Hangar and jet ---
 
 func _build_hangar() -> void:
-	var wall := StaticBody3D.new()
-	wall.position = HANGAR_POS + Vector3(0.0, 2.0, 0.0)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(9.0, 4.0, 6.0)
-	shape.shape = box
-	wall.add_child(shape)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.14, 0.2, 0.3)
-	material.metallic = 0.6
-	var mesh := MeshInstance3D.new()
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = Vector3(9.0, 4.0, 6.0)
-	box_mesh.material = material
-	mesh.mesh = box_mesh
-	wall.add_child(mesh)
-	var sign_light := MeshInstance3D.new()
-	var sign_mesh := BoxMesh.new()
-	sign_mesh.size = Vector3(5.0, 0.3, 0.1)
-	sign_mesh.material = Fx.glow_material(Color(0.3, 0.88, 1.0))
-	sign_light.mesh = sign_mesh
-	sign_light.position = Vector3(0.0, 1.2, -3.06)
-	wall.add_child(sign_light)
-	add_child(wall)
-
 	# One aircraft per owned vehicle, each on its own pad.
 	var index := 0
 	for id in VEHICLE_ORDER:
@@ -244,11 +256,17 @@ func _nearest_craft(max_distance: float = BOARD_DISTANCE):
 	return best
 
 
+func _near_door() -> bool:
+	return _peaceful and not _flying and _player != null and _flat_distance(_player.global_position, DOOR_POS) <= DOOR_RANGE
+
+
 func _update_prompt() -> void:
-	if _craft.is_empty():
+	if _craft.is_empty() and not _peaceful:
 		return
 	var text := ""
-	if _flying and _current != null:
+	if _near_door():
+		text = "Enter the lighthouse [E]"
+	elif _flying and _current != null:
 		if _current.can_exit():
 			text = "Leave the %s [E]" % _current.display_name.to_lower()
 		elif _current.can_autoland():
@@ -290,6 +308,10 @@ func _on_flight_toggle(which: String) -> void:
 func _on_action_pressed() -> void:
 	if not _prompt_shown:
 		return
+	if _near_door():
+		GameManager.save_game()
+		get_tree().change_scene_to_file(MAIN_SCENE)
+		return
 	if _flying and _current != null:
 		if _current.can_exit():
 			_exit_craft()
@@ -315,6 +337,11 @@ func _board(craft) -> void:
 	_hud.set_aircraft_mode(true)
 	_hud.hide_action()
 	_hud.show_banner("%s: R/F throttle, B brake, T assist, L auto-land" % craft.display_name, 3.5)
+
+
+func _on_fence_breached(alive: int, total: int) -> void:
+	if _hud != null:
+		_hud.show_banner("Fence breached! %d of %d sections standing" % [alive, total], 2.5)
 
 
 func _on_craft_shot_down(craft) -> void:
@@ -365,7 +392,9 @@ func _exit_craft() -> void:
 
 func _spawn_player() -> void:
 	_player = PlayerScene.instantiate()
-	_player.position = PLAYER_START
+	_player.position = DOOR_POS + Vector3(0, 1, 2.5) if _peaceful else PLAYER_START
+	if _peaceful:
+		_player.rotation.y = PI  # face away from the door
 	_player.touch = _hud.touch
 	add_child(_player)
 	_hud.bind_player(_player)
@@ -373,7 +402,7 @@ func _spawn_player() -> void:
 
 
 func _on_player_died() -> void:
-	_player.global_position = PLAYER_START
+	_player.global_position = DOOR_POS + Vector3(0, 1, 2.5) if _peaceful else PLAYER_START
 	_player.reset()
 	_hud.show_banner("You were downed. Back in the fight.", 2.0)
 

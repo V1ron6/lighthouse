@@ -13,7 +13,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `PLAYER_START`, `TURRET_SPOTS`, `HANGAR_POS`, `PAD_POS`, `PAD_X`, `VEHICLE_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`
+**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `PLAYER_START`, `DOOR_POS`, `DOOR_RANGE`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `TURRET_SPOTS`, `HANGAR_POS`, `PAD_POS`, `PAD_X`, `VEHICLE_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`
 
 **Used by:**
 
@@ -56,6 +56,38 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/fence_segment.gd`
+
+**What it is:** One fence section (StaticBody3D) with health; aliens call take_damage on it.
+
+**Script:** extends `StaticBody3D`.
+
+**Public functions:** `get_attack_radius()`, `take_damage()`, `take_hit()`
+
+**Used by:**
+
+- `scenes/base/perimeter_fence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/grounds_kit.gd`
+
+**What it is:** Builds everything outside the tower: hangar, taxiway, runway, control tower, starport, lighthouse door.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`
+
+**Constants:** `CYAN`, `STEEL`, `TARMAC`, `AMBER`, `HANGAR_X0`, `HANGAR_X1`, `HANGAR_Z0`, `HANGAR_Z1`, `HANGAR_H`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/lighthouse_base.gd`
 
 **What it is:** The lighthouse. Enemies attack it. Damage hits the structure (base health) first. Once that is gone, damage goes to the power core. Core at 0 is game over. Built at unit size; the base scene scales the node (2x).
@@ -69,6 +101,27 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/perimeter_fence.gd`
+
+**What it is:** The fence ring around the grounds. Segments have health; `target_for(pos, tree)` tells ground aliens which section to attack, or null once they may walk through.
+
+**Script:** extends `Node3D`.
+
+**Signals:** `segment_destroyed(alive: int, total: int)`
+
+**Public functions:** `build()`, `segment_broken()`, `alive_count()`, `integrity()`, `target_for()`
+
+**Constants:** `SEGMENT_HEALTH`, `HEIGHT`, `CYAN`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
 
 
 ---

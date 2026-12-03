@@ -71,7 +71,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `GameManager`.
 
-**Public functions:** `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `save_game()`, `load_game()`
+**Public functions:** `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `save_game()`, `load_game()`
 
 **Constants:** `LOAN_SCRIPT`, `STORY_SCENE`, `SAVE_PATH`, `STARTING_QUBITS`, `MAX_BASE_HEALTH`, `MAX_CORE_INTEGRITY`, `RANK_NAMES`, `RANK_THRESHOLDS`, `DEFENDED_PER_TURRET`, `DEFENDED_PER_COMRADE`, `BASE_COMRADE_SLOTS`, `DAMAGE_PER_LEAKED`, `BASE_TURRET_SLOTS`, `SELL_SHARE`, `FALLEN_SELL_FACTOR`, `FALLEN_BUY_FACTOR`, `MAX_TRADE_ORDERS`, `PRICE_SWING`, `FALL_CHANCE_WIN`, `FALL_CHANCE_LOSS`, `MAX_FALLEN`, `RETAKE_AFTER`, `PENALTY_BASE`, `PENALTY_PER_LEAKED` ...
 
@@ -94,10 +94,12 @@ Back to [index](README.md).
 - `scenes/story/story_screen.gd` (autoload `GameManager`)
 - `scenes/title/title_screen.gd` (autoload `GameManager`)
 - `scenes/ui/armoury.gd` (autoload `GameManager`)
+- `scenes/ui/dialogue_panel.gd` (autoload `GameManager`)
 - `scenes/ui/game_hud.gd` (autoload `GameManager`)
 - `scenes/ui/loans.gd` (autoload `GameManager`)
 - `scenes/ui/market.gd` (autoload `GameManager`)
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
+- `scripts/dialogue_engine.gd` (autoload `GameManager`)
 - `scripts/loan_system.gd` (autoload `GameManager`)
 
 
@@ -118,6 +120,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/base/base_defence.gd` (autoload `Music`)
 - `scenes/enemies/mothership.gd` (autoload `Music`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Music`)
 - `scenes/levels/main.gd` (autoload `Music`)
@@ -161,6 +164,7 @@ Back to [index](README.md).
 
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/comrade.gd` (autoload `Sfx`)
+- `scenes/base/perimeter_fence.gd` (autoload `Sfx`)
 - `scenes/base/turret.gd` (autoload `Sfx`)
 - `scenes/enemies/flyer.gd` (autoload `Sfx`)
 - `scenes/enemies/mothership.gd` (autoload `Sfx`)
@@ -170,6 +174,7 @@ Back to [index](README.md).
 - `scenes/levels/main.gd` (autoload `Sfx`)
 - `scenes/title/title_screen.gd` (autoload `Sfx`)
 - `scenes/ui/audio_panel.gd` (autoload `Sfx`)
+- `scenes/ui/dialogue_panel.gd` (autoload `Sfx`)
 - `scenes/ui/game_hud.gd` (autoload `Sfx`)
 - `scenes/vehicles/aircraft.gd` (autoload `Sfx`)
 - `scenes/weapons/energy_rifle.gd` (autoload `Sfx`)

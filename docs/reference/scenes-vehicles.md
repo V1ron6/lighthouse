@@ -23,6 +23,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/fighter_jet.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/helicopter.gd` (path reference (preload/load/scene change))

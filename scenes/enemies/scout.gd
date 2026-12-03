@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 signal died
 
+const Fence := preload("res://scenes/base/perimeter_fence.gd")
 const Kit := preload("res://scripts/character_kit.gd")
 
 const MAX_HEALTH := 40
@@ -136,7 +137,8 @@ func _pick_target() -> void:
 			target = _player
 			return
 	var ally := _nearest_ally(5.0)
-	target = ally if ally != null else _base
+	var gate := Fence.target_for(global_position, get_tree())
+	target = ally if ally != null else (gate if gate != null else _base)
 
 
 ## A comrade close by that is worth biting on the way to the lighthouse.

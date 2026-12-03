@@ -24,7 +24,28 @@ Back to [index](README.md).
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
+- `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/dialogue_data.gd`
+
+**What it is:** Everyone you can talk to and what they say: per-person branching trees with conditions and effects.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `get_person()`, `ids()`, `people()`
+
+**Notes:** Add a person: a new entry in people() (floor, ring, angle, arc, colour, scale, variant, start, nodes). Condition and effect syntax is at the top of the file.
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/ui/dialogue_panel.gd` (path reference (preload/load/scene change))
+- `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 
 
 ---

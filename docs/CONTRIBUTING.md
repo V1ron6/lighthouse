@@ -49,3 +49,12 @@ Controls: WASD move, mouse look (click to capture, Esc to release), left click o
 1. Run the game: interior, a mission, the base, market, loans.
 2. `python3 docs/tools/gen_docs.py`
 3. Add a short entry to `CHANGELOG.md` and update `PROGRESS.md`.
+
+
+## Add a conversation or a person
+
+Edit `data/dialogue_data.gd`: add an entry to `people()` with a floor (1 = top), position (ring, angle in degrees, arc), and `nodes`. Options use conditions like `rank>=3`, `flag:x`, `bond>=1` and effects like `flag:x,bond:+1,points:+10`. The interior spawns them automatically.
+
+## Tune the fence
+
+`FENCE_CENTRE`, `FENCE_RADIUS` and `RUNWAY_GATE` in `scenes/base/base_defence.gd`; section health is `SEGMENT_HEALTH` in `scenes/base/perimeter_fence.gd`.

@@ -92,6 +92,11 @@ var loans: Array[Dictionary] = []
 var loan_requests: Array[Dictionary] = []
 var loan_news: Array[String] = []
 var next_loan_id := 0
+## Conversation memory: flags set by talks, and how well each person knows you (0..5).
+var npc_flags: Dictionary = {}
+var npc_bond: Dictionary = {}
+## Set by the lighthouse door: the next base scene is a peaceful stroll, not a defence. Not saved.
+var grounds_visit := false
 ## Ids of the once-only radio messages already heard.
 var radio_heard: Array[String] = []
 ## Every transmission received: {"title", "text"}.
@@ -132,6 +137,8 @@ func new_game() -> void:
 	loan_requests.clear()
 	loan_news.clear()
 	next_loan_id = 0
+	npc_flags = {}
+	npc_bond = {}
 	radio_heard.clear()
 	radio_log.clear()
 	ending = ""
@@ -312,6 +319,25 @@ func resolve_unattended_attack(strength: int) -> Dictionary:
 		mission_state = MissionState.ACTIVE
 	EventBus.base_attack_resolved.emit("continue")
 	return result
+
+
+# --- Occupants and fleet (read by the Command Centre screen) ---
+
+## Everyone living in the lighthouse (crew and family), not counting the player.
+func occupant_count() -> int:
+	return load("res://data/dialogue_data.gd").people().size()
+
+
+## One row per owned aircraft type: {name, count, hull}. Aircraft are repaired on the pads
+## after each flight, so every owned craft counts as ready.
+func fleet_rows() -> Array:
+	var rows: Array = []
+	var specs: Dictionary = load("res://scenes/vehicles/aircraft.gd").SPECS
+	for id in specs:
+		var n := int(inventory.get(id, 0))
+		if n > 0 and can_use(id):
+			rows.append({"name": str(specs[id]["name"]), "count": n, "hull": int(specs[id]["hull"])})
+	return rows
 
 
 # --- Repairs ---
@@ -596,6 +622,8 @@ func save_game() -> void:
 		"loan_requests": loan_requests,
 		"loan_news": loan_news,
 		"next_loan_id": next_loan_id,
+		"npc_flags": npc_flags,
+		"npc_bond": npc_bond,
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -673,6 +701,16 @@ func load_game() -> bool:
 		for line in saved_news:
 			loan_news.append(str(line))
 	next_loan_id = int(data.get("next_loan_id", 0))
+	npc_flags = {}
+	npc_bond = {}
+	var saved_flags: Variant = data.get("npc_flags", {})
+	if typeof(saved_flags) == TYPE_DICTIONARY:
+		for key in saved_flags:
+			npc_flags[str(key)] = bool(saved_flags[key])
+	var saved_bond: Variant = data.get("npc_bond", {})
+	if typeof(saved_bond) == TYPE_DICTIONARY:
+		for key in saved_bond:
+			npc_bond[str(key)] = int(saved_bond[key])
 	rank_index = 0
 	_update_rank()
 	_emit_all()

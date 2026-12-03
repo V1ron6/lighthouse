@@ -49,6 +49,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/dialogue_engine.gd`
+
+**What it is:** Evaluates dialogue conditions, applies effects (flags, bond, qubits, points) and fills {placeholders}. State lives in GameManager.npc_flags and npc_bond.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `start_node()`, `check()`, `apply()`, `fill()`
+
+**Used by:**
+
+- `scenes/ui/dialogue_panel.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/fx.gd`
 
 **What it is:** Small visual-effect helpers shared by weapons and turrets.
@@ -61,6 +76,7 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/comrade.gd` (path reference (preload/load/scene change))
+- `scenes/base/perimeter_fence.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
@@ -123,6 +139,24 @@ Back to [index](README.md).
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
+- `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/model_kit.gd`
+
+**What it is:** Helpers to load and place Quaternius models fitted to a height or width, and to merge them per material.
+
+**Script:** extends `RefCounted`, class name `ModelKit`.
+
+**Public functions:** `group()`, `load_model()`, `place_height()`, `place_width()`, `place_tile()`, `finish()`, `finish_each()`
+
+**Constants:** `ROOT`
+
+**Used by:**
+
+- `scenes/base/grounds_kit.gd` (class name `ModelKit`)
 
 
 ---
@@ -141,6 +175,7 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (class name `NatureKit`)
 - `scenes/missions/mission_level.gd` (class name `NatureKit`)
+- `scripts/model_kit.gd` (class name `NatureKit`)
 
 
 ---

@@ -1,12 +1,18 @@
 extends Node3D
-## The lighthouse interior: the game's home screen. A round control room with a console
-## for each activity (missions, market, armoury, loans, ranks, radio, colonies, hangar,
-## audio, menu), the glowing power core in the middle and crew members wandering about.
-## Walk up to a console and press E (or the on-screen button on a phone).
+## The lighthouse interior: the game's home. Five round floors joined by an elevator.
+##   Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here.
+##   Floor 2        Family quarters: Nana Efua, Kojo, Ama, Yaw and Esi live here. Bunk = rest and save.
+##   Floor 3        Galley and garden: the cook and the gardener.
+##   Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds.
+##   Floor 5        Core chamber: the power core, its terminal, the old keeper and the engineer.
+## Only the floor you are on is visible. Walk up to a console, door or person and press E
+## (or the fire button on a phone). People talk through data/dialogue_data.gd.
 
 const PlayerScript := preload("res://scenes/interior/interior_player.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
+const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
+const DialogueData := preload("res://data/dialogue_data.gd")
 const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const StoryData := preload("res://data/story_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
@@ -16,37 +22,55 @@ const Icons := preload("res://scripts/icons.gd")
 
 const ROOM_RADIUS := 10.0
 const ROOM_HEIGHT := 7.0
+const FLOOR_GAP := 8.0
 const CONSOLE_RADIUS := 8.6
-const NPC_RING := 5.4
 const USE_RANGE := 3.0
 const TALK_RANGE := 2.4
 const ACCENT := Color(0.3, 0.88, 1.0)
 const AMBER := Color(1.0, 0.8, 0.4)
 const CORE_LOW := Color(1.0, 0.15, 0.1)
+const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every floor
 
-## Where the player stands when coming back from a screen: in front of the last console used.
-static var last_station := -1
+## Floor 1 is the top. `tint` colours the floor's light, `wall` its walls.
+const FLOORS := {
+	1: {"name": "Command Centre", "tint": Color(0.3, 0.88, 1.0), "wall": Color(0.12, 0.2, 0.3), "floor": Color(0.09, 0.13, 0.19)},
+	2: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
+	3: {"name": "Galley and Garden", "tint": Color(0.7, 1.0, 0.65), "wall": Color(0.2, 0.3, 0.24), "floor": Color(0.17, 0.2, 0.16)},
+	4: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
+	5: {"name": "Core Chamber", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
+}
+
+## Where the player stands when coming back from a screen: in front of the last station used.
+static var last_floor := 1
+static var last_station_id := ""
 
 var _player: CharacterBody3D
-var _stations: Array = []  # {"id","label","icon","pos": Vector3, "action": Callable}
-var _npcs: Array = []
-var _core_material: StandardMaterial3D
-var _core_light: OmniLight3D
-var _ring: MeshInstance3D
+var _floor := 1
+var _roots: Dictionary = {}  # floor number -> Node3D
+var _stations: Array = []  # {"id","floor","label","icon","style","pos": Vector3 (world),"action": Callable}
+var _npcs: Array = []  # {"node","id","floor"}
+var _core_mats: Array[StandardMaterial3D] = []
+var _core_lights: Array[OmniLight3D] = []
+var _spinners: Array = []  # {"node": Node3D, "speed": float}
 var _beam: Node3D
+var _mats: Dictionary = {}
+var _screen: Dictionary = {}
+var _screen_timer := 0.0
 var _t := 0.0
 
 var _prompt: Label
-var _use_button: Button
 var _toast: Label
 var _toast_time := 0.0
 var _rank_label: Label
 var _qubit_label: Label
+var _floor_label: Label
+var _fade: ColorRect
 var _overlay_layer: CanvasLayer
 var _overlay: Control
 var _target: Dictionary = {}  # {"kind": "station"/"npc", "index": int}
 var _touch: Control
 var _fire_was_held := false
+var _travelling := false
 
 
 func _ready() -> void:
@@ -57,10 +81,20 @@ func _ready() -> void:
 
 	Music.set_floor(0.1)
 	_build_environment()
-	_build_room()
+	for f in FLOORS:
+		var root := Node3D.new()
+		root.position = Vector3(0, -float(f - 1) * FLOOR_GAP, 0)
+		root.visible = false
+		add_child(root)
+		_roots[f] = root
+		_build_shell(f, root)
 	_define_stations()
 	_build_stations()
-	_build_core()
+	_furnish_command(_roots[1])
+	_furnish_family(_roots[2])
+	_furnish_galley(_roots[3])
+	_furnish_workshop(_roots[4])
+	_furnish_core(_roots[5])
 	_build_npcs()
 	_build_player()
 	_build_ui()
@@ -68,6 +102,8 @@ func _ready() -> void:
 	EventBus.points_changed.connect(func(_p): _refresh_stats())
 	EventBus.rank_changed.connect(func(_a, _b): _refresh_stats())
 	_refresh_stats()
+	_show_floor(_floor, false)
+	_refresh_screen()
 	_welcome()
 
 
@@ -75,7 +111,7 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-# --- Room ---
+# --- Building blocks ---
 
 func _build_environment() -> void:
 	var env := Environment.new()
@@ -91,6 +127,9 @@ func _build_environment() -> void:
 
 
 func _mat(color: Color, glow: float = 0.0, metallic: float = 0.0) -> StandardMaterial3D:
+	var key := "%s_%s_%s" % [color.to_html(true), glow, metallic]
+	if _mats.has(key):
+		return _mats[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.metallic = metallic
@@ -99,6 +138,7 @@ func _mat(color: Color, glow: float = 0.0, metallic: float = 0.0) -> StandardMat
 		m.emission_enabled = true
 		m.emission = color
 		m.emission_energy_multiplier = glow
+	_mats[key] = m
 	return m
 
 
@@ -128,14 +168,104 @@ func _box(parent: Node, size: Vector3, pos: Vector3, material: Material) -> Mesh
 	return instance
 
 
-func _build_room() -> void:
+## A coloured box. `solid` adds collision so people walk around it.
+func _b(parent: Node, size: Vector3, pos: Vector3, color: Color, glow: float = 0.0, solid: bool = false, yaw: float = 0.0) -> MeshInstance3D:
+	var instance := _box(parent, size, pos, _mat(color, glow))
+	instance.rotation.y = yaw
+	if solid:
+		_solid_box(instance, size)
+	return instance
+
+
+func _c(parent: Node, radius: float, height: float, pos: Vector3, color: Color, glow: float = 0.0, solid: bool = false, sides: int = 16) -> MeshInstance3D:
+	var instance := _cyl(parent, radius, height, pos, _mat(color, glow), sides)
+	if solid:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = radius
+		cylinder.height = height
+		shape.shape = cylinder
+		body.add_child(shape)
+		instance.add_child(body)
+	return instance
+
+
+func _blob(parent: Node, radius: float, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 1.7
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	mesh.material = _mat(color)
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = pos
+	parent.add_child(instance)
+	return instance
+
+
+func _solid_box(node: Node3D, size: Vector3) -> void:
 	var body := StaticBody3D.new()
-	add_child(body)
-	# Floor with a lit inner ring, and a ceiling.
-	_cyl(self, ROOM_RADIUS, 0.2, Vector3(0, -0.1, 0), _mat(Color(0.09, 0.13, 0.19), 0.0, 0.3))
-	_cyl(self, 3.7, 0.02, Vector3(0, 0.011, 0), _mat(ACCENT.darkened(0.2), 1.0))
-	_cyl(self, 3.55, 0.02, Vector3(0, 0.02, 0), _mat(Color(0.07, 0.1, 0.15)))
-	_cyl(self, ROOM_RADIUS, 0.2, Vector3(0, ROOM_HEIGHT + 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	node.add_child(body)
+
+
+func _polar(radius: float, degrees: float, y: float = 0.0) -> Vector3:
+	var a := deg_to_rad(degrees)
+	return Vector3(cos(a) * radius, y, sin(a) * radius)
+
+
+## Yaw that makes a node's local +Z point at the room centre.
+func _yaw_in(pos: Vector3) -> float:
+	var to_centre := -pos
+	return atan2(to_centre.x, to_centre.z)
+
+
+func _label(parent: Node, text: String, pos: Vector3, size: int, pixel: float, color: Color = Color(0.9, 1.0, 1.0)) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = size
+	label.pixel_size = pixel
+	label.position = pos
+	label.outline_size = 10
+	label.modulate = color
+	_apply_font(label)
+	parent.add_child(label)
+	return label
+
+
+func _apply_font(label: Label3D) -> void:
+	var path := "res://assets/fonts/Baloo2-SemiBold.ttf"
+	if ResourceLoader.exists(path):
+		label.font = load(path) as Font
+
+
+func _omni(parent: Node, pos: Vector3, color: Color, energy: float, range_m: float = 14.0) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = range_m
+	parent.add_child(light)
+	return light
+
+
+# --- Floor shell (walls, floor, ceiling, windows, lights) ---
+
+func _build_shell(f: int, root: Node3D) -> void:
+	var info: Dictionary = FLOORS[f]
+	var tint: Color = info["tint"]
+	var body := StaticBody3D.new()
+	root.add_child(body)
+	_cyl(root, ROOM_RADIUS, 0.2, Vector3(0, -0.1, 0), _mat(info["floor"], 0.0, 0.3))
+	_cyl(root, 3.7, 0.02, Vector3(0, 0.011, 0), _mat(tint.darkened(0.25), 0.9))
+	_cyl(root, 3.55, 0.02, Vector3(0, 0.02, 0), _mat(Color(info["floor"]).darkened(0.3)))
+	_cyl(root, ROOM_RADIUS, 0.2, Vector3(0, ROOM_HEIGHT + 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
 	var floor_shape := CollisionShape3D.new()
 	var floor_box := CylinderShape3D.new()
 	floor_box.radius = ROOM_RADIUS
@@ -144,7 +274,6 @@ func _build_room() -> void:
 	floor_shape.position = Vector3(0, -0.2, 0)
 	body.add_child(floor_shape)
 
-	# Curved wall, faces pointing inward.
 	var wall := SurfaceTool.new()
 	wall.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segments := 40
@@ -161,12 +290,11 @@ func _build_room() -> void:
 			wall.set_normal(v[1])
 			wall.add_vertex(v[0])
 	var wall_mesh := wall.commit()
-	wall_mesh.surface_set_material(0, _mat(Color(0.12, 0.2, 0.3), 0.0, 0.2))
+	wall_mesh.surface_set_material(0, _mat(info["wall"], 0.0, 0.2))
 	var wall_instance := MeshInstance3D.new()
 	wall_instance.mesh = wall_mesh
-	add_child(wall_instance)
+	root.add_child(wall_instance)
 
-	# Wall collision: a ring of boxes.
 	var chord := TAU * (ROOM_RADIUS + 0.5) / 24.0 + 0.2
 	for i in 24:
 		var a := TAU * float(i) / 24.0
@@ -178,76 +306,42 @@ func _build_room() -> void:
 		shape.rotation.y = -a + PI * 0.5
 		body.add_child(shape)
 
-	# Ceiling light ring and a slowly turning lamp beam.
-	_ring = _cyl(self, 6.5, 0.12, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(ACCENT, 1.4))
-	_cyl(self, 6.2, 0.14, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
-	_beam = Node3D.new()
-	_beam.position = Vector3(0, ROOM_HEIGHT - 0.6, 0)
-	add_child(_beam)
-	var spot := SpotLight3D.new()
-	spot.light_color = AMBER
-	spot.light_energy = 2.2
-	spot.spot_range = 16.0
-	spot.spot_angle = 28.0
-	spot.rotation_degrees = Vector3(-62.0, 0.0, 0.0)
-	_beam.add_child(spot)
+	# Windows between the consoles. The Command Centre leaves room for the big screen.
+	for k in 12:
+		var deg := 15.0 + 30.0 * k
+		if f == 1 and absf(wrapf(deg - 90.0, -180.0, 180.0)) < 24.0:
+			continue
+		var wa := deg_to_rad(deg)
+		var window := _box(root, Vector3(1.8, 2.6, 0.12), Vector3(cos(wa), 0.0, sin(wa)) * (ROOM_RADIUS - 0.08) + Vector3(0, 3.0, 0), _mat(tint.darkened(0.35), 0.8))
+		window.rotation.y = -wa + PI * 0.5
 
+	_cyl(root, 6.5, 0.12, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(tint, 1.3))
+	_cyl(root, 6.2, 0.14, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
+	_omni(root, Vector3(4.5, 5.5, 0), tint, 0.9)
+	_omni(root, Vector3(-4.5, 5.5, 0), tint, 0.9)
+	_label(root, "FLOOR %d" % f, Vector3(0, 6.3, -9.6), 56, 0.012, tint)
+	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -9.6), 36, 0.008, Color(1, 1, 1, 0.8))
 
-func _build_core() -> void:
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.5, 0.85, 1.0, 0.18)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_cyl(self, 1.1, 4.4, Vector3(0, 2.4, 0), glass, 20)
-	_cyl(self, 1.5, 0.5, Vector3(0, 0.25, 0), _mat(Color(0.08, 0.12, 0.18), 0.0, 0.6), 20)
-	_cyl(self, 1.5, 0.3, Vector3(0, 4.75, 0), _mat(Color(0.08, 0.12, 0.18), 0.0, 0.6), 20)
-	_core_material = _mat(AMBER, 2.0)
-	var sphere := MeshInstance3D.new()
-	var sphere_mesh := SphereMesh.new()
-	sphere_mesh.radius = 0.65
-	sphere_mesh.height = 1.3
-	sphere_mesh.radial_segments = 20
-	sphere_mesh.rings = 10
-	sphere_mesh.material = _core_material
-	sphere.mesh = sphere_mesh
-	sphere.position = Vector3(0, 2.5, 0)
-	add_child(sphere)
-	_core_light = OmniLight3D.new()
-	_core_light.position = Vector3(0, 2.5, 0)
-	_core_light.light_color = AMBER
-	_core_light.light_energy = 1.8
-	_core_light.omni_range = 16.0
-	add_child(_core_light)
-	var column := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	var cylinder := CylinderShape3D.new()
-	cylinder.radius = 1.6
-	cylinder.height = ROOM_HEIGHT
-	shape.shape = cylinder
-	shape.position = Vector3(0, ROOM_HEIGHT * 0.5, 0)
-	column.add_child(shape)
-	add_child(column)
-	var label := Label3D.new()
-	label.text = "POWER CORE"
-	label.font_size = 48
-	label.pixel_size = 0.01
-	label.position = Vector3(0, 5.3, 0)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = AMBER
-	_apply_font(label)
-	add_child(label)
-
-
-func _apply_font(label: Label3D) -> void:
-	var path := "res://assets/fonts/Baloo2-SemiBold.ttf"
-	if ResourceLoader.exists(path):
-		label.font = load(path) as Font
+	if f == 1:
+		_beam = Node3D.new()
+		_beam.position = Vector3(0, ROOM_HEIGHT - 0.6, 0)
+		root.add_child(_beam)
+		var spot := SpotLight3D.new()
+		spot.light_color = AMBER
+		spot.light_energy = 2.0
+		spot.spot_range = 16.0
+		spot.spot_angle = 28.0
+		spot.rotation_degrees = Vector3(-62.0, 0.0, 0.0)
+		_beam.add_child(spot)
 
 
 # --- Stations ---
 
 func _define_stations() -> void:
-	_stations = [
+	_stations = []
+	for f in FLOORS:
+		_stations.append({"id": "lift%d" % f, "floor": f, "label": "Elevator", "icon": "base", "style": "lift", "action": _open_elevator})
+	var top := [
 		{"id": "missions", "label": "Missions", "icon": "missions", "action": func(): _go("res://scenes/missions/mission_select.tscn")},
 		{"id": "market", "label": "Market (trade with colonies)", "icon": "market", "action": func(): _go("res://scenes/ui/market.tscn")},
 		{"id": "loans", "label": "Loans", "icon": "qubit", "action": func(): _go("res://scenes/ui/loans.tscn")},
@@ -260,107 +354,419 @@ func _define_stations() -> void:
 		{"id": "menu", "label": "Command desk (save, menu)", "icon": "base", "action": func(): _go("res://scenes/levels/main.tscn")},
 	]
 	if GameManager.can_make_final_choice():
-		_stations.insert(0, {"id": "final", "label": "FINAL TRANSMISSION", "icon": "core", "action": _open_final})
+		top.insert(0, {"id": "final", "label": "FINAL TRANSMISSION", "icon": "core", "action": _open_final})
+	for s in top:
+		s["floor"] = 1
+		_stations.append(s)
+	_stations.append({"id": "bunk", "floor": 2, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
+	_stations.append({"id": "repair", "floor": 4, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
+	_stations.append({"id": "exit", "floor": 4, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
+	_stations.append({"id": "coreterm", "floor": 5, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
-func _station_angle(index: int) -> float:
-	return TAU * float(index) / float(_stations.size()) + PI * 0.5 * 0.0
+## Angle in degrees of each station on its floor: the elevator first, then evenly round.
+func _floor_station_angle(f: int, index_in_floor: int, count: int) -> float:
+	return LIFT_ANGLE + 360.0 * float(index_in_floor) / float(count)
 
 
 func _build_stations() -> void:
-	var count := _stations.size()
-	for i in count:
-		var a := _station_angle(i)
-		var pos := Vector3(cos(a), 0.0, sin(a)) * CONSOLE_RADIUS
-		_stations[i]["pos"] = pos
-		var root := Node3D.new()
-		root.position = pos
-		var to_centre := -pos.normalized()
-		root.rotation.y = atan2(to_centre.x, to_centre.z)  # local +Z faces the room
-		add_child(root)
-		_box(root, Vector3(2.0, 1.0, 0.8), Vector3(0, 0.5, 0), _mat(Color(0.1, 0.16, 0.24), 0.0, 0.4))
-		_box(root, Vector3(1.9, 0.08, 0.9), Vector3(0, 1.02, 0), _mat(ACCENT, 1.2))
-		_box(root, Vector3(1.7, 0.95, 0.07), Vector3(0, 1.65, -0.25), _mat(Color(0.05, 0.25, 0.35), 1.1))
-		var sprite := Sprite3D.new()
-		sprite.texture = Icons.get_icon(_stations[i]["icon"])
-		sprite.pixel_size = 0.012
-		sprite.position = Vector3(0, 1.68, -0.2)
-		sprite.modulate = Color(0.85, 1.0, 1.0)
-		sprite.shaded = false
-		root.add_child(sprite)
-		var label := Label3D.new()
-		label.text = _stations[i]["label"]
-		label.font_size = 40
-		label.pixel_size = 0.0065
-		label.position = Vector3(0, 2.45, -0.2)
-		label.outline_size = 10
-		label.modulate = Color(0.9, 1.0, 1.0)
-		_apply_font(label)
-		root.add_child(label)
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(2.0, 1.2, 0.8)
-		shape.shape = box
-		shape.position = Vector3(0, 0.6, 0)
-		body.add_child(shape)
-		root.add_child(body)
+	for f in FLOORS:
+		var here: Array = []
+		for s in _stations:
+			if int(s["floor"]) == f:
+				here.append(s)
+		var root: Node3D = _roots[f]
+		for k in here.size():
+			var s: Dictionary = here[k]
+			var deg := _floor_station_angle(f, k, here.size())
+			var local := _polar(CONSOLE_RADIUS, deg)
+			s["pos"] = root.position + local
+			s["angle"] = deg
+			var node := Node3D.new()
+			node.position = local
+			node.rotation.y = _yaw_in(local)
+			root.add_child(node)
+			match str(s.get("style", "console")):
+				"lift":
+					_build_lift(node)
+				"door":
+					_build_door(node, s)
+				_:
+					_build_console(node, s)
 
-		# A window between this console and the next.
-		var wa := a + TAU / float(count) * 0.5
-		var window := _box(self, Vector3(1.8, 2.6, 0.12), Vector3(cos(wa), 0.0, sin(wa)) * (ROOM_RADIUS - 0.08) + Vector3(0, 3.0, 0), _mat(Color(0.12, 0.28, 0.5), 0.9))
-		window.rotation.y = -wa + PI * 0.5
+
+func _build_console(root: Node3D, s: Dictionary) -> void:
+	_b(root, Vector3(2.0, 1.0, 0.8), Vector3(0, 0.5, 0), Color(0.1, 0.16, 0.24), 0.0, true)
+	_box(root, Vector3(1.9, 0.08, 0.9), Vector3(0, 1.02, 0), _mat(ACCENT, 1.2))
+	_box(root, Vector3(1.7, 0.95, 0.07), Vector3(0, 1.65, -0.25), _mat(Color(0.05, 0.25, 0.35), 1.1))
+	var sprite := Sprite3D.new()
+	sprite.texture = Icons.get_icon(s["icon"])
+	sprite.pixel_size = 0.012
+	sprite.position = Vector3(0, 1.68, -0.2)
+	sprite.modulate = Color(0.85, 1.0, 1.0)
+	sprite.shaded = false
+	root.add_child(sprite)
+	_label(root, s["label"], Vector3(0, 2.45, -0.2), 40, 0.0065)
+
+
+func _build_lift(root: Node3D) -> void:
+	_b(root, Vector3(3.2, 3.6, 0.5), Vector3(0, 1.8, -0.7), Color(0.12, 0.17, 0.24), 0.0, true)
+	_box(root, Vector3(2.4, 3.0, 0.1), Vector3(0, 1.5, -0.4), _mat(Color(0.55, 0.6, 0.68), 0.0, 0.7))
+	_box(root, Vector3(0.05, 3.0, 0.12), Vector3(0, 1.5, -0.38), _mat(Color(0.1, 0.12, 0.16)))
+	_box(root, Vector3(3.0, 0.1, 0.12), Vector3(0, 3.35, -0.38), _mat(ACCENT, 1.5))
+	_box(root, Vector3(0.3, 0.45, 0.1), Vector3(1.9, 1.3, -0.4), _mat(Color(0.05, 0.25, 0.35), 1.4))
+	_label(root, "ELEVATOR", Vector3(0, 3.9, -0.4), 44, 0.008, ACCENT)
+
+
+func _build_door(root: Node3D, s: Dictionary) -> void:
+	var green := Color(0.35, 1.0, 0.55)
+	_b(root, Vector3(3.6, 3.8, 0.5), Vector3(0, 1.9, -0.7), Color(0.14, 0.2, 0.17), 0.0, true)
+	_box(root, Vector3(2.8, 3.2, 0.1), Vector3(0, 1.6, -0.4), _mat(green.darkened(0.4), 0.7))
+	_box(root, Vector3(0.08, 3.2, 0.12), Vector3(0, 1.6, -0.36), _mat(Color(0.05, 0.1, 0.08)))
+	_box(root, Vector3(3.2, 0.12, 0.14), Vector3(0, 3.35, -0.36), _mat(green, 1.6))
+	_label(root, "AIRLOCK", Vector3(0, 4.05, -0.4), 44, 0.008, green)
+	_label(root, str(s["label"]), Vector3(0, 0.3, 0.1), 32, 0.006, green)
+
+
+# --- Floor 1: Command Centre ---
+
+func _furnish_command(root: Node3D) -> void:
+	var gaps := [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345]
+	# Holo-map table in the middle with a small pulsing core hologram.
+	_c(root, 1.7, 0.2, Vector3(0, 0.1, 0), Color(0.08, 0.12, 0.18), 0.0, false, 24)
+	_c(root, 1.3, 0.9, Vector3(0, 0.55, 0), Color(0.1, 0.16, 0.24), 0.0, true, 24)
+	_c(root, 1.45, 0.08, Vector3(0, 1.02, 0), ACCENT, 1.3, false, 24)
+	var map := _c(root, 1.1, 0.03, Vector3(0, 1.1, 0), Color(0.1, 0.45, 0.6), 0.9, false, 24)
+	_spinners.append({"node": map, "speed": 0.15})
+	var holo_ring := _c(root, 0.95, 0.04, Vector3(0, 1.9, 0), ACCENT, 1.2, false, 24)
+	_spinners.append({"node": holo_ring, "speed": 1.4})
+	var core_mat_own := StandardMaterial3D.new()
+	core_mat_own.albedo_color = AMBER
+	core_mat_own.emission_enabled = true
+	core_mat_own.emission = AMBER
+	core_mat_own.emission_energy_multiplier = 2.0
+	_core_mats.append(core_mat_own)
+	var sphere := MeshInstance3D.new()
+	var sphere_mesh := SphereMesh.new()
+	sphere_mesh.radius = 0.35
+	sphere_mesh.height = 0.7
+	sphere_mesh.radial_segments = 14
+	sphere_mesh.rings = 7
+	sphere_mesh.material = core_mat_own
+	sphere.mesh = sphere_mesh
+	sphere.position = Vector3(0, 1.9, 0)
+	root.add_child(sphere)
+	_core_lights.append(_omni(root, Vector3(0, 2.2, 0), AMBER, 1.2, 10.0))
+	_label(root, "COASTAL MAP", Vector3(0, 2.6, 0), 36, 0.007, ACCENT).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# The big status screen: three panels curving round the south wall.
+	_screen = {}
+	var panel_names := ["lighthouse", "occupants", "fleet"]
+	for k in 3:
+		var deg := 90.0 + (k - 1) * 14.0
+		var pos := _polar(9.65, deg, 4.7)
+		var node := Node3D.new()
+		node.position = pos
+		node.rotation.y = _yaw_in(Vector3(pos.x, 0, pos.z))
+		root.add_child(node)
+		_b(node, Vector3(2.5, 3.1, 0.12), Vector3(0, 0, -0.08), Color(0.05, 0.08, 0.12), 0.0)
+		_box(node, Vector3(2.38, 2.98, 0.04), Vector3(0, 0, -0.01), _mat(Color(0.03, 0.14, 0.2), 0.8))
+		_box(node, Vector3(2.5, 0.06, 0.14), Vector3(0, 1.58, -0.04), _mat(ACCENT, 1.4))
+		var text := _label(node, "", Vector3(-1.08, 1.35, 0.03), 34, 0.0055)
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		text.outline_size = 4
+		_screen[panel_names[k]] = {"text": text, "node": node}
+	# Two health bars on the lighthouse panel.
+	for bar_name in ["base", "core"]:
+		var y := -0.15 if bar_name == "base" else -0.85
+		var node: Node3D = _screen["lighthouse"]["node"]
+		_box(node, Vector3(2.0, 0.2, 0.03), Vector3(0, y, 0.0), _mat(Color(0.08, 0.12, 0.16)))
+		var fill_mat := StandardMaterial3D.new()
+		fill_mat.emission_enabled = true
+		fill_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var fill := _box(node, Vector3(1.0, 0.16, 0.04), Vector3(0, y, 0.015), fill_mat)
+		_screen[bar_name] = {"fill": fill, "mat": fill_mat}
+
+	# Desks with chairs in some gaps between the consoles, plants and banners in the rest.
+	var desk_gaps := [195, 225, 345, 315]
+	for deg in gaps:
+		var pos := _polar(7.2, deg)
+		if deg in desk_gaps:
+			var desk := Node3D.new()
+			desk.position = pos
+			desk.rotation.y = _yaw_in(pos)
+			root.add_child(desk)
+			_b(desk, Vector3(1.6, 0.08, 0.8), Vector3(0, 0.78, 0), Color(0.18, 0.22, 0.28), 0.0, false)
+			_b(desk, Vector3(1.5, 0.78, 0.7), Vector3(0, 0.39, 0), Color(0.12, 0.16, 0.22), 0.0, true)
+			_b(desk, Vector3(0.7, 0.45, 0.05), Vector3(0, 1.12, -0.2), Color(0.1, 0.5, 0.7), 1.0)
+			_b(desk, Vector3(0.5, 0.06, 0.4), Vector3(0.0, 0.83, 0.12), Color(0.2, 0.3, 0.4), 0.4)
+			_b(desk, Vector3(0.5, 0.05, 0.5), Vector3(0, 0.5, 0.95), Color(0.15, 0.2, 0.3), 0.0)
+			_b(desk, Vector3(0.5, 0.5, 0.06), Vector3(0, 0.78, 1.2), Color(0.15, 0.2, 0.3), 0.0)
+		else:
+			_plant(root, _polar(9.2, deg))
+		var wa := deg_to_rad(deg)
+		if deg not in [75, 105]:
+			var banner := _b(root, Vector3(0.9, 2.0, 0.05), Vector3(cos(wa), 0.0, sin(wa)) * (ROOM_RADIUS - 0.12) + Vector3(0, 5.6, 0), Color(0.08, 0.2, 0.3), 0.3)
+			banner.rotation.y = -wa + PI * 0.5
+			var stripe := _b(root, Vector3(0.12, 1.8, 0.06), Vector3(cos(wa), 0.0, sin(wa)) * (ROOM_RADIUS - 0.16) + Vector3(0, 5.6, 0), ACCENT, 1.2)
+			stripe.rotation.y = -wa + PI * 0.5
+
+
+func _plant(root: Node3D, pos: Vector3) -> void:
+	_c(root, 0.3, 0.5, pos + Vector3(0, 0.25, 0), Color(0.35, 0.28, 0.25), 0.0, true, 10)
+	_blob(root, 0.38, pos + Vector3(0, 0.85, 0), Color(0.2, 0.6, 0.3))
+	_blob(root, 0.28, pos + Vector3(0.18, 1.2, 0.05), Color(0.25, 0.7, 0.35))
+	_blob(root, 0.24, pos + Vector3(-0.15, 1.05, -0.1), Color(0.18, 0.5, 0.28))
+
+
+# --- Floor 2: Family quarters ---
+
+func _furnish_family(root: Node3D) -> void:
+	# Big warm rug, sofa, armchairs and a low table.
+	_c(root, 3.4, 0.03, Vector3(0, 0.02, 0), Color(0.55, 0.22, 0.2), 0.0, false, 28)
+	_c(root, 2.6, 0.035, Vector3(0, 0.03, 0), Color(0.78, 0.55, 0.3), 0.0, false, 28)
+	_c(root, 0.85, 0.4, Vector3(0, 0.2, 0), Color(0.4, 0.28, 0.2), 0.0, true, 14)
+	_c(root, 0.9, 0.04, Vector3(0, 0.42, 0), Color(0.55, 0.4, 0.28), 0.0, false, 14)
+	_sofa(root, _polar(2.4, 90.0))
+	_sofa(root, _polar(2.4, 180.0), 0.7)
+	for deg in [20.0, 340.0]:
+		var pos := _polar(2.3, deg)
+		var chair := Node3D.new()
+		chair.position = pos
+		chair.rotation.y = _yaw_in(pos)
+		root.add_child(chair)
+		_b(chair, Vector3(0.9, 0.5, 0.9), Vector3(0, 0.25, 0), Color(0.5, 0.3, 0.25), 0.0, true)
+		_b(chair, Vector3(0.9, 0.6, 0.2), Vector3(0, 0.75, -0.4), Color(0.5, 0.3, 0.25))
+	# Bunk beds round the wall, a few shelves and a toy corner.
+	for deg in [0.0, 40.0, 140.0, 180.0, 220.0]:
+		var pos := _polar(8.55, deg)
+		var bed := Node3D.new()
+		bed.position = pos
+		bed.rotation.y = _yaw_in(pos)
+		root.add_child(bed)
+		_b(bed, Vector3(1.2, 0.35, 2.2), Vector3(0, 0.35, 0), Color(0.7, 0.35, 0.3), 0.0, true)
+		_b(bed, Vector3(1.1, 0.12, 1.6), Vector3(0, 0.6, 0.25), Color(0.9, 0.85, 0.75))
+		_b(bed, Vector3(1.0, 0.15, 0.4), Vector3(0, 0.66, -0.75), Color(0.95, 0.95, 0.95))
+		_b(bed, Vector3(1.2, 0.12, 2.2), Vector3(0, 1.6, 0), Color(0.7, 0.35, 0.3))
+		_b(bed, Vector3(1.1, 0.12, 1.6), Vector3(0, 1.72, 0.25), Color(0.6, 0.75, 0.9))
+		for corner in [Vector2(-0.55, -1.0), Vector2(0.55, -1.0), Vector2(-0.55, 1.0), Vector2(0.55, 1.0)]:
+			_b(bed, Vector3(0.08, 1.7, 0.08), Vector3(corner.x, 0.85, corner.y), Color(0.3, 0.2, 0.15))
+	for deg in [320.0, 100.0]:
+		var pos := _polar(9.3, deg)
+		var shelf := Node3D.new()
+		shelf.position = pos
+		shelf.rotation.y = _yaw_in(pos)
+		root.add_child(shelf)
+		_b(shelf, Vector3(2.0, 2.4, 0.4), Vector3(0, 1.2, 0), Color(0.35, 0.24, 0.18), 0.0, true)
+		for row in 4:
+			for col in 5:
+				_b(shelf, Vector3(0.28, 0.35, 0.3), Vector3(-0.8 + col * 0.4, 0.4 + row * 0.55, 0.05), Color.from_hsv(randf(), 0.5, 0.8))
+	# Toy box and blocks.
+	var toys := _polar(7.4, 300.0)
+	_b(root, Vector3(0.8, 0.5, 0.5), toys + Vector3(0, 0.25, 0), Color(0.9, 0.5, 0.2), 0.0, true)
+	for i in 4:
+		_b(root, Vector3(0.22, 0.22, 0.22), toys + Vector3(0.6 + i * 0.28, 0.11, randf_range(-0.3, 0.3)), Color.from_hsv(randf(), 0.7, 0.9), 0.0, false, randf() * TAU)
+	_plant(root, _polar(9.2, 280.0))
+	_plant(root, _polar(9.2, 255.0))
+	_label(root, "HOME", Vector3(0, 4.6, 9.5), 60, 0.012, Color(1.0, 0.8, 0.55)).rotation.y = PI
+
+
+func _sofa(root: Node3D, pos: Vector3, length: float = 1.0) -> void:
+	var sofa := Node3D.new()
+	sofa.position = pos
+	sofa.rotation.y = _yaw_in(pos)
+	root.add_child(sofa)
+	_b(sofa, Vector3(2.6 * length + 0.4, 0.5, 0.9), Vector3(0, 0.25, 0), Color(0.3, 0.45, 0.55), 0.0, true)
+	_b(sofa, Vector3(2.6 * length + 0.4, 0.7, 0.25), Vector3(0, 0.8, -0.35), Color(0.3, 0.45, 0.55))
+	_b(sofa, Vector3(0.25, 0.65, 0.9), Vector3(-1.3 * length - 0.1, 0.5, 0), Color(0.25, 0.38, 0.48))
+	_b(sofa, Vector3(0.25, 0.65, 0.9), Vector3(1.3 * length + 0.1, 0.5, 0), Color(0.25, 0.38, 0.48))
+
+
+# --- Floor 3: Galley and garden ---
+
+func _furnish_galley(root: Node3D) -> void:
+	# Long dining table with stools.
+	_b(root, Vector3(5.6, 0.12, 1.4), Vector3(0, 0.82, 0), Color(0.55, 0.4, 0.28))
+	_b(root, Vector3(5.2, 0.8, 1.0), Vector3(0, 0.4, 0), Color(0.35, 0.25, 0.18), 0.0, true)
+	for i in 4:
+		for side in [-1.0, 1.0]:
+			_c(root, 0.25, 0.5, Vector3(-2.0 + i * 1.3, 0.25, side * 1.1), Color(0.6, 0.45, 0.3), 0.0, false, 10)
+	for i in 3:
+		_c(root, 0.2, 0.05, Vector3(-1.5 + i * 1.5, 0.9, 0.0), Color(0.9, 0.9, 0.85), 0.0, false, 12)
+		_c(root, 0.07, 0.3, Vector3(-1.5 + i * 1.5, 1.05, 0.3), Color(0.9, 0.3, 0.2), 0.0, false, 8)
+	# Kitchen counters, stove with glowing rings, hood and a fridge along the wall.
+	for deg in [0.0, 14.0, 28.0, 42.0, 56.0, 70.0]:
+		var pos := _polar(8.9, deg)
+		var counter := Node3D.new()
+		counter.position = pos
+		counter.rotation.y = _yaw_in(pos)
+		root.add_child(counter)
+		_b(counter, Vector3(1.7, 0.95, 0.8), Vector3(0, 0.48, 0), Color(0.75, 0.75, 0.72), 0.0, true)
+		_b(counter, Vector3(1.75, 0.06, 0.85), Vector3(0, 0.98, 0), Color(0.3, 0.3, 0.32))
+		if deg == 28.0 or deg == 42.0:
+			for bx in [-0.4, 0.4]:
+				_c(counter, 0.22, 0.03, Vector3(bx, 1.03, 0.0), Color(1.0, 0.45, 0.2), 1.4, false, 10)
+			_b(counter, Vector3(1.4, 0.5, 0.6), Vector3(0, 2.3, -0.1), Color(0.4, 0.4, 0.44))
+		if deg == 70.0:
+			_b(counter, Vector3(1.3, 2.0, 0.8), Vector3(0, 1.0, 0), Color(0.85, 0.88, 0.9), 0.0, true)
+	# Hydroponic garden: planter troughs with plants under purple grow lights.
+	for deg in [120.0, 138.0, 156.0, 174.0, 192.0, 210.0]:
+		var pos := _polar(8.7, deg)
+		var bed := Node3D.new()
+		bed.position = pos
+		bed.rotation.y = _yaw_in(pos)
+		root.add_child(bed)
+		_b(bed, Vector3(1.8, 0.7, 0.9), Vector3(0, 0.35, 0), Color(0.3, 0.32, 0.36), 0.0, true)
+		_b(bed, Vector3(1.6, 0.06, 0.7), Vector3(0, 0.72, 0), Color(0.3, 0.2, 0.12))
+		for p in 4:
+			_blob(bed, 0.26, Vector3(-0.6 + p * 0.4, 0.95, 0), Color(0.2, 0.65 + randf() * 0.2, 0.3))
+		_b(bed, Vector3(1.6, 0.06, 0.2), Vector3(0, 2.0, 0.1), Color(0.9, 0.3, 1.0), 1.6)
+		_b(bed, Vector3(0.04, 1.3, 0.04), Vector3(-0.7, 1.35, 0.1), Color(0.3, 0.3, 0.35))
+		_b(bed, Vector3(0.04, 1.3, 0.04), Vector3(0.7, 1.35, 0.1), Color(0.3, 0.3, 0.35))
+	_omni(root, Vector3(_polar(7.0, 165.0).x, 2.4, _polar(7.0, 165.0).z), Color(0.9, 0.35, 1.0), 0.8, 8.0)
+	_plant(root, _polar(9.2, 255.0))
+	_plant(root, _polar(9.2, 285.0))
+	_plant(root, _polar(9.2, 100.0))
+	_label(root, "GALLEY AND GARDEN", Vector3(0, 4.6, 9.5), 44, 0.01, Color(0.75, 1.0, 0.7)).rotation.y = PI
+
+
+# --- Floor 4: Workshop, medbay, airlock ---
+
+func _furnish_workshop(root: Node3D) -> void:
+	# Engine on a stand with a spinning fan.
+	_b(root, Vector3(3.2, 0.5, 1.4), Vector3(0, 0.25, 0), Color(0.18, 0.2, 0.24), 0.0, true)
+	var body := _cyl(root, 0.7, 2.6, Vector3(0, 1.2, 0), _mat(Color(0.5, 0.52, 0.58), 0.0, 0.7), 16)
+	body.rotation_degrees = Vector3(0, 0, 90)
+	var fan := _cyl(root, 0.62, 0.05, Vector3(1.35, 1.2, 0), _mat(Color(0.2, 0.7, 0.9), 0.8), 6)
+	fan.rotation_degrees = Vector3(0, 0, 90)
+	_spinners.append({"node": fan, "speed": 4.0, "axis": "x"})
+	_c(root, 0.5, 0.5, Vector3(-1.5, 1.2, 0), Color(0.9, 0.5, 0.2), 0.6, false, 12).rotation_degrees = Vector3(0, 0, 90)
+	# Workbenches with tool racks.
+	for deg in [335.0, 350.0, 75.0, 105.0]:
+		var pos := _polar(8.7, deg)
+		var bench := Node3D.new()
+		bench.position = pos
+		bench.rotation.y = _yaw_in(pos)
+		root.add_child(bench)
+		_b(bench, Vector3(2.0, 0.95, 0.9), Vector3(0, 0.48, 0), Color(0.3, 0.32, 0.36), 0.0, true)
+		_b(bench, Vector3(2.0, 0.06, 0.95), Vector3(0, 0.98, 0), Color(0.55, 0.4, 0.25))
+		_b(bench, Vector3(1.9, 1.1, 0.08), Vector3(0, 1.8, -0.4), Color(0.2, 0.22, 0.26))
+		for t in 5:
+			_b(bench, Vector3(0.08, 0.5, 0.06), Vector3(-0.7 + t * 0.35, 1.8, -0.33), Color.from_hsv(0.08 + t * 0.05, 0.7, 0.9), 0.3)
+	# Barrels and crates.
+	for deg in [0.0, 5.0, 10.0]:
+		_c(root, 0.35, 0.9, _polar(8.9, deg) + Vector3(0, 0.45, 0), Color(0.8, 0.45, 0.15), 0.0, true, 10)
+	_b(root, Vector3(1.0, 1.0, 1.0), _polar(9.0, 55.0) + Vector3(0, 0.5, 0), Color(0.4, 0.34, 0.25), 0.0, true)
+	# Medbay: two white beds with curtains and a red cross.
+	for deg in [190.0, 215.0]:
+		var pos := _polar(8.3, deg)
+		var bed := Node3D.new()
+		bed.position = pos
+		bed.rotation.y = _yaw_in(pos)
+		root.add_child(bed)
+		_b(bed, Vector3(1.0, 0.5, 2.0), Vector3(0, 0.45, 0), Color(0.9, 0.92, 0.95), 0.0, true)
+		_b(bed, Vector3(0.9, 0.1, 0.5), Vector3(0, 0.75, -0.7), Color(1, 1, 1))
+		_b(bed, Vector3(0.05, 1.8, 1.2), Vector3(0.65, 1.0, 0.2), Color(0.5, 0.8, 0.85))
+	var cross_pos := _polar(9.8, 202.0)
+	var cross := Node3D.new()
+	cross.position = Vector3(cross_pos.x, 4.2, cross_pos.z)
+	cross.rotation.y = _yaw_in(cross_pos)
+	root.add_child(cross)
+	_b(cross, Vector3(0.9, 0.3, 0.06), Vector3.ZERO, Color(1.0, 0.2, 0.2), 1.6)
+	_b(cross, Vector3(0.3, 0.9, 0.06), Vector3.ZERO, Color(1.0, 0.2, 0.2), 1.6)
+	_label(root, "MEDBAY", Vector3(_polar(9.7, 202.0).x, 3.4, _polar(9.7, 202.0).z), 36, 0.008, Color(1.0, 0.5, 0.5)).rotation.y = _yaw_in(_polar(9.7, 202.0))
+
+
+# --- Floor 5: Core chamber ---
+
+func _furnish_core(root: Node3D) -> void:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.5, 0.85, 1.0, 0.16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_cyl(root, 2.3, 5.6, Vector3(0, 2.9, 0), glass, 24)
+	_c(root, 3.0, 0.5, Vector3(0, 0.25, 0), Color(0.08, 0.1, 0.16), 0.0, true, 24)
+	_c(root, 2.6, 0.06, Vector3(0, 0.53, 0), AMBER, 1.0, false, 24)
+	_c(root, 2.9, 0.35, Vector3(0, 5.85, 0), Color(0.08, 0.1, 0.16), 0.0, false, 24)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = AMBER
+	mat.emission_enabled = true
+	mat.emission = AMBER
+	mat.emission_energy_multiplier = 2.0
+	_core_mats.append(mat)
+	var sphere := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.15
+	mesh.height = 2.3
+	mesh.radial_segments = 20
+	mesh.rings = 10
+	mesh.material = mat
+	sphere.mesh = mesh
+	sphere.position = Vector3(0, 3.0, 0)
+	root.add_child(sphere)
+	_core_lights.append(_omni(root, Vector3(0, 3.0, 0), AMBER, 2.2, 18.0))
+	for i in 3:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 1.5 + i * 0.25
+		torus.outer_radius = 1.58 + i * 0.25
+		torus.rings = 24
+		torus.ring_segments = 6
+		torus.material = _mat(AMBER, 1.3)
+		ring.mesh = torus
+		ring.position = Vector3(0, 3.0, 0)
+		ring.rotation_degrees = Vector3(30.0 * i, 0.0, 60.0 * i)
+		root.add_child(ring)
+		_spinners.append({"node": ring, "speed": 0.8 + 0.5 * i, "axis": "y"})
+	_label(root, "POWER CORE", Vector3(0, 6.3, 0), 64, 0.012, AMBER).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# Generator pillars and cable runs round the walls.
+	for deg in [0.0, 45.0, 135.0, 180.0, 225.0, 315.0]:
+		var pos := _polar(8.8, deg)
+		_c(root, 0.55, 5.0, pos + Vector3(0, 2.5, 0), Color(0.14, 0.14, 0.2), 0.0, true, 12)
+		for y in [1.0, 2.5, 4.0]:
+			_c(root, 0.58, 0.12, pos + Vector3(0, y, 0), AMBER, 1.1, false, 12)
+	for deg in [20.0, 70.0, 110.0, 160.0, 200.0, 250.0]:
+		var pos := _polar(4.1, deg)
+		_c(root, 0.12, 0.05, pos + Vector3(0, 0.05, 0), AMBER, 1.2, false, 8)
+	_plant(root, _polar(9.2, 90.0))
+
 
 
 # --- People ---
 
 func _build_npcs() -> void:
-	var people := [
-		["Tamsin", Color(0.25, 0.55, 0.8)], ["Oduya", Color(0.3, 0.65, 0.5)], ["Rook", Color(0.7, 0.45, 0.25)],
-		["Imani", Color(0.6, 0.4, 0.75)], ["Kell", Color(0.7, 0.7, 0.75)],
-	]
-	for i in people.size():
+	for id in DialogueData.ids():
+		var data: Dictionary = DialogueData.get_person(id)
+		var f := int(data["floor"])
 		var npc := NpcScript.new()
-		add_child(npc)
-		npc.setup(people[i][0], TAU * float(i) / people.size() + 0.4, NPC_RING + (i % 2) * 0.9, people[i][1], i * 7 + 3)
-		_npcs.append(npc)
-
-
-func _npc_line(npc_name: String) -> String:
-	var lines: Array[String] = [
-		"The core hums louder at night. Don't tell the others I said so.",
-		"Keep the light on. That's the whole job.",
-		"The scouts are cheap. It's what comes after them that worries me.",
-		"I counted the jets in the hangar twice. Still not enough.",
-		"Command says the swarm is learning. So are we.",
-	]
-	var rank := GameManager.get_rank_name()
-	lines.append("%s on the floor. Good. The recruits stand straighter when you walk past." % rank)
-	if GameManager.fallen_colonies.size() > 0:
-		lines.append("%s has gone quiet on the relay. We're all listening for it." % ColonyData.colony_name(GameManager.fallen_colonies[0]))
-	if GameManager.core_integrity * 2 < GameManager.MAX_CORE_INTEGRITY:
-		lines.append("Look at the core. It's flickering. Please don't let anything else near it.")
-	if LoanSystem.total_debt() > 0:
-		lines.append("The colonies talk. They know you owe %d qubits. Pay on time and they'll lend again." % LoanSystem.total_debt())
-	if LoanSystem.total_lent() > 0:
-		lines.append("Lending to the colonies earns interest, but a fallen colony pays nothing back.")
-	if GameManager.loan_requests.size() > 0:
-		lines.append("There's a loan request on the desk. Someone out there is counting on you.")
-	if GameManager.base_health * 2 < GameManager.MAX_BASE_HEALTH:
-		lines.append("The walls took a beating. Repair before you fly out again.")
-	return "%s: \"%s\"" % [npc_name, lines.pick_random()]
+		_roots[f].add_child(npc)
+		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]))
+		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])))
+		_npcs.append({"node": npc, "id": id, "floor": f})
 
 
 # --- Player and UI ---
 
 func _build_player() -> void:
 	_player = PlayerScript.new()
-	var angle := PI * 0.5
-	if last_station >= 0 and last_station < _stations.size():
-		angle = _station_angle(last_station)
-	_player.position = Vector3(cos(angle), 0.0, sin(angle)) * 5.8
-	_player.rotation.y = atan2(cos(angle), sin(angle))  # start by looking at the core
+	_floor = last_floor
+	var deg := LIFT_ANGLE
+	for s in _stations:
+		if str(s["id"]) == last_station_id and int(s["floor"]) == last_floor:
+			deg = float(s["angle"])
+	_player.position = _arrival(_floor, deg)
+	_player.rotation.y = _look_in(deg)
 	add_child(_player)
+
+
+func _arrival(f: int, deg: float) -> Vector3:
+	var local := _polar(5.8, deg)
+	return Vector3(local.x, -float(f - 1) * FLOOR_GAP, local.z)
+
+
+func _look_in(deg: float) -> float:
+	var local := _polar(5.8, deg)
+	return atan2(local.x, local.z)
 
 
 func _build_ui() -> void:
@@ -373,6 +779,10 @@ func _build_ui() -> void:
 	layer.add_child(stats)
 	var box := VBoxContainer.new()
 	stats.add_child(box)
+	_floor_label = Label.new()
+	_floor_label.add_theme_font_size_override("font_size", 20)
+	_floor_label.modulate = ACCENT
+	box.add_child(_floor_label)
 	_rank_label = Label.new()
 	_rank_label.add_theme_font_size_override("font_size", 22)
 	box.add_child(_rank_label)
@@ -382,7 +792,6 @@ func _build_ui() -> void:
 
 	var dot := ColorRect.new()
 	dot.color = Color(1, 1, 1, 0.55)
-	dot.size = Vector2(5, 5)
 	dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	dot.offset_left = -2.5
 	dot.offset_top = -2.5
@@ -401,18 +810,6 @@ func _build_ui() -> void:
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_prompt)
 
-	_use_button = Button.new()
-	_use_button.text = "Use"
-	_use_button.custom_minimum_size = Vector2(180, 70)
-	_use_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_use_button.offset_top = -100
-	_use_button.offset_bottom = -30
-	_use_button.offset_left = -90
-	_use_button.offset_right = 90
-	_use_button.visible = false
-	_use_button.pressed.connect(_interact)
-	layer.add_child(_use_button)
-
 	_toast = Label.new()
 	_toast.add_theme_font_size_override("font_size", 24)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -429,11 +826,19 @@ func _build_ui() -> void:
 	_overlay_layer.layer = 5
 	add_child(_overlay_layer)
 
+	var fade_layer := CanvasLayer.new()
+	fade_layer.layer = 20
+	add_child(fade_layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(_fade)
+
 	if DisplayServer.is_touchscreen_available():
 		_touch = TouchScene.instantiate()
 		layer.add_child(_touch)
 		_player.touch = _touch
-		_use_button.visible = false
 
 
 func _refresh_stats() -> void:
@@ -444,12 +849,13 @@ func _refresh_stats() -> void:
 
 func _welcome() -> void:
 	var text := "Welcome back, %s." % GameManager.get_rank_name()
-	for loan in GameManager.loans:
-		if loan["borrower"] == LoanSystem.PLAYER and int(loan["due"]) <= 1:
-			text += "\nDebt due after the next mission: %d qubits." % LoanSystem.owed(loan)
-			break
-	if GameManager.loan_requests.size() > 0:
-		text += "\nA colony is asking for a loan at the Loans desk."
+	if _floor == 1:
+		for loan in GameManager.loans:
+			if loan["borrower"] == LoanSystem.PLAYER and int(loan["due"]) <= 1:
+				text += "\nDebt due after the next mission: %d qubits." % LoanSystem.owed(loan)
+				break
+		if GameManager.loan_requests.size() > 0:
+			text += "\nA colony is asking for a loan at the Loans desk."
 	_say(text, 5.0)
 
 
@@ -459,21 +865,136 @@ func _say(text: String, seconds: float = 4.0) -> void:
 	_toast_time = seconds
 
 
+# --- Floors and the elevator ---
+
+func _show_floor(f: int, announce: bool = true) -> void:
+	_floor = f
+	for key in _roots:
+		_roots[key].visible = (key == f)
+	_floor_label.text = "FLOOR %d  %s" % [f, str(FLOORS[f]["name"]).to_upper()] + ("  (top)" if f == 1 else "")
+	if announce:
+		_say("Floor %d: %s" % [f, FLOORS[f]["name"]], 2.5)
+
+
+func _travel_to(f: int) -> void:
+	_close_overlay()
+	if f == _floor or _travelling:
+		return
+	_travelling = true
+	_player.enabled = false
+	Sfx.play("alert", -10.0)
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", 1.0, 0.35)
+	tween.tween_interval(0.5)
+	tween.tween_callback(func():
+		_player.position = _arrival(f, LIFT_ANGLE)
+		_player.rotation.y = _look_in(LIFT_ANGLE)
+		_player.velocity = Vector3.ZERO
+		_show_floor(f))
+	tween.tween_property(_fade, "color:a", 0.0, 0.4)
+	tween.tween_callback(func():
+		_travelling = false
+		_player.enabled = true)
+
+
+func _open_elevator() -> void:
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(560, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "ELEVATOR"
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+	for f in FLOORS:
+		var button := Button.new()
+		var tag := "  (top)" if f == 1 else ("  (core)" if f == 5 else "")
+		button.text = "%d   %s%s%s" % [f, FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.custom_minimum_size = Vector2(0, 58)
+		button.disabled = (f == _floor)
+		button.pressed.connect(_travel_to.bind(f))
+		box.add_child(button)
+	var close := Button.new()
+	close.text = "Stay here"
+	close.custom_minimum_size = Vector2(0, 52)
+	close.pressed.connect(_close_overlay)
+	box.add_child(close)
+	_open_overlay(panel)
+
+
+# --- Big status screen (Command Centre) ---
+
+func _refresh_screen() -> void:
+	if _screen.is_empty():
+		return
+	var base_pct := float(GameManager.base_health) / float(GameManager.MAX_BASE_HEALTH)
+	var core_pct := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
+	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n\nStructure   %d%%\n\n\n\nPower core  %d%%" % [int(base_pct * 100.0), int(core_pct * 100.0)]
+	_set_bar(_screen["base"], base_pct)
+	_set_bar(_screen["core"], core_pct)
+	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()
+	_screen["occupants"]["text"].text = "OCCUPANTS\n\n%d residents\n+ you, %s\n\nColonies %d of %d\nTurrets  %d\nQubits   %d" % [
+		GameManager.occupant_count(), GameManager.get_rank_name(), standing, ColonyData.COLONIES.size(),
+		GameManager.usable_turrets(), GameManager.qubits]
+	var fleet := "FLEET\n\n"
+	var rows: Array = GameManager.fleet_rows()
+	if rows.is_empty():
+		fleet += "No aircraft yet.\nBuy one at the\narmoury."
+	else:
+		var total := 0
+		for row in rows:
+			total += int(row["count"])
+			fleet += "%s x%d\n   hull %d   READY\n" % [row["name"], row["count"], row["hull"]]
+		fleet += "\n%d aircraft in total" % total
+	_screen["fleet"]["text"].text = fleet
+
+
+func _set_bar(bar: Dictionary, pct: float) -> void:
+	var width := 2.0
+	var fill: MeshInstance3D = bar["fill"]
+	fill.scale.x = maxf(0.02, pct)
+	fill.position.x = -width * 0.5 + width * maxf(0.02, pct) * 0.5
+	var mat: StandardMaterial3D = bar["mat"]
+	var color := Color(0.3, 1.0, 0.5) if pct > 0.6 else (Color(1.0, 0.75, 0.25) if pct > 0.3 else Color(1.0, 0.25, 0.2))
+	mat.albedo_color = color
+	mat.emission = color
+
+
 # --- Loop ---
 
 func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
-	_beam.rotation.y += delta * 0.6
+	if _beam != null:
+		_beam.rotation.y += delta * 0.6
 	var ratio := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
 	var color := CORE_LOW.lerp(AMBER, ratio)
 	var pulse := 1.6 + 0.6 * sin(_t * 2.4)
-	_core_material.albedo_color = color
-	_core_material.emission = color
-	_core_material.emission_energy_multiplier = pulse
-	_core_light.light_color = color
-	_core_light.light_energy = 1.4 + 0.4 * sin(_t * 2.4)
+	for m in _core_mats:
+		m.albedo_color = color
+		m.emission = color
+		m.emission_energy_multiplier = pulse
+	for light in _core_lights:
+		light.light_color = color
+		light.light_energy = 1.4 + 0.4 * sin(_t * 2.4)
+	for entry in _spinners:
+		var node: Node3D = entry["node"]
+		match str(entry.get("axis", "y")):
+			"x":
+				node.rotate_object_local(Vector3.UP, delta * float(entry["speed"]))
+			_:
+				node.rotate_y(delta * float(entry["speed"]))
+
+	_screen_timer -= delta
+	if _screen_timer <= 0.0 and _floor == 1:
+		_screen_timer = 0.5
+		_refresh_screen()
 
 	if _toast_time > 0.0:
 		_toast_time -= delta
@@ -491,33 +1012,35 @@ func _process(delta: float) -> void:
 
 func _update_target() -> void:
 	_target = {}
-	if _overlay != null:
+	if _overlay != null or _travelling:
 		_prompt.text = ""
 		return
 	var best := INF
 	var here := _player.global_position
 	for i in _stations.size():
+		if int(_stations[i]["floor"]) != _floor:
+			continue
 		var d := here.distance_to(_stations[i]["pos"])
 		if d < USE_RANGE and d < best:
 			best = d
 			_target = {"kind": "station", "index": i}
 	for i in _npcs.size():
-		var d := here.distance_to(_npcs[i].global_position)
+		if int(_npcs[i]["floor"]) != _floor:
+			continue
+		var d := here.distance_to(_npcs[i]["node"].global_position)
 		if d < TALK_RANGE and d < best:
 			best = d
 			_target = {"kind": "npc", "index": i}
 	if _target.is_empty():
 		_prompt.text = ""
-		_use_button.visible = false
 		return
 	var label := ""
 	if _target["kind"] == "station":
 		label = _stations[_target["index"]]["label"]
 	else:
-		label = "Talk to %s" % _npcs[_target["index"]].display_name
-	var touch_only := _touch != null
-	_prompt.text = ("Tap fire:  %s" % label) if touch_only else "E   %s" % label
-	_use_button.visible = false  # touch players use the fire button
+		var npc: Dictionary = _npcs[_target["index"]]
+		label = "Talk to %s" % npc["node"].display_name
+	_prompt.text = ("Tap fire:  %s" % label) if _touch != null else "E   %s" % label
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -528,23 +1051,37 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
-	if _target.is_empty() or _overlay != null:
+	if _target.is_empty() or _overlay != null or _travelling:
 		return
 	Sfx.play("click")
 	if _target["kind"] == "station":
-		last_station = int(_target["index"])
-		var action: Callable = _stations[last_station]["action"]
+		var station: Dictionary = _stations[int(_target["index"])]
+		last_floor = int(station["floor"])
+		last_station_id = str(station["id"])
+		var action: Callable = station["action"]
 		action.call()
 	else:
-		var npc = _npcs[int(_target["index"])]
-		npc.face(_player.global_position)
-		_say(_npc_line(npc.display_name), 6.0)
+		var entry: Dictionary = _npcs[int(_target["index"])]
+		entry["node"].face(_player.global_position)
+		var panel := DialoguePanel.create(str(entry["id"]))
+		_open_overlay(panel)
 
 
 # --- Actions ---
 
 func _go(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
+
+
+func _rest() -> void:
+	GameManager.save_game()
+	_say("You rest a while. Game saved.", 3.0)
+
+
+func _exit_to_grounds() -> void:
+	GameManager.grounds_visit = true
+	GameManager.save_game()
+	_go("res://scenes/base/base_defence.tscn")
 
 
 func _open_overlay(control: Control) -> void:
@@ -564,7 +1101,49 @@ func _close_overlay() -> void:
 
 func _on_overlay_gone() -> void:
 	_overlay = null
-	_player.enabled = true
+	if not _travelling:
+		_player.enabled = true
+
+
+func _open_repair() -> void:
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(620, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "REPAIR BAY"
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+	var info := Label.new()
+	info.add_theme_font_size_override("font_size", 22)
+	info.text = "Lighthouse structure  %d%%\nPower core  %d%%" % [
+		int(100.0 * GameManager.base_health / GameManager.MAX_BASE_HEALTH),
+		int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY)]
+	box.add_child(info)
+	var cost := GameManager.repair_cost()
+	var repair := Button.new()
+	repair.custom_minimum_size = Vector2(0, 58)
+	if cost == 0:
+		repair.text = "Everything is in order"
+		repair.disabled = true
+	else:
+		repair.text = "Repair lighthouse and core  (%d qubits)" % cost
+		repair.disabled = GameManager.qubits < cost
+		repair.pressed.connect(func():
+			if GameManager.repair_all():
+				_say("Repaired. The core steadies.", 3.0)
+			_close_overlay())
+	box.add_child(repair)
+	var close := Button.new()
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(0, 52)
+	close.pressed.connect(_close_overlay)
+	box.add_child(close)
+	_open_overlay(panel)
 
 
 func _show_ranks() -> void:

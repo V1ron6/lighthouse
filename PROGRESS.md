@@ -2,7 +2,7 @@
 
 Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are updated and a full project zip is delivered.
 
-**Current stage:** Stage 14h done (walkable lighthouse interior as home screen, ambient crew, loan system). Stage 14i done (title screen from wireframe). Next: more UI screens from the user's designs, then 15 polish and Android export.
+**Current stage:** Stages 14j (conversations), 14k (five floors, elevator, status screen) and 14l (grounds and perimeter fence) written, untested. Next: test them, then more UI screens from the user's designs, then 15 polish and Android export.
 
 | Stage | Goal | Status |
 | --- | --- | --- |
@@ -29,6 +29,9 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 | 14f | Audio: varied sound effects, orchestral music with dynamic layers, radio text-to-speech | Planned |
 | 14g | Menu rework (real main menu, restyled hub, mission, Market and Armoury screens, using the icons) | Planned |
 | 14h | Walkable lighthouse interior with ambient NPCs (daily routines by time of day, talk to them, they react when the base is attacked); menu screens become in-world stations | Planned |
+| 14j | Conversations: 16 people with branching dialogue, bonds, saved flags | Done (untested in Godot) |
+| 14k | Five-floor lighthouse, elevator, family quarters, big status screen | Done (untested in Godot) |
+| 14l | Walkable grounds (hangar, runway, tower, starport) and the perimeter fence | Done (untested in Godot) |
 | 15 | Polish (Android launcher icon, final art pass), Android export | Planned |
 
 ## Decisions so far

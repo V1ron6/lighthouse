@@ -8,7 +8,7 @@ Godot 4.3, GDScript, Compatibility (OpenGL) renderer. Almost everything visible 
 Launch
   └─ scenes/title/title_screen   (project main scene: New game / Load game / Settings)
        New game (erases save after a second tap) or Load game ->
-  └─ scenes/interior/lighthouse_interior   (the home screen)
+  └─ scenes/interior/lighthouse_interior   (the home screen: 5 floors, elevator, conversations; door out to scenes/base/base_defence in stroll mode)
        first launch only: GameManager.open_story(intro) -> story_screen -> back here
        walk to a console and press E:
          Missions ........ scenes/missions/mission_select -> mission_level -> back to interior

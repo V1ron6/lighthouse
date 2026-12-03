@@ -15,6 +15,7 @@ signal died
 
 enum State { ADVANCE, ENGAGE, FLANK, RETREAT, REGROUP }
 
+const Fence := preload("res://scenes/base/perimeter_fence.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Kit := preload("res://scripts/character_kit.gd")
 
@@ -305,7 +306,8 @@ func _pick_target() -> void:
 			target = _player
 			return
 	var ally := _nearest_ally(12.0)
-	target = ally if ally != null else _base
+	var gate := Fence.target_for(global_position, get_tree())
+	target = ally if ally != null else (gate if gate != null else _base)
 
 
 func _nearest_ally(max_distance: float) -> Node3D:

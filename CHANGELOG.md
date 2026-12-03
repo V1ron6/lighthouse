@@ -5,6 +5,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 14l] - 2026-12-03 - Grounds and perimeter fence
+
+### Added
+- Walkable grounds (`scenes/base/grounds_kit.gd`, `scripts/model_kit.gd`): modelled hangar, taxiway, runway with lights, control tower, starport with hovering ships. Go out through the Airlock door (floor 4) and take a stroll; walk back to the green door to return. No waves in a stroll.
+- Fenced perimeter (`scenes/base/perimeter_fence.gd`, `fence_segment.gd`): a 48-section ring of radius 88 around the lighthouse, hangar, apron and starport, with an open runway gate. Ground aliens (scouts, soldiers, heavies) spawn outside it and must break the section in their way first; a broken section leaves a gap they walk through. Flyers and the Mothership ignore it. The fence is rebuilt whole at each visit.
+
+## [Stage 14k] - 2026-12-03 - Five floors, elevator and status screen
+
+### Added
+- Interior is now five floors joined by an elevator (same spot every floor, with a fade). You land on floor 1 (top). 1 Command Centre (all existing consoles kept, plus holo-map table, desks, plants, banners), 2 Family Quarters (bunk beds, sofa, shelves, toys; Bunk = rest and save), 3 Galley and Garden, 4 Workshop and Airlock (repair bay, medbay, engine, exit to the grounds), 5 Core Chamber (the big power core and its terminal, repair also here).
+- Big status screen on floor 1: lighthouse structure and core health bars, occupant count, colonies, turrets, qubits, and the fleet (type, count, hull, READY).
+- `GameManager.occupant_count()`, `fleet_rows()`.
+
+### Notes
+- Aircraft are repaired on the pads after each flight, so the fleet panel reports hull and READY rather than a damage percentage.
+
+## [Stage 14j] - 2026-12-03 - Conversations
+
+### Added
+- Real conversations: press E on anyone and choose from options (keys 1-9 or tap). `data/dialogue_data.gd` holds 16 people; options depend on your rank, debts, fallen colonies, core and base damage, and earlier choices. Kind choices raise a bond (0-5) that unlocks gifts and secrets (Esi's drawing, Nana's tea, Mensah's warning). Flags and bonds are saved.
+- Civilian occupants who are not soldiers: Nana Efua, Kojo, Ama, Yaw and Esi (a family, kids are smaller), cook Baako, gardener Abena, mechanic Dede, Doctor Fiifi, old keeper Mensah and engineer Zara. The five crew stay on floor 1.
+- `scripts/dialogue_engine.gd`, `scenes/ui/dialogue_panel.gd`.
+
 ## [Stage 14i] - 2026-11-30
 
 ### Added

@@ -21,6 +21,9 @@ const SPAWN_RADIUS := 42.0
 ## Where spawned enemies are added. Set before adding this node to the tree.
 var enemy_parent: Node
 var wave := 0
+## Aliens appear on a ring around this point. The base scene puts it outside the fence.
+var spawn_centre := Vector3.ZERO
+var spawn_radius := SPAWN_RADIUS
 var running := true
 ## Run one wave only, then stop. Used for base attacks during missions.
 var single_wave := false
@@ -94,6 +97,6 @@ func _make_enemy() -> CharacterBody3D:
 func _spawn_enemy() -> void:
 	var scout: CharacterBody3D = _make_enemy()
 	var angle := randf() * TAU
-	scout.position = Vector3(cos(angle) * SPAWN_RADIUS, 0.2, sin(angle) * SPAWN_RADIUS)
+	scout.position = spawn_centre + Vector3(cos(angle) * spawn_radius, 0.2, sin(angle) * spawn_radius)
 	enemy_parent.add_child(scout)
 	_to_spawn -= 1

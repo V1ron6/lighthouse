@@ -70,6 +70,25 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/dialogue_panel.gd`
+
+**What it is:** Conversation overlay: speaker line plus choice buttons (keys 1-9). Emits `closed`. Opened by the interior with DialoguePanel.create(id).
+
+**Script:** extends `Control`.
+
+**Signals:** `closed`
+
+**Public functions:** `create()`
+
+**Constants:** `ACCENT`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/game_hud.gd`
 
 **What it is:** Shared in-game HUD: touch controls, rank and qubits, a status line, heat bar, damage flash, banner messages, Back button and a game-over panel. Keeps working while the game is paused.

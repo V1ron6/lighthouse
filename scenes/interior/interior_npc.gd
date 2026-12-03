@@ -12,6 +12,10 @@ var _target_angle := 0.0
 var _wait := 0.0
 var _rig: Node3D
 var _walking := false
+## Person id in data/dialogue_data.gd, and how far from the home angle they may wander.
+var person_id := ""
+var home_angle := 0.0
+var arc := TAU
 
 
 func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int) -> void:
@@ -22,7 +26,15 @@ func setup(npc_name: String, start_angle: float, radius: float, body_color: Colo
 	_rig = Kit.comrade(body_color, body_color.lightened(0.4), variant)
 	add_child(_rig)
 	_wait = randf_range(0.5, 4.0)
+	home_angle = start_angle
 	_place()
+
+
+## Kids are smaller; `wander` limits how far (radians) they roam from where they start.
+func configure(id: String, size: float, wander: float) -> void:
+	person_id = id
+	_rig.scale = Vector3.ONE * size
+	arc = wander
 
 
 func _process(delta: float) -> void:
@@ -47,6 +59,8 @@ func _process(delta: float) -> void:
 		_wait -= delta
 		if _wait <= 0.0:
 			_target_angle = angle + randf_range(-1.6, 1.6)
+			if arc < PI:
+				_target_angle = home_angle + clampf(wrapf(_target_angle - home_angle, -PI, PI), -arc, arc)
 			_walking = true
 
 
