@@ -104,13 +104,12 @@ func _ready() -> void:
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_banner)
 
-	var back := _make_button("Back", func(): back_pressed.emit())
+	var back := _make_button("Pause", _open_pause)
 	back.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	back.offset_left = -170.0
 	back.offset_right = -20.0
 	back.offset_top = 20.0
 	back.offset_bottom = 76.0
-	back.icon = Icons.get_icon("back")
 	add_child(back)
 
 	_swap_button = _make_button("Swap weapon", func(): pass)
@@ -403,3 +402,68 @@ func _on_weapon_changed(weapon_name: String) -> void:
 func _on_heat_changed(heat: float, overheated: bool) -> void:
 	_heat_bar.value = heat
 	_heat_bar.modulate = Color(1.0, 0.3, 0.3) if overheated else Color(0.3, 0.88, 1.0)
+
+
+# --- Pause menu ---
+
+var _pause_panel: Control = null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_P:
+		if _pause_panel == null:
+			_open_pause()
+		else:
+			_close_pause()
+
+
+## Pause, with Resume, Settings and Leave. Leaving emits back_pressed (the level handles it).
+func _open_pause() -> void:
+	if _pause_panel != null or get_tree().paused:
+		return
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_panel = dim
+	add_child(dim)
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.custom_minimum_size = Vector2(420, 0)
+	dim.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+	for entry in [["Resume", _close_pause], ["Settings", _pause_settings], ["Leave", _pause_leave]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.custom_minimum_size = Vector2(0, 58)
+		button.pressed.connect(entry[1])
+		box.add_child(button)
+
+
+func _close_pause() -> void:
+	if _pause_panel != null:
+		_pause_panel.queue_free()
+		_pause_panel = null
+	get_tree().paused = false
+
+
+func _pause_settings() -> void:
+	var panel := (load("res://scenes/ui/audio_panel.gd") as GDScript).new()
+	_pause_panel.add_child(panel)
+
+
+func _pause_leave() -> void:
+	if _pause_panel != null:
+		_pause_panel.queue_free()
+		_pause_panel = null
+	back_pressed.emit()

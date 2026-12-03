@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [Stage 15c] - 2026-12-03 - Pause menu
+
+### Changed
+- The in-game Back button is now Pause (or press P): Resume, Settings (volume, graphics, FPS) and Leave. Leaving does what Back did, so a stray tap no longer abandons a mission.
+
 ## [Stage 15b] - 2026-12-03 - Android export setup
 
 ### Added
