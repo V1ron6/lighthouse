@@ -17,7 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 - Severing the core now switches it off for good: no glow, light or beam on the lighthouse, dark core, rings and holo ring in the interior, bar hidden on the HUD, "OFFLINE" on the status screen, mission and hub texts, no core damage or repair cost, and the dialogue knows.
-- Talking to people: you can now start a conversation from further away (3.4 m), the person closest to you wins over a console behind them, and whoever you walk up to stops, turns and faces you. Everyone has a name tag over their head. The conversation overlay is sized to the full screen explicitly.
+- Talking to people: you can now start a conversation from 2.4 m, the person closest to you wins over a console behind them, and whoever you walk up to stops, turns and faces you. Everyone has a name tag over their head. The conversation overlay is sized to the full screen explicitly.
 - Residents are unarmed indoors: the raised rifle arm is gone and both arms swing naturally (`CharacterKit.comrade(..., armed)`).
 - Helicopter: it needed rank 1 to use and nobody started with one, so it never appeared. It is now usable from rank 0 and every game starts with one (older saves get one on load).
 - Patrols: with the helicopter in the fleet, patrols start from 3 aircraft (1 patrol), 5 aircraft (2), 7 aircraft (3).
