@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- The map is much bigger: the ten colonies stand 1.2 to 4.2 km from the lighthouse in every direction, each a low-poly town with a tower, a name tag and a pillar of light you can see across the fog. Fly there (jets, helicopter, starships now reach 5 km). The flight status shows "Nearest colony: name, distance, compass". Come within 260 m and below 90 m height and press E to dock and trade; fallen colonies are dark ruins with a red beacon and cannot be docked. `scenes/base/far_colonies.gd`.
 - Residents do things instead of only strolling: wave, stretch, look around, think (hand to chin), work (at the wall, like at a desk), sweep, and the kids jump and spin. Each person has their own `acts` list in `data/dialogue_data.gd`. Poses blend over the walk cycle; `CharacterKit` rigs now expose their arms, head and torso as meta.
 
 ### Added
@@ -15,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Jets take off from the runway: boarding a jet puts you on the runway threshold heading down it, and landing assist brings you back to the runway. When you leave the jet it taxis back to its hangar pad and you are placed beside it.
 
 ### Fixed
+- Severing the core now switches it off for good: no glow, light or beam on the lighthouse, dark core, rings and holo ring in the interior, bar hidden on the HUD, "OFFLINE" on the status screen, mission and hub texts, no core damage or repair cost, and the dialogue knows.
 - Talking to people: you can now start a conversation from further away (3.4 m), the person closest to you wins over a console behind them, and whoever you walk up to stops, turns and faces you. Everyone has a name tag over their head. The conversation overlay is sized to the full screen explicitly.
 - Residents are unarmed indoors: the raised rifle arm is gone and both arms swing naturally (`CharacterKit.comrade(..., armed)`).
 - Helicopter: it needed rank 1 to use and nobody started with one, so it never appeared. It is now usable from rank 0 and every game starts with one (older saves get one on load).

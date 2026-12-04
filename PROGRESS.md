@@ -93,3 +93,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Credits and licences in `CREDITS.md`. Still wanted: sci-fi soldier characters and more alien types if possible, a helicopter, and more vegetation.
 
 - Characters (aliens and comrades) are built in code from Stage 14b. The Quaternius monster and RPG character packs were removed; only the sci-fi modular, nature and spaceship packs are kept.
+
+- Stage 15h: far colonies and flight range 5 km; core severance turns the lighthouse fully dark. Untested.

@@ -116,10 +116,10 @@ func _process(delta: float) -> void:
 				objective += "  [%d/%d, phase %d%s]" % [
 					maxi(_boss.health, 0), _boss.max_health, _boss.phase_number(),
 					", SHIELDED" if _boss.shielded else ""]
-	_hud.set_status("%s\nBase %d/%d   Core %d/%d" % [
+	_hud.set_status("%s\nBase %d/%d   Core %s" % [
 		objective,
 		GameManager.base_health, GameManager.MAX_BASE_HEALTH,
-		GameManager.core_integrity, GameManager.MAX_CORE_INTEGRITY,
+		GameManager.core_text(),
 	])
 
 

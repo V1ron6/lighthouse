@@ -13,6 +13,7 @@ const DUSK_HORIZON := Color(0.95, 0.5, 0.3)
 
 var time := 0.45
 var cycle_speed := 0.0  ## time units per second; 1/600 = ten-minute day
+var fog_scale := 1.0  ## multiplies fog density; the base scene lowers it so far colonies can be seen
 var tint := Color(1, 1, 1)  ## biome tint on fog/ambient
 
 var _env: Environment
@@ -86,7 +87,7 @@ func _apply() -> void:
 	_env.ambient_light_energy = lerpf(0.3, 0.8, day)
 	_env.fog_light_color = horizon * tint
 	# Vision: dense fog at night shortens how far you can see.
-	_env.fog_density = lerpf(0.035, 0.006, day)
+	_env.fog_density = lerpf(0.035, 0.006, day) * fog_scale
 	_stars.visible = night > 0.3
 
 

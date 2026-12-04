@@ -14,6 +14,8 @@ const TYPE_TITLES := {
 const SECTION_ORDER: Array[String] = ["raw", "weapon", "defence", "crew", "vehicle"]
 const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 
+## Set before opening this scene to start on a given colony (docking from the air).
+static var preselect := ""
 var _colony_ids: Array[String] = []
 var _colony_pick: OptionButton
 var _header: Label
@@ -81,6 +83,11 @@ func _fill_colonies() -> void:
 		if id in GameManager.fallen_colonies:
 			text += " (fallen)"
 		_colony_pick.add_item(text)
+	if preselect != "":
+		var index := _colony_ids.find(preselect)
+		if index >= 0:
+			_colony_pick.select(index)
+		preselect = ""
 
 
 func _colony() -> String:

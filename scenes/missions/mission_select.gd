@@ -61,10 +61,10 @@ func _ready() -> void:
 
 
 func _refresh(_a: Variant = null, _b: Variant = null) -> void:
-	_status.text = "%s  (%d pts)   |   %d qubits\nBase %d/%d   Core %d/%d" % [
+	_status.text = "%s  (%d pts)   |   %d qubits\nBase %d/%d   Core %s" % [
 		GameManager.get_rank_name(), GameManager.points, GameManager.qubits,
 		GameManager.base_health, GameManager.MAX_BASE_HEALTH,
-		GameManager.core_integrity, GameManager.MAX_CORE_INTEGRITY,
+		GameManager.core_text(),
 	]
 
 	for entry in _mission_buttons:

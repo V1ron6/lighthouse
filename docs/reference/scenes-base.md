@@ -13,7 +13,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `PLAYER_START`, `DOOR_POS`, `DOOR_RANGE`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `RUNWAY_START`, `TURRET_SPOTS`, `HANGAR_POS`, `PAD_POS`, `PAD_X`, `VEHICLE_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`
+**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `PLAYER_START`, `DOOR_POS`, `DOOR_RANGE`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `RUNWAY_START`, `TURRET_SPOTS`, `HANGAR_POS`, `PAD_POS`, `PAD_X`, `VEHICLE_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`, `FLIGHT_RADIUS`, `DOCK_RANGE`, `DOCK_HEIGHT`
 
 **Used by:**
 
@@ -48,6 +48,25 @@ Back to [index](README.md).
 **Public functions:** `take_damage()`
 
 **Constants:** `MAX_HEALTH`, `SPEED`, `TURN_SPEED`, `FIRE_RANGE`, `PREFERRED_RANGE`, `FIRE_INTERVAL`, `DAMAGE`, `ACCURACY`, `THINK_INTERVAL`, `LEASH`, `FALL_BACK_HEALTH`, `RECOVER_HEALTH`, `REGEN_PER_SECOND`, `RESPAWN_TIME`, `BODY_COLOR`, `ARMOUR_COLOR`, `BOLT_COLOR`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/far_colonies.gd`
+
+**What it is:** Builds the ten far colonies (platform, buildings, tower, light pillar, name tag) 1.2 to 4.2 km out, plus nearest-colony and compass helpers. Distances are the DISTANCES const.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`, `nearest()`, `compass()`
+
+**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`
+
+**Notes:** Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE).
 
 **Used by:**
 

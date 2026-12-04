@@ -20,6 +20,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))

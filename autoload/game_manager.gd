@@ -272,8 +272,20 @@ func reset_base() -> void:
 	EventBus.core_integrity_changed.emit(core_integrity, MAX_CORE_INTEGRITY)
 
 
+## True after the ending "Sever the Core": the core is dark for good (no glow, light or health).
+func core_off() -> bool:
+	return ending == "sever"
+
+
+## "OFFLINE" after the core is severed, otherwise "current/max".
+func core_text() -> String:
+	if core_off():
+		return "OFFLINE"
+	return "%d/%d" % [core_integrity, MAX_CORE_INTEGRITY]
+
+
 func damage_core(amount: int) -> void:
-	if amount <= 0:
+	if amount <= 0 or core_off():
 		return
 	core_integrity = maxi(0, core_integrity - amount)
 	EventBus.core_integrity_changed.emit(core_integrity, MAX_CORE_INTEGRITY)
@@ -346,7 +358,7 @@ func fleet_rows() -> Array:
 
 func repair_cost() -> int:
 	var base_missing := MAX_BASE_HEALTH - base_health
-	var core_missing := MAX_CORE_INTEGRITY - core_integrity
+	var core_missing := 0 if core_off() else MAX_CORE_INTEGRITY - core_integrity
 	return ceili(base_missing / BASE_REPAIR_HP_PER_QUBIT) + ceili(core_missing / CORE_REPAIR_HP_PER_QUBIT)
 
 
@@ -356,7 +368,8 @@ func repair_all() -> bool:
 	if cost == 0 or not spend_qubits(cost):
 		return false
 	repair_base(MAX_BASE_HEALTH)
-	repair_core(MAX_CORE_INTEGRITY)
+	if not core_off():
+		repair_core(MAX_CORE_INTEGRITY)
 	return true
 
 

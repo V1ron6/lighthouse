@@ -14,6 +14,8 @@ const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
+const FarColonies := preload("res://scenes/base/far_colonies.gd")
+const MarketScript := preload("res://scenes/ui/market.gd")
 const StarshipScript := preload("res://scenes/vehicles/starship.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
@@ -53,6 +55,12 @@ var _prompt_shown := false
 var _peaceful := false
 var _bobbers: Array = []
 var _fence = null
+var _colonies: Array = []
+## How far aircraft may roam from the lighthouse (reaches the farthest colony).
+const FLIGHT_RADIUS := 5200.0
+## How close (flat metres) and how low an aircraft must be to dock with a colony.
+const DOCK_RANGE := 260.0
+const DOCK_HEIGHT := 90.0
 var _t := 0.0
 ## True when the player chose to defend the base during a mission.
 var _attack_mode := false
@@ -85,6 +93,9 @@ func _ready() -> void:
 	_build_hangar()
 	_start_patrols()
 	_build_starships()
+	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
+	for craft in _craft:
+		craft.arena_radius = FLIGHT_RADIUS
 
 	_hud = HudScript.new()
 	add_child(_hud)
@@ -132,13 +143,16 @@ func _process(delta: float) -> void:
 		wave_line = "Next wave in %d" % ceili(_waves.seconds_to_next_wave())
 	if _flying and _current != null:
 		wave_line += "\n" + _current.status_text()
+		var hint := _colony_hint()
+		if hint != "":
+			wave_line += "\n" + hint
 	else:
 		for craft in _craft:
 			if not craft.can_board():
 				wave_line += "\n%s under repair: %d s" % [craft.display_name, ceili(craft.repair_left)]
-	_hud.set_status("Base %d/%d   Core %d/%d\n%s" % [
+	_hud.set_status("Base %d/%d   Core %s\n%s" % [
 		GameManager.base_health, GameManager.MAX_BASE_HEALTH,
-		GameManager.core_integrity, GameManager.MAX_CORE_INTEGRITY,
+		GameManager.core_text(),
 		wave_line,
 	])
 	_update_prompt()
@@ -149,6 +163,7 @@ func _build_environment() -> void:
 	var world := WorldEnv.new()
 	add_child(world)
 	world.setup(0.3, 1.0 / 720.0)
+	world.fog_scale = 0.2
 	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9, 31)
 
 
@@ -162,7 +177,7 @@ func _build_ground() -> void:
 	ground.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
-	box_mesh.size = Vector3(500, 1, 500)
+	box_mesh.size = Vector3(20000, 1, 20000)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.2, 0.36, 0.2)
 	box_mesh.material = material
@@ -290,6 +305,32 @@ func _near_door() -> bool:
 	return _peaceful and not _flying and _player != null and _flat_distance(_player.global_position, DOOR_POS) <= DOOR_RANGE
 
 
+## "Nearest colony: Ashgrove 1.2 km NE" for the flight status line.
+func _colony_hint() -> String:
+	if _colonies.is_empty() or _current == null:
+		return ""
+	var found := FarColonies.nearest(_colonies, _current.global_position)
+	if found.is_empty():
+		return ""
+	var entry: Dictionary = found["entry"]
+	var distance: float = found["distance"]
+	var where := "%d m" % int(distance) if distance < 1000.0 else "%.1f km" % (distance / 1000.0)
+	return "Nearest colony: %s  %s %s%s" % [entry["name"], where, FarColonies.compass(_current.global_position, entry["pos"]), "  (lost)" if entry["fallen"] else ""]
+
+
+## The colony an aircraft is close and low enough to dock with, or {}.
+func _colony_near() -> Dictionary:
+	if not _flying or _current == null or _colonies.is_empty():
+		return {}
+	var pos: Vector3 = _current.global_position
+	if pos.y > DOCK_HEIGHT:
+		return {}
+	var found := FarColonies.nearest(_colonies, pos)
+	if found.is_empty() or float(found["distance"]) > DOCK_RANGE:
+		return {}
+	return found["entry"]
+
+
 func _update_prompt() -> void:
 	if _craft.is_empty() and not _peaceful:
 		return
@@ -297,7 +338,10 @@ func _update_prompt() -> void:
 	if _near_door():
 		text = "Enter the lighthouse [E]"
 	elif _flying and _current != null:
-		if _current.can_exit():
+		var colony := _colony_near()
+		if not colony.is_empty():
+			text = "Dock with %s [E]" % colony["name"]
+		elif _current.can_exit():
 			text = "Leave the %s [E]" % _current.display_name.to_lower()
 		elif _current.can_autoland():
 			text = "Auto-land [E]"
@@ -343,6 +387,15 @@ func _on_action_pressed() -> void:
 		get_tree().change_scene_to_file(MAIN_SCENE)
 		return
 	if _flying and _current != null:
+		var colony := _colony_near()
+		if not colony.is_empty():
+			if bool(colony["fallen"]):
+				_hud.show_banner("%s is silent. Win missions to retake it." % colony["name"], 3.0)
+			else:
+				MarketScript.preselect = str(colony["id"])
+				GameManager.save_game()
+				get_tree().change_scene_to_file("res://scenes/ui/market.tscn")
+			return
 		if _current.can_exit():
 			_exit_craft()
 		elif _current.can_autoland():

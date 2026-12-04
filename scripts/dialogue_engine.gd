@@ -48,7 +48,7 @@ static func _check_one(part: String, person: String) -> bool:
 			"fallen":
 				result = GameManager.fallen_colonies.size() > 0
 			"core_low":
-				result = GameManager.core_integrity * 2 < GameManager.MAX_CORE_INTEGRITY
+				result = not GameManager.core_off() and GameManager.core_integrity * 2 < GameManager.MAX_CORE_INTEGRITY
 			"base_low":
 				result = GameManager.base_health * 2 < GameManager.MAX_BASE_HEALTH
 			"requests":
@@ -81,6 +81,6 @@ static func fill(text: String) -> String:
 		"debt": LoanSystem.total_debt(),
 		"fallen": fallen,
 		"standing": ColonyData.COLONIES.size() - GameManager.fallen_colonies.size(),
-		"core": "%d%%" % int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY),
+		"core": "offline" if GameManager.core_off() else "%d%%" % int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY),
 		"base": "%d%%" % int(100.0 * GameManager.base_health / GameManager.MAX_BASE_HEALTH),
 	})

@@ -14,6 +14,9 @@ const AMBER := Color(1.0, 0.8, 0.4)
 const CORE_LOW := Color(1.0, 0.15, 0.1)
 
 var _beam_pivot: Node3D
+var _lamp: MeshInstance3D
+var _light: OmniLight3D
+var _off_applied := false
 var _window_material: StandardMaterial3D
 var _flash_time := 0.0
 var _time := 0.0
@@ -36,7 +39,7 @@ func _ready() -> void:
 		var radius := lerpf(2.4, 1.6, stripe_y / 10.0) + 0.04
 		_add_cylinder(Vector3(0.0, stripe_y, 0.0), radius, radius, 1.2, CYAN, true)
 	_add_cylinder(Vector3(0.0, 10.2, 0.0), 2.3, 2.3, 0.3, DARK, false)
-	_add_cylinder(Vector3(0.0, 11.1, 0.0), 0.9, 0.9, 1.5, AMBER, true)
+	_lamp = _add_cylinder(Vector3(0.0, 11.1, 0.0), 0.9, 0.9, 1.5, AMBER, true)
 	_add_cylinder(Vector3(0.0, 12.4, 0.0), 0.0, 1.3, 1.2, DARK, false)
 
 	var light := OmniLight3D.new()
@@ -45,6 +48,7 @@ func _ready() -> void:
 	light.light_energy = 2.0
 	light.position = Vector3(0.0, 11.1, 0.0)
 	add_child(light)
+	_light = light
 
 	_beam_pivot = Node3D.new()
 	_beam_pivot.position = Vector3(0.0, 11.1, 0.0)
@@ -78,6 +82,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if GameManager.core_off():
+		_go_dark()
+		return
 	_beam_pivot.rotation.y += delta * 0.9
 
 	var ratio := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
@@ -88,6 +95,21 @@ func _process(delta: float) -> void:
 	_window_material.albedo_color = color
 	_window_material.emission = color
 	_window_material.emission_energy_multiplier = 1.2 + 0.6 * sin(_time * 3.0)
+
+
+## After "Sever the Core": no beam, no lamp, no light, a dead window.
+func _go_dark() -> void:
+	if _off_applied:
+		return
+	_off_applied = true
+	_beam_pivot.visible = false
+	_light.light_energy = 0.0
+	_light.visible = false
+	var dead := StandardMaterial3D.new()
+	dead.albedo_color = Color(0.05, 0.06, 0.08)
+	_lamp.material_override = dead
+	_window_material.albedo_color = Color(0.03, 0.04, 0.06)
+	_window_material.emission_enabled = false
 
 
 func get_attack_radius() -> float:

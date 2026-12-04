@@ -23,6 +23,8 @@ const GROUND_Y := 0.6
 const REPAIR_TIME := 20.0
 const REPAIR_COST_PER_HULL := 6
 const ARENA_RADIUS := 170.0
+## How far from the lighthouse the aircraft may fly. The base scene widens this to reach the colonies.
+var arena_radius := ARENA_RADIUS
 const MAX_ALTITUDE := 140.0
 const ASSIST_DOT := 0.985
 const BOLT_COLOR := Color(1.0, 0.85, 0.35)
@@ -102,6 +104,8 @@ func _ready() -> void:
 	_build_model()
 	camera = Camera3D.new()
 	camera.fov = 80.0
+	camera.near = 0.8
+	camera.far = 8000.0
 	camera.top_level = true
 	add_child(camera)
 
@@ -354,9 +358,9 @@ func _after_move(delta: float) -> void:
 
 	# Past the edge of the map: the assist turns you back, otherwise you get a warning.
 	var flat := Vector2(global_position.x, global_position.z)
-	if flat.length() > ARENA_RADIUS:
+	if flat.length() > arena_radius:
 		_warning = "LEAVING AREA"
-		if bool(settings["assist"]) or flat.length() > ARENA_RADIUS * 1.2:
+		if bool(settings["assist"]) or flat.length() > arena_radius * 1.2:
 			var forward := -global_transform.basis.z
 			var angle := Vector2(forward.x, forward.z).angle_to(-flat)
 			var step := -clampf(angle, -delta, delta)

@@ -295,7 +295,8 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	_base_label.text = "Base  %d / %d" % [GameManager.base_health, GameManager.MAX_BASE_HEALTH]
 	_base_bar.max_value = GameManager.MAX_BASE_HEALTH
 	_base_bar.value = GameManager.base_health
-	_core_label.text = "Core  %d / %d" % [GameManager.core_integrity, GameManager.MAX_CORE_INTEGRITY]
+	_core_bar.visible = not GameManager.core_off()
+	_core_label.text = "Core  OFFLINE" if GameManager.core_off() else "Core  %d / %d" % [GameManager.core_integrity, GameManager.MAX_CORE_INTEGRITY]
 	_core_bar.max_value = GameManager.MAX_CORE_INTEGRITY
 	_core_bar.value = GameManager.core_integrity
 	_core_bar.modulate = Color(1.0, 0.3, 0.25) if GameManager.core_integrity * 3 < GameManager.MAX_CORE_INTEGRITY else Color(1.0, 0.8, 0.4)

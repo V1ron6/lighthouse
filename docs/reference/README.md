@@ -2,7 +2,7 @@
 
 - [Aircraft](scenes-vehicles.md) (4 files)
 - [Autoloads (global singletons)](autoload.md) (8 files)
-- [Base defence scene](scenes-base.md) (9 files)
+- [Base defence scene](scenes-base.md) (10 files)
 - [Data tables](data.md) (7 files)
 - [Enemies](scenes-enemies.md) (5 files)
 - [Event bus (who emits and listens)](events.md)

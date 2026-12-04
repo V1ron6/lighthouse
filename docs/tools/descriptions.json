@@ -132,5 +132,9 @@
  "scenes/interior/interior_npc.gd": {
   "what": "A resident of the lighthouse: strolls near home, stops and does little actions (wave, stretch, think, work, sweep, jump), faces you when you walk up. Actions come from `acts` in data/dialogue_data.gd.",
   "notes": "To add an action: add a case in _apply_pose and use its name in someone's acts list."
+ },
+ "scenes/base/far_colonies.gd": {
+  "what": "Builds the ten far colonies (platform, buildings, tower, light pillar, name tag) 1.2 to 4.2 km out, plus nearest-colony and compass helpers. Distances are the DISTANCES const.",
+  "notes": "Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE)."
  }
 }

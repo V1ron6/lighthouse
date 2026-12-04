@@ -53,6 +53,7 @@ var _core_mats: Array[StandardMaterial3D] = []
 var _core_lights: Array[OmniLight3D] = []
 var _spinners: Array = []  # {"node": Node3D, "speed": float}
 var _beam: Node3D
+var _core_title: Label3D
 var _mats: Dictionary = {}
 var _screen: Dictionary = {}
 var _screen_timer := 0.0
@@ -439,7 +440,7 @@ func _furnish_command(root: Node3D) -> void:
 	var map := _c(root, 1.1, 0.03, Vector3(0, 1.1, 0), Color(0.1, 0.45, 0.6), 0.9, false, 24)
 	_spinners.append({"node": map, "speed": 0.15})
 	var holo_ring := _c(root, 0.95, 0.04, Vector3(0, 1.9, 0), ACCENT, 1.2, false, 24)
-	_spinners.append({"node": holo_ring, "speed": 1.4})
+	_spinners.append({"node": holo_ring, "speed": 1.4, "core": true})
 	var core_mat_own := StandardMaterial3D.new()
 	core_mat_own.albedo_color = AMBER
 	core_mat_own.emission_enabled = true
@@ -717,8 +718,9 @@ func _furnish_core(root: Node3D) -> void:
 		ring.position = Vector3(0, 3.0, 0)
 		ring.rotation_degrees = Vector3(30.0 * i, 0.0, 60.0 * i)
 		root.add_child(ring)
-		_spinners.append({"node": ring, "speed": 0.8 + 0.5 * i, "axis": "y"})
-	_label(root, "POWER CORE", Vector3(0, 6.3, 0), 64, 0.012, AMBER).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_spinners.append({"node": ring, "speed": 0.8 + 0.5 * i, "axis": "y", "core": true})
+	_core_title = _label(root, "POWER CORE", Vector3(0, 6.3, 0), 64, 0.012, AMBER)
+	_core_title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	# Generator pillars and cable runs round the walls.
 	for deg in [0.0, 45.0, 135.0, 180.0, 225.0, 315.0]:
 		var pos := _polar(8.8, deg)
@@ -934,9 +936,10 @@ func _refresh_screen() -> void:
 		return
 	var base_pct := float(GameManager.base_health) / float(GameManager.MAX_BASE_HEALTH)
 	var core_pct := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
-	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n\nStructure   %d%%\n\n\n\nPower core  %d%%" % [int(base_pct * 100.0), int(core_pct * 100.0)]
+	var core_line := "OFFLINE" if GameManager.core_off() else "%d%%" % int(core_pct * 100.0)
+	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n\nStructure   %d%%\n\n\n\nPower core  %s" % [int(base_pct * 100.0), core_line]
 	_set_bar(_screen["base"], base_pct)
-	_set_bar(_screen["core"], core_pct)
+	_set_bar(_screen["core"], 0.0 if GameManager.core_off() else core_pct)
 	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()
 	_screen["occupants"]["text"].text = "OCCUPANTS\n\n%d residents\n+ you, %s\n\nColonies %d of %d\nTurrets  %d\nQubits   %d" % [
 		GameManager.occupant_count(), GameManager.get_rank_name(), standing, ColonyData.COLONIES.size(),
@@ -973,17 +976,32 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _beam != null:
 		_beam.rotation.y += delta * 0.6
-	var ratio := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
-	var color := CORE_LOW.lerp(AMBER, ratio)
-	var pulse := 1.6 + 0.6 * sin(_t * 2.4)
-	for m in _core_mats:
-		m.albedo_color = color
-		m.emission = color
-		m.emission_energy_multiplier = pulse
-	for light in _core_lights:
-		light.light_color = color
-		light.light_energy = 1.4 + 0.4 * sin(_t * 2.4)
+	if GameManager.core_off():
+		# Severed: the core is dark, the lamp is out, nothing pulses.
+		for m in _core_mats:
+			m.albedo_color = Color(0.04, 0.04, 0.05)
+			m.emission_enabled = false
+		for light in _core_lights:
+			light.visible = false
+		if _beam != null:
+			_beam.visible = false
+		if _core_title != null:
+			_core_title.text = "CORE OFFLINE"
+			_core_title.modulate = Color(0.45, 0.5, 0.55)
+	else:
+		var ratio := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
+		var color := CORE_LOW.lerp(AMBER, ratio)
+		var pulse := 1.6 + 0.6 * sin(_t * 2.4)
+		for m in _core_mats:
+			m.albedo_color = color
+			m.emission = color
+			m.emission_energy_multiplier = pulse
+		for light in _core_lights:
+			light.light_color = color
+			light.light_energy = 1.4 + 0.4 * sin(_t * 2.4)
 	for entry in _spinners:
+		if GameManager.core_off() and bool(entry.get("core", false)):
+			continue
 		var node: Node3D = entry["node"]
 		match str(entry.get("axis", "y")):
 			"x":
@@ -1128,9 +1146,9 @@ func _open_repair() -> void:
 	box.add_child(title)
 	var info := Label.new()
 	info.add_theme_font_size_override("font_size", 22)
-	info.text = "Lighthouse structure  %d%%\nPower core  %d%%" % [
+	info.text = "Lighthouse structure  %d%%\nPower core  %s" % [
 		int(100.0 * GameManager.base_health / GameManager.MAX_BASE_HEALTH),
-		int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY)]
+		"OFFLINE" if GameManager.core_off() else "%d%%" % int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY)]
 	box.add_child(info)
 	var cost: int = GameManager.repair_cost()
 	var repair := Button.new()
