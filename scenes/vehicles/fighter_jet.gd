@@ -26,6 +26,8 @@ const PITCH_RATE := 1.1
 const ROLL_RATE := 2.4
 const CONTROL_SPEED := 20.0
 const THROTTLE_RATE := 0.6
+## How fast the throttle falls back on its own when W is not held (per second).
+const THROTTLE_DECAY := 0.3
 
 var _launch_time := 0.0
 var _afterburner: StandardMaterial3D
@@ -86,6 +88,8 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 	var pitch_cmd := float(input["pitch"])
 	var roll_cmd := float(input["roll"])
 	throttle = clampf(throttle + float(input["throttle"]) * THROTTLE_RATE * delta, 0.0, 1.0)
+	if float(input["throttle"]) == 0.0:
+		throttle = maxf(0.0, throttle - THROTTLE_DECAY * delta)
 	var braking := bool(input["brake"])
 
 	if assist:
@@ -133,7 +137,7 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 	if stalled:
 		pitch_rate -= 0.8
 	var roll_rate := roll_cmd * ROLL_RATE * effectiveness
-	var yaw_rate := -roll_cmd * 0.25 * effectiveness
+	var yaw_rate := -roll_cmd * 0.7 * effectiveness
 	rotate_object_local(Vector3.RIGHT, pitch_rate * delta)
 	rotate_object_local(Vector3.FORWARD, roll_rate * delta)
 	rotate_object_local(Vector3.UP, yaw_rate * delta)

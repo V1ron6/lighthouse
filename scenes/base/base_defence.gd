@@ -80,6 +80,7 @@ func _ready() -> void:
 	_build_turrets()
 	_build_comrades()
 	_build_hangar()
+	_start_patrols()
 
 	_hud = HudScript.new()
 	add_child(_hud)
@@ -234,6 +235,16 @@ func _build_hangar() -> void:
 		add_child(pad)
 
 
+## Spare aircraft (up to three, never more than half the fleet) fly laps round the fence.
+func _start_patrols() -> void:
+	var total := _craft.size()
+	var count := mini(int(floorf(total / 2.0)), 3)
+	for i in count:
+		var craft = _craft[total - 1 - i]
+		craft.start_patrol(FENCE_CENTRE, FENCE_RADIUS + 8.0, TAU * float(i) / float(maxi(count, 1)) + 0.4,
+			24.0 + 6.0 * i, i % 2 == 0)
+
+
 func _pad_position(index: int) -> Vector3:
 	return Vector3(PAD_X[index % PAD_X.size()], 0.0, PAD_POS.z)
 
@@ -336,7 +347,7 @@ func _board(craft) -> void:
 	craft.take_off(craft.home_pad)
 	_hud.set_aircraft_mode(true)
 	_hud.hide_action()
-	_hud.show_banner("%s: R/F throttle, B brake, T assist, L auto-land" % craft.display_name, 3.5)
+	_hud.show_banner("%s: W throttle, S brake, A/D turn, arrows pitch, T assist, L auto-land" % craft.display_name, 3.5)
 
 
 func _on_fence_breached(alive: int, total: int) -> void:

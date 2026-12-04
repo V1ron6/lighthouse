@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Flight keys: W throttle up (it falls back by itself when released), S brake, A/D turn (stronger yaw so turns work without pulling), Up arrow nose down, Down arrow nose up. F cuts throttle or descends the helicopter. Helicopter: Up/Down arrows tilt forward/back, W climbs. Touch stick behaves the same as before.
+- Spare aircraft (up to three, never more than half the fleet) now fly laps round the fence and shoot aliens in range. They cannot be boarded or shot at while patrolling.
+
 ### Fixed
 - First-load parse errors: type inference from Variant in `game_hud.gd`, `dialogue_panel.gd` and `perimeter_fence.gd` (the scout, soldier, wave manager, base and interior errors were knock-on effects).
 

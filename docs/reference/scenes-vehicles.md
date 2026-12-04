@@ -9,13 +9,13 @@ Back to [index](README.md).
 
 ## `scenes/vehicles/aircraft.gd`
 
-**What it is:** Base for everything the player can fly. Subclasses: fighter_jet.gd (plane physics) and helicopter.gd (rotor physics). Shared here: boarding and parking, the launch and landing flow, damage, weapons, the chase camera and the readout.  Controls (touch has matching buttons): W/S pitch (or climb/descend speed in the helicopter), A/D roll or turn, R/F throttle up/down, B brake, Space fire. T flight assist, L landing assist, G launch assist (catapult / vertical take-off).  Landing: with landing assist on, the autopilot brings you onto the pad when you are close. With it off you touch down yourself. A rough landing costs hull, a crash costs a lot, and landing damage is paid for in qubits when you leave the aircraft (combat damage is free).
+**What it is:** Base for everything the player can fly. Subclasses: fighter_jet.gd (plane physics) and helicopter.gd (rotor physics). Shared here: boarding and parking, the launch and landing flow, damage, weapons, the chase camera and the readout.  Controls (touch has matching buttons): W throttle up (hold; it falls back by itself when you let go), S brake, A/D turn left/right, Up arrow nose down (helicopter: tilt forward), Down arrow nose up, F cut throttle / descend (helicopter), Space fire. T flight assist, L landing assist, G launch assist (catapult / vertical take-off).  Landing: with landing assist on, the autopilot brings you onto the pad when you are close. With it off you touch down yourself. A rough landing costs hull, a crash costs a lot, and landing damage is paid for in qubits when you leave the aircraft (combat damage is free).
 
 **Script:** extends `Node3D`.
 
 **Signals:** `shot_down`, `landed(info: Dictionary)`
 
-**Public functions:** `setup()`, `toggle()`, `park()`, `take_off()`, `can_board()`, `can_exit()`, `can_autoland()`, `start_autoland()`, `take_damage()`, `altitude()`, `speed_kmh()`, `status_text()`
+**Public functions:** `setup()`, `toggle()`, `park()`, `take_off()`, `can_board()`, `can_exit()`, `can_autoland()`, `start_autoland()`, `take_damage()`, `start_patrol()`, `stop_patrol()`, `altitude()`, `speed_kmh()`, `status_text()`
 
 **Constants:** `GROUND_Y`, `REPAIR_TIME`, `REPAIR_COST_PER_HULL`, `ARENA_RADIUS`, `MAX_ALTITUDE`, `ASSIST_DOT`, `BOLT_COLOR`, `AUTOLAND_TIME`, `EXIT_DISTANCE`, `LAND_ZONE`, `LAND_ZONE_ALT`, `PAD_RADIUS`, `WEAPON_RANGE`, `SPECS`
 
@@ -37,7 +37,7 @@ Back to [index](README.md).
 
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 
-**Constants:** `CATAPULT_ACCEL`, `CATAPULT_TIME`, `DRAG_K`, `BRAKE_DRAG`, `INDUCED_K`, `LIFT_K`, `AOA_GAIN`, `CL_MAX`, `STALL_AOA`, `PITCH_RATE`, `ROLL_RATE`, `CONTROL_SPEED`, `THROTTLE_RATE`
+**Constants:** `CATAPULT_ACCEL`, `CATAPULT_TIME`, `DRAG_K`, `BRAKE_DRAG`, `INDUCED_K`, `LIFT_K`, `AOA_GAIN`, `CL_MAX`, `STALL_AOA`, `PITCH_RATE`, `ROLL_RATE`, `CONTROL_SPEED`, `THROTTLE_RATE`, `THROTTLE_DECAY`
 
 **Used by:**
 
@@ -48,7 +48,7 @@ Back to [index](README.md).
 
 ## `scenes/vehicles/helicopter.gd`
 
-**What it is:** Rotor aircraft. Thrust points along the rotor axis, so tilting forward flies forward and the rotor must also hold the aircraft up against gravity. W/S  tilt forward / back        A/D  turn (the helicopter banks into the turn) R/F  collective up / down       B    brake (bleeds off speed fast) Flight assist (on by default): the collective becomes a climb-rate command (let go and it hovers), and the aircraft levels itself when you let go. Off: the collective is raw power (hover is about half), and tilt stays where you put it. Vertical take-off with launch assist: spin up, then rise straight up to 9 m.
+**What it is:** Rotor aircraft. Thrust points along the rotor axis, so tilting forward flies forward and the rotor must also hold the aircraft up against gravity. Up/Down arrows  tilt forward / back     A/D  turn (the helicopter banks into the turn) W  climb (let go and it hovers)         F  descend        S  brake (bleeds off speed fast) Flight assist (on by default): the collective becomes a climb-rate command (let go and it hovers), and the aircraft levels itself when you let go. Off: the collective is raw power (hover is about half), and tilt stays where you put it. Vertical take-off with launch assist: spin up, then rise straight up to 9 m.
 
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 

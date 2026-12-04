@@ -4,8 +4,9 @@ extends Node3D
 ## flow, damage, weapons, the chase camera and the readout.
 ##
 ## Controls (touch has matching buttons):
-##   W/S pitch (or climb/descend speed in the helicopter), A/D roll or turn,
-##   R/F throttle up/down, B brake, Space fire.
+##   W throttle up (hold; it falls back by itself when you let go), S brake,
+##   A/D turn left/right, Up arrow nose down (helicopter: tilt forward), Down arrow nose up,
+##   F cut throttle / descend (helicopter), Space fire.
 ##   T flight assist, L landing assist, G launch assist (catapult / vertical take-off).
 ##
 ## Landing: with landing assist on, the autopilot brings you onto the pad when you are
@@ -186,7 +187,7 @@ func take_off(pad: Vector3) -> void:
 
 
 func can_board() -> bool:
-	return repair_left <= 0.0
+	return repair_left <= 0.0 and not patrolling
 
 
 ## Stopped on the ground near its own pad.
@@ -220,9 +221,63 @@ func take_damage(amount: int) -> void:
 		shot_down.emit()
 
 
+# --- Patrol (autopilot round the fence; the base scene hands this to spare aircraft) ---
+
+## True while flying a patrol. Patrolling aircraft cannot be boarded and cannot be shot at.
+var patrolling := false
+var _patrol := {}
+
+
+func start_patrol(centre: Vector3, radius: float, angle: float, altitude: float, clockwise: bool) -> void:
+	patrolling = true
+	active = false
+	_patrol = {"centre": centre, "radius": radius, "angle": angle, "alt": altitude,
+		"dir": 1.0 if clockwise else -1.0, "speed": 38.0, "t": randf() * 10.0}
+
+
+func stop_patrol() -> void:
+	patrolling = false
+
+
+func _patrol_step(delta: float) -> void:
+	var centre: Vector3 = _patrol["centre"]
+	var radius: float = _patrol["radius"]
+	var dir: float = _patrol["dir"]
+	var angle: float = _patrol["angle"] + dir * float(_patrol["speed"]) / radius * delta
+	_patrol["angle"] = angle
+	_patrol["t"] = float(_patrol["t"]) + delta
+	var pos := centre + Vector3(cos(angle), 0.0, sin(angle)) * radius
+	pos.y = float(_patrol["alt"]) + sin(float(_patrol["t"]) * 0.7) * 1.5
+	var heading := Vector3(-sin(angle) * dir, 0.0, cos(angle) * dir)
+	global_position = pos
+	rotation = Vector3(0.0, atan2(-heading.x, -heading.z), 0.0)
+	rotate_object_local(Vector3.FORWARD, dir * 0.3)
+	throttle = 0.7
+	_animate_parts(delta)
+	# Shoot at the closest alien in range.
+	if _cooldown <= 0.0:
+		var best := 80.0
+		var target: Node3D = null
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			var node := enemy as Node3D
+			if node == null:
+				continue
+			var d := node.global_position.distance_to(global_position)
+			if d < best:
+				best = d
+				target = node
+		if target != null:
+			_cooldown = float(spec["interval"]) * 2.5
+			_fire((target.global_position + Vector3(0.0, 0.6, 0.0) - global_position).normalized())
+
+
 # --- Per-frame ---
 
 func _physics_process(delta: float) -> void:
+	if patrolling:
+		_cooldown -= delta
+		_patrol_step(delta)
+		return
 	if not active:
 		if repair_left > 0.0:
 			repair_left -= delta
@@ -256,22 +311,30 @@ func _fly(delta: float) -> void:
 
 
 func _read_input() -> Dictionary:
-	var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var turn := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	# Pitch is positive for nose up. Up arrow pushes the nose down, Down arrow pulls it up.
+	var pitch := float(Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_UP))
 	var firing := Input.is_action_pressed("fire")
 	var thr := 0.0
-	if Input.is_key_pressed(KEY_R):
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_R):
 		thr += 1.0
 	if Input.is_key_pressed(KEY_F):
 		thr -= 1.0
-	var brake := Input.is_key_pressed(KEY_B)
+	var brake := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_B)
 	if touch != null:
-		stick += touch.move_vector
+		turn += touch.move_vector.x
+		pitch += -touch.move_vector.y * _touch_pitch_sign()
 		firing = firing or touch.fire_held
 		thr += touch.throttle_axis
 		brake = brake or touch.brake_held
 		touch.consume_look()
-	stick = stick.limit_length(1.0)
-	return {"roll": stick.x, "pitch": -stick.y, "throttle": clampf(thr, -1.0, 1.0), "brake": brake, "fire": firing}
+	return {"roll": clampf(turn, -1.0, 1.0), "pitch": clampf(pitch, -1.0, 1.0), "throttle": clampf(thr, -1.0, 1.0), "brake": brake, "fire": firing}
+
+
+## Touch stick up means "pull up" in a jet and "fly forward" in a helicopter; the helicopter
+## overrides this so both feel the same on the stick.
+func _touch_pitch_sign() -> float:
+	return 1.0
 
 
 func _after_move(delta: float) -> void:
@@ -453,7 +516,7 @@ func speed_kmh() -> float:
 func status_text() -> String:
 	var text := "%s   speed %d km/h   altitude %d m   throttle %d%%   hull %d/%d" % [
 		display_name.to_upper(), int(speed_kmh()), int(altitude()), int(throttle * 100.0), hull, max_hull]
-	text += "\nASSIST %s   AUTO-LAND %s   (T / L)   R/F throttle, B brake" % [
+	text += "\nASSIST %s   AUTO-LAND %s   (T / L)   W throttle, S brake" % [
 		"ON" if bool(settings["assist"]) else "OFF", "ON" if bool(settings["land"]) else "OFF"]
 	if _warning != "":
 		text += "\n!! " + _warning

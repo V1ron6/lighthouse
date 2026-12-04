@@ -6,7 +6,7 @@
 3. On a weak or old GPU, launch with `--rendering-driver opengl3 --rendering-method gl_compatibility`.
 4. The project was written without being run in the author's environment: expect small errors on first run. Fix them and note them in `CHANGELOG.md`.
 
-Controls: WASD move, mouse look (click to capture, Esc to release), left click or Space fire, E interact, Q swap weapon. In aircraft: R/F throttle, B brake, T/L/G toggle assist, landing assist, launch. Phone: on-screen joystick, drag to look, fire button.
+Controls: WASD move, mouse look (click to capture, Esc to release), left click or Space fire, E interact, Q swap weapon. In aircraft: W throttle (falls back when released), S brake, A/D turn, Up/Down arrows nose down/up, F cut throttle or descend, T/L/G toggle assist, landing assist, launch. Phone: on-screen joystick, drag to look, fire button.
 
 ## Code style
 - GDScript with tabs; type hints where they help (`var x: int`, `-> void`).
