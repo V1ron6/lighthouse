@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- A sixth floor: floor 5 is now the School. Sarah teaches Ben and Lily there (blackboard, desks, bookshelves, globe) and the classroom board gives a different lesson each time you use it. The Core Chamber moved one floor down to floor 6, with Marsh, Rachel and the core terminal. The elevator lists all six floors.
+- Men and women look different: women have a slimmer torso and shoulders, a skirt and long hair, a bun or pigtails; men have broader shoulders and short hair, some with beards. Each person has a `look` entry (female, hair colour, style) in `data/dialogue_data.gd`.
 - The map is much bigger: the ten colonies stand 1.2 to 4.2 km from the lighthouse in every direction, each a low-poly town with a tower, a name tag and a pillar of light you can see across the fog. Fly there (jets, helicopter, starships now reach 5 km). The flight status shows "Nearest colony: name, distance, compass". Come within 260 m and below 90 m height and press E to dock and trade; fallen colonies are dark ruins with a red beacon and cannot be docked. `scenes/base/far_colonies.gd`.
 - Residents do things instead of only strolling: wave, stretch, look around, think (hand to chin), work (at the wall, like at a desk), sweep, and the kids jump and spin. Each person has their own `acts` list in `data/dialogue_data.gd`. Poses blend over the walk cycle; `CharacterKit` rigs now expose their arms, head and torso as meta.
 

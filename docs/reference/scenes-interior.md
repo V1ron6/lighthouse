@@ -43,11 +43,11 @@ Back to [index](README.md).
 
 ## `scenes/interior/lighthouse_interior.gd`
 
-**What it is:** The lighthouse interior: the game's home. Five round floors joined by an elevator. Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here. Floor 2        Family quarters: Grandma Rose, Daniel, Sarah, Ben and Lily live here. Bunk = rest and save. Floor 3        Galley and garden: the cook and the gardener. Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds. Floor 5        Core chamber: the power core, its terminal, the old keeper and the engineer. Only the floor you are on is visible. Walk up to a console, door or person and press E (or the fire button on a phone). People talk through data/dialogue_data.gd.
+**What it is:** The lighthouse interior: the game's home. Six round floors joined by an elevator. Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here. Floor 2        Family quarters: Grandma Rose, Daniel, Sarah, Ben and Lily live here. Bunk = rest and save. Floor 3        Galley and garden: the cook and the gardener. Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds. Floor 5        School: Sarah teaches Ben and Lily here. The classroom board gives a lesson. Floor 6        Core chamber: the power core, its terminal, the old keeper and the engineer. Only the floor you are on is visible. Walk up to a console, door or person and press E (or the fire button on a phone). People talk through data/dialogue_data.gd.
 
 **Script:** extends `Node3D`.
 
-**Constants:** `ROOM_RADIUS`, `ROOM_HEIGHT`, `FLOOR_GAP`, `CONSOLE_RADIUS`, `USE_RANGE`, `TALK_RANGE`, `ACCENT`, `AMBER`, `CORE_LOW`, `LIFT_ANGLE`, `FLOORS`
+**Constants:** `ROOM_RADIUS`, `ROOM_HEIGHT`, `FLOOR_GAP`, `CONSOLE_RADIUS`, `USE_RANGE`, `TALK_RANGE`, `ACCENT`, `AMBER`, `CORE_LOW`, `LIFT_ANGLE`, `FLOORS`, `LESSONS`
 
 **Notes:** To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring.
 

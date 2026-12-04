@@ -95,3 +95,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Characters (aliens and comrades) are built in code from Stage 14b. The Quaternius monster and RPG character packs were removed; only the sci-fi modular, nature and spaceship packs are kept.
 
 - Stage 15h: far colonies and flight range 5 km; core severance turns the lighthouse fully dark. Untested.
+
+- Stage 15i: School floor (5), core chamber now floor 6; people look different by gender. Untested.

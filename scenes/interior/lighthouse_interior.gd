@@ -1,10 +1,11 @@
 extends Node3D
-## The lighthouse interior: the game's home. Five round floors joined by an elevator.
+## The lighthouse interior: the game's home. Six round floors joined by an elevator.
 ##   Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here.
 ##   Floor 2        Family quarters: Grandma Rose, Daniel, Sarah, Ben and Lily live here. Bunk = rest and save.
 ##   Floor 3        Galley and garden: the cook and the gardener.
 ##   Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds.
-##   Floor 5        Core chamber: the power core, its terminal, the old keeper and the engineer.
+##   Floor 5        School: Sarah teaches Ben and Lily here. The classroom board gives a lesson.
+##   Floor 6        Core chamber: the power core, its terminal, the old keeper and the engineer.
 ## Only the floor you are on is visible. Walk up to a console, door or person and press E
 ## (or the fire button on a phone). People talk through data/dialogue_data.gd.
 
@@ -37,7 +38,8 @@ const FLOORS := {
 	2: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
 	3: {"name": "Galley and Garden", "tint": Color(0.7, 1.0, 0.65), "wall": Color(0.2, 0.3, 0.24), "floor": Color(0.17, 0.2, 0.16)},
 	4: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
-	5: {"name": "Core Chamber", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
+	5: {"name": "School", "tint": Color(1.0, 0.95, 0.6), "wall": Color(0.28, 0.3, 0.22), "floor": Color(0.22, 0.2, 0.14)},
+	6: {"name": "Core Chamber", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
 }
 
 ## Where the player stands when coming back from a screen: in front of the last station used.
@@ -95,7 +97,8 @@ func _ready() -> void:
 	_furnish_family(_roots[2])
 	_furnish_galley(_roots[3])
 	_furnish_workshop(_roots[4])
-	_furnish_core(_roots[5])
+	_furnish_school(_roots[5])
+	_furnish_core(_roots[6])
 	_build_npcs()
 	_build_player()
 	_build_ui()
@@ -362,7 +365,8 @@ func _define_stations() -> void:
 	_stations.append({"id": "bunk", "floor": 2, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
 	_stations.append({"id": "repair", "floor": 4, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
 	_stations.append({"id": "exit", "floor": 4, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
-	_stations.append({"id": "coreterm", "floor": 5, "label": "Core terminal", "icon": "core", "action": _open_repair})
+	_stations.append({"id": "board", "floor": 5, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
+	_stations.append({"id": "coreterm", "floor": 6, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
 ## Angle in degrees of each station on its floor: the elevator first, then evenly round.
@@ -678,7 +682,65 @@ func _furnish_workshop(root: Node3D) -> void:
 	_label(root, "MEDBAY", Vector3(_polar(9.7, 202.0).x, 3.4, _polar(9.7, 202.0).z), 36, 0.008, Color(1.0, 0.5, 0.5)).rotation.y = _yaw_in(_polar(9.7, 202.0))
 
 
-# --- Floor 5: Core chamber ---
+# --- Floor 5: School ---
+
+const LESSONS := [
+	"Lesson: the lighthouse lamp is older than the colonies. Its light was the first thing the survivors steered by.",
+	"Lesson: numbers. If a ship flies 3 km at 60 metres a second, how long until it arrives? (50 seconds.)",
+	"Lesson: the ten colonies trade with each other. When one falls, prices everywhere change.",
+	"Lesson: stars are suns, far away. Once, people lived under them without being afraid.",
+	"Lesson: a quiet voice carries further than a loud one, if everyone is listening.",
+	"Lesson: plants turn light into food. That is why Hazel's garden matters as much as the guns.",
+	"Lesson: reading. Sarah's rule: one new word every day, and use it before bedtime.",
+]
+var _lesson_index := 0
+
+
+func _lesson() -> void:
+	_say(LESSONS[_lesson_index % LESSONS.size()], 6.0)
+	_lesson_index += 1
+
+
+func _furnish_school(root: Node3D) -> void:
+	# A big blackboard on the wall behind the teacher's console.
+	var board_pos := _polar(9.55, 90.0)
+	var board := Node3D.new()
+	board.position = board_pos
+	board.rotation.y = _yaw_in(board_pos)
+	root.add_child(board)
+	_b(board, Vector3(6.0, 2.6, 0.12), Vector3(0, 2.4, 0), Color(0.06, 0.16, 0.12))
+	_b(board, Vector3(6.3, 0.14, 0.2), Vector3(0, 3.75, 0), Color(0.45, 0.3, 0.18))
+	_b(board, Vector3(6.3, 0.14, 0.2), Vector3(0, 1.05, 0), Color(0.45, 0.3, 0.18))
+	_label(board, "TODAY: READING, NUMBERS, THE STARS", Vector3(0, 2.7, 0.1), 40, 0.007, Color(0.95, 0.95, 0.85))
+	_label(board, "2 + 2 = 4", Vector3(-1.8, 1.8, 0.1), 40, 0.007, Color(0.9, 0.9, 0.6))
+	# Rows of small desks facing the board.
+	for row in 2:
+		for col in 3:
+			var pos := Vector3((float(col) - 1.0) * 1.9, 0.0, 1.9 + float(row) * 1.8)
+			var desk := Node3D.new()
+			desk.position = pos
+			desk.rotation.y = PI
+			root.add_child(desk)
+			_b(desk, Vector3(1.1, 0.06, 0.6), Vector3(0, 0.62, 0), Color(0.62, 0.45, 0.28), 0.0, true)
+			for corner in [Vector2(-0.48, -0.24), Vector2(0.48, -0.24), Vector2(-0.48, 0.24), Vector2(0.48, 0.24)]:
+				_b(desk, Vector3(0.05, 0.6, 0.05), Vector3(corner.x, 0.3, corner.y), Color(0.3, 0.3, 0.34))
+			_b(desk, Vector3(0.4, 0.04, 0.3), Vector3(0.0, 0.67, 0.0), Color(0.95, 0.95, 0.9))
+	# Teacher's desk, a globe and bookshelves round the wall.
+	_b(root, Vector3(1.6, 0.8, 0.7), Vector3(0, 0.4, 6.8), Color(0.5, 0.35, 0.22), 0.0, true)
+	_c(root, 0.3, 0.6, Vector3(1.0, 1.1, 6.8), Color(0.3, 0.55, 0.85), 0.2, false, 12)
+	for deg in [150.0, 210.0, 30.0, 330.0]:
+		var pos := _polar(9.3, deg)
+		var shelf := Node3D.new()
+		shelf.position = pos
+		shelf.rotation.y = _yaw_in(pos)
+		root.add_child(shelf)
+		_b(shelf, Vector3(2.0, 2.4, 0.4), Vector3(0, 1.2, 0), Color(0.35, 0.24, 0.18), 0.0, true)
+		for row in 4:
+			for k in 6:
+				_b(shelf, Vector3(0.22, 0.4, 0.28), Vector3(-0.8 + 0.32 * float(k), 0.35 + 0.55 * float(row), -0.05), Color.from_hsv(randf(), 0.5, 0.8))
+
+
+# --- Floor 6: Core chamber ---
 
 func _furnish_core(root: Node3D) -> void:
 	var glass := StandardMaterial3D.new()
@@ -742,7 +804,7 @@ func _build_npcs() -> void:
 		var f := int(data["floor"])
 		var npc := NpcScript.new()
 		_roots[f].add_child(npc)
-		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]))
+		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]), data.get("look", {}))
 		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])), data.get("acts", []))
 		_npcs.append({"node": npc, "id": id, "floor": f})
 
@@ -914,7 +976,7 @@ func _open_elevator() -> void:
 	box.add_child(title)
 	for f in FLOORS:
 		var button := Button.new()
-		var tag := "  (top)" if f == 1 else ("  (core)" if f == 5 else "")
+		var tag := "  (top)" if f == 1 else ("  (core)" if f == 6 else "")
 		button.text = "%d   %s%s%s" % [f, FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, 58)

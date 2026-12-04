@@ -15,12 +15,12 @@ const COMRADE_SKINS := [
 # --- Public builders ---
 
 ## A person in an agency suit with a rifle. `variant` picks the skin tone.
-static func comrade(body_color: Color, glow: Color, variant: int = 0, armed: bool = true) -> Node3D:
+static func comrade(body_color: Color, glow: Color, variant: int = 0, armed: bool = true, look: Dictionary = {}) -> Node3D:
 	return _biped({
 		"kind": "comrade", "size": 1.0, "width": 1.0,
 		"skin": COMRADE_SKINS[abs(variant) % COMRADE_SKINS.size()],
 		"suit": body_color, "armour": body_color.lightened(0.25), "glow": glow,
-		"arm_base": 1.2 if armed else 0.1, "armed": armed, "lunge": 0.0,
+		"arm_base": 1.2 if armed else 0.1, "armed": armed, "lunge": 0.0, "look": look,
 	})
 
 
@@ -294,9 +294,12 @@ static func _biped(cfg: Dictionary) -> Node3D:
 	var armour := _mat(cfg["armour"], 0.3)
 	var glow := Fx.glow_material(cfg["glow"])
 	rig.set_meta("body_material", suit)
+	var look: Dictionary = cfg.get("look", {})
+	var female: bool = bool(look.get("female", false))
+	var sw := 0.8 if female else 1.0  ## shoulder and torso width factor
 
 	for side in [-1.0, 1.0]:
-		var hip := _node(rig, Vector3(side * 0.16, 0.92, 0.0))
+		var hip := _node(rig, Vector3(side * (0.15 if female else 0.16), 0.92, 0.0))
 		_part(hip, _box(Vector3(0.2, 0.88, 0.22)), suit, Vector3(0.0, -0.46, 0.0))
 		_part(hip, _box(Vector3(0.22, 0.1, 0.36)), armour, Vector3(0.0, -0.89, -0.06))
 		_swing(rig, hip, 0, 0.8, 0.0 if side < 0.0 else PI)
@@ -304,23 +307,29 @@ static func _biped(cfg: Dictionary) -> Node3D:
 	var upper := _node(rig, Vector3(0.0, 0.92, 0.0))
 	rig.set_meta("bob", {"n": upper, "y": 0.92})
 	_part(upper, _box(Vector3(0.46, 0.14, 0.28)), armour, Vector3.ZERO)
-	_part(upper, _box(Vector3(0.56, 0.62, 0.32)), suit, Vector3(0.0, 0.32, 0.0))
-	_part(upper, _box(Vector3(0.5, 0.32, 0.08)), armour, Vector3(0.0, 0.4, -0.19))
+	_part(upper, _box(Vector3(0.56 * sw, 0.62, 0.32)), suit, Vector3(0.0, 0.32, 0.0))
+	_part(upper, _box(Vector3(0.5 * sw, 0.32, 0.08)), armour, Vector3(0.0, 0.4, -0.19))
 	for side in [-1.0, 1.0]:
-		_part(upper, _box(Vector3(0.2, 0.12, 0.26)), armour, Vector3(side * 0.36, 0.64, 0.0))
+		_part(upper, _box(Vector3(0.2 * sw, 0.12, 0.26)), armour, Vector3(side * 0.36 * sw, 0.64, 0.0))
+	if female:
+		# A flared skirt over the hips and a slim belt.
+		_part(rig, _box(Vector3(0.56, 0.34, 0.34)), suit, Vector3(0.0, 0.84, 0.0))
+		_part(upper, _box(Vector3(0.44, 0.05, 0.3)), glow, Vector3(0.0, 0.02, 0.0))
 
 	var head := _node(upper, Vector3(0.0, 0.78, 0.0))
 	_part(head, _box(Vector3(0.08, 0.08, 0.1)), skin, Vector3(0.0, -0.12, -0.02))
 	_part(head, _blob(0.2), armour, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 1.05))
 	_part(head, _box(Vector3(0.28, 0.07, 0.06)), glow, Vector3(0.0, 0.0, -0.19))
+	if look.has("hair"):
+		_hair(head, look)
 
 	var arm_base: float = float(cfg["arm_base"])
 	rig.set_meta("head_node", head)
 	rig.set_meta("upper_node", upper)
-	var left := _node(upper, Vector3(-0.36, 0.58, 0.0))
+	var left := _node(upper, Vector3(-0.36 * sw, 0.58, 0.0))
 	_part(left, _box(Vector3(0.14, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
 	_swing(rig, left, 0, 0.7, PI, 0.1)
-	var right := _node(upper, Vector3(0.36, 0.58, 0.0))
+	var right := _node(upper, Vector3(0.36 * sw, 0.58, 0.0))
 	_part(right, _box(Vector3(0.14, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
 	right.rotation.x = arm_base
 	if bool(cfg.get("armed", true)):
@@ -336,6 +345,29 @@ static func _biped(cfg: Dictionary) -> Node3D:
 	_part(upper, _box(Vector3(0.34, 0.4, 0.16)), armour, Vector3(0.0, 0.4, 0.24))
 	_part(upper, _box(Vector3(0.06, 0.06, 0.04)), glow, Vector3(0.0, 0.52, 0.33))
 	return rig
+
+
+## Hair and beard so people read as different individuals and genders.
+static func _hair(head: Node3D, look: Dictionary) -> void:
+	var hair := _mat(look["hair"])
+	var style := String(look.get("style", "short"))
+	_part(head, _blob(0.215), hair, Vector3(0.0, 0.06, 0.05), Vector3.ZERO, Vector3(1.0, 0.8, 1.05))
+	match style:
+		"long":
+			_part(head, _box(Vector3(0.34, 0.5, 0.1)), hair, Vector3(0.0, -0.2, 0.17))
+			for side in [-1.0, 1.0]:
+				_part(head, _box(Vector3(0.06, 0.34, 0.14)), hair, Vector3(side * 0.18, -0.12, 0.05))
+		"bun":
+			_part(head, _blob(0.11), hair, Vector3(0.0, 0.24, 0.12))
+			_part(head, _box(Vector3(0.3, 0.2, 0.08)), hair, Vector3(0.0, -0.02, 0.17))
+		"pigtails":
+			for side in [-1.0, 1.0]:
+				_part(head, _box(Vector3(0.08, 0.3, 0.08)), hair, Vector3(side * 0.24, -0.1, 0.02))
+				_part(head, _blob(0.07), hair, Vector3(side * 0.24, -0.27, 0.02))
+		"beard":
+			_part(head, _box(Vector3(0.24, 0.16, 0.08)), hair, Vector3(0.0, -0.17, -0.14))
+		_:
+			pass
 
 
 # --- Helpers ---

@@ -39,12 +39,12 @@ var _head: Node3D
 var _upper: Node3D
 
 
-func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int) -> void:
+func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int, look: Dictionary = {}) -> void:
 	display_name = npc_name
 	angle = start_angle
 	ring_radius = radius
 	_target_angle = angle
-	_rig = Kit.comrade(body_color, body_color.lightened(0.4), variant, false)
+	_rig = Kit.comrade(body_color, body_color.lightened(0.4), variant, false, look)
 	add_child(_rig)
 	_arm_l = _rig.get_meta("arm_l", null)
 	_arm_r = _rig.get_meta("arm_r", null)
