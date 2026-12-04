@@ -97,3 +97,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15h: far colonies and flight range 5 km; core severance turns the lighthouse fully dark. Untested.
 
 - Stage 15i: School floor (5), core chamber now floor 6; people look different by gender. Untested.
+
+- Stage 15j: floors 6 to 9, reactor core, seven new people, stale met-flag fix. Untested.

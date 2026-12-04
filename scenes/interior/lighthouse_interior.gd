@@ -1,11 +1,14 @@
 extends Node3D
-## The lighthouse interior: the game's home. Six round floors joined by an elevator.
+## The lighthouse interior: the game's home. Nine round floors joined by an elevator.
 ##   Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here.
 ##   Floor 2        Family quarters: Grandma Rose, Daniel, Sarah, Ben and Lily live here. Bunk = rest and save.
 ##   Floor 3        Galley and garden: the cook and the gardener.
 ##   Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds.
 ##   Floor 5        School: Sarah teaches Ben and Lily here. The classroom board gives a lesson.
-##   Floor 6        Core chamber: the power core, its terminal, the old keeper and the engineer.
+##   Floor 6        Library and archive: Edith and Arthur, the archive terminal (history lines).
+##   Floor 7        Training hall: sparring ring, weights, shooting range; Hale, Maya and Tom.
+##   Floor 8        Reactor control: screens, the schematic, Nora and Eddie; reactor controls = repair panel.
+##   Floor 9        Reactor core: vessel, fuel and control rods, coolant pool, pumps, crane; Marsh and Rachel.
 ## Only the floor you are on is visible. Walk up to a console, door or person and press E
 ## (or the fire button on a phone). People talk through data/dialogue_data.gd.
 
@@ -33,13 +36,19 @@ const CORE_LOW := Color(1.0, 0.15, 0.1)
 const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every floor
 
 ## Floor 1 is the top. `tint` colours the floor's light, `wall` its walls.
+## The floor with the reactor.
+const CORE_FLOOR := 9
+
 const FLOORS := {
 	1: {"name": "Command Centre", "tint": Color(0.3, 0.88, 1.0), "wall": Color(0.12, 0.2, 0.3), "floor": Color(0.09, 0.13, 0.19)},
 	2: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
 	3: {"name": "Galley and Garden", "tint": Color(0.7, 1.0, 0.65), "wall": Color(0.2, 0.3, 0.24), "floor": Color(0.17, 0.2, 0.16)},
 	4: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
 	5: {"name": "School", "tint": Color(1.0, 0.95, 0.6), "wall": Color(0.28, 0.3, 0.22), "floor": Color(0.22, 0.2, 0.14)},
-	6: {"name": "Core Chamber", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
+	6: {"name": "Library and Archive", "tint": Color(0.85, 0.65, 1.0), "wall": Color(0.24, 0.17, 0.28), "floor": Color(0.17, 0.12, 0.2)},
+	7: {"name": "Training Hall", "tint": Color(1.0, 0.55, 0.45), "wall": Color(0.26, 0.2, 0.2), "floor": Color(0.16, 0.14, 0.15)},
+	8: {"name": "Reactor Control", "tint": Color(0.4, 0.95, 1.0), "wall": Color(0.14, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
+	9: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
 }
 
 ## Where the player stands when coming back from a screen: in front of the last station used.
@@ -52,6 +61,9 @@ var _roots: Dictionary = {}  # floor number -> Node3D
 var _stations: Array = []  # {"id","floor","label","icon","style","pos": Vector3 (world),"action": Callable}
 var _npcs: Array = []  # {"node","id","floor"}
 var _core_mats: Array[StandardMaterial3D] = []
+var _off_mats: Array = []  # {"mat","color","glow"}: glows that only switch off with the core
+var _rods: Array = []  # control rods sliding in the reactor
+var _lit_state := true
 var _core_lights: Array[OmniLight3D] = []
 var _spinners: Array = []  # {"node": Node3D, "speed": float}
 var _beam: Node3D
@@ -98,7 +110,10 @@ func _ready() -> void:
 	_furnish_galley(_roots[3])
 	_furnish_workshop(_roots[4])
 	_furnish_school(_roots[5])
-	_furnish_core(_roots[6])
+	_furnish_library(_roots[6])
+	_furnish_training(_roots[7])
+	_furnish_control(_roots[8])
+	_furnish_core(_roots[CORE_FLOOR])
 	_build_npcs()
 	_build_player()
 	_build_ui()
@@ -366,7 +381,10 @@ func _define_stations() -> void:
 	_stations.append({"id": "repair", "floor": 4, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
 	_stations.append({"id": "exit", "floor": 4, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
 	_stations.append({"id": "board", "floor": 5, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
-	_stations.append({"id": "coreterm", "floor": 6, "label": "Core terminal", "icon": "core", "action": _open_repair})
+	_stations.append({"id": "archive", "floor": 6, "label": "Archive terminal (history)", "icon": "radio", "action": _archive})
+	_stations.append({"id": "range", "floor": 7, "label": "Range console (practice)", "icon": "armoury", "action": _train})
+	_stations.append({"id": "reactorctl", "floor": 8, "label": "Reactor controls", "icon": "core", "action": _open_repair})
+	_stations.append({"id": "coreterm", "floor": CORE_FLOOR, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
 ## Angle in degrees of each station on its floor: the elevator first, then evenly round.
@@ -740,23 +758,266 @@ func _furnish_school(root: Node3D) -> void:
 				_b(shelf, Vector3(0.22, 0.4, 0.28), Vector3(-0.8 + 0.32 * float(k), 0.35 + 0.55 * float(row), -0.05), Color.from_hsv(randf(), 0.5, 0.8))
 
 
-# --- Floor 6: Core chamber ---
+# --- Shared helpers for the deeper floors ---
+
+## A glowing material that simply goes dark when the core is severed (screens, coolant, signs).
+func _off_mat(color: Color, glow: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = glow
+	_off_mats.append({"mat": m, "color": color, "glow": glow})
+	return m
+
+
+## A glowing material that pulses with the core (amber, turns red when the core is hurt).
+func _core_glow() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = AMBER
+	m.emission_enabled = true
+	m.emission = AMBER
+	m.emission_energy_multiplier = 2.0
+	_core_mats.append(m)
+	return m
+
+
+func _shelf(root: Node3D, deg: float, radius: float = 9.3) -> void:
+	var pos := _polar(radius, deg)
+	var shelf := Node3D.new()
+	shelf.position = pos
+	shelf.rotation.y = _yaw_in(pos)
+	root.add_child(shelf)
+	_b(shelf, Vector3(2.0, 2.8, 0.4), Vector3(0, 1.4, 0), Color(0.35, 0.24, 0.18), 0.0, true)
+	for row in 5:
+		for k in 7:
+			_b(shelf, Vector3(0.2, 0.42, 0.28), Vector3(-0.85 + 0.28 * float(k), 0.35 + 0.52 * float(row), -0.05), Color.from_hsv(fmod(float(row * 7 + k) * 0.13, 1.0), 0.5, 0.8))
+
+
+## A pipe from radius `r_from` to `r_to` at height `y`, pointing along compass angle `deg`.
+func _pipe(root: Node3D, deg: float, y: float, r_from: float, r_to: float, radius: float, color: Color, band: bool = false) -> void:
+	var holder := Node3D.new()
+	holder.rotation.y = -deg_to_rad(deg)
+	holder.position = Vector3(0, y, 0)
+	root.add_child(holder)
+	var length := r_to - r_from
+	var pipe := _cyl(holder, radius, length, Vector3((r_from + r_to) * 0.5, 0, 0), _mat(color, 0.0, 0.5), 10)
+	pipe.rotation_degrees = Vector3(0, 0, 90)
+	if band:
+		for k in 3:
+			var ring := _cyl(holder, radius * 1.25, 0.18, Vector3(r_from + length * (0.25 + 0.25 * float(k)), 0, 0), _off_mat(Color(0.3, 0.9, 1.0), 1.4), 10)
+			ring.rotation_degrees = Vector3(0, 0, 90)
+
+
+# --- Floor 6: Library and Archive ---
+
+const ARCHIVE_LINES := [
+	"Archive 001: The lamp was lit before the colonies had names. The first keeper wrote only: someone should always be here.",
+	"Archive 014: The ten colonies agreed to trade rather than fight. The treaty fits on one page and has held for eleven years.",
+	"Archive 027: The aliens do not answer hails. Every recorded attempt to talk to them ended with silence or a shot.",
+	"Archive 033: The power core is not a weapon. It was built to keep a single light burning for a thousand years.",
+	"Archive 045: Sever the core and the light dies, the grid dies, the aliens lose what they are drawn to. Nobody has tested it.",
+	"Archive 052: Quaternion crystals are grown, not mined. Growing one takes a year. That is why qubits are precious.",
+]
+var _archive_index := 0
+
+
+func _archive() -> void:
+	_say(ARCHIVE_LINES[_archive_index % ARCHIVE_LINES.size()], 7.0)
+	_archive_index += 1
+
+
+func _furnish_library(root: Node3D) -> void:
+	_c(root, 4.6, 0.03, Vector3(0, 0.02, 0), Color(0.3, 0.16, 0.3), 0.0, false, 32)
+	_c(root, 3.8, 0.035, Vector3(0, 0.03, 0), Color(0.5, 0.35, 0.5), 0.0, false, 32)
+	for k in 16:
+		var deg := 11.25 + 22.5 * float(k)
+		if absf(wrapf(deg - 90.0, -180.0, 180.0)) < 14.0 or absf(wrapf(deg - 270.0, -180.0, 180.0)) < 14.0:
+			continue
+		_shelf(root, deg)
+	# Reading tables with lamps, and a ladder against the shelves.
+	for deg in [30.0, 150.0, 210.0, 330.0]:
+		var pos := _polar(5.6, deg)
+		_c(root, 0.95, 0.07, pos + Vector3(0, 0.78, 0), Color(0.5, 0.36, 0.24), 0.0, false, 16)
+		_c(root, 0.12, 0.78, pos + Vector3(0, 0.39, 0), Color(0.3, 0.22, 0.16), 0.0, true, 8)
+		_c(root, 0.2, 0.25, pos + Vector3(0, 0.98, 0), Color(1.0, 0.85, 0.5), 1.2, false, 10)
+		for chair_deg in [0.0, 120.0, 240.0]:
+			var chair := pos + _polar(1.35, chair_deg + deg)
+			_c(root, 0.25, 0.45, chair + Vector3(0, 0.22, 0), Color(0.35, 0.2, 0.2), 0.0, false, 8)
+	# The orrery: a model of the sky turning slowly on a pedestal.
+	_c(root, 0.9, 0.9, Vector3(0, 0.45, 0), Color(0.18, 0.12, 0.2), 0.0, true, 16)
+	_c(root, 1.0, 0.1, Vector3(0, 0.95, 0), Color(0.8, 0.6, 0.3), 0.0, false, 16)
+	_blob(root, 0.28, Vector3(0, 1.9, 0), Color(1.0, 0.85, 0.4))
+	for i in 3:
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.55 + 0.3 * float(i)
+		torus.outer_radius = 0.59 + 0.3 * float(i)
+		torus.rings = 24
+		torus.ring_segments = 6
+		torus.material = _mat(Color(0.8, 0.65, 0.35), 0.4, 0.6)
+		ring.mesh = torus
+		ring.position = Vector3(0, 1.9, 0)
+		ring.rotation_degrees = Vector3(20.0 * float(i), 0.0, 25.0 * float(i))
+		root.add_child(ring)
+		_spinners.append({"node": ring, "speed": 0.5 + 0.3 * float(i), "axis": "y"})
+		var planet := _blob(ring, 0.1, Vector3(0.57 + 0.3 * float(i), 0, 0), Color.from_hsv(0.1 + 0.25 * float(i), 0.7, 0.9))
+		planet.name = "planet"
+	_plant(root, _polar(9.0, 90.0 + 25.0))
+	_plant(root, _polar(9.0, 90.0 - 25.0))
+
+
+# --- Floor 7: Training Hall ---
+
+const TRAINING_LINES := [
+	"Range card: hits 18 of 20. Hale says the other two were 'a matter of opinion'.",
+	"Range card: you squeeze off six rounds at the paper alien. Dead centre, five times. The sixth hit the wall.",
+	"Range card: Hale's rule number one. Breathe out, then shoot. Rule number two. Do not argue with rule number one.",
+	"Range card: a quick drill on landing without the autopilot. You walk away. Mostly.",
+]
+var _training_index := 0
+
+
+func _train() -> void:
+	_say(TRAINING_LINES[_training_index % TRAINING_LINES.size()], 6.0)
+	_training_index += 1
+
+
+func _furnish_training(root: Node3D) -> void:
+	# Sparring ring in the middle: mat, corner posts and ropes.
+	_b(root, Vector3(6.0, 0.25, 6.0), Vector3(0, 0.125, 0), Color(0.15, 0.25, 0.5), 0.0, true)
+	_b(root, Vector3(6.2, 0.05, 6.2), Vector3(0, 0.02, 0), Color(0.9, 0.9, 0.9))
+	_c(root, 1.2, 0.02, Vector3(0, 0.27, 0), Color(0.9, 0.2, 0.2), 0.0, false, 20)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_c(root, 0.08, 1.4, Vector3(sx * 2.9, 0.95, sz * 2.9), Color(0.85, 0.15, 0.15), 0.0, false, 8)
+		for h in [0.7, 1.0, 1.3]:
+			_b(root, Vector3(0.04, 0.04, 5.8), Vector3(sx * 2.9, h + 0.25, 0.0), Color(0.9, 0.9, 0.9))
+			_b(root, Vector3(5.8, 0.04, 0.04), Vector3(0.0, h + 0.25, sx * 2.9), Color(0.9, 0.9, 0.9))
+	# Punching bags on chains.
+	for deg in [10.0, 40.0, 140.0, 170.0]:
+		var pos := _polar(7.4, deg)
+		_c(root, 0.015, 3.0, pos + Vector3(0, 5.2, 0), Color(0.6, 0.6, 0.65), 0.0, false, 4)
+		_c(root, 0.3, 1.1, pos + Vector3(0, 3.1, 0), Color(0.7, 0.2, 0.15), 0.0, false, 10)
+	# Weight racks, benches and treadmills.
+	for deg in [200.0, 225.0, 315.0, 340.0]:
+		var pos := _polar(8.4, deg)
+		var rack := Node3D.new()
+		rack.position = pos
+		rack.rotation.y = _yaw_in(pos)
+		root.add_child(rack)
+		_b(rack, Vector3(1.4, 0.4, 0.5), Vector3(0, 0.2, 0.6), Color(0.15, 0.15, 0.18), 0.0, true)
+		_b(rack, Vector3(1.8, 0.05, 0.05), Vector3(0, 1.1, 0.0), Color(0.7, 0.7, 0.75))
+		_b(rack, Vector3(0.1, 0.5, 0.5), Vector3(-0.85, 1.1, 0.0), Color(0.1, 0.1, 0.1))
+		_b(rack, Vector3(0.1, 0.5, 0.5), Vector3(0.85, 1.1, 0.0), Color(0.1, 0.1, 0.1))
+		_b(rack, Vector3(0.08, 1.1, 0.08), Vector3(-0.5, 0.55, 0.0), Color(0.4, 0.4, 0.45))
+		_b(rack, Vector3(0.08, 1.1, 0.08), Vector3(0.5, 0.55, 0.0), Color(0.4, 0.4, 0.45))
+	for deg in [20.0, 160.0]:
+		var pos := _polar(8.3, deg)
+		var belt := Node3D.new()
+		belt.position = pos
+		belt.rotation.y = _yaw_in(pos)
+		root.add_child(belt)
+		_b(belt, Vector3(0.8, 0.25, 1.8), Vector3(0, 0.2, 0.2), Color(0.12, 0.12, 0.14), 0.0, true)
+		_b(belt, Vector3(0.7, 0.03, 1.5), Vector3(0, 0.34, 0.2), Color(0.25, 0.25, 0.3))
+		_b(belt, Vector3(0.7, 0.4, 0.1), Vector3(0, 1.1, -0.6), _off_mat_color(Color(0.3, 0.9, 0.6)))
+	# Shooting range: paper targets on the wall behind the range console.
+	for k in 5:
+		var deg := 90.0 + (float(k) - 2.0) * 9.0
+		var pos := _polar(9.55, deg)
+		var target := Node3D.new()
+		target.position = pos + Vector3(0, 1.9, 0)
+		target.rotation.y = _yaw_in(pos)
+		root.add_child(target)
+		for ring_i in 3:
+			var disc := _cyl(target, 0.42 - 0.13 * float(ring_i), 0.02, Vector3(0, 0, 0.02 * float(ring_i)), _mat(Color(0.95, 0.95, 0.95) if ring_i != 1 else Color(0.9, 0.2, 0.2)), 16)
+			disc.rotation_degrees = Vector3(90, 0, 0)
+	_label(root, "TRAINING HALL", _polar(9.5, 90.0, 4.4), 48, 0.01, Color(1.0, 0.8, 0.5)).rotation.y = _yaw_in(_polar(9.5, 90.0))
+
+
+func _off_mat_color(color: Color) -> StandardMaterial3D:
+	return _off_mat(color, 1.2)
+
+
+# --- Floor 8: Reactor Control ---
+
+func _furnish_control(root: Node3D) -> void:
+	# Banks of screens round the wall, and a desk in front of each.
+	for k in 12:
+		var deg := 15.0 + 30.0 * float(k)
+		if absf(wrapf(deg - 90.0, -180.0, 180.0)) < 20.0 or absf(wrapf(deg - 270.0, -180.0, 180.0)) < 20.0:
+			continue
+		var pos := _polar(9.2, deg)
+		var bank := Node3D.new()
+		bank.position = pos
+		bank.rotation.y = _yaw_in(pos)
+		root.add_child(bank)
+		_b(bank, Vector3(2.2, 1.0, 0.7), Vector3(0, 0.5, 0.6), Color(0.1, 0.13, 0.18), 0.0, true)
+		var colour := Color(0.3, 0.9, 1.0) if k % 3 != 0 else Color(0.5, 1.0, 0.5)
+		for s in 3:
+			var screen := _box(bank, Vector3(0.62, 0.8, 0.05), Vector3(-0.7 + 0.7 * float(s), 1.6, 0.0), _off_mat(colour, 1.3))
+			screen.rotation_degrees = Vector3(-8, 0, 0)
+		_box(bank, Vector3(2.2, 0.06, 0.4), Vector3(0, 1.04, 0.6), _off_mat(colour.darkened(0.4), 0.7))
+	# Reactor schematic: a hologram column with rods over a round table.
+	_c(root, 1.7, 0.7, Vector3(0, 0.35, 0), Color(0.1, 0.14, 0.2), 0.0, true, 24)
+	_c(root, 1.5, 0.05, Vector3(0, 0.72, 0), Color(0.3, 0.9, 1.0), 0.0, false, 24).material_override = _off_mat(Color(0.3, 0.9, 1.0), 1.5)
+	var holo := StandardMaterial3D.new()
+	holo.albedo_color = Color(0.3, 0.9, 1.0, 0.25)
+	holo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	holo.emission_enabled = true
+	holo.emission = Color(0.3, 0.9, 1.0)
+	holo.emission_energy_multiplier = 0.8
+	_off_mats.append({"mat": holo, "color": Color(0.3, 0.9, 1.0, 0.25), "glow": 0.8})
+	_cyl(root, 0.7, 1.9, Vector3(0, 1.7, 0), holo, 16)
+	for k in 6:
+		var rod := _cyl(root, 0.04, 1.6, _polar(0.5, 60.0 * float(k), 1.7), _off_mat(Color(1.0, 0.8, 0.4), 1.8), 6)
+		rod.name = "holo_rod"
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 1.0
+	torus.outer_radius = 1.05
+	torus.rings = 24
+	torus.ring_segments = 6
+	torus.material = _off_mat(Color(0.3, 0.9, 1.0), 1.5)
+	ring.mesh = torus
+	ring.position = Vector3(0, 1.7, 0)
+	root.add_child(ring)
+	_spinners.append({"node": ring, "speed": 0.9, "axis": "y", "core": true})
+	var title := _label(root, "REACTOR 1: NOMINAL", Vector3(0, 3.3, 0), 56, 0.01, Color(0.4, 0.95, 1.0))
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# Big gauge dials on the wall opposite the lift.
+	var names := ["TEMPERATURE", "COOLANT FLOW", "PRESSURE"]
+	for k in 3:
+		var deg := 75.0 + 15.0 * float(k)
+		var pos := _polar(9.75, deg)
+		var gauge := Node3D.new()
+		gauge.position = pos + Vector3(0, 4.6, 0)
+		gauge.rotation.y = _yaw_in(pos)
+		root.add_child(gauge)
+		var face := _cyl(gauge, 0.7, 0.06, Vector3.ZERO, _mat(Color(0.9, 0.92, 0.95)), 20)
+		face.rotation_degrees = Vector3(90, 0, 0)
+		var needle := _box(gauge, Vector3(0.05, 0.55, 0.03), Vector3(0, 0.0, 0.06), _mat(Color(0.8, 0.1, 0.1)))
+		needle.rotation_degrees = Vector3(0, 0, -20.0 + 40.0 * float(k))
+		_label(gauge, names[k], Vector3(0, -0.9, 0.05), 32, 0.007, Color(1, 1, 1))
+	_plant(root, _polar(9.0, 90.0 + 30.0))
+	_plant(root, _polar(9.0, 270.0 + 30.0))
+
+
+# --- Floor 9: Reactor Core ---
 
 func _furnish_core(root: Node3D) -> void:
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.5, 0.85, 1.0, 0.16)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_cyl(root, 2.3, 5.6, Vector3(0, 2.9, 0), glass, 24)
-	_c(root, 3.0, 0.5, Vector3(0, 0.25, 0), Color(0.08, 0.1, 0.16), 0.0, true, 24)
-	_c(root, 2.6, 0.06, Vector3(0, 0.53, 0), AMBER, 1.0, false, 24)
-	_c(root, 2.9, 0.35, Vector3(0, 5.85, 0), Color(0.08, 0.1, 0.16), 0.0, false, 24)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = AMBER
-	mat.emission_enabled = true
-	mat.emission = AMBER
-	mat.emission_energy_multiplier = 2.0
-	_core_mats.append(mat)
+	# Coolant pool with a thick concrete rim, and the glass vessel inside it.
+	_c(root, 3.6, 0.9, Vector3(0, 0.45, 0), Color(0.2, 0.2, 0.24), 0.0, true, 28)
+	_cyl(root, 3.35, 0.03, Vector3(0, 0.92, 0), _off_mat(Color(0.2, 0.7, 1.0), 1.1), 28)
+	_cyl(root, 2.3, 5.2, Vector3(0, 3.5, 0), glass, 24)
+	_c(root, 2.5, 0.2, Vector3(0, 0.95, 0), Color(0.08, 0.1, 0.16), 0.0, false, 24)
+	_c(root, 2.9, 0.35, Vector3(0, 6.2, 0), Color(0.08, 0.1, 0.16), 0.0, false, 24)
+	# The core itself, a sphere of light.
+	var mat := _core_glow()
 	var sphere := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.15
@@ -765,9 +1026,9 @@ func _furnish_core(root: Node3D) -> void:
 	mesh.rings = 10
 	mesh.material = mat
 	sphere.mesh = mesh
-	sphere.position = Vector3(0, 3.0, 0)
+	sphere.position = Vector3(0, 3.5, 0)
 	root.add_child(sphere)
-	_core_lights.append(_omni(root, Vector3(0, 3.0, 0), AMBER, 2.2, 18.0))
+	_core_lights.append(_omni(root, Vector3(0, 3.5, 0), AMBER, 2.2, 18.0))
 	for i in 3:
 		var ring := MeshInstance3D.new()
 		var torus := TorusMesh.new()
@@ -777,23 +1038,70 @@ func _furnish_core(root: Node3D) -> void:
 		torus.ring_segments = 6
 		torus.material = _mat(AMBER, 1.3)
 		ring.mesh = torus
-		ring.position = Vector3(0, 3.0, 0)
+		ring.position = Vector3(0, 3.5, 0)
 		ring.rotation_degrees = Vector3(30.0 * i, 0.0, 60.0 * i)
 		root.add_child(ring)
 		_spinners.append({"node": ring, "speed": 0.8 + 0.5 * i, "axis": "y", "core": true})
-	_core_title = _label(root, "POWER CORE", Vector3(0, 6.3, 0), 64, 0.012, AMBER)
+	# Fuel rods (glowing) and control rods (grey) that slide up and down.
+	for k in 8:
+		_cyl(root, 0.08, 4.0, _polar(2.12, 45.0 * float(k), 3.05), mat, 6)
+	for k in 4:
+		var rod := Node3D.new()
+		rod.position = _polar(2.12, 22.5 + 90.0 * float(k), 3.6)
+		root.add_child(rod)
+		_cyl(rod, 0.14, 4.4, Vector3.ZERO, _mat(Color(0.45, 0.47, 0.52), 0.0, 0.7), 8)
+		_cyl(rod, 0.16, 0.25, Vector3(0, -2.2, 0), _off_mat(Color(0.4, 0.8, 1.0), 1.4), 8)
+		_rods.append({"node": rod, "base": 3.6, "phase": 1.6 * float(k), "range": 0.9})
+	_core_title = _label(root, "REACTOR CORE", Vector3(0, 6.7, 0), 64, 0.012, AMBER)
 	_core_title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	# Generator pillars and cable runs round the walls.
+	# Overhead crane bridge across the hall, with a trolley over the vessel.
+	_b(root, Vector3(0.4, 0.4, 14.0), Vector3(-4.6, 6.4, 0), Color(0.55, 0.45, 0.1))
+	_b(root, Vector3(0.4, 0.4, 14.0), Vector3(4.6, 6.4, 0), Color(0.55, 0.45, 0.1))
+	_b(root, Vector3(9.4, 0.3, 0.5), Vector3(0, 6.45, 0), Color(0.7, 0.55, 0.1))
+	_b(root, Vector3(1.0, 0.5, 0.9), Vector3(0, 6.1, 0), Color(0.2, 0.2, 0.24))
+	# Hazard ring round the pool and a low rail.
+	for k in 36:
+		var deg := 10.0 * float(k)
+		var seg := _b(root, Vector3(1.0, 0.03, 0.4), _polar(4.0, deg, 0.02), Color(0.95, 0.75, 0.1) if k % 2 == 0 else Color(0.08, 0.08, 0.08))
+		seg.rotation.y = -deg_to_rad(deg) + PI * 0.5
+	for k in 24:
+		var deg := 15.0 * float(k)
+		if absf(wrapf(deg - 270.0, -180.0, 180.0)) < 8.0 or absf(wrapf(deg - 90.0, -180.0, 180.0)) < 8.0:
+			continue
+		_cyl(root, 0.03, 1.0, _polar(4.5, deg, 0.5), _mat(Color(0.95, 0.75, 0.1)), 6)
+	# Coolant pipes from the vessel to the walls, each with a pump and flywheel.
+	for k in 4:
+		var deg := 22.5 + 90.0 * float(k)
+		_pipe(root, deg, 3.4, 2.3, 9.2, 0.2, Color(0.35, 0.37, 0.42), true)
+		var pump := _polar(7.4, deg)
+		_c(root, 0.7, 1.4, pump + Vector3(0, 0.7, 0), Color(0.22, 0.24, 0.3), 0.0, true, 14)
+		var wheel := MeshInstance3D.new()
+		var wheel_mesh := TorusMesh.new()
+		wheel_mesh.inner_radius = 0.45
+		wheel_mesh.outer_radius = 0.6
+		wheel_mesh.rings = 18
+		wheel_mesh.ring_segments = 5
+		wheel_mesh.material = _off_mat(Color(0.3, 0.9, 1.0), 1.0)
+		wheel.mesh = wheel_mesh
+		wheel.position = pump + Vector3(0, 1.55, 0)
+		root.add_child(wheel)
+		_spinners.append({"node": wheel, "speed": 2.5, "axis": "y", "core": true})
+	# Generator pillars round the walls and glowing floor studs.
 	for deg in [0.0, 45.0, 135.0, 180.0, 225.0, 315.0]:
 		var pos := _polar(8.8, deg)
 		_c(root, 0.55, 5.0, pos + Vector3(0, 2.5, 0), Color(0.14, 0.14, 0.2), 0.0, true, 12)
 		for y in [1.0, 2.5, 4.0]:
-			_c(root, 0.58, 0.12, pos + Vector3(0, y, 0), AMBER, 1.1, false, 12)
-	for deg in [20.0, 70.0, 110.0, 160.0, 200.0, 250.0]:
-		var pos := _polar(4.1, deg)
-		_c(root, 0.12, 0.05, pos + Vector3(0, 0.05, 0), AMBER, 1.2, false, 8)
-	_plant(root, _polar(9.2, 90.0))
-
+			_cyl(root, 0.58, 0.12, pos + Vector3(0, y, 0), _off_mat(AMBER, 1.1), 12)
+	# Radiation warning sign on the wall.
+	var sign_pos := _polar(9.7, 180.0)
+	var warn := Node3D.new()
+	warn.position = sign_pos + Vector3(0, 3.0, 0)
+	warn.rotation.y = _yaw_in(sign_pos)
+	root.add_child(warn)
+	_b(warn, Vector3(2.4, 1.6, 0.08), Vector3.ZERO, Color(0.95, 0.8, 0.1))
+	_label(warn, "RADIATION", Vector3(0, 0.3, 0.06), 56, 0.012, Color(0.05, 0.05, 0.05))
+	_label(warn, "AUTHORISED KEEPERS ONLY", Vector3(0, -0.35, 0.06), 28, 0.008, Color(0.05, 0.05, 0.05))
+	_plant(root, _polar(9.2, 90.0 + 20.0))
 
 
 # --- People ---
@@ -976,10 +1284,10 @@ func _open_elevator() -> void:
 	box.add_child(title)
 	for f in FLOORS:
 		var button := Button.new()
-		var tag := "  (top)" if f == 1 else ("  (core)" if f == 6 else "")
+		var tag := "  (top)" if f == 1 else ("  (core)" if f == CORE_FLOOR else "")
 		button.text = "%d   %s%s%s" % [f, FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, 58)
+		button.custom_minimum_size = Vector2(0, 42)
 		button.disabled = (f == _floor)
 		button.pressed.connect(_travel_to.bind(f))
 		box.add_child(button)
@@ -1061,6 +1369,17 @@ func _process(delta: float) -> void:
 		for light in _core_lights:
 			light.light_color = color
 			light.light_energy = 1.4 + 0.4 * sin(_t * 2.4)
+	var lit := not GameManager.core_off()
+	if lit != _lit_state:
+		_lit_state = lit
+		for entry in _off_mats:
+			var m: StandardMaterial3D = entry["mat"]
+			m.emission_enabled = lit
+			m.albedo_color = entry["color"] if lit else Color(0.04, 0.04, 0.05, Color(entry["color"]).a)
+	if lit:
+		for rod in _rods:
+			var rod_node: Node3D = rod["node"]
+			rod_node.position.y = float(rod["base"]) + sin(_t * 0.5 + float(rod["phase"])) * float(rod["range"])
 	for entry in _spinners:
 		if GameManager.core_off() and bool(entry.get("core", false)):
 			continue

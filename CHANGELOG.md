@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- Lighthouse interior grows to nine floors: 6 Library and Archive (shelves, reading tables, orrery, archive terminal with history lines), 7 Training Hall (sparring ring, bags, weights, treadmills, shooting range with a range console), 8 Reactor Control (screen banks, reactor hologram, gauges, Reactor controls = repair panel), 9 Reactor Core.
+- The core is now a reactor: coolant pool with a concrete rim, glass vessel, eight glowing fuel rods, four control rods that slide up and down, overhead crane, hazard ring and rail, four coolant pipes with pumps and spinning flywheels, radiation sign. Everything powered goes dark when the core is severed.
+- Seven new people with their own dialogue: Edith and Arthur (library), Hale, Maya and Tom (training), Nora and Eddie (reactor control). Edith and Hale give a small gift once.
 - A sixth floor: floor 5 is now the School. Sarah teaches Ben and Lily there (blackboard, desks, bookshelves, globe) and the classroom board gives a different lesson each time you use it. The Core Chamber moved one floor down to floor 6, with Marsh, Rachel and the core terminal. The elevator lists all six floors.
 - Men and women look different: women have a slimmer torso and shoulders, a skirt and long hair, a bun or pigtails; men have broader shoulders and short hair, some with beards. Each person has a `look` entry (female, hair colour, style) in `data/dialogue_data.gd`.
 - The map is much bigger: the ten colonies stand 1.2 to 4.2 km from the lighthouse in every direction, each a low-poly town with a tower, a name tag and a pillar of light you can see across the fog. Fly there (jets, helicopter, starships now reach 5 km). The flight status shows "Nearest colony: name, distance, compass". Come within 260 m and below 90 m height and press E to dock and trade; fallen colonies are dark ruins with a red beacon and cannot be docked. `scenes/base/far_colonies.gd`.
@@ -19,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Jets take off from the runway: boarding a jet puts you on the runway threshold heading down it, and landing assist brings you back to the runway. When you leave the jet it taxis back to its hangar pad and you are placed beside it.
 
 ### Fixed
+- The "welcome back" opening for every resident never played: their saved "met" flags used the old names. They now use the English ids.
 - Starships were flying nose-first toward the camera (you saw the front). The model is now turned 180 degrees in `starship.gd`.
 - Severing the core now switches it off for good: no glow, light or beam on the lighthouse, dark core, rings and holo ring in the interior, bar hidden on the HUD, "OFFLINE" on the status screen, mission and hub texts, no core damage or repair cost, and the dialogue knows.
 - Talking to people: you can now start a conversation from 2.4 m, the person closest to you wins over a console behind them, and whoever you walk up to stops, turns and faces you. Everyone has a name tag over their head. The conversation overlay is sized to the full screen explicitly.

@@ -85,7 +85,8 @@
   "notes": "New aircraft types: add an entry to SPECS here and to VEHICLE_ORDER in base_defence.gd, plus an item in data/item_data.gd and a model in scripts/aircraft_kit.gd."
  },
  "scenes/interior/lighthouse_interior.gd": {
-  "notes": "To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring."
+  "notes": "To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring.",
+  "what": ""
  },
  "data/mission_data.gd": {
   "notes": "To add a mission: add an entry here and an entry for its id in data/environment_data.gd (biome and time of day)."
