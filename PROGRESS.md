@@ -101,3 +101,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15j: floors 6 to 9, reactor core, seven new people, stale met-flag fix. Untested.
 
 - Stage 15k: code-built hangar; sci-fi modular pack and art test removed. Untested.
+
+- Stage 15l: land vehicles (buggy, armoured car, battle tank) and the motor pool. Untested.

@@ -26,6 +26,7 @@ Back to [index](README.md).
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/fighter_jet.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/helicopter.gd` (path reference (preload/load/scene change))
 
 
@@ -38,6 +39,25 @@ Back to [index](README.md).
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 
 **Constants:** `CATAPULT_ACCEL`, `CATAPULT_TIME`, `DRAG_K`, `BRAKE_DRAG`, `INDUCED_K`, `LIFT_K`, `AOA_GAIN`, `CL_MAX`, `STALL_AOA`, `PITCH_RATE`, `ROLL_RATE`, `CONTROL_SPEED`, `THROTTLE_RATE`, `THROTTLE_DECAY`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/vehicles/ground_vehicle.gd`
+
+**What it is:** Drivable land vehicles (buggy, armoured car, battle tank) built from boxes and cylinders. Extends aircraft.gd for boarding, hull, weapons and camera; replaces flight with driving.
+
+**Script:** extends `res://scenes/vehicles/aircraft.gd`.
+
+**Public functions:** `can_exit()`, `can_autoland()`, `status_text()`
+
+**Constants:** `ACCEL_FACTOR`, `BRAKE_RATE`, `COAST_DRAG`, `REVERSE_FACTOR`, `EXIT_RADIUS`, `OBSTACLES`, `HANGAR_RECT`
+
+**Notes:** Speeds, turn rates and hull values are the SPECS entries in aircraft.gd (speed, turn). Obstacles are the OBSTACLES list and HANGAR_RECT.
 
 **Used by:**
 

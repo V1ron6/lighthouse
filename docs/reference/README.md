@@ -1,6 +1,6 @@
 # File reference
 
-- [Aircraft](scenes-vehicles.md) (4 files)
+- [Aircraft](scenes-vehicles.md) (5 files)
 - [Autoloads (global singletons)](autoload.md) (8 files)
 - [Base defence scene](scenes-base.md) (10 files)
 - [Data tables](data.md) (7 files)

@@ -45,6 +45,12 @@ const SPECS := {
 		"interval": 0.14, "hull_color": Color(0.5, 0.58, 0.5), "accent": Color(0.3, 0.88, 1.0)},
 	"starship": {"kind": "ship", "name": "Starship", "hull": 320, "thrust": 24.0, "cannon": 18,
 		"interval": 0.1, "hull_color": Color(0.6, 0.65, 0.75), "accent": Color(0.3, 0.88, 1.0)},
+	"buggy": {"kind": "car", "name": "Buggy", "hull": 120, "speed": 32.0, "turn": 2.0, "cannon": 8,
+		"interval": 0.12, "hull_color": Color(0.8, 0.5, 0.2), "accent": Color(0.3, 0.88, 1.0)},
+	"armoured_car": {"kind": "car", "name": "Armoured car", "hull": 320, "speed": 24.0, "turn": 1.6, "cannon": 16,
+		"interval": 0.1, "hull_color": Color(0.35, 0.45, 0.38), "accent": Color(1.0, 0.7, 0.3)},
+	"battle_tank": {"kind": "car", "name": "Battle tank", "hull": 650, "speed": 15.0, "turn": 1.2, "cannon": 40,
+		"interval": 0.5, "hull_color": Color(0.3, 0.34, 0.3), "accent": Color(1.0, 0.4, 0.3)},
 	"gunship": {"kind": "heli", "name": "Gunship", "hull": 420, "thrust": 23.0, "cannon": 26,
 		"interval": 0.12, "hull_color": Color(0.32, 0.36, 0.42), "accent": Color(1.0, 0.45, 0.3)},
 }

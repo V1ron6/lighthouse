@@ -20,6 +20,9 @@ const ITEMS := {
 	"helicopter": {"name": "Helicopter", "type": "vehicle", "min_rank": 0, "price": 4500},
 	"interceptor": {"name": "Interceptor jet", "type": "vehicle", "min_rank": 2, "price": 7000},
 	"gunship": {"name": "Gunship", "type": "vehicle", "min_rank": 4, "price": 15000},
+	"buggy": {"name": "Buggy", "type": "vehicle", "min_rank": 0, "price": 1500},
+	"armoured_car": {"name": "Armoured car", "type": "vehicle", "min_rank": 2, "price": 5500},
+	"battle_tank": {"name": "Battle tank", "type": "vehicle", "min_rank": 4, "price": 13000},
 
 	"comrade": {"name": "Comrade soldier", "type": "crew", "min_rank": 0, "price": 900},
 

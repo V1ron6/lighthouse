@@ -10,6 +10,7 @@ const ComradeScript := preload("res://scenes/base/comrade.gd")
 const AircraftScript := preload("res://scenes/vehicles/aircraft.gd")
 const JetScript := preload("res://scenes/vehicles/fighter_jet.gd")
 const HeliScript := preload("res://scenes/vehicles/helicopter.gd")
+const GroundScript := preload("res://scenes/vehicles/ground_vehicle.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
@@ -41,6 +42,7 @@ const PAD_POS := Vector3(16, 0, 9)
 ## One pad per parked aircraft, in a row. Any number may be owned; this many are shown.
 const PAD_X: Array[float] = [16.0, 8.0, 24.0, 32.0, 40.0, 48.0]
 const VEHICLE_ORDER: Array[String] = ["fighter_jet", "interceptor", "helicopter", "gunship"]
+const GROUND_ORDER: Array[String] = ["buggy", "armoured_car", "battle_tank"]
 const BOARD_DISTANCE := 6.0
 ## Base health restored when a wave is cleared (endless mode only).
 const WAVE_REPAIR := 150
@@ -92,6 +94,7 @@ func _ready() -> void:
 	_build_turrets()
 	_build_comrades()
 	_build_hangar()
+	_build_motor_pool()
 	_start_patrols()
 	_build_starships()
 	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
@@ -255,13 +258,35 @@ func _build_hangar() -> void:
 		add_child(pad)
 
 
+## Land vehicles wait in the motor pool, one bay each.
+func _build_motor_pool() -> void:
+	var bay := 0
+	for id in GROUND_ORDER:
+		if not GameManager.can_use(id):
+			continue
+		for n in int(GameManager.inventory.get(id, 0)):
+			if bay >= GroundsKit.MOTOR_POOL_BAYS:
+				return
+			var car = GroundScript.new()
+			car.setup(id)
+			add_child(car)
+			car.park(GroundsKit.bay_position(bay))
+			car.shot_down.connect(_on_craft_shot_down.bind(car))
+			_craft.append(car)
+			bay += 1
+
+
 ## Spare aircraft fly laps round the fence: one for every two beyond the first (3 aircraft: 1,
 ## 5: 2, 7: 3 at most), so the player always has aircraft to board.
 func _start_patrols() -> void:
-	var total := _craft.size()
+	var air: Array = []
+	for craft in _craft:
+		if String(craft.spec["kind"]) != "car":
+			air.append(craft)
+	var total := air.size()
 	var count := mini(int(floorf((total - 1) / 2.0)), 3)
 	for i in count:
-		var craft = _craft[total - 1 - i]
+		var craft = air[total - 1 - i]
 		craft.start_patrol(FENCE_CENTRE, FENCE_RADIUS + 8.0, TAU * float(i) / float(maxi(count, 1)) + 0.4,
 			24.0 + 6.0 * i, i % 2 == 0)
 
@@ -426,7 +451,10 @@ func _board(craft) -> void:
 	craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
 	_hud.hide_action()
-	_hud.show_banner("%s: W throttle, S brake, A/D turn, arrows pitch, T assist, L auto-land" % craft.display_name, 3.5)
+	if String(craft.spec["kind"]) == "car":
+		_hud.show_banner("%s: W accelerate, S brake / reverse, A/D steer, Space fire" % craft.display_name, 3.5)
+	else:
+		_hud.show_banner("%s: W throttle, S brake, A/D turn, arrows pitch, T assist, L auto-land" % craft.display_name, 3.5)
 
 
 func _on_fence_breached(alive: int, total: int) -> void:
@@ -460,10 +488,16 @@ func _exit_craft() -> void:
 	if craft == null:
 		return
 	var pad: Vector3 = craft.get_meta("hangar_pad", craft.home_pad)
+	var drive_stop: Vector3 = craft.global_position
+	var drive_side: Vector3 = craft.global_transform.basis.x
 	var result: Dictionary = craft.park(pad)
 	_flying = false
 	_current = null
-	_player.global_position = pad + Vector3(-4.5, 0.1, 0.0)
+	if String(craft.spec["kind"]) == "car":
+		# Step out beside the vehicle where it stopped; it drives itself back to its bay.
+		_player.global_position = drive_stop - drive_side * 3.0 + Vector3(0.0, 0.1, 0.0)
+	else:
+		_player.global_position = pad + Vector3(-4.5, 0.1, 0.0)
 	_player.velocity = Vector3.ZERO
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.visible = true

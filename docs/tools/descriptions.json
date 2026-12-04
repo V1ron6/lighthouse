@@ -137,5 +137,9 @@
  "scenes/base/far_colonies.gd": {
   "what": "Builds the ten far colonies (platform, buildings, tower, light pillar, name tag) 1.2 to 4.2 km out, plus nearest-colony and compass helpers. Distances are the DISTANCES const.",
   "notes": "Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE)."
+ },
+ "scenes/vehicles/ground_vehicle.gd": {
+  "what": "Drivable land vehicles (buggy, armoured car, battle tank) built from boxes and cylinders. Extends aircraft.gd for boarding, hull, weapons and camera; replaces flight with driving.",
+  "notes": "Speeds, turn rates and hull values are the SPECS entries in aircraft.gd (speed, turn). Obstacles are the OBSTACLES list and HANGAR_RECT."
  }
 }

@@ -61,6 +61,7 @@ const CORE_REPAIR_HP_PER_QUBIT := 2.0
 const STARTING_INVENTORY := {
 	"fighter_jet": 1,
 	"helicopter": 1,
+	"buggy": 1,
 	"turret": 1,
 	"comrade": 2,
 	"energy_rifle": 1,
@@ -671,6 +672,8 @@ func load_game() -> bool:
 	# Older saves: everyone now starts with a helicopter beside the fighter jet.
 	if not inventory.has("helicopter"):
 		inventory["helicopter"] = 1
+	if not inventory.has("buggy"):
+		inventory["buggy"] = 1
 	fallen_colonies.clear()
 	var saved_fallen: Variant = data.get("fallen_colonies", [])
 	if typeof(saved_fallen) == TYPE_ARRAY:

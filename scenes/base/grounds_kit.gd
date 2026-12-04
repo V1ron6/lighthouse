@@ -12,6 +12,12 @@ const STEEL := Color(0.13, 0.19, 0.28)
 const TARMAC := Color(0.12, 0.14, 0.17)
 const AMBER := Color(1.0, 0.8, 0.4)
 
+## The motor pool: six bays in a row for land vehicles, nose to -Z.
+const MOTOR_POOL_X0 := 10.0
+const MOTOR_POOL_STEP := 9.0
+const MOTOR_POOL_Z := -22.0
+const MOTOR_POOL_BAYS := 6
+
 const HANGAR_X0 := 2.0
 const HANGAR_X1 := 54.0
 const HANGAR_Z0 := 16.0
@@ -32,6 +38,7 @@ static func build(parent: Node3D, bobbers: Array) -> void:
 	_taxiway_and_runway(parent)
 	_control_tower(parent, Vector3(66.0, 0.0, 20.0))
 	_starport(parent, bobbers)
+	_motor_pool(parent)
 	_door(parent)
 
 
@@ -331,6 +338,35 @@ static func _starport(parent: Node3D, bobbers: Array) -> void:
 	light.light_energy = 1.0
 	light.light_color = Color(0.7, 0.9, 1.0)
 	parent.add_child(light)
+
+
+# --- Motor pool ---
+
+static func bay_position(index: int) -> Vector3:
+	return Vector3(MOTOR_POOL_X0 + MOTOR_POOL_STEP * float(index % MOTOR_POOL_BAYS), 0.0, MOTOR_POOL_Z)
+
+
+static func _motor_pool(parent: Node3D) -> void:
+	var cx := MOTOR_POOL_X0 + MOTOR_POOL_STEP * float(MOTOR_POOL_BAYS - 1) * 0.5
+	_box(parent, Vector3(cx, 0.03, MOTOR_POOL_Z), Vector3(MOTOR_POOL_STEP * float(MOTOR_POOL_BAYS) + 2.0, 0.06, 14.0), _mat(TARMAC))
+	var yellow := _mat(Color(0.95, 0.75, 0.1))
+	for i in MOTOR_POOL_BAYS + 1:
+		_box(parent, Vector3(MOTOR_POOL_X0 - MOTOR_POOL_STEP * 0.5 + MOTOR_POOL_STEP * float(i), 0.07, MOTOR_POOL_Z), Vector3(0.18, 0.02, 11.0), yellow)
+	for i in MOTOR_POOL_BAYS:
+		var bay := bay_position(i)
+		_box(parent, Vector3(bay.x, 0.07, MOTOR_POOL_Z + 5.0), Vector3(MOTOR_POOL_STEP - 1.2, 0.02, 0.18), _mat(CYAN, 1.0))
+		_label(parent, str(i + 1), Vector3(bay.x, 0.2, MOTOR_POOL_Z + 3.6), 1.6, 0.0, -PI * 0.5, Color(1, 1, 1, 0.7))
+	# A gantry sign over the pool and two light posts.
+	for x in [MOTOR_POOL_X0 - 5.0, MOTOR_POOL_X0 + MOTOR_POOL_STEP * float(MOTOR_POOL_BAYS - 1) + 5.0]:
+		_box(parent, Vector3(x, 3.0, MOTOR_POOL_Z + 6.8), Vector3(0.3, 6.0, 0.3), _mat(STEEL, 0.0, 0.5))
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(x, 6.0, MOTOR_POOL_Z + 6.0)
+		lamp.omni_range = 18.0
+		lamp.light_energy = 0.9
+		lamp.light_color = Color(0.85, 0.95, 1.0)
+		parent.add_child(lamp)
+	_box(parent, Vector3(cx, 5.4, MOTOR_POOL_Z + 6.8), Vector3(MOTOR_POOL_STEP * float(MOTOR_POOL_BAYS) - 6.0, 0.9, 0.2), _mat(Color(0.06, 0.1, 0.16), 0.0, 0.5))
+	_label(parent, "MOTOR POOL", Vector3(cx, 5.4, MOTOR_POOL_Z + 6.95), 1.8, 0.0)
 
 
 # --- Lighthouse door ---
