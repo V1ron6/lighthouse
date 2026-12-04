@@ -7,6 +7,7 @@ extends RefCounted
 ##   start: [[condition, node], ...]   first matching entry is the opening node
 ##   nodes: { node_id: {text, options: [{t, go, if, do}]} }
 ## }
+## Optional `acts`: what they do while standing about (wave stretch look think work sweep jump spin).
 ## Option fields: `t` button text, `go` next node ("" ends the talk), `if` condition, `do` effect.
 ## Conditions (space separated = all must hold): rank>=N  qubits>=N  bond>=N  flag:x  !flag:x
 ##   debt  lent  fallen  core_low  base_low  requests
@@ -32,7 +33,7 @@ static func people() -> Dictionary:
 	return {
 		# ---------------- Floor 1: Command Centre (crew) ----------------
 		"tamsin": {"name": "Tamsin", "role": "Communications officer", "floor": 1, "ring": 5.4, "angle": 20.0, "arc": 50.0,
-			"color": Color(0.25, 0.55, 0.8), "scale": 1.0, "variant": 3,
+			"color": Color(0.25, 0.55, 0.8), "scale": 1.0, "variant": 3, "acts": ["work", "look", "think"],
 			"start": [["flag:met_tamsin", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Command Centre, Tamsin speaking. You're the new {rank}? Good. I handle the radio, so I hear everything, usually before it's true.",
@@ -53,7 +54,7 @@ static func people() -> Dictionary:
 					"options": [_o("Back.", "again")]},
 			}},
 		"oliver": {"name": "Oliver", "role": "Quartermaster", "floor": 1, "ring": 6.2, "angle": 100.0, "arc": 45.0,
-			"color": Color(0.3, 0.65, 0.5), "scale": 1.0, "variant": 11,
+			"color": Color(0.3, 0.65, 0.5), "scale": 1.0, "variant": 11, "acts": ["work", "think"],
 			"start": [["flag:met_oduya", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Oliver. Quartermaster. Whatever you carry, I counted it twice. You have {qubits} qubits on the ledger.",
@@ -74,7 +75,7 @@ static func people() -> Dictionary:
 					"options": [_o("Clever. Thanks.", "again", "", "flag:oliver_tip")]},
 			}},
 		"jack": {"name": "Jack", "role": "Veteran pilot", "floor": 1, "ring": 5.6, "angle": 190.0, "arc": 50.0,
-			"color": Color(0.7, 0.45, 0.25), "scale": 1.0, "variant": 5,
+			"color": Color(0.7, 0.45, 0.25), "scale": 1.0, "variant": 5, "acts": ["stretch", "look", "wave"],
 			"start": [["flag:met_rook", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Jack. Twenty years on the stick before they gave me a desk. You fly? Then listen.",
@@ -91,7 +92,7 @@ static func people() -> Dictionary:
 					"options": [_o("Good to know.", "again")]},
 			}},
 		"irene": {"name": "Irene", "role": "Threat analyst", "floor": 1, "ring": 6.4, "angle": 260.0, "arc": 40.0,
-			"color": Color(0.6, 0.4, 0.75), "scale": 1.0, "variant": 17,
+			"color": Color(0.6, 0.4, 0.75), "scale": 1.0, "variant": 17, "acts": ["work", "think", "look"],
 			"start": [["flag:met_imani", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Irene, threat analysis. I study them so you don't have to learn it the hard way.",
@@ -108,7 +109,7 @@ static func people() -> Dictionary:
 					"options": [_o("I'll remember that.", "again")]},
 			}},
 		"ken": {"name": "Ken", "role": "Night sentry", "floor": 1, "ring": 6.0, "angle": 320.0, "arc": 40.0,
-			"color": Color(0.7, 0.7, 0.75), "scale": 1.0, "variant": 23,
+			"color": Color(0.7, 0.7, 0.75), "scale": 1.0, "variant": 23, "acts": ["look", "stretch"],
 			"start": [["flag:met_kell", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Ken. I stand watch. Not much to say, but I notice things.",
@@ -125,7 +126,7 @@ static func people() -> Dictionary:
 
 		# ---------------- Floor 2: Residential (the family) ----------------
 		"rose": {"name": "Grandma Rose", "role": "Grandmother", "floor": 2, "ring": 5.6, "angle": 120.0, "arc": 40.0,
-			"color": Color(0.8, 0.55, 0.3), "scale": 0.95, "variant": 31,
+			"color": Color(0.8, 0.55, 0.3), "scale": 0.95, "variant": 31, "acts": ["look", "think", "wave"],
 			"start": [["flag:met_efua", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Come in, dear, come in. I am Rose. Everyone calls me Grandma. Sit, you look tired.",
@@ -144,7 +145,7 @@ static func people() -> Dictionary:
 					"options": [_o("Thank you. That helps.", "again", "bond>=1", "flag:rose_tea,points:+10"), _o("Thank you, Grandma.", "again", "", "flag:rose_tea,bond:+1")]},
 			}},
 		"daniel": {"name": "Daniel", "role": "Maintenance, father of the family", "floor": 2, "ring": 6.2, "angle": 40.0, "arc": 40.0,
-			"color": Color(0.35, 0.5, 0.65), "scale": 1.0, "variant": 37,
+			"color": Color(0.35, 0.5, 0.65), "scale": 1.0, "variant": 37, "acts": ["work", "sweep"],
 			"start": [["flag:met_kojo", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Daniel. I keep the pipes from bursting and the lights from dying. And the wife from worrying, mostly without success.",
@@ -161,7 +162,7 @@ static func people() -> Dictionary:
 					"options": [_o("Good plan.", "again")]},
 			}},
 		"sarah": {"name": "Sarah", "role": "Teacher, mother of the family", "floor": 2, "ring": 5.2, "angle": 200.0, "arc": 45.0,
-			"color": Color(0.8, 0.4, 0.5), "scale": 1.0, "variant": 41,
+			"color": Color(0.8, 0.4, 0.5), "scale": 1.0, "variant": 41, "acts": ["wave", "think", "look"],
 			"start": [["flag:met_ama", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Sarah. I teach the children here, when the radio allows. Would you mind keeping your voice down? Lily has just fallen asleep.",
@@ -178,7 +179,7 @@ static func people() -> Dictionary:
 					"options": [_o("I will.", "again", "", "bond:+1"), _o("Back.", "again")]},
 			}},
 		"ben": {"name": "Ben", "role": "Boy, age ten", "floor": 2, "ring": 5.0, "angle": 280.0, "arc": 60.0,
-			"color": Color(0.3, 0.75, 0.9), "scale": 0.68, "variant": 47,
+			"color": Color(0.3, 0.75, 0.9), "scale": 0.68, "variant": 47, "acts": ["jump", "spin", "wave", "look"],
 			"start": [["flag:met_yaw", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Whoa, you're the one with the jet! I'm Ben. Have you shot an alien? A big one? How big?",
@@ -197,7 +198,7 @@ static func people() -> Dictionary:
 					"options": [_o("She's right.", "again")]},
 			}},
 		"lily": {"name": "Lily", "role": "Girl, age six", "floor": 2, "ring": 6.4, "angle": 330.0, "arc": 35.0,
-			"color": Color(0.9, 0.7, 0.3), "scale": 0.55, "variant": 53,
+			"color": Color(0.9, 0.7, 0.3), "scale": 0.55, "variant": 53, "acts": ["jump", "spin", "wave", "look"],
 			"start": [["flag:met_esi", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Hi. I'm Lily. I'm drawing the lighthouse. Look. It has a face.",
@@ -214,7 +215,7 @@ static func people() -> Dictionary:
 
 		# ---------------- Floor 3: Galley and Garden ----------------
 		"charlie": {"name": "Charlie", "role": "Cook", "floor": 3, "ring": 5.8, "angle": 20.0, "arc": 35.0,
-			"color": Color(0.9, 0.9, 0.85), "scale": 1.05, "variant": 59,
+			"color": Color(0.9, 0.9, 0.85), "scale": 1.05, "variant": 59, "acts": ["work", "stretch", "wave"],
 			"start": [["flag:met_baako", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Charlie, cook, and the only man in the lighthouse who matters at dinner time. Hungry?",
@@ -229,7 +230,7 @@ static func people() -> Dictionary:
 					"options": [_o("I will.", "again", "", "bond:+1")]},
 			}},
 		"hazel": {"name": "Hazel", "role": "Gardener", "floor": 3, "ring": 5.4, "angle": 130.0, "arc": 45.0,
-			"color": Color(0.35, 0.7, 0.4), "scale": 0.98, "variant": 61,
+			"color": Color(0.35, 0.7, 0.4), "scale": 0.98, "variant": 61, "acts": ["sweep", "work", "look"],
 			"start": [["flag:met_abena", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Hazel. I run the garden. Lamplight, water and patience is all a plant needs. Mind the seedlings.",
@@ -246,7 +247,7 @@ static func people() -> Dictionary:
 
 		# ---------------- Floor 4: Workshop and Airlock ----------------
 		"walt": {"name": "Walt", "role": "Mechanic", "floor": 4, "ring": 5.6, "angle": 330.0, "arc": 45.0,
-			"color": Color(0.9, 0.55, 0.2), "scale": 1.0, "variant": 67,
+			"color": Color(0.9, 0.55, 0.2), "scale": 1.0, "variant": 67, "acts": ["work", "stretch"],
 			"start": [["flag:met_dede", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Mind the grease. Walt. I fix whatever you break, which lately is a lot.",
@@ -263,7 +264,7 @@ static func people() -> Dictionary:
 					"options": [_o("Deal.", "again", "", "bond:+1")]},
 			}},
 		"finch": {"name": "Finch", "role": "Doctor", "floor": 4, "ring": 6.2, "angle": 200.0, "arc": 40.0,
-			"color": Color(0.9, 0.9, 0.95), "scale": 1.0, "variant": 71,
+			"color": Color(0.9, 0.9, 0.95), "scale": 1.0, "variant": 71, "acts": ["think", "look"],
 			"start": [["flag:met_fiifi", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Doctor Finch. The medbay is quiet most days, and I like it that way. Are you hurt?",
@@ -280,7 +281,7 @@ static func people() -> Dictionary:
 
 		# ---------------- Floor 5: Core Chamber ----------------
 		"marsh": {"name": "Marsh", "role": "Old keeper of the light", "floor": 5, "ring": 6.0, "angle": 60.0, "arc": 50.0,
-			"color": Color(0.75, 0.7, 0.55), "scale": 0.97, "variant": 73,
+			"color": Color(0.75, 0.7, 0.55), "scale": 0.97, "variant": 73, "acts": ["look", "think", "wave"],
 			"start": [["flag:met_mensah", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Ah. A new face at the core. I am Marsh. I kept this light before Command had a name. Sit. Watch it breathe.",
@@ -301,7 +302,7 @@ static func people() -> Dictionary:
 					"options": [_o("I will.", "", "", "flag:marsh_secret,bond:+1")]},
 			}},
 		"rachel": {"name": "Rachel", "role": "Core engineer", "floor": 5, "ring": 5.6, "angle": 250.0, "arc": 50.0,
-			"color": Color(0.8, 0.3, 0.3), "scale": 1.0, "variant": 79,
+			"color": Color(0.8, 0.3, 0.3), "scale": 1.0, "variant": 79, "acts": ["work", "think"],
 			"start": [["flag:met_zara", "again"], ["", "hello"]],
 			"nodes": {
 				"hello": {"text": "Rachel, core engineer. Do not touch anything glowing. That's most of the room, so mind your hands.",

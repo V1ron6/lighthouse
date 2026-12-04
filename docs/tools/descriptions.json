@@ -128,5 +128,9 @@
  "scenes/vehicles/starship.gd": {
   "what": "A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.",
   "notes": "Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model."
+ },
+ "scenes/interior/interior_npc.gd": {
+  "what": "A resident of the lighthouse: strolls near home, stops and does little actions (wave, stretch, think, work, sweep, jump), faces you when you walk up. Actions come from `acts` in data/dialogue_data.gd.",
+  "notes": "To add an action: add a case in _apply_pose and use its name in someone's acts list."
  }
 }

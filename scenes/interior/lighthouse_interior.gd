@@ -741,7 +741,7 @@ func _build_npcs() -> void:
 		var npc := NpcScript.new()
 		_roots[f].add_child(npc)
 		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]))
-		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])))
+		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])), data.get("acts", []))
 		_npcs.append({"node": npc, "id": id, "floor": f})
 
 

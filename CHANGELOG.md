@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- Residents do things instead of only strolling: wave, stretch, look around, think (hand to chin), work (at the wall, like at a desk), sweep, and the kids jump and spin. Each person has their own `acts` list in `data/dialogue_data.gd`. Poses blend over the walk cycle; `CharacterKit` rigs now expose their arms, head and torso as meta.
+
+### Added
 - Flyable starships: the five ships on the starport apron now sit on their landing rings and can be boarded (free, always available). They fly like the helicopter (straight up, hover, tilt to fly). `scenes/vehicles/starship.gd`; they also appear on the Command Centre fleet screen.
 
 ### Changed

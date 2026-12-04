@@ -315,6 +315,8 @@ static func _biped(cfg: Dictionary) -> Node3D:
 	_part(head, _box(Vector3(0.28, 0.07, 0.06)), glow, Vector3(0.0, 0.0, -0.19))
 
 	var arm_base: float = float(cfg["arm_base"])
+	rig.set_meta("head_node", head)
+	rig.set_meta("upper_node", upper)
 	var left := _node(upper, Vector3(-0.36, 0.58, 0.0))
 	_part(left, _box(Vector3(0.14, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
 	_swing(rig, left, 0, 0.7, PI, 0.1)
@@ -329,6 +331,8 @@ static func _biped(cfg: Dictionary) -> Node3D:
 		# Unarmed: the arm hangs and swings like the other one.
 		_swing(rig, right, 0, 0.7, 0.0, arm_base)
 
+	rig.set_meta("arm_l", left)
+	rig.set_meta("arm_r", right)
 	_part(upper, _box(Vector3(0.34, 0.4, 0.16)), armour, Vector3(0.0, 0.4, 0.24))
 	_part(upper, _box(Vector3(0.06, 0.06, 0.04)), glow, Vector3(0.0, 0.52, 0.33))
 	return rig

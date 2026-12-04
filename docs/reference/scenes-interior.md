@@ -9,13 +9,15 @@ Back to [index](README.md).
 
 ## `scenes/interior/interior_npc.gd`
 
-**What it is:** An ambient crew member. Strolls around the inner ring of the room, stops now and then, and will talk when the player walks up and presses E.
+**What it is:** A resident of the lighthouse: strolls near home, stops and does little actions (wave, stretch, think, work, sweep, jump), faces you when you walk up. Actions come from `acts` in data/dialogue_data.gd.
 
 **Script:** extends `Node3D`.
 
 **Public functions:** `setup()`, `configure()`, `set_hold()`, `face()`
 
-**Constants:** `SPEED`
+**Constants:** `SPEED`, `DEFAULT_ACTS`, `ARM_REST`
+
+**Notes:** To add an action: add a case in _apply_pose and use its name in someone's acts list.
 
 **Used by:**
 
