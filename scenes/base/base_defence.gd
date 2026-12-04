@@ -25,6 +25,7 @@ const PLAYER_START := Vector3(0, 1, 16)
 const DOOR_POS := Vector3(0, 0, 5.2)
 const DOOR_RANGE := 4.5
 ## The fenced perimeter: a ring around the grounds. Ground aliens break it before the tower.
+const DAY_LENGTH := 240.0  ## seconds for one full day and night (2 min day + 2 min night)
 const FENCE_CENTRE := Vector3(14, 0, 0)
 const FENCE_RADIUS := 88.0
 ## Where the runway leaves the fence (left open as a gate).
@@ -159,10 +160,10 @@ func _process(delta: float) -> void:
 
 
 func _build_environment() -> void:
-	# Slow day/night cycle at the base (about twelve minutes per day).
+	# Day/night cycle at the base: DAY_LENGTH seconds per full day.
 	var world := WorldEnv.new()
 	add_child(world)
-	world.setup(0.3, 1.0 / 720.0)
+	world.setup(0.3, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
 	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9, 31)
 
