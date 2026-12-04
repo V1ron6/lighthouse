@@ -10,7 +10,7 @@ var model_width := 10.0
 
 
 func _build_model() -> void:
-	var ship := ModelKit.place_width(_model, "spaceships/fbx/" + model_file, Vector3(0.0, -GROUND_Y, 0.0), model_width, 0.0)
+	var ship := ModelKit.place_width(_model, "spaceships/fbx/" + model_file, Vector3(0.0, -GROUND_Y, 0.0), model_width, PI)
 	if ship == null:
 		# Model missing: a plain hull so the craft is still there.
 		var mesh := MeshInstance3D.new()
