@@ -41,6 +41,8 @@ const SPECS := {
 		"interval": 0.09, "hull_color": Color(0.4, 0.45, 0.62), "accent": Color(1.0, 0.55, 0.3)},
 	"helicopter": {"kind": "heli", "name": "Helicopter", "hull": 240, "thrust": 20.0, "cannon": 14,
 		"interval": 0.14, "hull_color": Color(0.5, 0.58, 0.5), "accent": Color(0.3, 0.88, 1.0)},
+	"starship": {"kind": "ship", "name": "Starship", "hull": 320, "thrust": 24.0, "cannon": 18,
+		"interval": 0.1, "hull_color": Color(0.6, 0.65, 0.75), "accent": Color(0.3, 0.88, 1.0)},
 	"gunship": {"kind": "heli", "name": "Gunship", "hull": 420, "thrust": 23.0, "cannon": 26,
 		"interval": 0.12, "hull_color": Color(0.32, 0.36, 0.42), "accent": Color(1.0, 0.45, 0.3)},
 }
@@ -225,6 +227,8 @@ func take_damage(amount: int) -> void:
 
 ## True while flying a patrol. Patrolling aircraft cannot be boarded and cannot be shot at.
 var patrolling := false
+## Jets take off along this direction when set (the runway) instead of towards the lighthouse.
+var launch_dir := Vector3.ZERO
 var _patrol := {}
 
 

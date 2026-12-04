@@ -124,5 +124,9 @@
  },
  "export_presets.cfg": {
   "what": "Godot export preset for Android. Needs SDK and keystore paths set in the editor; see docs/ANDROID.md."
+ },
+ "scenes/vehicles/starship.gd": {
+  "what": "A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.",
+  "notes": "Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model."
  }
 }

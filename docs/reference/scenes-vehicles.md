@@ -57,4 +57,20 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/starship.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/vehicles/starship.gd`
+
+**What it is:** A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.
+
+**Script:** extends `res://scenes/vehicles/helicopter.gd`.
+
+**Notes:** Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model.
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 

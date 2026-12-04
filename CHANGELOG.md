@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Flyable starships: the five ships on the starport apron now sit on their landing rings and can be boarded (free, always available). They fly like the helicopter (straight up, hover, tilt to fly). `scenes/vehicles/starship.gd`; they also appear on the Command Centre fleet screen.
+
+### Changed
+- Jets take off from the runway: boarding a jet puts you on the runway threshold heading down it, and landing assist brings you back to the runway. When you leave the jet it taxis back to its hangar pad and you are placed beside it.
+
 ### Fixed
 - Talking to people: you can now start a conversation from further away (3.4 m), the person closest to you wins over a console behind them, and whoever you walk up to stops, turns and faces you. Everyone has a name tag over their head. The conversation overlay is sized to the full screen explicitly.
 - Residents are unarmed indoors: the raised rifle arm is gone and both arms swing naturally (`CharacterKit.comrade(..., armed)`).

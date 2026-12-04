@@ -14,6 +14,7 @@ const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
+const StarshipScript := preload("res://scenes/vehicles/starship.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
@@ -26,6 +27,8 @@ const FENCE_CENTRE := Vector3(14, 0, 0)
 const FENCE_RADIUS := 88.0
 ## Where the runway leaves the fence (left open as a gate).
 const RUNWAY_GATE := Vector3(84, 0, -53.3)
+## Jets take off from here, heading down the runway (-Z), and land back on it.
+const RUNWAY_START := Vector3(84, 0, 24)
 const TURRET_SPOTS: Array[Vector3] = [
 	Vector3(14, 0, 11), Vector3(-14, 0, 11), Vector3(14, 0, -11), Vector3(-14, 0, -11),
 ]
@@ -81,6 +84,7 @@ func _ready() -> void:
 	_build_comrades()
 	_build_hangar()
 	_start_patrols()
+	_build_starships()
 
 	_hud = HudScript.new()
 	add_child(_hud)
@@ -246,6 +250,20 @@ func _start_patrols() -> void:
 			24.0 + 6.0 * i, i % 2 == 0)
 
 
+## The starport's ships are flyable too: always available, free, parked on their landing rings.
+func _build_starships() -> void:
+	for spot in GroundsKit.STARSHIP_SPOTS:
+		var craft = StarshipScript.new()
+		craft.model_file = str(spot[0])
+		craft.model_width = float(spot[2])
+		craft.setup("starship")
+		add_child(craft)
+		craft.park(spot[1])
+		craft.shot_down.connect(_on_craft_shot_down.bind(craft))
+		craft.landed.connect(_on_craft_landed.bind(craft))
+		_craft.append(craft)
+
+
 func _pad_position(index: int) -> Vector3:
 	return Vector3(PAD_X[index % PAD_X.size()], 0.0, PAD_POS.z)
 
@@ -345,7 +363,13 @@ func _board(craft) -> void:
 	_player.visible = false
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	craft.touch = _hud.touch
-	craft.take_off(craft.home_pad)
+	var pad: Vector3 = craft.home_pad
+	craft.set_meta("hangar_pad", pad)
+	if String(craft.spec["kind"]) == "jet":
+		# Jets use the runway: they are on it already when the engines start.
+		pad = RUNWAY_START
+		craft.launch_dir = Vector3(0.0, 0.0, -1.0)
+	craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
 	_hud.hide_action()
 	_hud.show_banner("%s: W throttle, S brake, A/D turn, arrows pitch, T assist, L auto-land" % craft.display_name, 3.5)
@@ -381,7 +405,7 @@ func _exit_craft() -> void:
 	var craft = _current
 	if craft == null:
 		return
-	var pad: Vector3 = craft.home_pad
+	var pad: Vector3 = craft.get_meta("hangar_pad", craft.home_pad)
 	var result: Dictionary = craft.park(pad)
 	_flying = false
 	_current = null

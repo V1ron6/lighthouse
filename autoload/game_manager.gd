@@ -338,6 +338,7 @@ func fleet_rows() -> Array:
 		var n := int(inventory.get(id, 0))
 		if n > 0 and can_use(id):
 			rows.append({"name": str(specs[id]["name"]), "count": n, "hull": int(specs[id]["hull"])})
+	rows.append({"name": "Starship (starport)", "count": 5, "hull": int(specs["starship"]["hull"])})
 	return rows
 
 

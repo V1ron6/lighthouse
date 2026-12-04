@@ -44,7 +44,7 @@ func _touchdown_limits() -> Dictionary:
 
 
 func _begin_launch() -> void:
-	var toward := Vector3(-home_pad.x, 0.0, -home_pad.z).normalized()
+	var toward := launch_dir if launch_dir != Vector3.ZERO else Vector3(-home_pad.x, 0.0, -home_pad.z).normalized()
 	rotation = Vector3(0.0, atan2(-toward.x, -toward.z), 0.0)
 	global_position = home_pad + Vector3(0.0, GROUND_Y, 0.0)
 	vel = Vector3.ZERO

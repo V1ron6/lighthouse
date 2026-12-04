@@ -18,6 +18,14 @@ const HANGAR_X1 := 54.0
 const HANGAR_Z0 := 16.0
 const HANGAR_Z1 := 28.0
 const HANGAR_H := 7.0
+## The starport apron's ships: [model file, position, width in metres].
+const STARSHIP_SPOTS := [
+	["Spaceship.fbx", Vector3(-53.0, 0.0, 21.0), 12.0],
+	["Spaceship2.fbx", Vector3(-40.0, 0.0, 33.0), 10.0],
+	["Spaceship3.fbx", Vector3(-30.0, 0.0, 20.0), 11.0],
+	["Spaceship4.fbx", Vector3(-54.0, 0.0, 34.0), 8.0],
+	["Spaceship5.fbx", Vector3(-28.0, 0.0, 36.0), 8.0],
+]
 
 
 static func build(parent: Node3D, bobbers: Array) -> void:
@@ -221,33 +229,18 @@ static func _starport(parent: Node3D, bobbers: Array) -> void:
 	_box(parent, Vector3(cx + 20.0, 0.07, cz), Vector3(0.35, 0.04, 34.0), edge)
 	_label(parent, "STARPORT", Vector3(cx, 0.1, cz - 14.5), 4.0, 0.0, -PI * 0.5)
 
-	var ships := ModelKit.group(parent)
-	var spots := [
-		["Spaceship.fbx", Vector3(cx - 11.0, 0.0, cz - 4.0), 12.0],
-		["Spaceship2.fbx", Vector3(cx + 2.0, 0.0, cz + 8.0), 10.0],
-		["Spaceship3.fbx", Vector3(cx + 12.0, 0.0, cz - 5.0), 11.0],
-		["Spaceship4.fbx", Vector3(cx - 12.0, 0.0, cz + 9.0), 8.0],
-		["Spaceship5.fbx", Vector3(cx + 14.0, 0.0, cz + 11.0), 8.0],
-	]
-	var index := 0
-	for spot in spots:
-		var base_y := 4.0 + float(index % 3) * 1.2
-		var ship := ModelKit.place_width(ships, "spaceships/fbx/" + spot[0], spot[1], float(spot[2]), float(index) * 1.1)
-		if ship != null:
-			ship.position.y = base_y
-			bobbers.append([ship, base_y, float(index) * 1.7])
-			# A landing ring on the apron under it.
-			var ring := MeshInstance3D.new()
-			var ring_mesh := CylinderMesh.new()
-			ring_mesh.top_radius = float(spot[2]) * 0.45
-			ring_mesh.bottom_radius = float(spot[2]) * 0.45
-			ring_mesh.height = 0.02
-			ring_mesh.material = _mat(CYAN.darkened(0.45), 0.9)
-			ring.mesh = ring_mesh
-			ring.position = Vector3(spot[1].x, 0.08, spot[1].z)
-			parent.add_child(ring)
-		index += 1
-	ModelKit.finish_each(ships)
+	# A landing ring under each starship; the ships themselves are flyable aircraft that the
+	# base scene creates (see STARSHIP_SPOTS and scenes/vehicles/starship.gd).
+	for spot in STARSHIP_SPOTS:
+		var ring := MeshInstance3D.new()
+		var ring_mesh := CylinderMesh.new()
+		ring_mesh.top_radius = float(spot[2]) * 0.55
+		ring_mesh.bottom_radius = float(spot[2]) * 0.55
+		ring_mesh.height = 0.02
+		ring_mesh.material = _mat(CYAN.darkened(0.45), 0.9)
+		ring.mesh = ring_mesh
+		ring.position = Vector3(spot[1].x, 0.08, spot[1].z)
+		parent.add_child(ring)
 	var light := OmniLight3D.new()
 	light.position = Vector3(cx, 8.0, cz)
 	light.omni_range = 36.0
