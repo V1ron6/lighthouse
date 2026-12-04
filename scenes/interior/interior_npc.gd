@@ -16,6 +16,9 @@ var _walking := false
 var person_id := ""
 var home_angle := 0.0
 var arc := TAU
+## Set by the room while the player is close: stand still and look at them.
+var hold := false
+var _player_pos := Vector3.ZERO
 
 
 func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int) -> void:
@@ -23,7 +26,7 @@ func setup(npc_name: String, start_angle: float, radius: float, body_color: Colo
 	angle = start_angle
 	ring_radius = radius
 	_target_angle = angle
-	_rig = Kit.comrade(body_color, body_color.lightened(0.4), variant)
+	_rig = Kit.comrade(body_color, body_color.lightened(0.4), variant, false)
 	add_child(_rig)
 	_wait = randf_range(0.5, 4.0)
 	home_angle = start_angle
@@ -35,9 +38,30 @@ func configure(id: String, size: float, wander: float) -> void:
 	person_id = id
 	_rig.scale = Vector3.ONE * size
 	arc = wander
+	var tag := Label3D.new()
+	tag.text = display_name
+	tag.font_size = 36
+	tag.pixel_size = 0.006
+	tag.outline_size = 8
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.position = Vector3(0.0, 2.25 * size, 0.0)
+	tag.modulate = Color(0.85, 1.0, 1.0)
+	add_child(tag)
+
+
+## Called every frame by the room: true while the player is within talking distance.
+func set_hold(on: bool, player_pos: Vector3) -> void:
+	hold = on
+	_player_pos = player_pos
 
 
 func _process(delta: float) -> void:
+	if hold:
+		_walking = false
+		_wait = 1.0
+		Kit.animate(_rig, delta, 0.0)
+		face(_player_pos)
+		return
 	if _walking:
 		var diff := wrapf(_target_angle - angle, -PI, PI)
 		var step := SPEED / ring_radius * delta

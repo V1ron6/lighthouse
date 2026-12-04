@@ -25,7 +25,7 @@ const ROOM_HEIGHT := 7.0
 const FLOOR_GAP := 8.0
 const CONSOLE_RADIUS := 8.6
 const USE_RANGE := 3.0
-const TALK_RANGE := 2.4
+const TALK_RANGE := 3.4
 const ACCENT := Color(0.3, 0.88, 1.0)
 const AMBER := Color(1.0, 0.8, 0.4)
 const CORE_LOW := Color(1.0, 0.15, 0.1)
@@ -1024,12 +1024,20 @@ func _update_target() -> void:
 		if d < USE_RANGE and d < best:
 			best = d
 			_target = {"kind": "station", "index": i}
+	var closest_npc := INF
 	for i in _npcs.size():
-		if int(_npcs[i]["floor"]) != _floor:
+		var entry: Dictionary = _npcs[i]
+		var npc_node = entry["node"]
+		if int(entry["floor"]) != _floor:
+			npc_node.set_hold(false, here)
 			continue
-		var d := here.distance_to(_npcs[i]["node"].global_position)
-		if d < TALK_RANGE and d < best:
-			best = d
+		var d := here.distance_to(npc_node.global_position)
+		# Whoever you walk up to stops and looks at you.
+		npc_node.set_hold(d < TALK_RANGE + 1.0, here)
+		if d < TALK_RANGE and d < closest_npc:
+			closest_npc = d
+			# People win over a console that happens to be behind them.
+			best = -1.0
 			_target = {"kind": "npc", "index": i}
 	if _target.is_empty():
 		_prompt.text = ""

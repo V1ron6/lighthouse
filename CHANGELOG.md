@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+- Talking to people: you can now start a conversation from further away (3.4 m), the person closest to you wins over a console behind them, and whoever you walk up to stops, turns and faces you. Everyone has a name tag over their head. The conversation overlay is sized to the full screen explicitly.
+- Residents are unarmed indoors: the raised rifle arm is gone and both arms swing naturally (`CharacterKit.comrade(..., armed)`).
+- Helicopter: it needed rank 1 to use and nobody started with one, so it never appeared. It is now usable from rank 0 and every game starts with one (older saves get one on load).
+- Patrols: with the helicopter in the fleet, patrols start from 3 aircraft (1 patrol), 5 aircraft (2), 7 aircraft (3).
+
 ### Changed
 - Flight keys: W throttle up (it falls back by itself when released), S brake, A/D turn (stronger yaw so turns work without pulling), Up arrow nose down, Down arrow nose up. F cuts throttle or descends the helicopter. Helicopter: Up/Down arrows tilt forward/back, W climbs. Touch stick behaves the same as before.
 - Spare aircraft (up to three, never more than half the fleet) now fly laps round the fence and shoot aliens in range. They cannot be boarded or shot at while patrolling.

@@ -15,12 +15,12 @@ const COMRADE_SKINS := [
 # --- Public builders ---
 
 ## A person in an agency suit with a rifle. `variant` picks the skin tone.
-static func comrade(body_color: Color, glow: Color, variant: int = 0) -> Node3D:
+static func comrade(body_color: Color, glow: Color, variant: int = 0, armed: bool = true) -> Node3D:
 	return _biped({
 		"kind": "comrade", "size": 1.0, "width": 1.0,
 		"skin": COMRADE_SKINS[abs(variant) % COMRADE_SKINS.size()],
 		"suit": body_color, "armour": body_color.lightened(0.25), "glow": glow,
-		"arm_base": 1.2, "lunge": 0.0,
+		"arm_base": 1.2 if armed else 0.1, "armed": armed, "lunge": 0.0,
 	})
 
 
@@ -321,9 +321,13 @@ static func _biped(cfg: Dictionary) -> Node3D:
 	var right := _node(upper, Vector3(0.36, 0.58, 0.0))
 	_part(right, _box(Vector3(0.14, 0.62, 0.14)), suit, Vector3(0.0, -0.31, 0.0))
 	right.rotation.x = arm_base
-	_swing(rig, right, 0, 0.1, 0.0, arm_base)
-	_part(right, _box(Vector3(0.09, 0.55, 0.1)), armour, Vector3(0.0, -0.6, 0.0))
-	_part(right, _box(Vector3(0.095, 0.4, 0.03)), glow, Vector3(0.0, -0.62, -0.05))
+	if bool(cfg.get("armed", true)):
+		_swing(rig, right, 0, 0.1, 0.0, arm_base)
+		_part(right, _box(Vector3(0.09, 0.55, 0.1)), armour, Vector3(0.0, -0.6, 0.0))
+		_part(right, _box(Vector3(0.095, 0.4, 0.03)), glow, Vector3(0.0, -0.62, -0.05))
+	else:
+		# Unarmed: the arm hangs and swings like the other one.
+		_swing(rig, right, 0, 0.7, 0.0, arm_base)
 
 	_part(upper, _box(Vector3(0.34, 0.4, 0.16)), armour, Vector3(0.0, 0.4, 0.24))
 	_part(upper, _box(Vector3(0.06, 0.06, 0.04)), glow, Vector3(0.0, 0.52, 0.33))

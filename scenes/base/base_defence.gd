@@ -235,10 +235,11 @@ func _build_hangar() -> void:
 		add_child(pad)
 
 
-## Spare aircraft (up to three, never more than half the fleet) fly laps round the fence.
+## Spare aircraft fly laps round the fence: one for every two beyond the first (3 aircraft: 1,
+## 5: 2, 7: 3 at most), so the player always has aircraft to board.
 func _start_patrols() -> void:
 	var total := _craft.size()
-	var count := mini(int(floorf(total / 2.0)), 3)
+	var count := mini(int(floorf((total - 1) / 2.0)), 3)
 	for i in count:
 		var craft = _craft[total - 1 - i]
 		craft.start_patrol(FENCE_CENTRE, FENCE_RADIUS + 8.0, TAU * float(i) / float(maxi(count, 1)) + 0.4,

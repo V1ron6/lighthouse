@@ -13,7 +13,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Public functions:** `setup()`, `configure()`, `face()`
+**Public functions:** `setup()`, `configure()`, `set_hold()`, `face()`
 
 **Constants:** `SPEED`
 
