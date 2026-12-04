@@ -7,34 +7,6 @@ Back to [index](README.md).
 
 ---
 
-## `scenes/levels/art_test.gd`
-
-**What it is:** Stage 14a art test. Not part of the game: a place to judge the imported models, the day and night cycle and the performance on your machine.  Controls: WASD move, Q/E down/up, Shift fast, hold right mouse (or left mouse) to look. Everything is built in code. Models are loaded at run time; anything missing is skipped with a warning in the Output panel, so a failed import never crashes the scene.
-
-**Script:** extends `Node3D`.
-
-**Constants:** `MODELS`, `DAY_TOP`, `DAY_HORIZON`, `DUSK_TOP`, `DUSK_HORIZON`, `NIGHT_TOP`, `NIGHT_HORIZON`, `ALIEN_SCOUT`, `ALIEN_SOLDIER`, `ALIEN_HEAVY`, `ALIEN_FLYER`, `AGENCY`, `ANIM_SETS`, `VIEWS`
-
-**Used by:**
-
-- `scenes/levels/art_test.tscn` (path reference (preload/load/scene change))
-
-
----
-
-## `scenes/levels/art_test.tscn`
-
-**What it is:** Scene for the Stage 14a art test (imported models, day/night, performance counters). Dev only.
-
-**Scene file.** Root node type: `Script`. Script: `scenes/levels/art_test.gd`.
-
-**Used by:**
-
-- `scenes/levels/main.gd` (path reference (preload/load/scene change))
-
-
----
-
 ## `scenes/levels/character_preview.gd`
 
 **What it is:** Stage 14b preview: every code-built character on a turntable. Left/Right orbit, Up/Down zoom, buttons switch idle, walk, run and attack. Not part of the game; use it to judge the look before tuning.
@@ -89,7 +61,6 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
-- `scenes/levels/art_test.gd` (path reference (preload/load/scene change))
 - `scenes/levels/character_preview.gd` (path reference (preload/load/scene change))
 - `scenes/levels/test_arena.gd` (path reference (preload/load/scene change))
 

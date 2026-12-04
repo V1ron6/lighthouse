@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Flyable starships: the five ships on the starport apron now sit on their landing rings and can be boarded (free, always available). They fly like the helicopter (straight up, hover, tilt to fly). `scenes/vehicles/starship.gd`; they also appear on the Command Centre fleet screen.
 
 ### Changed
+- The hangar is rebuilt as a low-poly design made in code (slab floor with lane lines and hazard strip, hexagonal columns, roof trusses, numbered bays, gantry crane, robot arm, fuel tanks, barrels, crates, parts racks, workbench). The Quaternius sci-fi modular pack (4.8 MB), its door model and the art test scene are removed.
 - A full day and night at the base now lasts 4 minutes (2 of day, 2 of night) instead of 12 (`DAY_LENGTH` in `base_defence.gd`).
 - Jets take off from the runway: boarding a jet puts you on the runway threshold heading down it, and landing assist brings you back to the runway. When you leave the jet it taxis back to its hangar pad and you are placed beside it.
 

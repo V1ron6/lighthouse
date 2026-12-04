@@ -4,7 +4,6 @@
 
 | Pack | Author | Licence | Folder |
 | --- | --- | --- | --- |
-| Ultimate Modular Sci-Fi (Feb 2021) | Quaternius (https://quaternius.com) | CC0 1.0, public domain (licence text in the folder) | `assets/models/scifi_modular/` |
 | Nature pack vol. 3 | Quaternius (https://quaternius.com) | CC0 expected; the zip has no licence file, so confirm on the download page | `assets/models/nature_vol3/` |
 | Spaceship Pack (Jan 2018) | Quaternius (https://quaternius.com) | CC0 expected; the zip has no licence file, so confirm on the download page | `assets/models/spaceships/` |
 

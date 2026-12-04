@@ -174,7 +174,6 @@ func _build_dev_panel() -> void:
 	grid.add_theme_constant_override("v_separation", 6)
 	box.add_child(grid)
 	_dev_button(grid, "Characters (14b)", func(): get_tree().change_scene_to_file("res://scenes/levels/character_preview.tscn"))
-	_dev_button(grid, "Art test (14a)", func(): get_tree().change_scene_to_file("res://scenes/levels/art_test.tscn"))
 	_dev_button(grid, "Start test arena", func(): get_tree().change_scene_to_file("res://scenes/levels/test_arena.tscn"))
 	_dev_button(grid, "+100 points", func(): GameManager.add_points(100))
 	_dev_button(grid, "-100 points", func(): GameManager.remove_points(100))

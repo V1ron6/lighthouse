@@ -156,7 +156,6 @@ Back to [index](README.md).
 
 **Used by:**
 
-- `scenes/base/grounds_kit.gd` (class name `ModelKit`)
 - `scenes/vehicles/starship.gd` (path reference (preload/load/scene change); class name `ModelKit`)
 
 

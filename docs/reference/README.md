@@ -6,7 +6,7 @@
 - [Data tables](data.md) (7 files)
 - [Enemies](scenes-enemies.md) (5 files)
 - [Event bus (who emits and listens)](events.md)
-- [Hub, test and preview scenes](scenes-levels.md) (9 files)
+- [Hub, test and preview scenes](scenes-levels.md) (7 files)
 - [Lighthouse interior (home screen)](scenes-interior.md) (4 files)
 - [Missions](scenes-missions.md) (4 files)
 - [Player](scenes-player.md) (2 files)

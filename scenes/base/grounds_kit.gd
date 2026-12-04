@@ -1,6 +1,5 @@
 extends RefCounted
-## Everything outside the lighthouse except the tower itself: the modelled hangar (sci-fi
-## pack), taxiway and runway, control tower, the starport apron with hovering spaceships,
+## Everything outside the lighthouse except the tower itself: the hangar (built from code), taxiway and runway, control tower, the starport apron with hovering spaceships,
 ## and the lighthouse door. Built once by base_defence.gd, for both defence and peaceful visits.
 ## Layout (metres, lighthouse at the origin, aircraft pads in a row along z = 9, nose to -Z):
 ##   hangar    x 2..54, z 16..28 (behind the pads)
@@ -87,57 +86,90 @@ static func _label(parent: Node, text: String, pos: Vector3, size: float, yaw: f
 
 # --- Hangar ---
 
+static func _cyl(parent: Node, pos: Vector3, radius: float, height: float, material: Material, sides: int = 8, solid: bool = false) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = sides
+	mesh.rings = 1
+	mesh.material = material
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = pos
+	parent.add_child(instance)
+	if solid:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = radius
+		cylinder.height = height
+		shape.shape = cylinder
+		body.add_child(shape)
+		instance.add_child(body)
+	return instance
+
+
+## The hangar, all built from boxes and low-sided cylinders: slab floor with safety lines,
+## hexagonal columns, roof trusses, a gantry crane, a robot arm, fuel tanks, crates, racks.
 static func _hangar(parent: Node3D) -> void:
 	var width := HANGAR_X1 - HANGAR_X0
 	var depth := HANGAR_Z1 - HANGAR_Z0
 	var cx := (HANGAR_X0 + HANGAR_X1) * 0.5
 	var cz := (HANGAR_Z0 + HANGAR_Z1) * 0.5
-	var models := ModelKit.group(parent)
+	var concrete := _mat(Color(0.2, 0.24, 0.3), 0.0, 0.3)
+	var steel := _mat(Color(0.3, 0.35, 0.42), 0.0, 0.6)
+	var dark := _mat(Color(0.1, 0.12, 0.16), 0.0, 0.5)
+	var yellow := _mat(Color(0.95, 0.75, 0.1))
+	var black := _mat(Color(0.07, 0.07, 0.08))
+	var cyan := _mat(CYAN, 1.6)
 
-	# Floor: sci-fi floor tiles, 4 m each.
-	var tiles_x := int(width / 4.0)
-	var tiles_z := int(depth / 4.0)
-	var tile_found := false
-	for gx in tiles_x:
-		for gz in tiles_z:
-			var tile := ModelKit.place_tile(models, "scifi_modular/fbx/FloorTile_Basic.fbx",
-				Vector3(HANGAR_X0 + 2.0 + gx * 4.0, 0.03, HANGAR_Z0 + 2.0 + gz * 4.0), 4.0)
-			tile_found = tile != null
-			if not tile_found:
-				break
-		if not tile_found:
-			break
-	if not tile_found:  # model missing: plain floor
-		_box(parent, Vector3(cx, 0.02, cz), Vector3(width, 0.04, depth), _mat(Color(0.16, 0.2, 0.26), 0.0, 0.4))
+	# Floor slab with yellow lane lines and a hazard strip along the open front.
+	_box(parent, Vector3(cx, 0.04, cz), Vector3(width, 0.1, depth), concrete)
+	for k in 6:
+		_box(parent, Vector3(HANGAR_X0 + 4.0 + 8.4 * float(k), 0.1, cz), Vector3(0.15, 0.02, depth - 2.0), yellow)
+	var strips := int(width / 1.6)
+	for k in strips:
+		_box(parent, Vector3(HANGAR_X0 + 0.8 + 1.6 * float(k), 0.1, HANGAR_Z0 + 0.5), Vector3(0.8, 0.02, 0.5), yellow if k % 2 == 0 else black)
 
-	# Columns along the front and back, and props against the back wall.
+	# Hexagonal columns front and back, each with a base collar, a glowing band and a cap.
 	for k in 7:
-		var x := HANGAR_X0 + 2.0 + k * 8.0
-		var column := "Column_1" if k % 2 == 0 else "Column_2"
-		ModelKit.place_height(models, "scifi_modular/fbx/%s.fbx" % column, Vector3(x, 0.0, HANGAR_Z0 + 0.6), HANGAR_H)
-		ModelKit.place_height(models, "scifi_modular/fbx/Column_3.fbx", Vector3(x, 0.0, HANGAR_Z1 - 0.6), HANGAR_H)
-	var back_props := [
-		["Props_Shelf_Tall", 6.0, 3.6], ["Props_Crate", 10.0, 1.4], ["Props_CrateLong", 13.5, 1.4], ["Props_Computer", 18.0, 1.8],
-		["Props_ContainerFull", 23.0, 2.6], ["Props_Teleporter_1", 29.0, 3.2], ["Props_Pod", 35.0, 2.8],
-		["Props_Vessel_Tall", 40.0, 4.2], ["Props_Shelf", 45.0, 2.4], ["Props_Chest", 49.0, 1.2],
-	]
-	for p in back_props:
-		ModelKit.place_height(models, "scifi_modular/fbx/%s.fbx" % p[0], Vector3(float(p[1]), 0.0, HANGAR_Z1 - 2.2), float(p[2]), PI)
-	ModelKit.place_height(models, "scifi_modular/fbx/Props_Statue.fbx", Vector3(cx, 0.0, cz + 1.0), 4.2)
-	ModelKit.place_height(models, "scifi_modular/fbx/Props_Laser.fbx", Vector3(cx - 8.0, 0.0, cz - 1.5), 2.4)
-	ModelKit.place_height(models, "scifi_modular/fbx/Props_Laser.fbx", Vector3(cx + 8.0, 0.0, cz - 1.5), 2.4)
-	ModelKit.finish(models)
+		var x := HANGAR_X0 + 2.0 + float(k) * 8.0
+		for z in [HANGAR_Z0 + 0.6, HANGAR_Z1 - 0.6]:
+			_cyl(parent, Vector3(x, HANGAR_H * 0.5, z), 0.42, HANGAR_H, steel, 6)
+			_cyl(parent, Vector3(x, 0.3, z), 0.62, 0.6, dark, 6)
+			_cyl(parent, Vector3(x, 3.2, z), 0.46, 0.14, cyan, 6)
+			_cyl(parent, Vector3(x, HANGAR_H - 0.2, z), 0.6, 0.4, dark, 6)
 
-	# Shell: back wall, side walls, roof (the front faces the pads and is open).
+	# Roof: slab, trusses across the depth with diagonal braces, and a few roof vents.
+	_box(parent, Vector3(cx, HANGAR_H + 0.2, cz), Vector3(width + 1.0, 0.4, depth + 1.0), _mat(Color(0.08, 0.12, 0.18), 0.0, 0.4))
+	for k in 7:
+		var x := HANGAR_X0 + 2.0 + float(k) * 8.0
+		_box(parent, Vector3(x, HANGAR_H - 0.5, cz), Vector3(0.3, 0.3, depth - 0.8), steel)
+		for side in [-1.0, 1.0]:
+			var brace := _box(parent, Vector3(x, HANGAR_H - 1.1, cz + side * depth * 0.25), Vector3(0.18, 0.18, depth * 0.34), steel)
+			brace.rotation.x = side * 0.5
+	for k in 4:
+		_box(parent, Vector3(HANGAR_X0 + 8.0 + 12.0 * float(k), HANGAR_H + 0.7, cz), Vector3(3.0, 0.6, 2.0), dark)
+	for corner in [Vector2(HANGAR_X0, HANGAR_Z0), Vector2(HANGAR_X1, HANGAR_Z0)]:
+		_cyl(parent, Vector3(corner.x, HANGAR_H + 0.7, corner.y), 0.2, 0.6, _mat(Color(1.0, 0.3, 0.2), 2.0), 6)
+
+	# Back wall with ribs and numbered bays; side walls with ribs.
 	var wall := _mat(STEEL, 0.0, 0.5)
 	_box(parent, Vector3(cx, HANGAR_H * 0.5, HANGAR_Z1 + 0.2), Vector3(width + 0.8, HANGAR_H, 0.4), wall, true)
 	_box(parent, Vector3(HANGAR_X0 - 0.2, HANGAR_H * 0.5, cz), Vector3(0.4, HANGAR_H, depth), wall, true)
 	_box(parent, Vector3(HANGAR_X1 + 0.2, HANGAR_H * 0.5, cz), Vector3(0.4, HANGAR_H, depth), wall, true)
-	_box(parent, Vector3(cx, HANGAR_H + 0.2, cz), Vector3(width + 1.0, 0.4, depth + 1.0), _mat(Color(0.08, 0.12, 0.18), 0.0, 0.4))
-	# Light strips under the roof and a glowing trim above the opening.
+	for k in 14:
+		_box(parent, Vector3(HANGAR_X0 + 1.5 + 4.0 * float(k), HANGAR_H * 0.5, HANGAR_Z1 - 0.1), Vector3(0.3, HANGAR_H, 0.2), dark)
+	for k in 6:
+		var bx := HANGAR_X0 + 5.0 + 8.4 * float(k)
+		_box(parent, Vector3(bx, 5.0, HANGAR_Z1 - 0.12), Vector3(3.0, 0.8, 0.06), _mat(CYAN.darkened(0.5), 0.8))
+		_label(parent, "BAY %d" % (k + 1), Vector3(bx, 5.0, HANGAR_Z1 - 0.2), 0.8, PI)
+
+	# Light strips, the glowing trim over the opening and two lamps.
 	for k in 5:
-		_box(parent, Vector3(cx, HANGAR_H - 0.05, HANGAR_Z0 + 2.0 + k * 2.2), Vector3(width - 4.0, 0.08, 0.35), _mat(Color(0.85, 0.95, 1.0), 2.0))
-	_box(parent, Vector3(cx, HANGAR_H - 0.6, HANGAR_Z0 - 0.1), Vector3(width, 0.25, 0.2), _mat(CYAN, 1.6))
+		_box(parent, Vector3(cx, HANGAR_H - 0.05, HANGAR_Z0 + 2.0 + float(k) * 2.2), Vector3(width - 4.0, 0.08, 0.35), _mat(Color(0.85, 0.95, 1.0), 2.0))
+	_box(parent, Vector3(cx, HANGAR_H - 0.6, HANGAR_Z0 - 0.1), Vector3(width, 0.25, 0.2), cyan)
 	for x in [cx - 16.0, cx + 16.0]:
 		var light := OmniLight3D.new()
 		light.position = Vector3(x, HANGAR_H - 1.5, cz)
@@ -145,6 +177,58 @@ static func _hangar(parent: Node3D) -> void:
 		light.light_energy = 1.2
 		light.light_color = Color(0.85, 0.95, 1.0)
 		parent.add_child(light)
+
+	# Gantry crane: two rails along the hangar, a bridge across and a hoist with a hook.
+	for z in [HANGAR_Z0 + 2.2, HANGAR_Z1 - 2.2]:
+		_box(parent, Vector3(cx, HANGAR_H - 1.6, z), Vector3(width - 2.0, 0.25, 0.3), yellow)
+	_box(parent, Vector3(cx - 6.0, HANGAR_H - 1.6, cz), Vector3(0.5, 0.35, depth - 4.0), yellow)
+	_box(parent, Vector3(cx - 6.0, HANGAR_H - 2.1, cz + 1.0), Vector3(0.9, 0.6, 1.0), dark)
+	_box(parent, Vector3(cx - 6.0, HANGAR_H - 3.5, cz + 1.0), Vector3(0.04, 2.2, 0.04), steel)
+	_box(parent, Vector3(cx - 6.0, HANGAR_H - 4.7, cz + 1.0), Vector3(0.4, 0.25, 0.25), yellow)
+
+	# Robot arm on a round base in the middle of the floor.
+	var arm := Node3D.new()
+	arm.position = Vector3(cx + 8.0, 0.0, cz + 1.5)
+	parent.add_child(arm)
+	_cyl(arm, Vector3(0, 0.3, 0), 1.0, 0.6, dark, 8, true)
+	_cyl(arm, Vector3(0, 0.9, 0), 0.5, 0.6, yellow, 8)
+	var lower := _box(arm, Vector3(0.3, 2.4, -0.2), Vector3(0.45, 2.6, 0.45), yellow)
+	lower.rotation.z = 0.25
+	var upper := _box(arm, Vector3(1.4, 3.9, -0.2), Vector3(0.35, 2.2, 0.35), yellow)
+	upper.rotation.z = -0.8
+	_box(arm, Vector3(2.4, 4.4, -0.2), Vector3(0.5, 0.3, 0.3), dark)
+	_cyl(arm, Vector3(0.05, 1.7, -0.2), 0.3, 0.4, dark, 8)
+
+	# Fuel tanks on cradles, barrels, crates, tool cabinets, parts racks and a workbench.
+	for k in 3:
+		var tx := HANGAR_X0 + 5.0 + 3.2 * float(k)
+		var tank := _cyl(parent, Vector3(tx, 1.2, HANGAR_Z1 - 2.4), 0.95, 3.4, _mat(Color(0.75, 0.78, 0.82), 0.0, 0.7), 10, true)
+		tank.rotation.x = PI * 0.5
+		_box(parent, Vector3(tx, 0.3, HANGAR_Z1 - 3.4), Vector3(1.6, 0.6, 0.3), dark)
+		_box(parent, Vector3(tx, 0.3, HANGAR_Z1 - 1.4), Vector3(1.6, 0.6, 0.3), dark)
+		_cyl(parent, Vector3(tx, 2.35, HANGAR_Z1 - 2.4), 0.18, 0.3, yellow, 6)
+	for k in 5:
+		_cyl(parent, Vector3(HANGAR_X0 + 16.0 + 0.9 * float(k % 3), 0.55, HANGAR_Z1 - 2.0 - 0.9 * floorf(float(k) / 3.0)), 0.36, 1.1, _mat(Color(0.9, 0.4, 0.1) if k % 2 == 0 else Color(0.2, 0.4, 0.8)), 8, true)
+	for k in 3:
+		var base := Vector3(HANGAR_X0 + 22.0 + 1.5 * float(k), 0.0, HANGAR_Z1 - 2.0)
+		_box(parent, base + Vector3(0, 0.6, 0), Vector3(1.2, 1.2, 1.2), _mat(Color(0.45, 0.35, 0.22)), true)
+		if k != 1:
+			_box(parent, base + Vector3(0.1, 1.5, 0), Vector3(1.0, 0.8, 1.0), _mat(Color(0.5, 0.4, 0.25)))
+	for k in 4:
+		var rx := HANGAR_X0 + 28.0 + 1.3 * float(k)
+		_box(parent, Vector3(rx, 1.1, HANGAR_Z1 - 1.6), Vector3(1.1, 2.2, 0.6), _mat(Color(0.55, 0.15, 0.15), 0.0, 0.4), true)
+		_box(parent, Vector3(rx, 1.1, HANGAR_Z1 - 1.28), Vector3(0.9, 0.04, 0.02), _mat(Color(0.9, 0.9, 0.9)))
+	for k in 3:
+		var sx := HANGAR_X0 + 36.0 + 3.2 * float(k)
+		_box(parent, Vector3(sx, 1.2, HANGAR_Z1 - 1.5), Vector3(2.6, 0.08, 0.7), steel)
+		for leg in [-1.2, 1.2]:
+			_box(parent, Vector3(sx + leg, 0.6, HANGAR_Z1 - 1.5), Vector3(0.08, 1.2, 0.7), steel)
+		_box(parent, Vector3(sx, 1.6, HANGAR_Z1 - 1.5), Vector3(0.7, 0.7, 0.5), _mat(Color(0.3, 0.55, 0.8)))
+		_box(parent, Vector3(sx + 0.6, 1.4, HANGAR_Z1 - 1.5), Vector3(0.4, 0.3, 0.4), yellow)
+	_box(parent, Vector3(HANGAR_X0 + 46.0, 0.45, HANGAR_Z1 - 2.0), Vector3(3.2, 0.9, 1.0), dark, true)
+	_box(parent, Vector3(HANGAR_X0 + 46.0, 0.95, HANGAR_Z1 - 2.0), Vector3(3.3, 0.1, 1.1), steel)
+	_cyl(parent, Vector3(HANGAR_X0 + 47.0, 1.6, HANGAR_Z1 - 2.0), 0.05, 1.2, steel, 6)
+	_box(parent, Vector3(HANGAR_X0 + 47.0, 2.2, HANGAR_Z1 - 2.0), Vector3(0.5, 0.2, 0.3), _mat(Color(1.0, 0.9, 0.5), 2.0))
 	_label(parent, "HANGAR", Vector3(cx, HANGAR_H + 1.6, HANGAR_Z0 - 0.2), 3.0, PI)
 
 
@@ -258,10 +342,6 @@ static func _door(parent: Node3D) -> void:
 	_box(holder, Vector3(0, 1.8, 0.0), Vector3(3.0, 3.6, 0.3), _mat(CYAN, 1.4))
 	_box(holder, Vector3(0, 1.7, 0.2), Vector3(2.3, 3.3, 0.2), _mat(Color(0.06, 0.1, 0.16), 0.0, 0.6))
 	_box(holder, Vector3(0, 1.7, 0.31), Vector3(0.06, 3.3, 0.04), _mat(CYAN, 2.0))
-	var model_holder := ModelKit.group(holder)
-	var door := ModelKit.place_height(model_holder, "scifi_modular/fbx/Door_Double.fbx", Vector3(0, 0.0, 0.45), 3.4, 0.0)
-	if door != null:
-		ModelKit.finish(model_holder)
 	_label(holder, "ENTER", Vector3(0, 4.3, 0.5), 1.1)
 	var light := OmniLight3D.new()
 	light.position = Vector3(0, 3.0, 2.5)
