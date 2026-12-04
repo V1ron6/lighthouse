@@ -22,6 +22,15 @@ var _posts: MultiMesh
 var _rails: MultiMesh
 var _transforms: Array[Transform3D] = []
 var _length := 1.0
+## Automatic gates: the fence segments near each gate position slide open when a person
+## (on foot, or driving) comes close, and close again behind them.
+const GATE_SPAN := 15.0
+const GATE_TRIGGER := 16.0
+const GATE_HEALTH := 300
+var _gate_points: Array = []
+var _gate_segments: Array = []  # segment indices that belong to a gate
+var _gate_open := 0.0
+var gate_is_open := false
 
 
 ## Builds the ring. `gates` are world positions where the fence is left open (the runway).
@@ -29,6 +38,7 @@ func build(fence_centre: Vector3, fence_radius: float, gates: Array = []) -> voi
 	centre = fence_centre
 	radius = fence_radius
 	_length = TAU * radius / float(count)
+	_gate_points = gates
 	var panel_len := _length - 0.5
 	_panels = _multi(_box(Vector3(panel_len, HEIGHT - 0.8, 0.06), _glass(Color(CYAN.r, CYAN.g, CYAN.b, 0.16))), count)
 	_posts = _multi(_box(Vector3(0.3, HEIGHT + 0.4, 0.3), Fx.glow_material(Color(0.16, 0.24, 0.34))), count)
@@ -40,21 +50,19 @@ func build(fence_centre: Vector3, fence_radius: float, gates: Array = []) -> voi
 		var seg_basis := Basis(Vector3.UP, yaw)
 		var gated := false
 		for gate in gates:
-			if Vector2(pos.x - gate.x, pos.z - gate.z).length() < 15.0:
+			if Vector2(pos.x - gate.x, pos.z - gate.z).length() < GATE_SPAN:
 				gated = true
 		_transforms.append(Transform3D(seg_basis, pos))
 		# A post at the start of each segment, even where there is a gate.
 		var post_angle := TAU * float(i) / float(count)
 		_posts.set_instance_transform(i, Transform3D(Basis(Vector3.UP, -post_angle + PI * 0.5),
 			centre + Vector3(cos(post_angle), HEIGHT * 0.5 + 0.0, sin(post_angle)) * Vector3(radius, 1.0, radius)))
-		var seg := {"node": null, "angle": angle, "alive": not gated, "index": i}
-		if gated:
-			_hide(i)
-		else:
+		var seg := {"node": null, "angle": angle, "alive": true, "index": i, "gate": gated, "shape": null}
+		if true:
 			var body = SegmentScript.new()
 			body.fence = self
 			body.index = i
-			body.health = SEGMENT_HEALTH
+			body.health = GATE_HEALTH if gated else SEGMENT_HEALTH
 			body.position = pos + Vector3(0, HEIGHT * 0.5, 0)
 			body.rotation.y = yaw
 			var shape := CollisionShape3D.new()
@@ -64,6 +72,14 @@ func build(fence_centre: Vector3, fence_radius: float, gates: Array = []) -> voi
 			body.add_child(shape)
 			add_child(body)
 			seg["node"] = body
+			seg["shape"] = shape
+			if gated:
+				_gate_segments.append(i)
+				# Amber bar along the top so the gate reads as a gate.
+				var bar := MeshInstance3D.new()
+				bar.mesh = _box(Vector3(_length - 0.4, 0.2, 0.2), Fx.glow_material(Color(1.0, 0.7, 0.3)))
+				bar.position = Vector3(0, HEIGHT * 0.5 - 0.35, 0)
+				body.add_child(bar)
 			_show(i)
 		_segments.append(seg)
 	add_to_group("fence")
@@ -82,6 +98,61 @@ func build(fence_centre: Vector3, fence_radius: float, gates: Array = []) -> voi
 			lamp.mesh = _box(Vector3(0.5, 0.5, 0.5), Fx.glow_material(Color(1.0, 0.7, 0.3)))
 			lamp.position = Vector3(gate.x + side * 12.0, 6.3, gate.z)
 			add_child(lamp)
+
+
+func _process(delta: float) -> void:
+	if _gate_segments.is_empty():
+		return
+	var want := _person_near_gate()
+	_gate_open = move_toward(_gate_open, 1.0 if want else 0.0, delta / 1.2)
+	var open_now := _gate_open > 0.6
+	if open_now != gate_is_open:
+		gate_is_open = open_now
+		Sfx.play("click", -4.0)
+	for i in _gate_segments:
+		var seg: Dictionary = _segments[i]
+		if not bool(seg["alive"]):
+			continue
+		var shape = seg["shape"]
+		if shape != null and is_instance_valid(shape):
+			shape.set_deferred("disabled", _gate_open > 0.3)
+		_show(i)
+		if _gate_open > 0.0:
+			# Slide the panel along the fence, away from the middle of the gate.
+			var t := _transforms[i]
+			var gate: Vector3 = _gate_points[0]
+			var side := signf((t.origin - gate).dot(t.basis.x))
+			var shift := t.basis.x * side * _gate_open * (_length - 0.4)
+			_panels.set_instance_transform(i, Transform3D(t.basis, t.origin + shift + Vector3(0, HEIGHT * 0.5 - 0.1, 0)))
+			_rails.set_instance_transform(i, Transform3D(t.basis, t.origin + shift + Vector3(0, HEIGHT - 0.1, 0)))
+
+
+## True when a person, on foot or driving a vehicle, is near any gate.
+func _person_near_gate() -> bool:
+	var people: Array = get_tree().get_nodes_in_group("player")
+	for craft in get_tree().get_nodes_in_group("jet"):
+		var kind: String = String(craft.spec["kind"]) if "spec" in craft else ""
+		if kind == "car":
+			people.append(craft)
+	for gate in _gate_points:
+		for person in people:
+			var node := person as Node3D
+			if node != null and Vector2(node.global_position.x - gate.x, node.global_position.z - gate.z).length() < GATE_TRIGGER:
+				return true
+	return false
+
+
+## True when something solid stands at this world position (fence segment alive, and not an open gate).
+func solid_at(world_pos: Vector3) -> bool:
+	var out := Vector2(world_pos.x - centre.x, world_pos.z - centre.z)
+	var angle := fposmod(atan2(out.y, out.x), TAU)
+	var index := int(angle / TAU * float(count)) % count
+	var seg: Dictionary = _segments[index]
+	if not bool(seg["alive"]):
+		return false
+	if bool(seg["gate"]) and _gate_open > 0.3:
+		return false
+	return true
 
 
 func _box(size: Vector3, material: Material) -> BoxMesh:
@@ -165,5 +236,8 @@ static func target_for(from_pos: Vector3, tree: SceneTree) -> Node3D:
 	var index: int = int(angle / TAU * float(fence.count)) % int(fence.count)
 	var seg: Dictionary = fence._segments[index]
 	if not bool(seg["alive"]):
+		return null
+	# An open gate: aliens walk in with the people.
+	if bool(seg["gate"]) and fence._gate_open > 0.3:
 		return null
 	return seg["node"] as Node3D

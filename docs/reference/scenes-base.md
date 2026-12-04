@@ -132,9 +132,11 @@ Back to [index](README.md).
 
 **Signals:** `segment_destroyed(alive: int, total: int)`
 
-**Public functions:** `build()`, `segment_broken()`, `alive_count()`, `integrity()`, `target_for()`
+**Public functions:** `build()`, `solid_at()`, `segment_broken()`, `alive_count()`, `integrity()`, `target_for()`
 
-**Constants:** `SEGMENT_HEALTH`, `HEIGHT`, `CYAN`
+**Constants:** `SEGMENT_HEALTH`, `HEIGHT`, `CYAN`, `GATE_SPAN`, `GATE_TRIGGER`, `GATE_HEALTH`
+
+**Notes:** The segments near each gate position form an automatic gate (GATE_SPAN, GATE_TRIGGER): it opens for people near it, and solid_at() tells vehicles whether the fence blocks them.
 
 **Used by:**
 

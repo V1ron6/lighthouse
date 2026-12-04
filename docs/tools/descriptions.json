@@ -114,7 +114,8 @@
   "what": "Builds everything outside the tower: hangar, taxiway, runway, control tower, starport, lighthouse door."
  },
  "scenes/base/perimeter_fence.gd": {
-  "what": "The fence ring around the grounds. Segments have health; `target_for(pos, tree)` tells ground aliens which section to attack, or null once they may walk through."
+  "what": "The fence ring around the grounds. Segments have health; `target_for(pos, tree)` tells ground aliens which section to attack, or null once they may walk through.",
+  "notes": "The segments near each gate position form an automatic gate (GATE_SPAN, GATE_TRIGGER): it opens for people near it, and solid_at() tells vehicles whether the fence blocks them."
  },
  "scenes/base/fence_segment.gd": {
   "what": "One fence section (StaticBody3D) with health; aliens call take_damage on it."

@@ -14,7 +14,7 @@ const REVERSE_FACTOR := 0.35
 const EXIT_RADIUS := 150.0   ## you can get out within this distance of the lighthouse
 const OBSTACLES := [
 	# [centre x, centre z, radius]: the lighthouse and the control tower
-	[0.0, 0.0, 8.5], [66.0, 20.0, 4.5],
+	[0.0, 0.0, 4.2], [66.0, 20.0, 4.5],
 ]
 const HANGAR_RECT := Rect2(1.0, 15.0, 55.0, 14.0)
 
@@ -22,6 +22,7 @@ var _wheels: Array[Node3D] = []
 var _wheel_radius := 0.5
 var _lean := 0.0
 var _turret: Node3D
+var _inside_fence := true
 
 
 func _build_model() -> void:
@@ -191,6 +192,9 @@ func _begin_launch() -> void:
 	vel = Vector3.ZERO
 	throttle = 0.0
 	phase = "flying"
+	var fence = get_tree().get_first_node_in_group("fence")
+	if fence != null:
+		_inside_fence = Vector2(global_position.x - fence.centre.x, global_position.z - fence.centre.z).length() < fence.radius
 
 
 func _flight_step(delta: float, input: Dictionary) -> void:
@@ -244,6 +248,18 @@ func _after_move(delta: float) -> void:
 		else:
 			p.y = HANGAR_RECT.end.y
 		vel *= 0.6
+	# The perimeter fence is solid unless a segment is broken or the gate is open.
+	var fence = get_tree().get_first_node_in_group("fence")
+	if fence != null:
+		var centre := Vector2(fence.centre.x, fence.centre.z)
+		var rel := p - centre
+		var r := rel.length()
+		if absf(r - fence.radius) < 1.8 and fence.solid_at(Vector3(p.x, 0.0, p.y)):
+			var keep := fence.radius - 2.0 if _inside_fence else fence.radius + 2.0
+			p = centre + rel.normalized() * keep
+			vel *= 0.4
+		elif absf(r - fence.radius) >= 1.8:
+			_inside_fence = r < fence.radius
 	global_position.x = p.x
 	global_position.z = p.y
 	if p.length() > arena_radius:
