@@ -142,5 +142,9 @@
  "scenes/vehicles/ground_vehicle.gd": {
   "what": "Drivable land vehicles (buggy, armoured car, battle tank) built from boxes and cylinders. Extends aircraft.gd for boarding, hull, weapons and camera; replaces flight with driving.",
   "notes": "Speeds, turn rates and hull values are the SPECS entries in aircraft.gd (speed, turn). Obstacles are the OBSTACLES list and HANGAR_RECT."
+ },
+ "scenes/base/patrol_guard.gd": {
+  "what": "A guard comrade walking a beat (an arc of the fence ring) and fighting aliens that come close. Spawned by base_defence._build_guards.",
+  "notes": "Beat limits are arc_start and arc_end in radians; the gate sector is excluded by the spawner."
  }
 }

@@ -11,6 +11,7 @@ const AircraftScript := preload("res://scenes/vehicles/aircraft.gd")
 const JetScript := preload("res://scenes/vehicles/fighter_jet.gd")
 const HeliScript := preload("res://scenes/vehicles/helicopter.gd")
 const GroundScript := preload("res://scenes/vehicles/ground_vehicle.gd")
+const GuardScript := preload("res://scenes/base/patrol_guard.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
@@ -95,6 +96,7 @@ func _ready() -> void:
 	_build_comrades()
 	_build_hangar()
 	_build_motor_pool()
+	_build_guards()
 	_start_patrols()
 	_build_starships()
 	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
@@ -274,6 +276,45 @@ func _build_motor_pool() -> void:
 			car.shot_down.connect(_on_craft_shot_down.bind(car))
 			_craft.append(car)
 			bay += 1
+
+
+## Guards on the inside of the fence. Foot guards each walk a beat; guard vehicles drive longer
+## beats. Every beat stays clear of the gate (and guards never open it), so the free arc of
+## the fence is split between them.
+func _build_guards() -> void:
+	var gate_angle := atan2(RUNWAY_GATE.z - FENCE_CENTRE.z, RUNWAY_GATE.x - FENCE_CENTRE.x)
+	var margin := 0.45
+	var free_start := gate_angle + margin
+	var free_span := TAU - 2.0 * margin
+	var foot := mini(4 + GameManager.rank_index, 8)
+	var sector := free_span / float(foot)
+	for i in foot:
+		var guard = GuardScript.new()
+		guard.route_centre = FENCE_CENTRE
+		guard.route_radius = FENCE_RADIUS - 5.0
+		guard.arc_start = free_start + sector * float(i) + sector * 0.1
+		guard.arc_end = free_start + sector * float(i + 1) - sector * 0.1
+		add_child(guard)
+		guard.begin_route()
+	# Two armed sentries stand either side of the gate, outside its trigger distance.
+	for side in [-1.0, 1.0]:
+		var sentry = GuardScript.new()
+		sentry.route_centre = FENCE_CENTRE
+		sentry.route_radius = FENCE_RADIUS - 5.0
+		sentry.arc_start = gate_angle + side * 0.27
+		sentry.arc_end = sentry.arc_start
+		sentry.face_point = RUNWAY_GATE
+		sentry.has_face_point = true
+		add_child(sentry)
+		sentry.begin_route()
+	var cars := mini(2 + floori(float(GameManager.rank_index) / 3.0), 4)
+	var car_sector := free_span / float(cars)
+	for i in cars:
+		var id := "armoured_car" if (i % 2 == 1 and GameManager.rank_index >= 2) else "buggy"
+		var car = GroundScript.new()
+		car.setup(id)
+		add_child(car)
+		car.start_guard_route(FENCE_CENTRE, FENCE_RADIUS - 10.0, free_start + car_sector * float(i) + 0.05, free_start + car_sector * float(i + 1) - 0.05)
 
 
 ## Spare aircraft fly laps round the fence: one for every two beyond the first (3 aircraft: 1,

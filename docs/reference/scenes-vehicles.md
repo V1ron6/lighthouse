@@ -53,7 +53,7 @@ Back to [index](README.md).
 
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 
-**Public functions:** `can_exit()`, `can_autoland()`, `status_text()`
+**Public functions:** `start_guard_route()`, `can_exit()`, `can_autoland()`, `status_text()`
 
 **Constants:** `ACCEL_FACTOR`, `BRAKE_RATE`, `COAST_DRAG`, `REVERSE_FACTOR`, `EXIT_RADIUS`, `OBSTACLES`, `HANGAR_RECT`
 

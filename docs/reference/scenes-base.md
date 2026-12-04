@@ -52,6 +52,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/patrol_guard.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -116,6 +117,25 @@ Back to [index](README.md).
 **Public functions:** `get_attack_radius()`, `take_damage()`
 
 **Constants:** `ATTACK_RADIUS`, `DAMAGE_FACTOR`, `STEEL`, `DARK`, `CYAN`, `AMBER`, `CORE_LOW`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/patrol_guard.gd`
+
+**What it is:** A guard comrade walking a beat (an arc of the fence ring) and fighting aliens that come close. Spawned by base_defence._build_guards.
+
+**Script:** extends `res://scenes/base/comrade.gd`.
+
+**Public functions:** `begin_route()`
+
+**Constants:** `WALK_SPEED`, `LEAD`, `PAUSE_AT_ENDS`
+
+**Notes:** Beat limits are arc_start and arc_end in radians; the gate sector is excluded by the spawner.
 
 **Used by:**
 

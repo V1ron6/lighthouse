@@ -105,3 +105,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15l: land vehicles (buggy, armoured car, battle tank) and the motor pool. Untested.
 
 - Stage 15m: automatic fence gate, solid fence for vehicles. Untested.
+
+- Stage 15n: patrol guards (foot and vehicle) along the fence. Untested.

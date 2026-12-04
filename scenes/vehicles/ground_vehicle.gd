@@ -23,6 +23,7 @@ var _wheel_radius := 0.5
 var _lean := 0.0
 var _turret: Node3D
 var _inside_fence := true
+var _route := {}
 
 
 func _build_model() -> void:
@@ -290,6 +291,59 @@ func _animate_parts(delta: float) -> void:
 		_turret.rotation.y = lerp_angle(_turret.rotation.y, clampf(target_yaw, -2.5, 2.5), minf(1.0, 6.0 * delta))
 	elif _turret != null:
 		_turret.rotation.y = lerp_angle(_turret.rotation.y, 0.0, minf(1.0, 4.0 * delta))
+
+
+## Guard duty: drive back and forth along an arc of the fence ring (a0 to a1, radians) and shoot
+## aliens in range. A guard vehicle is not a "jet" node, so it never opens the gate.
+func start_guard_route(centre: Vector3, radius: float, a0: float, a1: float) -> void:
+	patrolling = true
+	active = false
+	_route = {"c": centre, "r": radius, "a0": a0, "a1": a1, "a": a0, "dir": 1.0, "pause": 0.0}
+	_patrol_step(0.0)
+
+
+func _patrol_step(delta: float) -> void:
+	if _route.is_empty():
+		return
+	var radius: float = _route["r"]
+	var dir: float = _route["dir"]
+	var angle: float = _route["a"]
+	var speed := float(spec["speed"]) * 0.3
+	var pause: float = _route["pause"]
+	if pause > 0.0:
+		_route["pause"] = pause - delta
+		speed = 0.0
+	else:
+		angle += dir * speed / radius * delta
+		if angle >= float(_route["a1"]):
+			angle = float(_route["a1"])
+			_route["dir"] = -1.0
+			_route["pause"] = 2.5
+		elif angle <= float(_route["a0"]):
+			angle = float(_route["a0"])
+			_route["dir"] = 1.0
+			_route["pause"] = 2.5
+		_route["a"] = angle
+	var centre: Vector3 = _route["c"]
+	global_position = centre + Vector3(cos(angle), 0.0, sin(angle)) * radius + Vector3(0.0, GROUND_Y, 0.0)
+	var heading := Vector3(-sin(angle) * dir, 0.0, cos(angle) * dir)
+	rotation.y = lerp_angle(rotation.y, atan2(-heading.x, -heading.z), minf(1.0, 3.0 * delta) if delta > 0.0 else 1.0)
+	vel = heading * speed
+	_animate_parts(delta)
+	if _cooldown <= 0.0:
+		var best := 70.0
+		var target: Node3D = null
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			var node := enemy as Node3D
+			if node == null:
+				continue
+			var d := node.global_position.distance_to(global_position)
+			if d < best:
+				best = d
+				target = node
+		if target != null:
+			_cooldown = float(spec["interval"]) * 3.0
+			_fire((target.global_position + Vector3(0.0, 0.6, 0.0) - global_position).normalized())
 
 
 ## Stopped, and near enough to the lighthouse to walk home.
