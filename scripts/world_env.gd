@@ -23,6 +23,7 @@ var _stars: MeshInstance3D
 
 
 func setup(start_time: float, speed: float = 0.0, biome_tint: Color = Color(1, 1, 1)) -> void:
+	add_to_group("world_env")
 	time = start_time
 	cycle_speed = speed
 	tint = biome_tint
@@ -53,6 +54,11 @@ func _process(delta: float) -> void:
 
 func is_night() -> bool:
 	return _day_amount() < 0.3
+
+
+## 0 in full day, 1 at night; the lighthouse lamp follows this.
+func night_amount() -> float:
+	return 1.0 - _day_amount()
 
 
 func _day_amount() -> float:

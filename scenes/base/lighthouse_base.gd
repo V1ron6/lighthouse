@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 	if GameManager.core_off():
 		_go_dark()
 		return
-	_beam_pivot.rotation.y += delta * 0.9
+	_apply_lamp(delta)
 
 	var ratio := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
 	var color := CORE_LOW.lerp(AMBER, ratio)
@@ -95,6 +95,24 @@ func _process(delta: float) -> void:
 	_window_material.albedo_color = color
 	_window_material.emission = color
 	_window_material.emission_energy_multiplier = 1.2 + 0.6 * sin(_time * 3.0)
+
+
+## The lamp, its light and the beam only run at night.
+func _apply_lamp(delta: float) -> void:
+	var night := 1.0
+	var env := get_tree().get_first_node_in_group("world_env")
+	if env != null and env.has_method("night_amount"):
+		night = float(env.night_amount())
+	var lit := night > 0.05
+	_beam_pivot.visible = lit
+	_light.visible = lit
+	_light.light_energy = 2.0 * night
+	var lamp_mat := _lamp.mesh.material as StandardMaterial3D
+	if lamp_mat != null:
+		lamp_mat.emission_energy_multiplier = 0.1 + 1.5 * night
+		lamp_mat.albedo_color = Color(0.35, 0.3, 0.2).lerp(AMBER, night)
+	if lit:
+		_beam_pivot.rotation.y += delta * 0.9
 
 
 ## After "Sever the Core": no beam, no lamp, no light, a dead window.

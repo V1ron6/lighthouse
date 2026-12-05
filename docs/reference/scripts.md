@@ -204,7 +204,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`, class name `WorldEnv`.
 
-**Public functions:** `setup()`, `is_night()`
+**Public functions:** `setup()`, `is_night()`, `night_amount()`
 
 **Constants:** `DAY_TOP`, `DAY_HORIZON`, `NIGHT_TOP`, `NIGHT_HORIZON`, `DUSK_TOP`, `DUSK_HORIZON`
 

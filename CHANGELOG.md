@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15t
+- The lighthouse lamp, its light and the rotating beam now only run at night (fading in at dusk, out at dawn). Core severed still keeps everything dark.
+
 ## Stage 15s
 - Grounds performance: the giant ground plane was lit by up to 8 point lights per pixel. It is now on its own layer, lit by the sun only; point lights fade out beyond 110 m; max lights per object 4; tree draw distance 75 to 55 m.
 
