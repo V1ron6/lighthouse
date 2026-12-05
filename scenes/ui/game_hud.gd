@@ -442,7 +442,7 @@ func _open_pause() -> void:
 	title.text = "PAUSED"
 	title.add_theme_font_size_override("font_size", 28)
 	box.add_child(title)
-	for entry in [["Resume", _close_pause], ["Settings", _pause_settings], ["Leave", _pause_leave]]:
+	for entry in [["Resume", _close_pause], ["Settings", _pause_settings], ["Controls", _pause_controls], ["Leave", _pause_leave]]:
 		var button := Button.new()
 		button.text = entry[0]
 		button.custom_minimum_size = Vector2(0, 58)
@@ -459,6 +459,11 @@ func _close_pause() -> void:
 
 func _pause_settings() -> void:
 	var panel = (load("res://scenes/ui/audio_panel.gd") as GDScript).new()
+	_pause_panel.add_child(panel)
+
+
+func _pause_controls() -> void:
+	var panel = (load("res://scenes/ui/controls_panel.gd") as GDScript).new()
 	_pause_panel.add_child(panel)
 
 

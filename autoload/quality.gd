@@ -14,9 +14,18 @@ const PRESETS := {
 }
 const ORDER: Array[String] = ["Low", "Medium", "High"]
 
+## PC display options (saved with the graphics settings).
+const WINDOW_MODES: Array[String] = ["Windowed", "Fullscreen", "Borderless"]
+const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+
 var preset := "Medium"
 var show_fps := false
+var window_mode := "Windowed"
+var resolution := Vector2i(1280, 720)
+var vsync := true
+var mouse_sens := 1.0  ## multiplier on the mouse look speed
 var _label: Label
+var _has_saved := false
 
 
 func _ready() -> void:
@@ -31,6 +40,19 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_label)
 	apply()
+	if _has_saved:
+		apply_display()
+	else:
+		apply_vsync()
+
+
+## F11 (or Alt+Enter) flips between fullscreen and a window, anywhere in the game.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key := event as InputEventKey
+		if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
+			set_window_mode("Windowed" if window_mode != "Windowed" else "Fullscreen")
+			get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
@@ -44,6 +66,53 @@ func set_preset(preset_name: String) -> void:
 		preset = preset_name
 		apply()
 		save()
+
+
+func set_window_mode(mode: String) -> void:
+	if WINDOW_MODES.has(mode):
+		window_mode = mode
+		apply_display()
+		save()
+
+
+func set_resolution(size: Vector2i) -> void:
+	resolution = size
+	apply_display()
+	save()
+
+
+func set_vsync(on: bool) -> void:
+	vsync = on
+	apply_vsync()
+	save()
+
+
+func set_mouse_sens(value: float) -> void:
+	mouse_sens = clampf(value, 0.3, 3.0)
+	save()
+
+
+func apply_vsync() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+
+## Window mode and size. Windowed uses the chosen resolution, centred on the screen.
+func apply_display() -> void:
+	apply_vsync()
+	match window_mode:
+		"Fullscreen":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		"Borderless":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+			DisplayServer.window_set_size(DisplayServer.screen_get_size())
+			DisplayServer.window_set_position(DisplayServer.screen_get_position())
+		_:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+			DisplayServer.window_set_size(resolution)
+			var screen := DisplayServer.screen_get_size()
+			DisplayServer.window_set_position(DisplayServer.screen_get_position() + (screen - resolution) / 2)
 
 
 func set_show_fps(on: bool) -> void:
@@ -63,6 +132,10 @@ func save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("graphics", "preset", preset)
 	config.set_value("graphics", "show_fps", show_fps)
+	config.set_value("display", "window_mode", window_mode)
+	config.set_value("display", "resolution", resolution)
+	config.set_value("display", "vsync", vsync)
+	config.set_value("input", "mouse_sens", mouse_sens)
 	config.save(PATH)
 
 
@@ -70,6 +143,15 @@ func _load() -> void:
 	var config := ConfigFile.new()
 	if config.load(PATH) != OK:
 		return
+	_has_saved = true
+	var mode := str(config.get_value("display", "window_mode", "Windowed"))
+	if WINDOW_MODES.has(mode):
+		window_mode = mode
+	var res: Variant = config.get_value("display", "resolution", Vector2i(1280, 720))
+	if res is Vector2i:
+		resolution = res
+	vsync = bool(config.get_value("display", "vsync", true))
+	mouse_sens = clampf(float(config.get_value("input", "mouse_sens", 1.0)), 0.3, 3.0)
 	var saved := str(config.get_value("graphics", "preset", "Medium"))
 	if PRESETS.has(saved):
 		preset = saved

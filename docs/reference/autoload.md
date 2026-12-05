@@ -137,15 +137,17 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `Quality`.
 
-**Public functions:** `set_preset()`, `set_show_fps()`, `apply()`, `save()`
+**Public functions:** `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
 
-**Constants:** `PATH`, `PRESETS`, `ORDER`
+**Constants:** `PATH`, `PRESETS`, `ORDER`, `WINDOW_MODES`, `RESOLUTIONS`
 
 **Notes:** Autoload, listed last in project.godot. Change preset numbers in PRESETS.
 
 **Used by:**
 
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/interior/interior_player.gd` (autoload `Quality`)
+- `scenes/player/player.gd` (autoload `Quality`)
 - `scenes/ui/audio_panel.gd` (autoload `Quality`)
 
 

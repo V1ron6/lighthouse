@@ -6,6 +6,7 @@ extends Control
 
 const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
+const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
 const Icons := preload("res://scripts/icons.gd")
 const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 const PICTURE := "res://assets/title/title.png"
@@ -81,9 +82,10 @@ func _build_left() -> Control:
 	var load_button := _big_button(stack, "Load game", "swap", _on_load_game)
 	load_button.disabled = not GameManager.has_save()
 	_big_button(stack, "Settings", "assist", func(): add_child(AudioPanel.new()))
+	_big_button(stack, "Controls", "assist", func(): add_child(ControlsPanel.new()))
 
 	var version := Label.new()
-	version.text = "Stage 14i"
+	version.text = "PC build"
 	version.modulate = Color(1, 1, 1, 0.4)
 	version.add_theme_font_size_override("font_size", 16)
 	column.add_child(version)

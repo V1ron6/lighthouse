@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 16 (PC)
+- Display settings: window mode (Windowed, Fullscreen, Borderless), resolution (1280x720 to 2560x1440), V-sync, mouse speed; F11 / Alt+Enter toggles fullscreen anywhere. Saved in `user://graphics.cfg`.
+- Controls screen (title screen, pause menu, settings): every key grouped by on foot, interior, land vehicles, jets, helicopter and starships.
+- Export presets for Windows Desktop and Linux (single executable with embedded data); Android preset kept for later. Window is resizable.
+- README: PC first, Android later; export steps; display options.
+
 ## Stage 15z
 - Helicopters and starships: S now brings them down (same as F); B is the brake. HUD hints updated. Jets are unchanged.
 

@@ -120,7 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		_rotate_view(motion.relative * mouse_sensitivity)
+		_rotate_view(motion.relative * mouse_sensitivity * Quality.mouse_sens)
 
 
 func _physics_process(delta: float) -> void:

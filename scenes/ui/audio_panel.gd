@@ -5,6 +5,8 @@ extends PanelContainer
 
 signal closed
 
+const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
+
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(420, 0)
@@ -41,6 +43,31 @@ func _ready() -> void:
 		b.button_pressed = (level == Quality.preset)
 		b.pressed.connect(func(): Quality.set_preset(level))
 		graphics.add_child(b)
+	box.add_child(_choice_row("Window", Quality.WINDOW_MODES, Quality.window_mode, func(v): Quality.set_window_mode(v)))
+	var res_names: Array[String] = []
+	for r in Quality.RESOLUTIONS:
+		res_names.append("%dx%d" % [r.x, r.y])
+	box.add_child(_choice_row("Resolution", res_names, "%dx%d" % [Quality.resolution.x, Quality.resolution.y], _pick_resolution))
+	var vsync := CheckButton.new()
+	vsync.text = "V-sync"
+	vsync.button_pressed = Quality.vsync
+	vsync.toggled.connect(func(on): Quality.set_vsync(on))
+	box.add_child(vsync)
+	var sens_row := HBoxContainer.new()
+	var sens_label := Label.new()
+	sens_label.text = "Mouse speed"
+	sens_label.custom_minimum_size = Vector2(130, 0)
+	sens_row.add_child(sens_label)
+	var sens := HSlider.new()
+	sens.min_value = 0.3
+	sens.max_value = 3.0
+	sens.step = 0.1
+	sens.value = Quality.mouse_sens
+	sens.custom_minimum_size = Vector2(240, 24)
+	sens.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sens.value_changed.connect(func(v): Quality.set_mouse_sens(v))
+	sens_row.add_child(sens)
+	box.add_child(sens_row)
 	var fps := CheckButton.new()
 	fps.text = "Show FPS"
 	fps.button_pressed = Quality.show_fps
@@ -57,10 +84,40 @@ func _ready() -> void:
 	shot.text = "Test shot"
 	shot.pressed.connect(func(): Sfx.play("rifle"))
 	row.add_child(shot)
+	var controls := Button.new()
+	controls.text = "Controls"
+	controls.pressed.connect(func(): get_parent().add_child(ControlsPanel.new()))
+	row.add_child(controls)
 	var done := Button.new()
 	done.text = "Done"
 	done.pressed.connect(_close)
 	row.add_child(done)
+
+
+func _pick_resolution(text: Variant) -> void:
+	var parts := str(text).split("x")
+	if parts.size() == 2:
+		Quality.set_resolution(Vector2i(int(parts[0]), int(parts[1])))
+
+
+## A label and a row of toggle buttons; `on_pick` gets the chosen text.
+func _choice_row(label_text: String, options: Array[String], current: String, on_pick: Callable) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(130, 0)
+	row.add_child(label)
+	var group := ButtonGroup.new()
+	for option in options:
+		var b := Button.new()
+		b.text = option
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = (option == current)
+		b.pressed.connect(func(): on_pick.call(option))
+		row.add_child(b)
+	return row
 
 
 func _slider(bus: String, label_text: String) -> Control:

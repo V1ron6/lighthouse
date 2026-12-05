@@ -54,6 +54,27 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/controls_panel.gd`
+
+**What it is:** The controls screen: every key grouped by activity.
+
+**Script:** extends `PanelContainer`.
+
+**Signals:** `closed`
+
+**Constants:** `SECTIONS`
+
+**Notes:** Opened from the title screen, pause menu and settings. Edit SECTIONS to change the list.
+
+**Used by:**
+
+- `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
+- `scenes/ui/audio_panel.gd` (path reference (preload/load/scene change))
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/crosshair.gd`
 
 **What it is:** Aim reticle in the middle of the screen, a different shape per weapon, plus hit and kill markers. Kicks outward when you fire. Hidden while a panel is up.

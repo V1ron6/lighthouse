@@ -39,7 +39,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_look((event as InputEventMouseMotion).relative * 0.0025)
+		_look((event as InputEventMouseMotion).relative * 0.0025 * Quality.mouse_sens)
 
 
 func _look(delta: Vector2) -> void:

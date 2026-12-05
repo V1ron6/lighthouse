@@ -5,7 +5,7 @@
 <h1 align="center">Lighthouse</h1>
 
 <p align="center">
-  A futuristic first-person shooter with base defence, built in Godot for Android.
+  A futuristic first-person shooter with base defence, built in Godot. PC first (Windows and Linux), Android later.
 </p>
 
 ---
@@ -18,19 +18,25 @@ Missions take you out into the world, but the base can be attacked at any moment
 
 ## Status
 
-In active development (see `PROGRESS.md`). The home screen is a walkable lighthouse interior; missions, base defence, aircraft, market, loans, ranks, audio and story are in. Not yet tested on a phone.
+In active development (see `PROGRESS.md`). The home screen is a walkable lighthouse interior; missions, base defence, aircraft, market, loans, ranks, audio and story are in. Built for PC first; the touch controls stay in the code and Android returns after the PC release.
 
 ## Tech
 
 - Engine: Godot 4.3 (Compatibility / OpenGL renderer)
 - Language: GDScript
-- First platform: Android
+- First platform: PC (Windows and Linux). Android comes later.
 
 ## Getting started
 
 1. Install Godot 4.3 or newer (standard version, not .NET).
 2. Open Godot, choose Import, and select `project.godot`.
 3. Press F5 to run. You start inside the lighthouse: walk to a console and press E.
+
+### Building for PC
+
+Open **Project > Export**. Presets for **Windows Desktop** and **Linux** are ready (they embed the data in one executable): install the export templates for your Godot version (Editor > Manage Export Templates), choose a preset and press **Export Project**. Output goes to `build/`.
+
+Display options are in **Settings**: window mode (Windowed, Fullscreen, Borderless), resolution, V-sync, mouse speed and graphics quality. **F11** (or Alt+Enter) toggles fullscreen anywhere. The in-game **Controls** screen lists every key.
 
 ### Controls
 

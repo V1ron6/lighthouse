@@ -1,0 +1,101 @@
+extends PanelContainer
+## The controls screen: every key, grouped by what you are doing. Opens from the title screen,
+## the pause menu and the settings panel.
+
+signal closed
+
+const SECTIONS := [
+	["On foot", [
+		["W A S D", "Move"],
+		["Mouse", "Look (click to capture, Esc to release)"],
+		["Left click / Space", "Fire"],
+		["Q", "Swap weapon"],
+		["E", "Use / talk / enter / board"],
+		["Esc", "Pause, or release the mouse"],
+		["F11 / Alt+Enter", "Fullscreen on or off"],
+	]],
+	["Lighthouse interior", [
+		["W A S D", "Walk"],
+		["E", "Use a console, talk to someone, take the lift"],
+		["Mouse", "Look"],
+	]],
+	["Land vehicles", [
+		["W", "Accelerate"],
+		["S", "Brake, then reverse"],
+		["F", "Coast"],
+		["A / D", "Steer (needs speed)"],
+		["Space / click", "Fire the cannon"],
+		["E", "Get out (stop near the base)"],
+	]],
+	["Jets", [
+		["W", "Throttle up (falls back when released)"],
+		["S / B", "Brake"],
+		["R / F", "Throttle up / down"],
+		["A / D", "Turn"],
+		["Up / Down arrows", "Nose down / nose up"],
+		["T / L", "Flight assist / auto-land"],
+		["Space / click", "Fire"],
+	]],
+	["Helicopter and starships", [
+		["W", "Climb (let go and it hovers)"],
+		["S / F", "Descend"],
+		["B", "Brake"],
+		["A / D", "Turn"],
+		["Up / Down arrows", "Tilt forward / back"],
+		["T / L", "Flight assist / auto-land"],
+		["Space / click", "Fire"],
+	]],
+]
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	custom_minimum_size = Vector2(640, 520)
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	add_child(box)
+	var title := Label.new()
+	title.text = "CONTROLS"
+	title.add_theme_font_size_override("font_size", 24)
+	box.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0, 410)
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 4)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	for section in SECTIONS:
+		var head := Label.new()
+		head.text = str(section[0]).to_upper()
+		head.add_theme_font_size_override("font_size", 18)
+		head.modulate = Color(0.45, 0.85, 1.0)
+		list.add_child(head)
+		for entry in section[1]:
+			var row := HBoxContainer.new()
+			var key := Label.new()
+			key.text = str(entry[0])
+			key.custom_minimum_size = Vector2(200, 0)
+			key.modulate = Color(1.0, 0.85, 0.5)
+			row.add_child(key)
+			var what := Label.new()
+			what.text = str(entry[1])
+			row.add_child(what)
+			list.add_child(row)
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(0, 6)
+		list.add_child(gap)
+	var done := Button.new()
+	done.text = "Done"
+	done.custom_minimum_size = Vector2(0, 46)
+	done.pressed.connect(_close)
+	box.add_child(done)
+
+
+func _close() -> void:
+	closed.emit()
+	queue_free()
