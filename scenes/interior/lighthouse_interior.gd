@@ -746,6 +746,99 @@ func _furnish_workshop(root: Node3D) -> void:
 	_b(cross, Vector3(0.9, 0.3, 0.06), Vector3.ZERO, Color(1.0, 0.2, 0.2), 1.6)
 	_b(cross, Vector3(0.3, 0.9, 0.06), Vector3.ZERO, Color(1.0, 0.2, 0.2), 1.6)
 	_label(root, "MEDBAY", Vector3(_polar(9.7, 202.0).x, 3.4, _polar(9.7, 202.0).z), 36, 0.008, Color(1.0, 0.5, 0.5)).rotation.y = _yaw_in(_polar(9.7, 202.0))
+	_workshop_extras(root)
+
+
+## The rest of the workshop and the airlock: hazard-striped floor, suit lockers, warning beacons,
+## a hoist rail with a hanging engine block, a welding bay with a flickering arc, a half-built
+## drone on a lift, tool wall, parts bins, cable drums, pipes and a pressure gauge board.
+func _workshop_extras(root: Node3D) -> void:
+	# Hazard stripes on the floor in front of the airlock door (it sits at 150 degrees).
+	for k in 15:
+		var deg := 150.0 - 14.0 + 2.0 * float(k)
+		var p := _polar(7.0, deg, 0.04)
+		var stripe := Color(0.95, 0.75, 0.1) if k % 2 == 0 else Color(0.08, 0.08, 0.09)
+		_b(root, Vector3(2.2, 0.02, 0.7), p, stripe, 0.0, false, -deg_to_rad(deg))
+	# Two rotating warning beacons either side of the door.
+	for side in [-1.0, 1.0]:
+		var bp := _polar(9.4, 150.0 + float(side) * 9.0)
+		var beacon := Node3D.new()
+		beacon.position = Vector3(bp.x, 4.4, bp.z)
+		root.add_child(beacon)
+		_c(beacon, 0.18, 0.4, Vector3.ZERO, Color(1.0, 0.45, 0.1), 2.0, false, 8)
+		var arm := Node3D.new()
+		beacon.add_child(arm)
+		_b(arm, Vector3(0.9, 0.06, 0.06), Vector3.ZERO, Color(1.0, 0.7, 0.2), 2.5)
+		_spinners.append({"node": arm, "speed": 5.0, "axis": "y"})
+	# Suit lockers beside the airlock with helmets in the open doors.
+	for deg in [118.0, 128.0, 172.0, 182.0]:
+		var lp := _polar(9.45, deg)
+		var locker := Node3D.new()
+		locker.position = lp
+		locker.rotation.y = _yaw_in(lp)
+		root.add_child(locker)
+		_b(locker, Vector3(0.8, 2.2, 0.6), Vector3(0, 1.1, 0), Color(0.22, 0.3, 0.36), 0.0, true)
+		_b(locker, Vector3(0.6, 1.8, 0.04), Vector3(0, 1.1, 0.32), Color(0.35, 0.45, 0.55))
+		_blob(locker, 0.2, Vector3(0, 1.7, 0.4), Color(0.85, 0.9, 0.95))
+		_box(locker, Vector3(0.28, 0.14, 0.05), Vector3(0, 1.72, 0.58), _off_mat(Color(0.3, 0.8, 1.0), 1.4))
+		_b(locker, Vector3(0.4, 0.7, 0.2), Vector3(0, 1.0, 0.4), Color(0.9, 0.5, 0.15))
+	# Airlock warning sign and a pressure gauge board.
+	var sign_pos := _polar(9.7, 150.0)
+	_label(root, "PRESSURE CHECK\nSUIT UP BEFORE EXIT", Vector3(sign_pos.x, 5.2, sign_pos.z), 30, 0.008, Color(1.0, 0.7, 0.3)).rotation.y = _yaw_in(sign_pos)
+	for g in 3:
+		var gp := _polar(9.75, 150.0 + 4.5 * float(g - 1) + 24.0)
+		var gauge := Node3D.new()
+		gauge.position = Vector3(gp.x, 3.0, gp.z)
+		gauge.rotation.y = _yaw_in(gp)
+		root.add_child(gauge)
+		_cyl(gauge, 0.4, 0.06, Vector3.ZERO, _mat(Color(0.9, 0.92, 0.95)), 14).rotation_degrees = Vector3(90, 0, 0)
+		_b(gauge, Vector3(0.04, 0.3, 0.02), Vector3(0, 0.1, 0.05), Color(0.85, 0.1, 0.1))
+	# Overhead hoist rail across the room with a hanging engine block.
+	_b(root, Vector3(14.0, 0.2, 0.3), Vector3(0, 5.6, 0), Color(0.9, 0.7, 0.1))
+	_b(root, Vector3(0.7, 0.4, 0.7), Vector3(-2.5, 5.3, 0), Color(0.25, 0.27, 0.3))
+	_cyl(root, 0.02, 1.8, Vector3(-2.5, 4.3, 0), _mat(Color(0.2, 0.2, 0.22)), 6)
+	_b(root, Vector3(0.9, 0.7, 0.9), Vector3(-2.5, 3.2, 0), Color(0.55, 0.57, 0.62), 0.0, false)
+	_c(root, 0.2, 0.3, Vector3(-2.5, 3.65, 0), Color(0.95, 0.75, 0.1), 0.0, false, 6)
+	# Welding bay: a table, a mask rack, and an arc that flickers.
+	var wp := _polar(8.4, 300.0)
+	var weld := Node3D.new()
+	weld.position = wp
+	weld.rotation.y = _yaw_in(wp)
+	root.add_child(weld)
+	_b(weld, Vector3(2.2, 0.9, 1.0), Vector3(0, 0.45, 0), Color(0.3, 0.3, 0.34), 0.0, true)
+	_b(weld, Vector3(2.3, 0.08, 1.1), Vector3(0, 0.94, 0), Color(0.6, 0.6, 0.66))
+	_b(weld, Vector3(0.1, 1.0, 0.1), Vector3(0.7, 1.5, 0.0), Color(0.2, 0.2, 0.22))
+	var arc := _blob(weld, 0.1, Vector3(0.4, 1.05, 0.0), Color(0.7, 0.9, 1.0))
+	arc.scale = Vector3(1.4, 1.4, 1.4)
+	_omni(weld, Vector3(0.4, 1.5, 0.3), Color(0.6, 0.85, 1.0), 0.6, 5.0)
+	# A half-built drone on a lift pad.
+	var dp := _polar(5.5, 215.0)
+	_c(root, 0.9, 0.2, dp + Vector3(0, 0.1, 0), Color(0.25, 0.27, 0.3), 0.0, true, 12)
+	_c(root, 0.15, 0.7, dp + Vector3(0, 0.55, 0), Color(0.5, 0.52, 0.58), 0.0, false, 8)
+	_blob(root, 0.45, dp + Vector3(0, 1.15, 0), Color(0.3, 0.7, 0.85))
+	for q in 4:
+		var qa := TAU * float(q) / 4.0 + 0.8
+		_b(root, Vector3(0.9, 0.05, 0.12), dp + Vector3(cos(qa) * 0.6, 1.15, sin(qa) * 0.6), Color(0.2, 0.22, 0.26), 0.0, false, -qa)
+		_c(root, 0.16, 0.04, dp + Vector3(cos(qa) * 1.0, 1.2, sin(qa) * 1.0), Color(0.3, 0.9, 1.0), 1.4, false, 8)
+	_blob(root, 0.1, dp + Vector3(0, 1.2, -0.42), Color(1.0, 0.3, 0.2))
+	# Tool wall, parts bins, cable drums and pipes round the back.
+	for q in 5:
+		var tp := _polar(9.7, 40.0 + 7.0 * float(q))
+		var tool := Node3D.new()
+		tool.position = Vector3(tp.x, 0.0, tp.z)
+		tool.rotation.y = _yaw_in(tp)
+		root.add_child(tool)
+		_b(tool, Vector3(1.3, 0.9, 0.5), Vector3(0, 0.45, 0), Color(0.5, 0.2, 0.2), 0.0, true)
+		_b(tool, Vector3(1.2, 0.04, 0.45), Vector3(0, 0.92, 0), Color(0.3, 0.3, 0.33))
+		for t in 3:
+			_b(tool, Vector3(1.1, 0.04, 0.02), Vector3(0, 0.25 + 0.25 * float(t), 0.26), Color(0.8, 0.8, 0.85))
+	for k in 3:
+		var cp := _polar(6.8, 80.0 + 14.0 * float(k))
+		_c(root, 0.5, 0.6, cp + Vector3(0, 0.3, 0), Color(0.55, 0.38, 0.2), 0.0, true, 12)
+		_c(root, 0.52, 0.06, cp + Vector3(0, 0.6, 0), Color(0.3, 0.3, 0.32), 0.0, false, 12)
+	_pipe(root, 0.0, 4.9, 6.0, 9.2, 0.12, Color(0.45, 0.5, 0.55))
+	_pipe(root, 120.0, 5.2, 6.0, 9.2, 0.12, Color(0.5, 0.45, 0.4))
+	_pipe(root, 240.0, 4.6, 6.0, 9.2, 0.12, Color(0.4, 0.5, 0.45), true)
 
 
 # --- Floor 8: School ---
@@ -1843,7 +1936,9 @@ func _open_elevator() -> void:
 	box.add_theme_constant_override("h_separation", 8)
 	box.add_theme_constant_override("v_separation", 6)
 	outer.add_child(box)
-	for f in FLOORS:
+	var floor_numbers: Array = FLOORS.keys()
+	floor_numbers.sort()
+	for f in floor_numbers:
 		var button := Button.new()
 		var tag := "  (top)" if f == 1 else ("  (core)" if f == CORE_FLOOR else "")
 		button.text = "%d   %s%s%s" % [f, FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]

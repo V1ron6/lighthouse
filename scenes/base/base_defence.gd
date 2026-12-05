@@ -178,6 +178,12 @@ func _tune_lights() -> void:
 		light.distance_fade_enabled = true
 		light.distance_fade_begin = 110.0
 		light.distance_fade_length = 40.0
+	# Patrol guards and ground vehicles are many small meshes: skip drawing them when far away.
+	for child in get_children():
+		var script: Variant = child.get_script()
+		if script == GuardScript or script == GroundScript:
+			for geo in child.find_children("*", "GeometryInstance3D", true, false):
+				(geo as GeometryInstance3D).visibility_range_end = 75.0
 
 
 func _build_environment() -> void:

@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15w
+- Grounds performance: hangar, taxiway, tower, starport and motor pool pieces that stand still are merged into one mesh per material (hundreds of draw calls down to a handful); guards and ground vehicles stop drawing beyond 75 m.
+- Elevator lists floors in order (5 and 10 were at the bottom).
+- Workshop and airlock rebuilt much richer: hazard-striped floor, rotating warning beacons, suit lockers, pressure gauges, overhead hoist with engine block, welding bay with a light, half-built drone, tool wall, cable drums, pipes.
+
 ## Stage 15v
 - Sleepers now go to bed: at night every resident outside the night crew lies down on a cot in the family quarters (floor 3), cots appear only at night, and in the morning they get up and walk back to their own floors.
 

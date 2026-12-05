@@ -34,12 +34,51 @@ const STARSHIP_SPOTS := [
 
 
 static func build(parent: Node3D, bobbers: Array) -> void:
+	_batch_root = parent
+	_batches = {}
 	_hangar(parent)
 	_taxiway_and_runway(parent)
 	_control_tower(parent, Vector3(66.0, 0.0, 20.0))
 	_starport(parent, bobbers)
 	_motor_pool(parent)
+	_flush_batches()
+	_batch_root = null
 	_door(parent)
+
+
+# --- Batching: static, non-solid pieces added straight to the grounds root are merged into one
+# mesh per material, so hundreds of boxes cost a handful of draw calls. ---
+
+static var _batch_root: Node3D = null
+static var _batches: Dictionary = {}
+
+
+static func _batch_add(mesh: Mesh, transform: Transform3D, material: Material) -> void:
+	var key := "plain"
+	if material is StandardMaterial3D:
+		var std := material as StandardMaterial3D
+		key = "%s|%d|%.2f|%.2f|%d" % [std.albedo_color.to_html(true), int(std.emission_enabled), std.emission_energy_multiplier, std.metallic, int(std.transparency)]
+		if std.emission_enabled:
+			key += std.emission.to_html(false)
+	if not _batches.has(key):
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_batches[key] = {"tool": tool, "material": material}
+	var entry: Dictionary = _batches[key]
+	var surface_tool: SurfaceTool = entry["tool"]
+	surface_tool.append_from(mesh, 0, transform)
+
+
+static func _flush_batches() -> void:
+	for key in _batches:
+		var entry: Dictionary = _batches[key]
+		var surface_tool: SurfaceTool = entry["tool"]
+		var merged := surface_tool.commit()
+		merged.surface_set_material(0, entry["material"])
+		var instance := MeshInstance3D.new()
+		instance.mesh = merged
+		_batch_root.add_child(instance)
+	_batches = {}
 
 
 # --- Helpers ---
@@ -56,13 +95,17 @@ static func _mat(color: Color, glow: float = 0.0, metallic: float = 0.0) -> Stan
 	return m
 
 
-static func _box(parent: Node, pos: Vector3, size: Vector3, material: Material, solid: bool = false) -> Node3D:
+static func _box(parent: Node, pos: Vector3, size: Vector3, material: Material, solid: bool = false, rot: Vector3 = Vector3.ZERO) -> Node3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = material
+	if not solid and parent == _batch_root and _batch_root != null:
+		_batch_add(mesh, Transform3D(Basis.from_euler(rot), pos), material)
+		return null
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = pos
+	instance.rotation = rot
 	parent.add_child(instance)
 	if solid:
 		var body := StaticBody3D.new()
@@ -101,6 +144,9 @@ static func _cyl(parent: Node, pos: Vector3, radius: float, height: float, mater
 	mesh.radial_segments = sides
 	mesh.rings = 1
 	mesh.material = material
+	if not solid and parent == _batch_root and _batch_root != null:
+		_batch_add(mesh, Transform3D(Basis.IDENTITY, pos), material)
+		return null
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = pos
@@ -154,8 +200,7 @@ static func _hangar(parent: Node3D) -> void:
 		var x := HANGAR_X0 + 2.0 + float(k) * 8.0
 		_box(parent, Vector3(x, HANGAR_H - 0.5, cz), Vector3(0.3, 0.3, depth - 0.8), steel)
 		for side in [-1.0, 1.0]:
-			var brace := _box(parent, Vector3(x, HANGAR_H - 1.1, cz + side * depth * 0.25), Vector3(0.18, 0.18, depth * 0.34), steel)
-			brace.rotation.x = side * 0.5
+			_box(parent, Vector3(x, HANGAR_H - 1.1, cz + side * depth * 0.25), Vector3(0.18, 0.18, depth * 0.34), steel, false, Vector3(side * 0.5, 0.0, 0.0))
 	for k in 4:
 		_box(parent, Vector3(HANGAR_X0 + 8.0 + 12.0 * float(k), HANGAR_H + 0.7, cz), Vector3(3.0, 0.6, 2.0), dark)
 	for corner in [Vector2(HANGAR_X0, HANGAR_Z0), Vector2(HANGAR_X1, HANGAR_Z0)]:
