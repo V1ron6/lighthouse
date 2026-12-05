@@ -154,9 +154,7 @@ Back to [index](README.md).
 
 **Constants:** `ROOT`
 
-**Used by:**
-
-- `scenes/vehicles/starship.gd` (path reference (preload/load/scene change); class name `ModelKit`)
+**Used by:** nothing found in code (entry point, attached in the editor, or unused).
 
 
 ---

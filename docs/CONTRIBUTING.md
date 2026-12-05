@@ -42,7 +42,7 @@ Controls: WASD move, mouse look (click to capture, Esc to release), left click o
 - TTS voices depend on the device; subtitles always show.
 - Crew in the interior do not collide with the player.
 - Audio volumes are saved; flight assist toggles reset each session.
-- Two Quaternius packs (nature, spaceships) need their CC0 status confirmed.
+- The Quaternius nature pack needs their CC0 status confirmed.
 - Dev tools in the old hub must be removed before release.
 
 ## Before you commit

@@ -5,7 +5,6 @@
 | Pack | Author | Licence | Folder |
 | --- | --- | --- | --- |
 | Nature pack vol. 3 | Quaternius (https://quaternius.com) | CC0 expected; the zip has no licence file, so confirm on the download page | `assets/models/nature_vol3/` |
-| Spaceship Pack (Jan 2018) | Quaternius (https://quaternius.com) | CC0 expected; the zip has no licence file, so confirm on the download page | `assets/models/spaceships/` |
 
 ## Font
 

@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15y
+- Starships rebuilt from code (shuttle, fighter, freighter, scout, skiff); parts merged per material. The Quaternius spaceship pack is deleted from the project and CREDITS.
+
 ## Stage 15x
 - Land vehicle handling softened: steering eases in and out instead of snapping, turns less at speed, lower turn rates and gentler acceleration.
 

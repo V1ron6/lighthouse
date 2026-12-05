@@ -5,7 +5,7 @@ extends RefCounted
 ##   hangar    x 2..54, z 16..28 (behind the pads)
 ##   taxiway   z -1..5 from the lighthouse to the runway
 ##   runway    x 75..93, z +30 to -330 (aircraft take off toward -Z)
-##   starport  x -62..-22, z 8..42, spaceships hover above it
+##   starport  x -62..-22, z 8..42, built-from-code starships stand on it
 
 const CYAN := Color(0.3, 0.88, 1.0)
 const STEEL := Color(0.13, 0.19, 0.28)
@@ -25,11 +25,11 @@ const HANGAR_Z1 := 28.0
 const HANGAR_H := 7.0
 ## The starport apron's ships: [model file, position, width in metres].
 const STARSHIP_SPOTS := [
-	["Spaceship.fbx", Vector3(-53.0, 0.0, 21.0), 12.0],
-	["Spaceship2.fbx", Vector3(-40.0, 0.0, 33.0), 10.0],
-	["Spaceship3.fbx", Vector3(-30.0, 0.0, 20.0), 11.0],
-	["Spaceship4.fbx", Vector3(-54.0, 0.0, 34.0), 8.0],
-	["Spaceship5.fbx", Vector3(-28.0, 0.0, 36.0), 8.0],
+	["shuttle", Vector3(-53.0, 0.0, 21.0), 12.0],
+	["fighter", Vector3(-40.0, 0.0, 33.0), 10.0],
+	["freighter", Vector3(-30.0, 0.0, 20.0), 11.0],
+	["scout", Vector3(-54.0, 0.0, 34.0), 8.0],
+	["skiff", Vector3(-28.0, 0.0, 36.0), 8.0],
 ]
 
 
@@ -61,9 +61,9 @@ static func _batch_add(mesh: Mesh, transform: Transform3D, material: Material) -
 		if std.emission_enabled:
 			key += std.emission.to_html(false)
 	if not _batches.has(key):
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_batches[key] = {"tool": tool, "material": material}
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_batches[key] = {"tool": st, "material": material}
 	var entry: Dictionary = _batches[key]
 	var surface_tool: SurfaceTool = entry["tool"]
 	surface_tool.append_from(mesh, 0, transform)

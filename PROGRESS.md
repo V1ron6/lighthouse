@@ -89,7 +89,6 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 
 - `assets/models/scifi_modular/`: Quaternius Ultimate Modular Sci-Fi (91 modular floor, wall, roof, door, stair, column and prop pieces). Not yet used in any scene.
 - `assets/models/nature_vol3/`: Quaternius Nature pack vol. 3 (4 trees, 3 bushes, 3 grass, 3 rocks). Not yet used in any scene.
-- `assets/models/spaceships/`: Quaternius Spaceship Pack (5 ships). Not yet used in any scene.
 - Credits and licences in `CREDITS.md`. Still wanted: sci-fi soldier characters and more alien types if possible, a helicopter, and more vegetation.
 
 - Characters (aliens and comrades) are built in code from Stage 14b. The Quaternius monster and RPG character packs were removed; only the sci-fi modular, nature and spaceship packs are kept.
@@ -116,3 +115,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15v: sleepers on cots in family quarters. Untested.
 - Stage 15w: grounds batching, elevator order, workshop/airlock detail. Untested.
 - Stage 15x: gentler land vehicle steering. Untested.
+- Stage 15y: code-built starships, spaceship pack removed. Untested.

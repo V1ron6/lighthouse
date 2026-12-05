@@ -14,7 +14,6 @@ Weapon icons are named after the weapon id, which is how the HUD finds them.
 ## 3D models (`assets/models/`)
 Quaternius packs, kept only if actually used:
 - `nature_vol3/` trees, bushes, grass and rocks (used by `scripts/nature_kit.gd`; colours are applied in code because the pack ships grey materials).
-- `spaceships/` (kept for aircraft reference).
 Aliens, crew and aircraft are **not** imported models: they are built in code (`scripts/character_kit.gd`, `scripts/aircraft_kit.gd`).
 Licences are listed in `CREDITS.md`; two packs still need their CC0 status confirmed on the download page.
 
