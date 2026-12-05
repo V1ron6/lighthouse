@@ -60,6 +60,9 @@ const FLOORS := {
 }
 
 ## Where the player stands when coming back from a screen: in front of the last station used.
+## Who stays up at night; everybody else sleeps (and is not on the floors).
+const NIGHT_CREW := ["ken", "nora", "eddie", "finch", "clara", "irene", "tamsin"]
+
 static var last_floor := 1
 static var last_station_id := ""
 
@@ -67,6 +70,8 @@ var _player: CharacterBody3D
 var _floor := 1
 var _roots: Dictionary = {}  # floor number -> Node3D
 var _stations: Array = []  # {"id","floor","label","icon","style","pos": Vector3 (world),"action": Callable}
+var _was_night := false
+var _sleep_timer := 0.0
 var _npcs: Array = []  # {"node","id","floor"}
 var _core_mats: Array[StandardMaterial3D] = []
 var _off_mats: Array = []  # {"mat","color","glow"}: glows that only switch off with the core
@@ -1611,9 +1616,22 @@ func _build_npcs() -> void:
 
 # --- Player and UI ---
 
+## Night routine: most residents go to bed, the night crew stays at their posts.
+func _update_sleepers() -> void:
+	var night := GameManager.is_night()
+	for entry in _npcs:
+		var asleep := night and str(entry["id"]) not in NIGHT_CREW
+		entry["asleep"] = asleep
+		var node: Node3D = entry["node"]
+		node.visible = not asleep
+	if night != _was_night:
+		_was_night = night
+		_say("Night: most of the crew have gone to bed." if night else "Morning: the lighthouse is waking up.", 3.5)
+
+
 func _build_player() -> void:
 	_player = PlayerScript.new()
-	_floor = last_floor
+	_floor = last_floor if FLOORS.has(last_floor) else 1
 	var deg := LIFT_ANGLE
 	for s in _stations:
 		if str(s["id"]) == last_station_id and int(s["floor"]) == last_floor:
@@ -1846,6 +1864,10 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
+	_sleep_timer -= delta
+	if _sleep_timer <= 0.0:
+		_sleep_timer = 0.5
+		_update_sleepers()
 	# Alert mode: a slow red pulse while the base or the core is badly hurt.
 	if _alert != null:
 		var in_alert := GameManager.base_health * 2 < GameManager.MAX_BASE_HEALTH or (not GameManager.core_off() and GameManager.core_integrity * 2 < GameManager.MAX_CORE_INTEGRITY)
@@ -1936,7 +1958,7 @@ func _update_target() -> void:
 	for i in _npcs.size():
 		var entry: Dictionary = _npcs[i]
 		var npc_node = entry["node"]
-		if int(entry["floor"]) != _floor:
+		if int(entry["floor"]) != _floor or bool(entry.get("asleep", false)):
 			npc_node.set_hold(false, here)
 			continue
 		var d := here.distance_to(npc_node.global_position)

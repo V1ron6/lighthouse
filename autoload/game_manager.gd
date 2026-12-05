@@ -119,6 +119,20 @@ var ending: String = ""
 var pending_story: Dictionary = {}
 
 
+## World clock, 0..1 (0.5 = noon). The grounds' sky and the interior routines both follow it.
+const DAY_SECONDS := 240.0
+var day_time := 0.3
+
+
+func _process(delta: float) -> void:
+	day_time = fposmod(day_time + delta / DAY_SECONDS, 1.0)
+
+
+## True while the sky is dark (matches the grounds' night).
+func is_night() -> bool:
+	return sin(deg_to_rad((day_time - 0.25) * 360.0)) < 0.0
+
+
 func _ready() -> void:
 	new_game()
 	load_game()

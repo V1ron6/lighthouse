@@ -184,7 +184,7 @@ func _build_environment() -> void:
 	# Day/night cycle at the base: DAY_LENGTH seconds per full day.
 	var world := WorldEnv.new()
 	add_child(world)
-	world.setup(0.3, 1.0 / DAY_LENGTH)
+	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
 	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9, 31)
 

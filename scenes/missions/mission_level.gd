@@ -270,6 +270,11 @@ func _complete() -> void:
 	if GameManager.has_research("trade"):
 		qubits = int(float(qubits) * 1.2)
 	var points := int(_mission["reward_points"])
+	# The lab's way of working colours the base's name: humane earns respect, ruthless earns results.
+	if bool(GameManager.npc_flags.get("lab_ruthless", false)):
+		qubits = int(float(qubits) * 1.1)
+	if bool(GameManager.npc_flags.get("lab_humane", false)):
+		points = int(float(points) * 1.1)
 	GameManager.add_qubits(qubits)
 	GameManager.add_points(points)
 	GameManager.save_game()

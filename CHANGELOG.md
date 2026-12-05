@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15u
+- Lab rulings have effects: humane lab gives +10% points per mission, ruthless gives +10% qubits. Ayres and Pike react to your ruling.
+- Night routines: a world clock (GameManager.day_time) now drives the grounds sky and the interior. At night most residents go to bed (hidden); the night crew (Ken, Nora, Eddie, Finch, Clara, Irene, Tamsin) stays on duty.
+- Interior arrival floor is validated after the floor renumbering. Saves hold no floor numbers, so old saves load fine.
+
 ## Stage 15t
 - The lighthouse lamp, its light and the rotating beam now only run at night (fading in at dusk, out at dawn). Core severed still keeps everything dark.
 
