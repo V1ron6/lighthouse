@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15v
+- Sleepers now go to bed: at night every resident outside the night crew lies down on a cot in the family quarters (floor 3), cots appear only at night, and in the morning they get up and walk back to their own floors.
+
 ## Stage 15u
 - Lab rulings have effects: humane lab gives +10% points per mission, ruthless gives +10% qubits. Ayres and Pike react to your ruling.
 - Night routines: a world clock (GameManager.day_time) now drives the grounds sky and the interior. At night most residents go to bed (hidden); the night crew (Ken, Nora, Eddie, Finch, Clara, Irene, Tamsin) stays on duty.

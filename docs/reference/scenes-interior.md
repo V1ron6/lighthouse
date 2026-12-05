@@ -13,7 +13,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Public functions:** `setup()`, `configure()`, `set_hold()`, `face()`
+**Public functions:** `setup()`, `configure()`, `set_hold()`, `sleep_at()`, `wake()`, `face()`
 
 **Constants:** `SPEED`, `DEFAULT_ACTS`, `ARM_REST`
 
@@ -47,7 +47,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `ROOM_RADIUS`, `ROOM_HEIGHT`, `FLOOR_GAP`, `CONSOLE_RADIUS`, `USE_RANGE`, `TALK_RANGE`, `ACCENT`, `AMBER`, `CORE_LOW`, `LIFT_ANGLE`, `CORE_FLOOR`, `FLOORS`, `NIGHT_CREW`, `LESSONS`, `ARCHIVE_LINES`, `TRAINING_LINES`, `HOSPITAL_LINES`, `MESS_LINES`, `ARMOURY_LINES`, `LAB_LINES`
+**Constants:** `ROOM_RADIUS`, `ROOM_HEIGHT`, `FLOOR_GAP`, `CONSOLE_RADIUS`, `USE_RANGE`, `TALK_RANGE`, `ACCENT`, `AMBER`, `CORE_LOW`, `LIFT_ANGLE`, `CORE_FLOOR`, `FLOORS`, `NIGHT_CREW`, `COT_COUNT`, `LESSONS`, `ARCHIVE_LINES`, `TRAINING_LINES`, `HOSPITAL_LINES`, `MESS_LINES`, `ARMOURY_LINES`, `LAB_LINES`
 
 **Notes:** To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring.
 

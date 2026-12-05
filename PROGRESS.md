@@ -113,3 +113,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15s: grounds fps fix (lights vs ground layer). Untested; report fps.
 - Stage 15t: lamp only at night. Untested.
 - Stage 15u: lab ruling effects, night routines, floor sanity. Untested. Next: PC stage.
+- Stage 15v: sleepers on cots in family quarters. Untested.

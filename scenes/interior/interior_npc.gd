@@ -24,6 +24,8 @@ var home_angle := 0.0
 var arc := TAU
 ## Set by the room while the player is close: stand still and look at them.
 var hold := false
+var sleeping := false
+var _home_parent: Node
 var _player_pos := Vector3.ZERO
 
 var acts: Array = DEFAULT_ACTS
@@ -80,8 +82,40 @@ func set_hold(on: bool, player_pos: Vector3) -> void:
 	_player_pos = player_pos
 
 
+## Lie down on a cot (the cot node's local +Z is toward the pillow).
+func sleep_at(cot: Node3D) -> void:
+	if sleeping:
+		return
+	sleeping = true
+	hold = false
+	_stop_action()
+	_walking = false
+	_home_parent = get_parent()
+	reparent(cot, false)
+	position = Vector3(0.0, 0.3, -0.85)
+	rotation = Vector3.ZERO
+	Kit.animate(_rig, 0.0, 0.0)
+	_rig.rotation.x = PI * 0.5
+	_rig.position.y = 0.0
+
+
+## Get up and go back to the ring on the home floor.
+func wake() -> void:
+	if not sleeping:
+		return
+	sleeping = false
+	_rig.rotation.x = 0.0
+	if _home_parent != null and is_instance_valid(_home_parent):
+		reparent(_home_parent, false)
+	_wait = randf_range(0.5, 3.0)
+	_place()
+	rotation = Vector3(0.0, randf() * TAU, 0.0)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if sleeping:
+		return
 	if hold:
 		_walking = false
 		_wait = 1.0

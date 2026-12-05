@@ -70,6 +70,9 @@ var _player: CharacterBody3D
 var _floor := 1
 var _roots: Dictionary = {}  # floor number -> Node3D
 var _stations: Array = []  # {"id","floor","label","icon","style","pos": Vector3 (world),"action": Callable}
+const COT_COUNT := 41
+var _cot_root: Node3D
+var _cots: Array = []
 var _was_night := false
 var _sleep_timer := 0.0
 var _npcs: Array = []  # {"node","id","floor"}
@@ -614,9 +617,29 @@ func _furnish_family(root: Node3D) -> void:
 	_b(root, Vector3(0.8, 0.5, 0.5), toys + Vector3(0, 0.25, 0), Color(0.9, 0.5, 0.2), 0.0, true)
 	for i in 4:
 		_b(root, Vector3(0.22, 0.22, 0.22), toys + Vector3(0.6 + i * 0.28, 0.11, randf_range(-0.3, 0.3)), Color.from_hsv(randf(), 0.7, 0.9), 0.0, false, randf() * TAU)
+	_build_cots(root)
 	_plant(root, _polar(9.2, 280.0))
 	_plant(root, _polar(9.2, 255.0))
 	_label(root, "HOME", Vector3(0, 4.6, 9.5), 60, 0.012, Color(1.0, 0.8, 0.55)).rotation.y = PI
+
+
+## Cots rolled out in a ring at night, one per sleeper. Hidden by day.
+func _build_cots(root: Node3D) -> void:
+	_cot_root = Node3D.new()
+	_cot_root.visible = false
+	root.add_child(_cot_root)
+	for i in COT_COUNT:
+		var deg := LIFT_ANGLE + 14.0 + float(i) * 8.4
+		var pos := _polar(5.6, deg)
+		var out := Vector3(pos.x, 0.0, pos.z).normalized()
+		var cot := Node3D.new()
+		cot.position = pos
+		cot.rotation.y = atan2(out.x, out.z)
+		_cot_root.add_child(cot)
+		_b(cot, Vector3(0.75, 0.14, 1.9), Vector3(0, 0.12, 0), Color(0.3, 0.38, 0.55))
+		_b(cot, Vector3(0.8, 0.06, 1.1), Vector3(0, 0.2, -0.4), Color(0.75, 0.45, 0.35))
+		_b(cot, Vector3(0.5, 0.1, 0.35), Vector3(0, 0.22, 0.7), Color(0.95, 0.95, 0.95))
+		_cots.append(cot)
 
 
 func _sofa(root: Node3D, pos: Vector3, length: float = 1.0) -> void:
@@ -1611,22 +1634,40 @@ func _build_npcs() -> void:
 		_roots[f].add_child(npc)
 		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]), data.get("look", {}))
 		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])), data.get("acts", []))
-		_npcs.append({"node": npc, "id": id, "floor": f})
+		_npcs.append({"node": npc, "id": id, "floor": f, "home_floor": f})
 
 
 # --- Player and UI ---
 
-## Night routine: most residents go to bed, the night crew stays at their posts.
+## Night routine: the night crew stays at their posts, everyone else sleeps on a cot
+## in the family quarters (floor 3). In the morning they walk back to their floors.
 func _update_sleepers() -> void:
 	var night := GameManager.is_night()
-	for entry in _npcs:
-		var asleep := night and str(entry["id"]) not in NIGHT_CREW
-		entry["asleep"] = asleep
-		var node: Node3D = entry["node"]
-		node.visible = not asleep
-	if night != _was_night:
-		_was_night = night
-		_say("Night: most of the crew have gone to bed." if night else "Morning: the lighthouse is waking up.", 3.5)
+	if night == _was_night:
+		return
+	_was_night = night
+	if night:
+		var slot := 0
+		for entry in _npcs:
+			if str(entry["id"]) in NIGHT_CREW or slot >= _cots.size():
+				continue
+			var node = entry["node"]
+			node.sleep_at(_cots[slot] as Node3D)
+			entry["asleep"] = true
+			entry["floor"] = 3
+			slot += 1
+		_cot_root.visible = true
+		_say("Night: the crew have turned in. Cots are out in the family quarters.", 4.0)
+	else:
+		for entry in _npcs:
+			if not bool(entry.get("asleep", false)):
+				continue
+			var node = entry["node"]
+			node.wake()
+			entry["asleep"] = false
+			entry["floor"] = int(entry["home_floor"])
+		_cot_root.visible = false
+		_say("Morning: the lighthouse is waking up.", 3.5)
 
 
 func _build_player() -> void:
