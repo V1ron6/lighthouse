@@ -102,6 +102,7 @@ func _ready() -> void:
 	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
 	for craft in _craft:
 		craft.arena_radius = FLIGHT_RADIUS
+	_tune_lights()
 
 	_hud = HudScript.new()
 	add_child(_hud)
@@ -164,6 +165,21 @@ func _process(delta: float) -> void:
 	_update_prompt()
 
 
+## Visual layer used only by the ground plane.
+const GROUND_LAYER := 4
+
+
+## Point lights are costly on weak GPUs when the screen-filling ground is lit by all of them.
+## Keep the ground sun-lit only, and fade far lights out.
+func _tune_lights() -> void:
+	for node in find_children("*", "OmniLight3D", true, false):
+		var light := node as OmniLight3D
+		light.light_cull_mask = 0xFFFFF & ~GROUND_LAYER
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 110.0
+		light.distance_fade_length = 40.0
+
+
 func _build_environment() -> void:
 	# Day/night cycle at the base: DAY_LENGTH seconds per full day.
 	var world := WorldEnv.new()
@@ -188,6 +204,8 @@ func _build_ground() -> void:
 	material.albedo_color = Color(0.2, 0.36, 0.2)
 	box_mesh.material = material
 	mesh.mesh = box_mesh
+	# The huge ground lives on its own visual layer so point lights skip it (see _tune_lights).
+	mesh.layers = GROUND_LAYER
 	ground.add_child(mesh)
 	add_child(ground)
 

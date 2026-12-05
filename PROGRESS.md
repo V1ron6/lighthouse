@@ -110,3 +110,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 
 - Stage 15p: conference hall, hospital, laboratory (12 floors). Untested.
 - Stage 15q: 14 floors (Mess Hall, Armoury and Vault), lab research, council rulings with effects, alert mode, core-off reactions, 4 new NPCs. Untested.
+- Stage 15s: grounds fps fix (lights vs ground layer). Untested; report fps.

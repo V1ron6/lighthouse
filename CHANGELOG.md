@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15s
+- Grounds performance: the giant ground plane was lit by up to 8 point lights per pixel. It is now on its own layer, lit by the sun only; point lights fade out beyond 110 m; max lights per object 4; tree draw distance 75 to 55 m.
+
 ## Stage 15q
 - Two new floors: 5 Mess Hall (tables, serving counter, jukebox, vending machine, pool table, dartboard) and 10 Armoury and Vault (weapon racks, display case, armour stands, round vault door, vault console listing your inventory). Floors now 14; the core is floor 14, the lab floor 12.
 - New residents: Dot, Gus (mess), Bram, Quill (armoury).

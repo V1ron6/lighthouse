@@ -50,7 +50,7 @@ static func scatter(parent: Node3D, biome: String, inner: float, outer: float, k
 			holder.rotation.y = rng.randf() * TAU
 			_flatten(holder)
 			for mi in holder.find_children("*", "MeshInstance3D", true, false):
-				(mi as MeshInstance3D).visibility_range_end = 75.0
+				(mi as MeshInstance3D).visibility_range_end = 55.0
 			root.add_child(holder)
 
 
