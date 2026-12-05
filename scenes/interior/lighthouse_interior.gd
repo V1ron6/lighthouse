@@ -399,7 +399,7 @@ func _define_stations() -> void:
 	_stations.append({"id": "labterm", "floor": 12, "label": "Lab terminal (experiment log)", "icon": "radio", "action": _lab_terminal})
 	_stations.append({"id": "board", "floor": 8, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
 	_stations.append({"id": "archive", "floor": 9, "label": "Archive terminal (history)", "icon": "radio", "action": _archive})
-	_stations.append({"id": "range", "floor": 11, "label": "Range console (practice)", "icon": "armoury", "action": _train})
+	_stations.append({"id": "range", "floor": 11, "label": "Range console (drill: 30 qubits)", "icon": "armoury", "action": _train})
 	_stations.append({"id": "reactorctl", "floor": 13, "label": "Reactor controls", "icon": "core", "action": _open_repair})
 	_stations.append({"id": "mess", "floor": 5, "label": "Serving hatch (a hot meal)", "icon": "base", "action": _mess_meal})
 	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (browse)", "icon": "armoury", "action": _armoury_browse})
@@ -899,7 +899,12 @@ var _training_index := 0
 
 
 func _train() -> void:
-	_say(TRAINING_LINES[_training_index % TRAINING_LINES.size()], 6.0)
+	# A paid drill: 30 qubits buys range time and 5 points of experience.
+	if not GameManager.spend_qubits(30):
+		_say("Range console: ammunition costs 30 qubits. Hale says come back when you can afford to miss.", 5.0)
+		return
+	GameManager.add_points(5)
+	_say("%s  (-30 qubits, +5 points)" % TRAINING_LINES[_training_index % TRAINING_LINES.size()], 6.0)
 	_training_index += 1
 
 

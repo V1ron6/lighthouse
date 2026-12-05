@@ -68,7 +68,11 @@ static func apply(effects: String, person: String) -> void:
 		elif part.begins_with("bond:"):
 			GameManager.npc_bond[person] = clampi(int(GameManager.npc_bond.get(person, 0)) + int(part.substr(5)), 0, 5)
 		elif part.begins_with("qubits:"):
-			GameManager.add_qubits(int(part.substr(7)))
+			var amount := int(part.substr(7))
+			if amount >= 0:
+				GameManager.add_qubits(amount)
+			else:
+				GameManager.spend_qubits(-amount)
 		elif part.begins_with("points:"):
 			GameManager.add_points(int(part.substr(7)))
 

@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Council rulings now matter: Patrols adds two foot guards; Aid retakes fallen colonies one mission sooner; Fund all three costs 150 qubits.
 - Alert mode: the interior pulses red when the base or core is below half.
 - Nora, Eddie and Dawn react differently once the core is severed.
+- Range console is now a paid drill: 30 qubits for +5 points.
 
 ## [Unreleased]
 
