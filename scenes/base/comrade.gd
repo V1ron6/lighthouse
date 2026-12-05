@@ -257,7 +257,7 @@ func _try_fire() -> void:
 	var from := global_position + Vector3(0.0, 1.4, 0.0)
 	var to := enemy.global_position + Vector3(0.0, 0.8, 0.0)
 	if randf() <= ACCURACY:
-		enemy.take_hit(DAMAGE)
+		enemy.take_hit(int(float(DAMAGE) * (1.3 if GameManager.has_research("arms") else 1.0)))
 	else:
 		to += Vector3(randf_range(-1.0, 1.0), randf_range(-0.4, 0.4), randf_range(-1.0, 1.0))
 	Fx.tracer(self, from, to, BOLT_COLOR)

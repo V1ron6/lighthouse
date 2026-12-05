@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15q
+- Two new floors: 5 Mess Hall (tables, serving counter, jukebox, vending machine, pool table, dartboard) and 10 Armoury and Vault (weapon racks, display case, armour stands, round vault door, vault console listing your inventory). Floors now 14; the core is floor 14, the lab floor 12.
+- New residents: Dot, Gus (mess), Bram, Quill (armoury).
+- Research: Whitlock sells four permanent upgrades (turret damage +30%, fence health +50%, comrade damage +30%, mission qubits +20%). Saved with the conversation flags.
+- Council rulings now matter: Patrols adds two foot guards; Aid retakes fallen colonies one mission sooner; Fund all three costs 150 qubits.
+- Alert mode: the interior pulses red when the base or core is below half.
+- Nora, Eddie and Dawn react differently once the core is severed.
+
 ## [Unreleased]
 
 ### Added

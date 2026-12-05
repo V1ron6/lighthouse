@@ -48,6 +48,16 @@ const FALL_CHANCE_WIN := 0.25
 const FALL_CHANCE_LOSS := 0.35
 const MAX_FALLEN := 5
 const RETAKE_AFTER := 3
+
+
+## Won missions needed to retake a fallen colony (the council's aid ruling makes it one fewer).
+func retake_after() -> int:
+	return RETAKE_AFTER - (1 if bool(npc_flags.get("policy_aid", false)) else 0)
+
+
+## True once the lab has finished that research (bought through Whitlock).
+func has_research(id: String) -> bool:
+	return bool(npc_flags.get("res_" + id, false))
 ## Rank points lost for leaving the base: a flat part plus a part per leaked attacker.
 const PENALTY_BASE := 10
 const PENALTY_PER_LEAKED := 12
@@ -545,7 +555,7 @@ func _advance_colonies(success: bool) -> void:
 	if success:
 		for id in colony_progress.keys():
 			colony_progress[id] += 1
-			if colony_progress[id] >= RETAKE_AFTER:
+			if colony_progress[id] >= retake_after():
 				mark_colony_retaken(id)
 				add_radio_entry("Colony retaken: %s" % ColonyData.colony_name(id),
 					"%s is ours again. The swarm has been driven out and the traders are returning." % ColonyData.colony_name(id))
@@ -564,7 +574,7 @@ func _advance_colonies(success: bool) -> void:
 	mark_colony_fallen(fallen_id)
 	add_radio_entry("Colony lost: %s" % ColonyData.colony_name(fallen_id),
 		"%s has stopped answering. The swarm took it. Win %d more missions and we will take it back. Until then it pays less and sells cheaper." % [
-			ColonyData.colony_name(fallen_id), RETAKE_AFTER])
+			ColonyData.colony_name(fallen_id), retake_after()])
 	save_game()
 
 

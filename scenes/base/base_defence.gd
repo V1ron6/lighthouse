@@ -286,7 +286,7 @@ func _build_guards() -> void:
 	var margin := 0.45
 	var free_start := gate_angle + margin
 	var free_span := TAU - 2.0 * margin
-	var foot := mini(4 + GameManager.rank_index, 8)
+	var foot := mini(4 + GameManager.rank_index, 8) + (2 if bool(GameManager.npc_flags.get("policy_patrols", false)) else 0)
 	var sector := free_span / float(foot)
 	for i in foot:
 		var guard = GuardScript.new()

@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 		_head.look_at(aim_point, Vector3.UP)
 	if _cooldown <= 0.0:
 		_cooldown = FIRE_INTERVAL
-		target.take_hit(DAMAGE)
+		target.take_hit(int(float(DAMAGE) * (1.3 if GameManager.has_research("turret") else 1.0)))
 		var muzzle := _head.global_position + (-_head.global_transform.basis.z) * 0.95
 		Fx.tracer(self, muzzle, aim_point, BOLT_COLOR)
 		Sfx.play("turret", -9.0)

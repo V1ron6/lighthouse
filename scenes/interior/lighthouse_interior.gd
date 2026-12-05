@@ -40,21 +40,23 @@ const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every 
 
 ## Floor 1 is the top. `tint` colours the floor's light, `wall` its walls.
 ## The floor with the reactor.
-const CORE_FLOOR := 12
+const CORE_FLOOR := 14
 
 const FLOORS := {
 	1: {"name": "Command Centre", "tint": Color(0.3, 0.88, 1.0), "wall": Color(0.12, 0.2, 0.3), "floor": Color(0.09, 0.13, 0.19)},
 	2: {"name": "Conference Hall", "tint": Color(1.0, 0.85, 0.55), "wall": Color(0.2, 0.22, 0.3), "floor": Color(0.13, 0.15, 0.2)},
 	3: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
 	4: {"name": "Galley and Garden", "tint": Color(0.7, 1.0, 0.65), "wall": Color(0.2, 0.3, 0.24), "floor": Color(0.17, 0.2, 0.16)},
-	5: {"name": "Hospital", "tint": Color(0.85, 1.0, 1.0), "wall": Color(0.7, 0.78, 0.8), "floor": Color(0.55, 0.62, 0.65)},
-	6: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
-	7: {"name": "School", "tint": Color(1.0, 0.95, 0.6), "wall": Color(0.28, 0.3, 0.22), "floor": Color(0.22, 0.2, 0.14)},
-	8: {"name": "Library and Archive", "tint": Color(0.85, 0.65, 1.0), "wall": Color(0.24, 0.17, 0.28), "floor": Color(0.17, 0.12, 0.2)},
-	9: {"name": "Training Hall", "tint": Color(1.0, 0.55, 0.45), "wall": Color(0.26, 0.2, 0.2), "floor": Color(0.16, 0.14, 0.15)},
-	10: {"name": "Laboratory", "tint": Color(0.5, 1.0, 0.8), "wall": Color(0.16, 0.26, 0.24), "floor": Color(0.1, 0.16, 0.15)},
-	11: {"name": "Reactor Control", "tint": Color(0.4, 0.95, 1.0), "wall": Color(0.14, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
-	12: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
+	6: {"name": "Hospital", "tint": Color(0.85, 1.0, 1.0), "wall": Color(0.7, 0.78, 0.8), "floor": Color(0.55, 0.62, 0.65)},
+	7: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
+	8: {"name": "School", "tint": Color(1.0, 0.95, 0.6), "wall": Color(0.28, 0.3, 0.22), "floor": Color(0.22, 0.2, 0.14)},
+	9: {"name": "Library and Archive", "tint": Color(0.85, 0.65, 1.0), "wall": Color(0.24, 0.17, 0.28), "floor": Color(0.17, 0.12, 0.2)},
+	11: {"name": "Training Hall", "tint": Color(1.0, 0.55, 0.45), "wall": Color(0.26, 0.2, 0.2), "floor": Color(0.16, 0.14, 0.15)},
+	12: {"name": "Laboratory", "tint": Color(0.5, 1.0, 0.8), "wall": Color(0.16, 0.26, 0.24), "floor": Color(0.1, 0.16, 0.15)},
+	13: {"name": "Reactor Control", "tint": Color(0.4, 0.95, 1.0), "wall": Color(0.14, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
+	14: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
+	5: {"name": "Mess Hall", "tint": Color(1.0, 0.8, 0.5), "wall": Color(0.3, 0.22, 0.16), "floor": Color(0.22, 0.16, 0.12)},
+	10: {"name": "Armoury and Vault", "tint": Color(0.7, 0.85, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.13, 0.14, 0.16)},
 }
 
 ## Where the player stands when coming back from a screen: in front of the last station used.
@@ -86,6 +88,7 @@ var _rank_label: Label
 var _qubit_label: Label
 var _floor_label: Label
 var _fade: ColorRect
+var _alert: ColorRect
 var _overlay_layer: CanvasLayer
 var _overlay: Control
 var _target: Dictionary = {}  # {"kind": "station"/"npc", "index": int}
@@ -115,13 +118,15 @@ func _ready() -> void:
 	_furnish_conference(_roots[2])
 	_furnish_family(_roots[3])
 	_furnish_galley(_roots[4])
-	_furnish_hospital(_roots[5])
-	_furnish_workshop(_roots[6])
-	_furnish_school(_roots[7])
-	_furnish_library(_roots[8])
-	_furnish_training(_roots[9])
-	_furnish_lab(_roots[10])
-	_furnish_control(_roots[11])
+	_furnish_mess(_roots[5])
+	_furnish_hospital(_roots[6])
+	_furnish_workshop(_roots[7])
+	_furnish_school(_roots[8])
+	_furnish_library(_roots[9])
+	_furnish_armoury(_roots[10])
+	_furnish_training(_roots[11])
+	_furnish_lab(_roots[12])
+	_furnish_control(_roots[13])
 	_furnish_core(_roots[CORE_FLOOR])
 	_build_npcs()
 	_build_player()
@@ -387,15 +392,18 @@ func _define_stations() -> void:
 		s["floor"] = 1
 		_stations.append(s)
 	_stations.append({"id": "bunk", "floor": 3, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
-	_stations.append({"id": "repair", "floor": 6, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
-	_stations.append({"id": "exit", "floor": 6, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
+	_stations.append({"id": "repair", "floor": 7, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
+	_stations.append({"id": "exit", "floor": 7, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
 	_stations.append({"id": "council", "floor": 2, "label": "Council table (hold a meeting)", "icon": "radio", "action": _open_council})
-	_stations.append({"id": "treat", "floor": 5, "label": "Treatment bay (check-up)", "icon": "base", "action": _treat})
-	_stations.append({"id": "labterm", "floor": 10, "label": "Lab terminal (experiment log)", "icon": "radio", "action": _lab_terminal})
-	_stations.append({"id": "board", "floor": 7, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
-	_stations.append({"id": "archive", "floor": 8, "label": "Archive terminal (history)", "icon": "radio", "action": _archive})
-	_stations.append({"id": "range", "floor": 9, "label": "Range console (practice)", "icon": "armoury", "action": _train})
-	_stations.append({"id": "reactorctl", "floor": 11, "label": "Reactor controls", "icon": "core", "action": _open_repair})
+	_stations.append({"id": "treat", "floor": 6, "label": "Treatment bay (check-up)", "icon": "base", "action": _treat})
+	_stations.append({"id": "labterm", "floor": 12, "label": "Lab terminal (experiment log)", "icon": "radio", "action": _lab_terminal})
+	_stations.append({"id": "board", "floor": 8, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
+	_stations.append({"id": "archive", "floor": 9, "label": "Archive terminal (history)", "icon": "radio", "action": _archive})
+	_stations.append({"id": "range", "floor": 11, "label": "Range console (practice)", "icon": "armoury", "action": _train})
+	_stations.append({"id": "reactorctl", "floor": 13, "label": "Reactor controls", "icon": "core", "action": _open_repair})
+	_stations.append({"id": "mess", "floor": 5, "label": "Serving hatch (a hot meal)", "icon": "base", "action": _mess_meal})
+	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (browse)", "icon": "armoury", "action": _armoury_browse})
+	_stations.append({"id": "vault", "floor": 10, "label": "Vault console (inventory)", "icon": "radio", "action": _vault_summary})
 	_stations.append({"id": "coreterm", "floor": CORE_FLOOR, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
@@ -665,7 +673,7 @@ func _furnish_galley(root: Node3D) -> void:
 	_label(root, "GALLEY AND GARDEN", Vector3(0, 4.6, 9.5), 44, 0.01, Color(0.75, 1.0, 0.7)).rotation.y = PI
 
 
-# --- Floor 6: Workshop, airlock ---
+# --- Floor 7: Workshop, airlock ---
 
 func _furnish_workshop(root: Node3D) -> void:
 	# Engine on a stand with a spinning fan.
@@ -712,7 +720,7 @@ func _furnish_workshop(root: Node3D) -> void:
 	_label(root, "MEDBAY", Vector3(_polar(9.7, 202.0).x, 3.4, _polar(9.7, 202.0).z), 36, 0.008, Color(1.0, 0.5, 0.5)).rotation.y = _yaw_in(_polar(9.7, 202.0))
 
 
-# --- Floor 7: School ---
+# --- Floor 8: School ---
 
 const LESSONS := [
 	"Lesson: the lighthouse lamp is older than the colonies. Its light was the first thing the survivors steered by.",
@@ -821,7 +829,7 @@ func _pipe(root: Node3D, deg: float, y: float, r_from: float, r_to: float, radiu
 			ring.rotation_degrees = Vector3(0, 0, 90)
 
 
-# --- Floor 8: Library and Archive ---
+# --- Floor 9: Library and Archive ---
 
 const ARCHIVE_LINES := [
 	"Archive 001: The lamp was lit before the colonies had names. The first keeper wrote only: someone should always be here.",
@@ -879,7 +887,7 @@ func _furnish_library(root: Node3D) -> void:
 	_plant(root, _polar(9.0, 90.0 - 25.0))
 
 
-# --- Floor 9: Training Hall ---
+# --- Floor 11: Training Hall ---
 
 const TRAINING_LINES := [
 	"Range card: hits 18 of 20. Hale says the other two were 'a matter of opinion'.",
@@ -947,7 +955,7 @@ func _furnish_training(root: Node3D) -> void:
 	_label(root, "TRAINING HALL", _polar(9.5, 90.0, 4.4), 48, 0.01, Color(1.0, 0.8, 0.5)).rotation.y = _yaw_in(_polar(9.5, 90.0))
 
 
-# --- Floor 11: Reactor Control ---
+# --- Floor 13: Reactor Control ---
 
 func _furnish_control(root: Node3D) -> void:
 	# Banks of screens round the wall, and a desk in front of each.
@@ -1011,7 +1019,7 @@ func _furnish_control(root: Node3D) -> void:
 	_plant(root, _polar(9.0, 270.0 + 30.0))
 
 
-# --- Floor 12: Reactor Core ---
+# --- Floor 14: Reactor Core ---
 
 func _furnish_core(root: Node3D) -> void:
 	var glass := StandardMaterial3D.new()
@@ -1178,7 +1186,7 @@ func _open_council() -> void:
 	_open_overlay(panel)
 
 
-# --- Floor 5: Hospital ---
+# --- Floor 6: Hospital ---
 
 const HOSPITAL_LINES := [
 	"Treatment bay: Clara checks your pulse, shines a light in your eyes and pronounces you 'annoyingly healthy'.",
@@ -1191,6 +1199,197 @@ var _hospital_index := 0
 func _treat() -> void:
 	_say(HOSPITAL_LINES[_hospital_index % HOSPITAL_LINES.size()], 6.0)
 	_hospital_index += 1
+
+
+# --- Floor 5: Mess Hall and Rec Room ---
+
+const MESS_LINES := [
+	"Serving hatch: Dot slides you a bowl of Daniel's soup. It tastes better than Pete says.",
+	"Serving hatch: flatbread, beans and a pickled something. 'Eat it before it eats you,' says Dot.",
+	"Serving hatch: a mug of hot, sweet tea. It warms your hands, and your mood.",
+]
+var _mess_index := 0
+
+
+func _mess_meal() -> void:
+	_say(MESS_LINES[_mess_index % MESS_LINES.size()], 6.0)
+	_mess_index += 1
+
+
+func _furnish_mess(root: Node3D) -> void:
+	_c(root, 8.0, 0.03, Vector3(0, 0.02, 0), Color(0.3, 0.22, 0.16), 0.0, false, 40)
+	# Long tables with benches in a rough ring, each with a hanging lamp.
+	for deg in [20.0, 60.0, 140.0, 180.0, 220.0, 320.0]:
+		var pos := _polar(5.2, deg)
+		var table := Node3D.new()
+		table.position = pos
+		table.rotation.y = _yaw_in(pos) + PI * 0.5
+		root.add_child(table)
+		_b(table, Vector3(2.8, 0.08, 0.9), Vector3(0, 0.78, 0), Color(0.55, 0.4, 0.26), 0.0, true)
+		for sx in [-1.2, 1.2]:
+			_b(table, Vector3(0.1, 0.78, 0.7), Vector3(sx, 0.39, 0), Color(0.3, 0.25, 0.2))
+		for sz in [-0.8, 0.8]:
+			_b(table, Vector3(2.6, 0.08, 0.3), Vector3(0, 0.48, sz), Color(0.45, 0.32, 0.2))
+			_b(table, Vector3(0.08, 0.48, 0.2), Vector3(-1.1, 0.24, sz), Color(0.25, 0.2, 0.16))
+			_b(table, Vector3(0.08, 0.48, 0.2), Vector3(1.1, 0.24, sz), Color(0.25, 0.2, 0.16))
+		_cyl(table, 0.07, 0.1, Vector3(-0.5, 0.88, 0), _mat(Color(0.85, 0.85, 0.9)), 8)
+		_cyl(table, 0.07, 0.1, Vector3(0.5, 0.88, 0), _mat(Color(0.85, 0.85, 0.9)), 8)
+		_cyl(table, 0.02, 2.4, Vector3(0, 3.4, 0), _mat(Color(0.2, 0.2, 0.22)), 6)
+		_cyl(table, 0.35, 0.2, Vector3(0, 2.1, 0), _off_mat(Color(1.0, 0.85, 0.55), 2.0), 10)
+	# The serving counter with hot pots, a tray stack and a steam pipe.
+	var counter_pos := _polar(8.9, 90.0)
+	var counter := Node3D.new()
+	counter.position = counter_pos
+	counter.rotation.y = _yaw_in(counter_pos)
+	root.add_child(counter)
+	_b(counter, Vector3(5.0, 1.0, 0.9), Vector3(0, 0.5, 0), Color(0.7, 0.72, 0.76), 0.0, true)
+	_b(counter, Vector3(5.2, 0.08, 1.0), Vector3(0, 1.02, 0), Color(0.5, 0.52, 0.58))
+	for k in 4:
+		_cyl(counter, 0.28, 0.4, Vector3(-1.8 + 1.2 * float(k), 1.25, 0.0), _off_mat(Color(1.0, 0.55, 0.25), 0.8), 10)
+		_cyl(counter, 0.29, 0.06, Vector3(-1.8 + 1.2 * float(k), 1.47, 0.0), _mat(Color(0.6, 0.62, 0.68), 0.0, 0.6), 10)
+	_b(counter, Vector3(5.0, 0.12, 0.5), Vector3(0, 3.0, -0.4), Color(0.4, 0.42, 0.48))
+	_label(counter, "HOT MEALS: SOUP, FLATBREAD, TEA", Vector3(0, 2.4, -0.38), 40, 0.007, Color(1.0, 0.9, 0.6))
+	# Jukebox, vending machine and a notice board.
+	var juke_pos := _polar(9.3, 200.0)
+	var juke := Node3D.new()
+	juke.position = juke_pos
+	juke.rotation.y = _yaw_in(juke_pos)
+	root.add_child(juke)
+	_b(juke, Vector3(1.0, 1.9, 0.7), Vector3(0, 0.95, 0), Color(0.5, 0.15, 0.25), 0.0, true)
+	_box(juke, Vector3(0.7, 0.6, 0.05), Vector3(0, 1.4, 0.36), _off_mat(Color(1.0, 0.6, 0.9), 1.6))
+	_c(juke, 0.35, 0.3, Vector3(0, 0.3, 0.3), Color(0.15, 0.12, 0.15), 0.0, false, 10)
+	_label(juke, "JUKEBOX", Vector3(0, 1.95, 0.36), 32, 0.007, Color(1.0, 0.7, 0.9))
+	var vend_pos := _polar(9.3, 230.0)
+	var vend := Node3D.new()
+	vend.position = vend_pos
+	vend.rotation.y = _yaw_in(vend_pos)
+	root.add_child(vend)
+	_b(vend, Vector3(1.1, 2.0, 0.8), Vector3(0, 1.0, 0), Color(0.2, 0.3, 0.55), 0.0, true)
+	for row in 4:
+		for col in 3:
+			_box(vend, Vector3(0.25, 0.25, 0.04), Vector3(-0.3 + 0.3 * float(col), 1.7 - 0.3 * float(row), 0.42), _off_mat(Color.from_hsv(0.13 * float(row + col), 0.7, 0.9), 1.0))
+	var board_pos := _polar(9.75, 330.0)
+	var board := Node3D.new()
+	board.position = board_pos + Vector3(0, 2.2, 0)
+	board.rotation.y = _yaw_in(board_pos)
+	root.add_child(board)
+	_b(board, Vector3(2.4, 1.4, 0.08), Vector3.ZERO, Color(0.45, 0.32, 0.2))
+	_label(board, "ROTA\nWATCH: HALE\nKITCHEN: CHARLIE\nTRAINING: 18:00\nCOUNCIL: FRI", Vector3(0, 0, 0.06), 28, 0.008, Color(0.95, 0.95, 0.85))
+	# Rec corner: a pool table and a dartboard.
+	var pool := Node3D.new()
+	pool.position = _polar(4.4, 270.0 + 50.0)
+	pool.rotation.y = 0.4
+	root.add_child(pool)
+	_b(pool, Vector3(2.2, 0.15, 1.2), Vector3(0, 0.85, 0), Color(0.12, 0.5, 0.3), 0.0, true)
+	_b(pool, Vector3(2.4, 0.18, 0.12), Vector3(0, 0.92, 0.6), Color(0.35, 0.22, 0.14))
+	_b(pool, Vector3(2.4, 0.18, 0.12), Vector3(0, 0.92, -0.6), Color(0.35, 0.22, 0.14))
+	_b(pool, Vector3(0.12, 0.18, 1.2), Vector3(1.1, 0.92, 0), Color(0.35, 0.22, 0.14))
+	_b(pool, Vector3(0.12, 0.18, 1.2), Vector3(-1.1, 0.92, 0), Color(0.35, 0.22, 0.14))
+	for sx in [-0.95, 0.95]:
+		for sz in [-0.45, 0.45]:
+			_b(pool, Vector3(0.12, 0.85, 0.12), Vector3(sx, 0.42, sz), Color(0.25, 0.17, 0.12))
+	for k in 6:
+		_blob(pool, 0.05, Vector3(0.2 + 0.1 * float(k % 3), 0.97, -0.1 + 0.1 * floorf(float(k) / 3.0)), Color.from_hsv(0.15 * float(k), 0.8, 0.9))
+	var dart_pos := _polar(9.75, 300.0)
+	var dart := Node3D.new()
+	dart.position = dart_pos + Vector3(0, 1.8, 0)
+	dart.rotation.y = _yaw_in(dart_pos)
+	root.add_child(dart)
+	for i in 3:
+		var disc := _cyl(dart, 0.5 - 0.15 * float(i), 0.04, Vector3(0, 0, 0.02 * float(i)), _mat(Color(0.9, 0.15, 0.15) if i % 2 == 0 else Color(0.95, 0.95, 0.9)), 16)
+		disc.rotation_degrees = Vector3(90, 0, 0)
+	_plant(root, _polar(9.0, 90.0 + 25.0))
+	_plant(root, _polar(9.0, 90.0 - 25.0))
+
+
+# --- Floor 10: Armoury and Vault ---
+
+const ARMOURY_LINES := [
+	"Weapon racks: energy rifles, carbines, scatterguns, each oiled and tagged. Bram has tagged one 'for emergencies and arguments'.",
+	"Weapon racks: a laser cannon on a stand, lens wrapped in cloth. 'Do not look at it,' says Quill. 'It looks back.'",
+	"Weapon racks: boxes of cells, labelled in three different handwritings. One label reads 'definitely not explosive'.",
+]
+var _armoury_index := 0
+
+
+func _armoury_browse() -> void:
+	_say(ARMOURY_LINES[_armoury_index % ARMOURY_LINES.size()], 7.0)
+	_armoury_index += 1
+
+
+## The vault console: a summary of everything the base owns.
+func _vault_summary() -> void:
+	var lines: Array[String] = []
+	for id in ItemData.ITEMS:
+		var count := int(GameManager.inventory.get(id, 0))
+		if count > 0 and String(ItemData.ITEMS[id].get("type", "")) != "raw":
+			lines.append("%s x%d" % [ItemData.ITEMS[id]["name"], count])
+	GameManager.open_story(["Qubits in the vault: %d\n\n%s" % [GameManager.qubits, "\n".join(lines) if not lines.is_empty() else "Nothing yet."]], "THE VAULT")
+
+
+func _furnish_armoury(root: Node3D) -> void:
+	_c(root, 8.0, 0.03, Vector3(0, 0.02, 0), Color(0.18, 0.2, 0.22), 0.0, false, 40)
+	# Weapon racks round the wall: long guns on pegs.
+	for k in 11:
+		var deg := 15.0 + 22.0 * float(k)
+		if absf(wrapf(deg - 90.0, -180.0, 180.0)) < 12.0 or absf(wrapf(deg - 270.0, -180.0, 180.0)) < 14.0 or absf(wrapf(deg - 150.0, -180.0, 180.0)) < 12.0:
+			continue
+		var pos := _polar(9.55, deg)
+		var rack := Node3D.new()
+		rack.position = pos
+		rack.rotation.y = _yaw_in(pos)
+		root.add_child(rack)
+		_b(rack, Vector3(2.0, 2.4, 0.12), Vector3(0, 1.4, 0), Color(0.22, 0.24, 0.28), 0.0, true)
+		for g in 4:
+			var barrel := _b(rack, Vector3(0.07, 0.07, 1.0 + 0.1 * float(g % 2)), Vector3(-0.7 + 0.45 * float(g), 1.7, 0.15), Color(0.12, 0.12, 0.14))
+			barrel.rotation_degrees = Vector3(0, 90, 0)
+			barrel.scale = Vector3(1, 1, 1)
+			_b(rack, Vector3(0.1, 0.1, 0.4), Vector3(-0.7 + 0.45 * float(g), 1.65, 0.15), Color(0.35, 0.25, 0.18))
+		for g in 4:
+			_b(rack, Vector3(0.3, 0.2, 0.18), Vector3(-0.7 + 0.45 * float(g), 0.9, 0.18), Color(0.3, 0.38, 0.3))
+		_box(rack, Vector3(1.8, 0.05, 0.05), Vector3(0, 2.4, 0.08), _off_mat(Color(1.0, 0.5, 0.3), 1.2))
+	# Central display case with a glowing rifle and two armour stands.
+	_b(root, Vector3(1.6, 0.9, 0.8), Vector3(0, 0.45, 0), Color(0.15, 0.17, 0.2), 0.0, true)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.6, 0.9, 1.0, 0.15)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_box(root, Vector3(1.6, 0.7, 0.8), Vector3(0, 1.25, 0), glass)
+	_box(root, Vector3(1.2, 0.1, 0.12), Vector3(0, 1.1, 0), _off_mat(Color(0.3, 0.95, 1.0), 2.0))
+	_box(root, Vector3(0.3, 0.2, 0.1), Vector3(-0.5, 1.0, 0), _mat(Color(0.12, 0.12, 0.14)))
+	for sx in [-3.0, 3.0]:
+		var stand := Node3D.new()
+		stand.position = Vector3(sx, 0, 1.5)
+		root.add_child(stand)
+		_cyl(stand, 0.4, 0.1, Vector3(0, 0.05, 0), _mat(Color(0.2, 0.2, 0.24)), 8)
+		_box(stand, Vector3(0.1, 1.0, 0.1), Vector3(0, 0.6, 0), _mat(Color(0.25, 0.25, 0.28)))
+		_box(stand, Vector3(0.55, 0.7, 0.3), Vector3(0, 1.4, 0), _mat(Color(0.3, 0.45, 0.65), 0.2, 0.4))
+		_blob(stand, 0.2, Vector3(0, 1.95, 0), Color(0.3, 0.45, 0.65))
+		for side in [-1.0, 1.0]:
+			_b(stand, Vector3(0.14, 0.6, 0.14), Vector3(side * 0.38, 1.35, 0), Color(0.3, 0.45, 0.65))
+	# The vault door: a big round steel door with spokes and glowing locks.
+	var door_pos := _polar(9.6, 150.0)
+	var door := Node3D.new()
+	door.position = door_pos + Vector3(0, 2.0, 0)
+	door.rotation.y = _yaw_in(door_pos)
+	root.add_child(door)
+	_b(door, Vector3(3.6, 3.6, 0.3), Vector3.ZERO, Color(0.2, 0.22, 0.26), 0.0, true)
+	var disc := _cyl(door, 1.4, 0.3, Vector3(0, 0, 0.2), _mat(Color(0.5, 0.52, 0.58), 0.0, 0.8), 20)
+	disc.rotation_degrees = Vector3(90, 0, 0)
+	for s in 4:
+		var spoke := _b(door, Vector3(2.4, 0.14, 0.14), Vector3(0, 0, 0.4), Color(0.7, 0.72, 0.78))
+		spoke.rotation_degrees = Vector3(0, 0, 45.0 * float(s))
+	for s in 8:
+		var a := TAU * float(s) / 8.0
+		_box(door, Vector3(0.18, 0.18, 0.1), Vector3(cos(a) * 1.6, sin(a) * 1.6, 0.3), _off_mat(Color(1.0, 0.7, 0.2), 1.6))
+	_label(door, "VAULT", Vector3(0, 2.2, 0.2), 56, 0.012, Color(1.0, 0.85, 0.4))
+	# Safe-deposit wall with qubit crystals glowing in a case.
+	for row in 4:
+		for col in 6:
+			_b(root, Vector3(0.45, 0.35, 0.1), _polar(9.6, 210.0 + 4.0 * float(col), 0.5 + 0.4 * float(row)) - Vector3(0, 0, 0), Color(0.3, 0.32, 0.36))
+	for k in 5:
+		var crystal := _cyl(root, 0.14, 0.5, _polar(2.6, 72.0 * float(k), 1.2), _off_mat(Color(0.3, 0.95, 1.0), 2.2), 4)
+		crystal.rotation_degrees = Vector3(0, 45, 0)
+	_plant(root, _polar(9.0, 90.0 + 25.0))
 
 
 func _furnish_hospital(root: Node3D) -> void:
@@ -1253,7 +1452,7 @@ func _furnish_hospital(root: Node3D) -> void:
 	_plant(root, _polar(9.0, 90.0 - 25.0))
 
 
-# --- Floor 10: Laboratory ---
+# --- Floor 12: Laboratory ---
 
 const LAB_LINES := [
 	"Experiment 14: specimen exposed to the beacon light. It stopped moving toward the wall and moved toward the lamp instead. Whitlock underlined the word 'toward' three times.",
@@ -1489,6 +1688,11 @@ func _build_ui() -> void:
 	var fade_layer := CanvasLayer.new()
 	fade_layer.layer = 20
 	add_child(fade_layer)
+	_alert = ColorRect.new()
+	_alert.color = Color(1.0, 0.05, 0.05, 0.0)
+	_alert.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(_alert)
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1637,7 +1841,12 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
-	if _floor == 10:
+	# Alert mode: a slow red pulse while the base or the core is badly hurt.
+	if _alert != null:
+		var in_alert := GameManager.base_health * 2 < GameManager.MAX_BASE_HEALTH or (not GameManager.core_off() and GameManager.core_integrity * 2 < GameManager.MAX_CORE_INTEGRITY)
+		var target_alpha := (0.05 + 0.05 * sin(_t * 3.0)) if in_alert else 0.0
+		_alert.color.a = lerpf(_alert.color.a, target_alpha, minf(1.0, delta * 3.0))
+	if _floor == 12:
 		_animate_lab(_t)
 	if _beam != null:
 		_beam.rotation.y += delta * 0.6
@@ -1904,7 +2113,7 @@ func _open_colonies() -> void:
 	for id in ColonyData.ids():
 		var colony := ColonyData.colony_name(id)
 		if id in GameManager.fallen_colonies:
-			var left: int = GameManager.RETAKE_AFTER - int(GameManager.colony_progress.get(id, 0))
+			var left: int = GameManager.retake_after() - int(GameManager.colony_progress.get(id, 0))
 			lines.append("%s: FALLEN (retaken after %d more won missions)" % [colony, left])
 		else:
 			lines.append("%s: standing" % colony)

@@ -49,6 +49,8 @@ static func _check_one(part: String, person: String) -> bool:
 				result = GameManager.fallen_colonies.size() > 0
 			"core_low":
 				result = not GameManager.core_off() and GameManager.core_integrity * 2 < GameManager.MAX_CORE_INTEGRITY
+			"core_off":
+				result = GameManager.core_off()
 			"base_low":
 				result = GameManager.base_health * 2 < GameManager.MAX_BASE_HEALTH
 			"requests":

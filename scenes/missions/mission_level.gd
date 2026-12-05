@@ -267,6 +267,8 @@ func _complete() -> void:
 	_ended = true
 	GameManager.end_mission(true)
 	var qubits := int(_mission["reward_qubits"])
+	if GameManager.has_research("trade"):
+		qubits = int(float(qubits) * 1.2)
 	var points := int(_mission["reward_points"])
 	GameManager.add_qubits(qubits)
 	GameManager.add_points(points)

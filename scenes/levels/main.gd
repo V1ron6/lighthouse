@@ -270,7 +270,7 @@ func _open_colonies() -> void:
 	for id in ColonyData.ids():
 		var colony := ColonyData.colony_name(id)
 		if id in GameManager.fallen_colonies:
-			var left: int = GameManager.RETAKE_AFTER - int(GameManager.colony_progress.get(id, 0))
+			var left: int = GameManager.retake_after() - int(GameManager.colony_progress.get(id, 0))
 			lines.append("%s: FALLEN (retaken after %d more won missions)" % [colony, left])
 		else:
 			lines.append("%s: standing" % colony)
