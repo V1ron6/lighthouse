@@ -7,7 +7,7 @@ extends "res://scenes/vehicles/aircraft.gd"
 ## Vehicles stay on the ground, are pushed round the lighthouse, the hangar and the tower,
 ## and can drive all the way out to the colonies (press E near one to dock).
 
-const ACCEL_FACTOR := 0.55   ## of top speed per second
+const ACCEL_FACTOR := 0.4   ## of top speed per second
 const BRAKE_RATE := 26.0
 const COAST_DRAG := 5.0
 const REVERSE_FACTOR := 0.35
@@ -198,6 +198,9 @@ func _begin_launch() -> void:
 		_inside_fence = Vector2(global_position.x - fence.centre.x, global_position.z - fence.centre.z).length() < fence.radius
 
 
+var _steer := 0.0
+
+
 func _flight_step(delta: float, input: Dictionary) -> void:
 	var top := float(spec["speed"])
 	var forward := -global_transform.basis.z
@@ -214,9 +217,14 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 		speed = move_toward(speed, 0.0, COAST_DRAG * delta)
 	throttle = clampf(absf(speed) / top, 0.0, 1.0)
 	# Steering needs speed; reversing flips it like a real car.
-	var steer := float(input["roll"])
+	# The wheel eases toward the key (and back to centre), and turns less at speed.
+	var wanted := float(input["roll"])
+	var rate := 2.2 if absf(wanted) > 0.01 else 4.0
+	_steer = move_toward(_steer, wanted, rate * delta)
+	var steer := _steer
 	var grip := clampf(absf(speed) / (top * 0.25), 0.0, 1.0)
-	rotate_y(-steer * float(spec.get("turn", 1.7)) * grip * signf(speed) * delta)
+	var at_speed := lerpf(1.0, 0.45, clampf(absf(speed) / top, 0.0, 1.0))
+	rotate_y(-steer * float(spec.get("turn", 1.7)) * grip * at_speed * signf(speed) * delta)
 	_lean = lerpf(_lean, -steer * grip * 0.06, minf(1.0, 6.0 * delta))
 	forward = -global_transform.basis.z
 	vel = forward * speed

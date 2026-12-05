@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15x
+- Land vehicle handling softened: steering eases in and out instead of snapping, turns less at speed, lower turn rates and gentler acceleration.
+
 ## Stage 15w
 - Grounds performance: hangar, taxiway, tower, starport and motor pool pieces that stand still are merged into one mesh per material (hundreds of draw calls down to a handful); guards and ground vehicles stop drawing beyond 75 m.
 - Elevator lists floors in order (5 and 10 were at the bottom).
