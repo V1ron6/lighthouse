@@ -116,3 +116,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15w: grounds batching, elevator order, workshop/airlock detail. Untested.
 - Stage 15x: gentler land vehicle steering. Untested.
 - Stage 15y: code-built starships, spaceship pack removed. Untested.
+- Stage 15z: S descends helicopters/starships, B brakes. Untested.

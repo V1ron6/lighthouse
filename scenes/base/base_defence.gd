@@ -518,8 +518,10 @@ func _board(craft) -> void:
 	_hud.hide_action()
 	if String(craft.spec["kind"]) == "car":
 		_hud.show_banner("%s: W accelerate, S brake / reverse, A/D steer, Space fire" % craft.display_name, 3.5)
-	else:
+	elif String(craft.spec["kind"]) == "jet":
 		_hud.show_banner("%s: W throttle, S brake, A/D turn, arrows pitch, T assist, L auto-land" % craft.display_name, 3.5)
+	else:
+		_hud.show_banner("%s: W climb, S descend, B brake, A/D turn, arrows tilt, T assist, L auto-land" % craft.display_name, 3.5)
 
 
 func _on_fence_breached(alive: int, total: int) -> void:

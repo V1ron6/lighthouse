@@ -530,8 +530,9 @@ func speed_kmh() -> float:
 func status_text() -> String:
 	var text := "%s   speed %d km/h   altitude %d m   throttle %d%%   hull %d/%d" % [
 		display_name.to_upper(), int(speed_kmh()), int(altitude()), int(throttle * 100.0), hull, max_hull]
-	text += "\nASSIST %s   AUTO-LAND %s   (T / L)   W throttle, S brake" % [
-		"ON" if bool(settings["assist"]) else "OFF", "ON" if bool(settings["land"]) else "OFF"]
+	var keys_hint := "W throttle, S brake" if _is_plane() else "W climb, S descend, B brake"
+	text += "\nASSIST %s   AUTO-LAND %s   (T / L)   %s" % [
+		"ON" if bool(settings["assist"]) else "OFF", "ON" if bool(settings["land"]) else "OFF", keys_hint]
 	if _warning != "":
 		text += "\n!! " + _warning
 	return text

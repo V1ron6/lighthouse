@@ -68,7 +68,7 @@ Back to [index](README.md).
 
 ## `scenes/vehicles/helicopter.gd`
 
-**What it is:** Rotor aircraft. Thrust points along the rotor axis, so tilting forward flies forward and the rotor must also hold the aircraft up against gravity. Up/Down arrows  tilt forward / back     A/D  turn (the helicopter banks into the turn) W  climb (let go and it hovers)         F  descend        S  brake (bleeds off speed fast) Flight assist (on by default): the collective becomes a climb-rate command (let go and it hovers), and the aircraft levels itself when you let go. Off: the collective is raw power (hover is about half), and tilt stays where you put it. Vertical take-off with launch assist: spin up, then rise straight up to 9 m.
+**What it is:** Rotor aircraft. Thrust points along the rotor axis, so tilting forward flies forward and the rotor must also hold the aircraft up against gravity. Up/Down arrows  tilt forward / back     A/D  turn (the helicopter banks into the turn) W  climb (let go and it hovers)         F  descend        S  descend too   B  brake (bleeds off speed fast) Flight assist (on by default): the collective becomes a climb-rate command (let go and it hovers), and the aircraft levels itself when you let go. Off: the collective is raw power (hover is about half), and tilt stays where you put it. Vertical take-off with launch assist: spin up, then rise straight up to 9 m.
 
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 

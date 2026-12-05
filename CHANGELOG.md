@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 15z
+- Helicopters and starships: S now brings them down (same as F); B is the brake. HUD hints updated. Jets are unchanged.
+
 ## Stage 15y
 - Starships rebuilt from code (shuttle, fighter, freighter, scout, skiff); parts merged per material. The Quaternius spaceship pack is deleted from the project and CREDITS.
 

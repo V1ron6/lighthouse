@@ -2,7 +2,7 @@ extends "res://scenes/vehicles/aircraft.gd"
 ## Rotor aircraft. Thrust points along the rotor axis, so tilting forward flies forward and
 ## the rotor must also hold the aircraft up against gravity.
 ##   Up/Down arrows  tilt forward / back     A/D  turn (the helicopter banks into the turn)
-##   W  climb (let go and it hovers)         F  descend        S  brake (bleeds off speed fast)
+##   W  climb (let go and it hovers)         F  descend        S  descend too   B  brake (bleeds off speed fast)
 ## Flight assist (on by default): the collective becomes a climb-rate command (let go and it
 ## hovers), and the aircraft levels itself when you let go. Off: the collective is raw power
 ## (hover is about half), and tilt stays where you put it.
@@ -81,6 +81,16 @@ func _ground_steer(delta: float, _speed: float) -> void:
 	_pitch = lerpf(_pitch, 0.0, minf(1.0, 4.0 * delta))
 	_roll = lerpf(_roll, 0.0, minf(1.0, 4.0 * delta))
 	rotation = Vector3(_pitch, _yaw, _roll)
+
+
+## Rotor aircraft: S brings you down (like F); B is the brake.
+func _read_input() -> Dictionary:
+	var input := super._read_input()
+	if Input.is_key_pressed(KEY_S):
+		input["throttle"] = -1.0
+	var touch_brake := touch != null and touch.brake_held
+	input["brake"] = Input.is_key_pressed(KEY_B) or touch_brake
+	return input
 
 
 func _touch_pitch_sign() -> float:
