@@ -1,14 +1,17 @@
 extends Node3D
-## The lighthouse interior: the game's home. Nine round floors joined by an elevator.
+## The lighthouse interior: the game's home. Twelve round floors joined by an elevator.
 ##   Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here.
-##   Floor 2        Family quarters: Grandma Rose, Daniel, Sarah, Ben and Lily live here. Bunk = rest and save.
-##   Floor 3        Galley and garden: the cook and the gardener.
-##   Floor 4        Workshop, medbay and airlock: repair bay, and the door out to the grounds.
-##   Floor 5        School: Sarah teaches Ben and Lily here. The classroom board gives a lesson.
-##   Floor 6        Library and archive: Edith and Arthur, the archive terminal (history lines).
-##   Floor 7        Training hall: sparring ring, weights, shooting range; Hale, Maya and Tom.
-##   Floor 8        Reactor control: screens, the schematic, Nora and Eddie; reactor controls = repair panel.
-##   Floor 9        Reactor core: vessel, fuel and control rods, coolant pool, pumps, crane; Marsh and Rachel.
+##   Floor 2        Conference Hall: the council table (hold a meeting) and the lighthouse leaders.
+##   Floor 3        Family quarters: Grandma Rose and Daniel live here. Bunk = rest and save.
+##   Floor 4        Galley and garden: the cook and the gardener.
+##   Floor 5        Hospital: Finch, Hart, Clara and Old Pete; beds, theatre, treatment bay.
+##   Floor 6        Workshop and airlock: repair bay, and the door out to the grounds.
+##   Floor 7        School: Sarah teaches Ben and Lily here. The classroom board gives a lesson.
+##   Floor 8        Library and archive: Edith and Arthur, the archive terminal (history lines).
+##   Floor 9        Training hall: sparring ring, weights, shooting range; Hale, Maya and Tom.
+##   Floor 10       Laboratory: captured aliens in cells and tanks; Whitlock, Ayres and Pike.
+##   Floor 11       Reactor control: screens, the schematic, Nora and Eddie; reactor controls = repair panel.
+##   Floor 12       Reactor core: vessel, fuel and control rods, coolant pool, pumps, crane; Marsh and Rachel.
 ## Only the floor you are on is visible. Walk up to a console, door or person and press E
 ## (or the fire button on a phone). People talk through data/dialogue_data.gd.
 
@@ -37,18 +40,21 @@ const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every 
 
 ## Floor 1 is the top. `tint` colours the floor's light, `wall` its walls.
 ## The floor with the reactor.
-const CORE_FLOOR := 9
+const CORE_FLOOR := 12
 
 const FLOORS := {
 	1: {"name": "Command Centre", "tint": Color(0.3, 0.88, 1.0), "wall": Color(0.12, 0.2, 0.3), "floor": Color(0.09, 0.13, 0.19)},
-	2: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
-	3: {"name": "Galley and Garden", "tint": Color(0.7, 1.0, 0.65), "wall": Color(0.2, 0.3, 0.24), "floor": Color(0.17, 0.2, 0.16)},
-	4: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
-	5: {"name": "School", "tint": Color(1.0, 0.95, 0.6), "wall": Color(0.28, 0.3, 0.22), "floor": Color(0.22, 0.2, 0.14)},
-	6: {"name": "Library and Archive", "tint": Color(0.85, 0.65, 1.0), "wall": Color(0.24, 0.17, 0.28), "floor": Color(0.17, 0.12, 0.2)},
-	7: {"name": "Training Hall", "tint": Color(1.0, 0.55, 0.45), "wall": Color(0.26, 0.2, 0.2), "floor": Color(0.16, 0.14, 0.15)},
-	8: {"name": "Reactor Control", "tint": Color(0.4, 0.95, 1.0), "wall": Color(0.14, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
-	9: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
+	2: {"name": "Conference Hall", "tint": Color(1.0, 0.85, 0.55), "wall": Color(0.2, 0.22, 0.3), "floor": Color(0.13, 0.15, 0.2)},
+	3: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
+	4: {"name": "Galley and Garden", "tint": Color(0.7, 1.0, 0.65), "wall": Color(0.2, 0.3, 0.24), "floor": Color(0.17, 0.2, 0.16)},
+	5: {"name": "Hospital", "tint": Color(0.85, 1.0, 1.0), "wall": Color(0.7, 0.78, 0.8), "floor": Color(0.55, 0.62, 0.65)},
+	6: {"name": "Workshop and Airlock", "tint": Color(1.0, 0.65, 0.3), "wall": Color(0.22, 0.25, 0.28), "floor": Color(0.14, 0.15, 0.17)},
+	7: {"name": "School", "tint": Color(1.0, 0.95, 0.6), "wall": Color(0.28, 0.3, 0.22), "floor": Color(0.22, 0.2, 0.14)},
+	8: {"name": "Library and Archive", "tint": Color(0.85, 0.65, 1.0), "wall": Color(0.24, 0.17, 0.28), "floor": Color(0.17, 0.12, 0.2)},
+	9: {"name": "Training Hall", "tint": Color(1.0, 0.55, 0.45), "wall": Color(0.26, 0.2, 0.2), "floor": Color(0.16, 0.14, 0.15)},
+	10: {"name": "Laboratory", "tint": Color(0.5, 1.0, 0.8), "wall": Color(0.16, 0.26, 0.24), "floor": Color(0.1, 0.16, 0.15)},
+	11: {"name": "Reactor Control", "tint": Color(0.4, 0.95, 1.0), "wall": Color(0.14, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
+	12: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
 }
 
 ## Where the player stands when coming back from a screen: in front of the last station used.
@@ -106,13 +112,16 @@ func _ready() -> void:
 	_define_stations()
 	_build_stations()
 	_furnish_command(_roots[1])
-	_furnish_family(_roots[2])
-	_furnish_galley(_roots[3])
-	_furnish_workshop(_roots[4])
-	_furnish_school(_roots[5])
-	_furnish_library(_roots[6])
-	_furnish_training(_roots[7])
-	_furnish_control(_roots[8])
+	_furnish_conference(_roots[2])
+	_furnish_family(_roots[3])
+	_furnish_galley(_roots[4])
+	_furnish_hospital(_roots[5])
+	_furnish_workshop(_roots[6])
+	_furnish_school(_roots[7])
+	_furnish_library(_roots[8])
+	_furnish_training(_roots[9])
+	_furnish_lab(_roots[10])
+	_furnish_control(_roots[11])
 	_furnish_core(_roots[CORE_FLOOR])
 	_build_npcs()
 	_build_player()
@@ -377,13 +386,16 @@ func _define_stations() -> void:
 	for s in top:
 		s["floor"] = 1
 		_stations.append(s)
-	_stations.append({"id": "bunk", "floor": 2, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
-	_stations.append({"id": "repair", "floor": 4, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
-	_stations.append({"id": "exit", "floor": 4, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
-	_stations.append({"id": "board", "floor": 5, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
-	_stations.append({"id": "archive", "floor": 6, "label": "Archive terminal (history)", "icon": "radio", "action": _archive})
-	_stations.append({"id": "range", "floor": 7, "label": "Range console (practice)", "icon": "armoury", "action": _train})
-	_stations.append({"id": "reactorctl", "floor": 8, "label": "Reactor controls", "icon": "core", "action": _open_repair})
+	_stations.append({"id": "bunk", "floor": 3, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
+	_stations.append({"id": "repair", "floor": 6, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
+	_stations.append({"id": "exit", "floor": 6, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
+	_stations.append({"id": "council", "floor": 2, "label": "Council table (hold a meeting)", "icon": "radio", "action": _open_council})
+	_stations.append({"id": "treat", "floor": 5, "label": "Treatment bay (check-up)", "icon": "base", "action": _treat})
+	_stations.append({"id": "labterm", "floor": 10, "label": "Lab terminal (experiment log)", "icon": "radio", "action": _lab_terminal})
+	_stations.append({"id": "board", "floor": 7, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
+	_stations.append({"id": "archive", "floor": 8, "label": "Archive terminal (history)", "icon": "radio", "action": _archive})
+	_stations.append({"id": "range", "floor": 9, "label": "Range console (practice)", "icon": "armoury", "action": _train})
+	_stations.append({"id": "reactorctl", "floor": 11, "label": "Reactor controls", "icon": "core", "action": _open_repair})
 	_stations.append({"id": "coreterm", "floor": CORE_FLOOR, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
@@ -542,7 +554,7 @@ func _plant(root: Node3D, pos: Vector3) -> void:
 	_blob(root, 0.24, pos + Vector3(-0.15, 1.05, -0.1), Color(0.18, 0.5, 0.28))
 
 
-# --- Floor 2: Family quarters ---
+# --- Floor 3: Family quarters ---
 
 func _furnish_family(root: Node3D) -> void:
 	# Big warm rug, sofa, armchairs and a low table.
@@ -605,7 +617,7 @@ func _sofa(root: Node3D, pos: Vector3, length: float = 1.0) -> void:
 	_b(sofa, Vector3(0.25, 0.65, 0.9), Vector3(1.3 * length + 0.1, 0.5, 0), Color(0.25, 0.38, 0.48))
 
 
-# --- Floor 3: Galley and garden ---
+# --- Floor 4: Galley and garden ---
 
 func _furnish_galley(root: Node3D) -> void:
 	# Long dining table with stools.
@@ -653,7 +665,7 @@ func _furnish_galley(root: Node3D) -> void:
 	_label(root, "GALLEY AND GARDEN", Vector3(0, 4.6, 9.5), 44, 0.01, Color(0.75, 1.0, 0.7)).rotation.y = PI
 
 
-# --- Floor 4: Workshop, medbay, airlock ---
+# --- Floor 6: Workshop, airlock ---
 
 func _furnish_workshop(root: Node3D) -> void:
 	# Engine on a stand with a spinning fan.
@@ -700,7 +712,7 @@ func _furnish_workshop(root: Node3D) -> void:
 	_label(root, "MEDBAY", Vector3(_polar(9.7, 202.0).x, 3.4, _polar(9.7, 202.0).z), 36, 0.008, Color(1.0, 0.5, 0.5)).rotation.y = _yaw_in(_polar(9.7, 202.0))
 
 
-# --- Floor 5: School ---
+# --- Floor 7: School ---
 
 const LESSONS := [
 	"Lesson: the lighthouse lamp is older than the colonies. Its light was the first thing the survivors steered by.",
@@ -809,7 +821,7 @@ func _pipe(root: Node3D, deg: float, y: float, r_from: float, r_to: float, radiu
 			ring.rotation_degrees = Vector3(0, 0, 90)
 
 
-# --- Floor 6: Library and Archive ---
+# --- Floor 8: Library and Archive ---
 
 const ARCHIVE_LINES := [
 	"Archive 001: The lamp was lit before the colonies had names. The first keeper wrote only: someone should always be here.",
@@ -867,7 +879,7 @@ func _furnish_library(root: Node3D) -> void:
 	_plant(root, _polar(9.0, 90.0 - 25.0))
 
 
-# --- Floor 7: Training Hall ---
+# --- Floor 9: Training Hall ---
 
 const TRAINING_LINES := [
 	"Range card: hits 18 of 20. Hale says the other two were 'a matter of opinion'.",
@@ -935,7 +947,7 @@ func _furnish_training(root: Node3D) -> void:
 	_label(root, "TRAINING HALL", _polar(9.5, 90.0, 4.4), 48, 0.01, Color(1.0, 0.8, 0.5)).rotation.y = _yaw_in(_polar(9.5, 90.0))
 
 
-# --- Floor 8: Reactor Control ---
+# --- Floor 11: Reactor Control ---
 
 func _furnish_control(root: Node3D) -> void:
 	# Banks of screens round the wall, and a desk in front of each.
@@ -999,7 +1011,7 @@ func _furnish_control(root: Node3D) -> void:
 	_plant(root, _polar(9.0, 270.0 + 30.0))
 
 
-# --- Floor 9: Reactor Core ---
+# --- Floor 12: Reactor Core ---
 
 func _furnish_core(root: Node3D) -> void:
 	var glass := StandardMaterial3D.new()
@@ -1100,12 +1112,292 @@ func _furnish_core(root: Node3D) -> void:
 	_plant(root, _polar(9.2, 90.0 + 20.0))
 
 
+# --- Floor 2: Conference Hall ---
+
+func _furnish_conference(root: Node3D) -> void:
+	_c(root, 7.2, 0.03, Vector3(0, 0.02, 0), Color(0.12, 0.16, 0.24), 0.0, false, 40)
+	# The council table: a wide slab on a thick pedestal, with a ring of chairs.
+	_c(root, 3.4, 0.12, Vector3(0, 0.78, 0), Color(0.34, 0.24, 0.17), 0.0, true, 24)
+	_c(root, 1.0, 0.78, Vector3(0, 0.39, 0), Color(0.16, 0.14, 0.16), 0.0, false, 12)
+	_c(root, 3.45, 0.04, Vector3(0, 0.86, 0), Color(0.7, 0.55, 0.25), 0.4, false, 24)
+	for k in 12:
+		var deg := 30.0 * float(k) + 15.0
+		var pos := _polar(4.2, deg)
+		var chair := Node3D.new()
+		chair.position = pos
+		chair.rotation.y = _yaw_in(pos)
+		root.add_child(chair)
+		_b(chair, Vector3(0.7, 0.1, 0.7), Vector3(0, 0.5, 0), Color(0.2, 0.25, 0.4))
+		_b(chair, Vector3(0.7, 0.9, 0.1), Vector3(0, 0.95, -0.34), Color(0.2, 0.25, 0.4))
+		_b(chair, Vector3(0.1, 0.5, 0.1), Vector3(0, 0.25, 0), Color(0.25, 0.25, 0.28))
+	# A holographic map in the middle of the table: a beacon for each colony.
+	_c(root, 1.3, 0.04, Vector3(0, 0.92, 0), Color(0.1, 0.2, 0.3), 0.0, false, 24).material_override = _off_mat(Color(0.3, 0.9, 1.0), 1.0)
+	var ids: Array = ColonyData.ids()
+	for i in ids.size():
+		var a := deg_to_rad(36.0 * float(i))
+		var at := Vector3(cos(a), 0.0, sin(a)) * (0.5 + 0.12 * float(i % 4))
+		var fallen: bool = ids[i] in GameManager.fallen_colonies
+		var beacon := _cyl(root, 0.05, 0.5, at + Vector3(0, 1.2, 0), _off_mat(Color(1.0, 0.3, 0.2) if fallen else Color(0.4, 1.0, 0.8), 1.8), 6)
+		beacon.name = "colony_beacon"
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 1.25
+	torus.outer_radius = 1.3
+	torus.rings = 24
+	torus.ring_segments = 6
+	torus.material = _off_mat(Color(0.3, 0.9, 1.0), 1.4)
+	ring.mesh = torus
+	ring.position = Vector3(0, 1.7, 0)
+	root.add_child(ring)
+	_spinners.append({"node": ring, "speed": 0.4, "axis": "y", "core": true})
+	var title := _label(root, "COUNCIL OF THE LIGHT", Vector3(0, 2.7, 0), 56, 0.01, Color(0.95, 0.85, 0.5))
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# Banners for the ten colonies round the walls.
+	for i in ids.size():
+		var deg := 18.0 + 36.0 * float(i)
+		if absf(wrapf(deg - 90.0, -180.0, 180.0)) < 14.0 or absf(wrapf(deg - 270.0, -180.0, 180.0)) < 14.0:
+			continue
+		var pos := _polar(9.75, deg)
+		var banner := Node3D.new()
+		banner.position = pos + Vector3(0, 3.6, 0)
+		banner.rotation.y = _yaw_in(pos)
+		root.add_child(banner)
+		var fallen2: bool = ids[i] in GameManager.fallen_colonies
+		var colour := Color.from_hsv(float(i) * 0.1, 0.55, 0.6) if not fallen2 else Color(0.2, 0.2, 0.22)
+		_b(banner, Vector3(1.4, 2.6, 0.06), Vector3.ZERO, colour)
+		_b(banner, Vector3(1.6, 0.08, 0.1), Vector3(0, 1.35, 0), Color(0.6, 0.5, 0.3))
+		_label(banner, ColonyData.colony_name(ids[i]) if not fallen2 else ColonyData.colony_name(ids[i]) + " (lost)", Vector3(0, 0.1, 0.06), 36, 0.0085, Color(1, 1, 1))
+	_plant(root, _polar(9.0, 90.0 + 28.0))
+	_plant(root, _polar(9.0, 270.0 - 28.0))
+
+
+# --- The council session (a conversation with "council", see data/dialogue_data.gd) ---
+
+func _open_council() -> void:
+	var panel := DialoguePanel.create("council")
+	_open_overlay(panel)
+
+
+# --- Floor 5: Hospital ---
+
+const HOSPITAL_LINES := [
+	"Treatment bay: Clara checks your pulse, shines a light in your eyes and pronounces you 'annoyingly healthy'.",
+	"Treatment bay: Hart stitches an old scratch you forgot about. 'Keepers always forget,' she says.",
+	"Treatment bay: a quick scan, a cold gel pack, a lecture on sleep. You feel better already.",
+]
+var _hospital_index := 0
+
+
+func _treat() -> void:
+	_say(HOSPITAL_LINES[_hospital_index % HOSPITAL_LINES.size()], 6.0)
+	_hospital_index += 1
+
+
+func _furnish_hospital(root: Node3D) -> void:
+	_c(root, 8.0, 0.03, Vector3(0, 0.02, 0), Color(0.82, 0.88, 0.9), 0.0, false, 40)
+	# Eight beds round the walls, each with a curtain, an IV stand and a heart monitor.
+	for k in 9:
+		var deg := 20.0 + 17.5 * float(k)
+		if absf(wrapf(deg - 90.0, -180.0, 180.0)) < 12.0:
+			continue
+		var pos := _polar(8.6, deg)
+		var bed := Node3D.new()
+		bed.position = pos
+		bed.rotation.y = _yaw_in(pos)
+		root.add_child(bed)
+		_b(bed, Vector3(1.0, 0.35, 2.1), Vector3(0, 0.45, 0.2), Color(0.7, 0.72, 0.78), 0.0, true)
+		_b(bed, Vector3(0.94, 0.16, 1.9), Vector3(0, 0.7, 0.25), Color(0.95, 0.96, 1.0))
+		_b(bed, Vector3(0.6, 0.12, 0.4), Vector3(0, 0.82, -0.55), Color(1.0, 1.0, 1.0))
+		_b(bed, Vector3(1.04, 0.5, 0.06), Vector3(0, 0.9, -0.85), Color(0.5, 0.55, 0.65))
+		_b(bed, Vector3(1.0, 0.3, 0.9), Vector3(0, 0.82, 0.55), Color(0.35, 0.6, 0.75))
+		var stand := Vector3(0.8, 0, -0.3)
+		_cyl(bed, 0.02, 1.8, stand + Vector3(0, 0.9, 0), _mat(Color(0.7, 0.7, 0.75), 0.0, 0.6), 6)
+		_b(bed, Vector3(0.14, 0.24, 0.05), stand + Vector3(0, 1.75, 0), Color(0.8, 0.9, 1.0))
+		_box(bed, Vector3(0.5, 0.35, 0.06), Vector3(-0.9, 1.35, -0.7), _off_mat(Color(0.3, 1.0, 0.5), 1.5))
+		_label(bed, "~/\\~", Vector3(-0.9, 1.35, -0.66), 36, 0.007, Color(0.05, 0.2, 0.1))
+		# A curtain on a rail: a translucent blue panel.
+		var curtain := StandardMaterial3D.new()
+		curtain.albedo_color = Color(0.45, 0.65, 0.85, 0.35)
+		curtain.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		curtain.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_box(bed, Vector3(0.05, 1.9, 1.7), Vector3(-0.6, 1.2, 0.35), curtain)
+	# Operating theatre in the middle: table, big lamp, instrument tray and monitor.
+	_b(root, Vector3(1.0, 0.12, 2.2), Vector3(0, 0.95, 0), Color(0.85, 0.9, 0.95), 0.0, true)
+	_c(root, 0.25, 0.9, Vector3(0, 0.45, 0), Color(0.5, 0.52, 0.6), 0.0, false, 8)
+	_b(root, Vector3(0.7, 0.05, 0.4), Vector3(1.2, 1.0, 0.3), Color(0.8, 0.82, 0.88))
+	_cyl(root, 0.03, 2.2, Vector3(1.0, 1.1, 0.3), _mat(Color(0.7, 0.7, 0.75), 0.0, 0.6), 6)
+	_cyl(root, 0.7, 0.12, Vector3(0, 3.6, 0), _off_mat(Color(1.0, 1.0, 0.9), 2.0), 12)
+	for s in 6:
+		_cyl(root, 0.09, 0.14, _polar(0.5, 60.0 * float(s), 3.55), _off_mat(Color(1.0, 1.0, 0.8), 2.5), 6)
+	_box(root, Vector3(0.1, 2.5, 0.1), Vector3(0, 4.9, 0), _mat(Color(0.6, 0.6, 0.66)))
+	_box(root, Vector3(0.7, 0.5, 0.06), Vector3(-1.6, 1.5, 0.0), _off_mat(Color(0.3, 1.0, 0.5), 1.5))
+	# Red cross on the wall and a pharmacy shelf with bottles.
+	var cross_pos := _polar(9.75, 200.0)
+	var cross := Node3D.new()
+	cross.position = cross_pos + Vector3(0, 3.6, 0)
+	cross.rotation.y = _yaw_in(cross_pos)
+	root.add_child(cross)
+	_box(cross, Vector3(2.2, 0.6, 0.1), Vector3.ZERO, _off_mat(Color(1.0, 0.2, 0.2), 1.6))
+	_box(cross, Vector3(0.6, 2.2, 0.1), Vector3.ZERO, _off_mat(Color(1.0, 0.2, 0.2), 1.6))
+	_label(cross, "HOSPITAL", Vector3(0, -1.6, 0.06), 48, 0.01, Color(0.9, 1.0, 1.0))
+	for deg in [250.0, 232.0, 328.0, 346.0]:
+		_shelf(root, deg)
+	for deg in [150.0, 170.0]:
+		var wheel_pos := _polar(7.0, deg)
+		_b(root, Vector3(0.6, 0.08, 0.6), wheel_pos + Vector3(0, 0.5, 0), Color(0.2, 0.25, 0.35))
+		_b(root, Vector3(0.6, 0.6, 0.08), wheel_pos + Vector3(0, 0.85, -0.3), Color(0.2, 0.25, 0.35))
+		for side in [-1.0, 1.0]:
+			var w := _c(root, 0.3, 0.05, wheel_pos + Vector3(side * 0.34, 0.3, 0), Color(0.1, 0.1, 0.12), 0.0, false, 10)
+			w.rotation_degrees = Vector3(0, 0, 90)
+	_plant(root, _polar(9.0, 90.0 + 25.0))
+	_plant(root, _polar(9.0, 90.0 - 25.0))
+
+
+# --- Floor 10: Laboratory ---
+
+const LAB_LINES := [
+	"Experiment 14: specimen exposed to the beacon light. It stopped moving toward the wall and moved toward the lamp instead. Whitlock underlined the word 'toward' three times.",
+	"Experiment 21: specimens respond to sound at a particular pitch. Ayres hums it by accident and all four tanks swirl.",
+	"Experiment 27: the creatures are not made of anything we know. The shell is a lattice grown, not formed.",
+	"Experiment 33: a captured specimen pushed a plate of food back through the slot. Nobody knows what that means yet.",
+	"Experiment 40: Subject 6 has stopped eating. Ayres wants it released. Whitlock wants more data. Nobody has decided.",
+]
+var _lab_index := 0
+var _lab_aliens: Array = []  # {"node","base","phase"}
+
+
+func _lab_terminal() -> void:
+	_say(LAB_LINES[_lab_index % LAB_LINES.size()], 8.0)
+	_lab_index += 1
+
+
+## A low-poly alien: segmented body, four legs, three eyes, a spiked back.
+func _alien(parent: Node3D, scale_value: float, tint: Color) -> Node3D:
+	var alien := Node3D.new()
+	alien.scale = Vector3.ONE * scale_value
+	parent.add_child(alien)
+	var body := _blob(alien, 0.5, Vector3(0, 0.7, 0), tint)
+	body.scale = Vector3(1.0, 0.7, 1.5)
+	var head := _blob(alien, 0.28, Vector3(0, 0.85, -0.75), tint.lightened(0.1))
+	head.scale = Vector3(1.0, 0.9, 1.2)
+	for e in 3:
+		_b(alien, Vector3(0.09, 0.09, 0.05), Vector3(-0.12 + 0.12 * float(e), 0.92, -1.0), Color(0.5, 1.0, 0.3), 2.5)
+	for side in [-1.0, 1.0]:
+		for z in [-0.35, 0.4]:
+			var leg := _b(alien, Vector3(0.08, 0.5, 0.08), Vector3(side * 0.45, 0.35, z), tint.darkened(0.3))
+			leg.rotation_degrees = Vector3(0, 0, -side * 25.0)
+	for s in 5:
+		var spike := _b(alien, Vector3(0.07, 0.3, 0.07), Vector3(0, 1.15, -0.35 + 0.22 * float(s)), tint.darkened(0.4))
+		spike.rotation_degrees = Vector3(20, 0, 0)
+	_b(alien, Vector3(0.1, 0.1, 0.5), Vector3(0, 0.6, 0.95), tint.darkened(0.2))
+	return alien
+
+
+func _furnish_lab(root: Node3D) -> void:
+	_c(root, 8.0, 0.03, Vector3(0, 0.02, 0), Color(0.16, 0.22, 0.2), 0.0, false, 40)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.5, 0.95, 0.8, 0.14)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Containment cells for living aliens on the far side: glass, energy bars, a pacing creature.
+	for k in 4:
+		var deg := 130.0 + 20.0 * float(k)
+		var pos := _polar(8.4, deg)
+		var cell := Node3D.new()
+		cell.position = pos
+		cell.rotation.y = _yaw_in(pos)
+		root.add_child(cell)
+		_b(cell, Vector3(2.6, 0.12, 2.6), Vector3(0, 0.06, 0.3), Color(0.12, 0.14, 0.16))
+		_box(cell, Vector3(2.6, 2.6, 0.05), Vector3(0, 1.4, 1.55), glass)
+		_box(cell, Vector3(0.05, 2.6, 2.6), Vector3(-1.3, 1.4, 0.3), glass)
+		_box(cell, Vector3(0.05, 2.6, 2.6), Vector3(1.3, 1.4, 0.3), glass)
+		for bar in 7:
+			_box(cell, Vector3(0.04, 2.6, 0.04), Vector3(-1.2 + 0.4 * float(bar), 1.4, 1.62), _off_mat(Color(1.0, 0.45, 0.2), 2.0))
+		_box(cell, Vector3(2.6, 0.08, 0.1), Vector3(0, 2.7, 1.62), _off_mat(Color(1.0, 0.45, 0.2), 2.0))
+		_label(cell, "SUBJECT %d" % (k + 3), Vector3(0, 3.0, 1.55), 36, 0.008, Color(1.0, 0.6, 0.4))
+		var holder := Node3D.new()
+		holder.position = Vector3(0, 0.1, 0.3)
+		cell.add_child(holder)
+		var creature := _alien(holder, 0.9, Color(0.25, 0.4, 0.3) if k % 2 == 0 else Color(0.35, 0.3, 0.45))
+		creature.name = "alien"
+		_lab_aliens.append({"node": holder, "phase": float(k) * 1.3, "kind": "pace"})
+	# Dissection / examination table in the middle with a sedated specimen and a scanner arch.
+	_b(root, Vector3(1.4, 0.12, 2.6), Vector3(0, 0.95, 0), Color(0.75, 0.8, 0.82), 0.0, true)
+	_c(root, 0.3, 0.9, Vector3(0, 0.45, 0), Color(0.4, 0.42, 0.48), 0.0, false, 8)
+	var sedated := _alien(root, 0.7, Color(0.3, 0.35, 0.3))
+	sedated.position = Vector3(0, 1.0, 0)
+	for z in [-0.8, 0.0, 0.8]:
+		_b(root, Vector3(1.55, 0.06, 0.1), Vector3(0, 1.62, z), Color(0.8, 0.8, 0.85))
+	var arch := MeshInstance3D.new()
+	var arch_mesh := TorusMesh.new()
+	arch_mesh.inner_radius = 1.0
+	arch_mesh.outer_radius = 1.1
+	arch_mesh.rings = 24
+	arch_mesh.ring_segments = 6
+	arch_mesh.material = _off_mat(Color(0.4, 1.0, 0.8), 1.8)
+	arch.mesh = arch_mesh
+	arch.position = Vector3(0, 1.8, 0)
+	arch.rotation_degrees = Vector3(90, 0, 0)
+	root.add_child(arch)
+	_spinners.append({"node": arch, "speed": 0.7, "axis": "y", "core": true})
+	_cyl(root, 0.8, 0.14, Vector3(0, 4.2, 0), _off_mat(Color(0.9, 1.0, 0.95), 2.0), 12)
+	# Specimen tanks with floating creatures, on the other side.
+	for deg in [330.0, 350.0, 10.0, 30.0]:
+		var pos := _polar(8.2, deg)
+		_c(root, 0.8, 0.3, pos + Vector3(0, 0.15, 0), Color(0.15, 0.17, 0.2), 0.0, true, 14)
+		_cyl(root, 0.7, 2.6, pos + Vector3(0, 1.6, 0), _off_mat(Color(0.3, 1.0, 0.6), 0.6), 14)
+		_cyl(root, 0.74, 0.2, pos + Vector3(0, 3.0, 0), _mat(Color(0.15, 0.17, 0.2)), 14)
+		var floater := Node3D.new()
+		floater.position = pos + Vector3(0, 1.4, 0)
+		root.add_child(floater)
+		_alien(floater, 0.35, Color(0.2, 0.5, 0.3))
+		_lab_aliens.append({"node": floater, "phase": deg * 0.05, "kind": "float", "base": floater.position.y})
+	# Benches with microscopes and flasks, and a biohazard sign.
+	for deg in [205.0, 223.0, 241.0]:
+		var pos := _polar(8.6, deg)
+		var bench := Node3D.new()
+		bench.position = pos
+		bench.rotation.y = _yaw_in(pos)
+		root.add_child(bench)
+		_b(bench, Vector3(2.0, 0.9, 0.8), Vector3(0, 0.45, 0.3), Color(0.8, 0.82, 0.85), 0.0, true)
+		_b(bench, Vector3(0.2, 0.4, 0.2), Vector3(-0.5, 1.1, 0.3), Color(0.15, 0.15, 0.2))
+		_b(bench, Vector3(0.1, 0.1, 0.35), Vector3(-0.5, 1.35, 0.4), Color(0.15, 0.15, 0.2))
+		for f in 3:
+			_cyl(bench, 0.1, 0.25, Vector3(0.2 + 0.25 * float(f), 1.02, 0.3), _off_mat(Color.from_hsv(0.3 + 0.2 * float(f), 0.8, 0.9), 1.2), 8)
+	var sign_pos := _polar(9.75, 180.0)
+	var warn := Node3D.new()
+	warn.position = sign_pos + Vector3(0, 3.5, 0)
+	warn.rotation.y = _yaw_in(sign_pos)
+	root.add_child(warn)
+	_b(warn, Vector3(2.6, 1.6, 0.08), Vector3.ZERO, Color(0.95, 0.5, 0.1))
+	_label(warn, "BIOHAZARD", Vector3(0, 0.3, 0.06), 56, 0.012, Color(0.05, 0.05, 0.05))
+	_label(warn, "CONTAINMENT LEVEL 4", Vector3(0, -0.35, 0.06), 30, 0.008, Color(0.05, 0.05, 0.05))
+	_plant(root, _polar(9.0, 90.0 + 25.0))
+
+
+## Gentle animation for the lab creatures: cell occupants pace, tank occupants float.
+func _animate_lab(t: float) -> void:
+	var lit := not GameManager.core_off()
+	for entry in _lab_aliens:
+		var node: Node3D = entry["node"]
+		var phase: float = entry["phase"]
+		if String(entry["kind"]) == "float":
+			if lit:
+				node.position.y = float(entry["base"]) + sin(t * 0.8 + phase) * 0.25
+				node.rotation.y = t * 0.4 + phase
+		elif lit:
+			node.position.x = sin(t * 0.7 + phase) * 0.7
+			node.rotation.y = (PI * 0.5) if cos(t * 0.7 + phase) > 0.0 else (-PI * 0.5)
+
+
 # --- People ---
 
 func _build_npcs() -> void:
 	for id in DialogueData.ids():
 		var data: Dictionary = DialogueData.get_person(id)
 		var f := int(data["floor"])
+		if f < 1:
+			continue
 		var npc := NpcScript.new()
 		_roots[f].add_child(npc)
 		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]), data.get("look", {}))
@@ -1270,20 +1562,25 @@ func _open_elevator() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(560, 0)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	panel.add_child(box)
+	panel.custom_minimum_size = Vector2(900, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
 	var title := Label.new()
 	title.text = "ELEVATOR"
 	title.add_theme_font_size_override("font_size", 28)
-	box.add_child(title)
+	outer.add_child(title)
+	var box := GridContainer.new()
+	box.columns = 2
+	box.add_theme_constant_override("h_separation", 8)
+	box.add_theme_constant_override("v_separation", 6)
+	outer.add_child(box)
 	for f in FLOORS:
 		var button := Button.new()
 		var tag := "  (top)" if f == 1 else ("  (core)" if f == CORE_FLOOR else "")
 		button.text = "%d   %s%s%s" % [f, FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0, 42)
+		button.custom_minimum_size = Vector2(440, 46)
 		button.disabled = (f == _floor)
 		button.pressed.connect(_travel_to.bind(f))
 		box.add_child(button)
@@ -1291,7 +1588,7 @@ func _open_elevator() -> void:
 	close.text = "Stay here"
 	close.custom_minimum_size = Vector2(0, 52)
 	close.pressed.connect(_close_overlay)
-	box.add_child(close)
+	outer.add_child(close)
 	_open_overlay(panel)
 
 
@@ -1340,6 +1637,8 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
+	if _floor == 10:
+		_animate_lab(_t)
 	if _beam != null:
 		_beam.rotation.y += delta * 0.6
 	if GameManager.core_off():

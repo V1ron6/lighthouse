@@ -107,3 +107,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15m: automatic fence gate, solid fence for vehicles. Untested.
 
 - Stage 15n: patrol guards (foot and vehicle) along the fence. Untested.
+
+- Stage 15p: conference hall, hospital, laboratory (12 floors). Untested.

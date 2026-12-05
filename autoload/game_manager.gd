@@ -339,7 +339,13 @@ func resolve_unattended_attack(strength: int) -> Dictionary:
 
 ## Everyone living in the lighthouse (crew and family), not counting the player.
 func occupant_count() -> int:
-	return load("res://data/dialogue_data.gd").people().size()
+	# The "council" entry is a meeting, not a person (floor 0).
+	var count := 0
+	var people: Dictionary = load("res://data/dialogue_data.gd").people()
+	for id in people:
+		if int(people[id]["floor"]) >= 1:
+			count += 1
+	return count
 
 
 ## One row per owned aircraft type: {name, count, hull}. Aircraft are repaired on the pads
