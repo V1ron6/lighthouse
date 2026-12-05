@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Jets take off from the runway: boarding a jet puts you on the runway threshold heading down it, and landing assist brings you back to the runway. When you leave the jet it taxis back to its hangar pad and you are placed beside it.
 
 ### Fixed
+- Load errors in `ground_vehicle.gd` (untyped fence radius, Vector2 given to a Vector3 lerp) and `lighthouse_interior.gd` (a material passed where a colour was expected).
 - The "welcome back" opening for every resident never played: their saved "met" flags used the old names. They now use the English ids.
 - Starships were flying nose-first toward the camera (you saw the front). The model is now turned 180 degrees in `starship.gd`.
 - Severing the core now switches it off for good: no glow, light or beam on the lighthouse, dark core, rings and holo ring in the interior, bar hidden on the HUD, "OFFLINE" on the status screen, mission and hub texts, no core damage or repair cost, and the dialogue knows.

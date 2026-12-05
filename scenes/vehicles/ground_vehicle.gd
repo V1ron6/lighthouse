@@ -256,7 +256,7 @@ func _after_move(delta: float) -> void:
 		var rel := p - centre
 		var r := rel.length()
 		if absf(r - fence.radius) < 1.8 and fence.solid_at(Vector3(p.x, 0.0, p.y)):
-			var keep := fence.radius - 2.0 if _inside_fence else fence.radius + 2.0
+			var keep: float = float(fence.radius) - 2.0 if _inside_fence else float(fence.radius) + 2.0
 			p = centre + rel.normalized() * keep
 			vel *= 0.4
 		elif absf(r - fence.radius) >= 1.8:
@@ -266,8 +266,9 @@ func _after_move(delta: float) -> void:
 	if p.length() > arena_radius:
 		_warning = "LEAVING AREA"
 		var back := -p.normalized()
-		vel = vel.lerp(back * vel.length(), minf(1.0, 3.0 * delta))
-		global_position += Vector3(back.x, 0.0, back.y) * 40.0 * delta
+		var back3 := Vector3(back.x, 0.0, back.y)
+		vel = vel.lerp(back3 * vel.length(), minf(1.0, 3.0 * delta))
+		global_position += back3 * 40.0 * delta
 
 
 func _animate_parts(delta: float) -> void:

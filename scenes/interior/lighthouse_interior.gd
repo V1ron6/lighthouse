@@ -920,7 +920,7 @@ func _furnish_training(root: Node3D) -> void:
 		root.add_child(belt)
 		_b(belt, Vector3(0.8, 0.25, 1.8), Vector3(0, 0.2, 0.2), Color(0.12, 0.12, 0.14), 0.0, true)
 		_b(belt, Vector3(0.7, 0.03, 1.5), Vector3(0, 0.34, 0.2), Color(0.25, 0.25, 0.3))
-		_b(belt, Vector3(0.7, 0.4, 0.1), Vector3(0, 1.1, -0.6), _off_mat_color(Color(0.3, 0.9, 0.6)))
+		_box(belt, Vector3(0.7, 0.4, 0.1), Vector3(0, 1.1, -0.6), _off_mat(Color(0.3, 0.9, 0.6), 1.2))
 	# Shooting range: paper targets on the wall behind the range console.
 	for k in 5:
 		var deg := 90.0 + (float(k) - 2.0) * 9.0
@@ -933,10 +933,6 @@ func _furnish_training(root: Node3D) -> void:
 			var disc := _cyl(target, 0.42 - 0.13 * float(ring_i), 0.02, Vector3(0, 0, 0.02 * float(ring_i)), _mat(Color(0.95, 0.95, 0.95) if ring_i != 1 else Color(0.9, 0.2, 0.2)), 16)
 			disc.rotation_degrees = Vector3(90, 0, 0)
 	_label(root, "TRAINING HALL", _polar(9.5, 90.0, 4.4), 48, 0.01, Color(1.0, 0.8, 0.5)).rotation.y = _yaw_in(_polar(9.5, 90.0))
-
-
-func _off_mat_color(color: Color) -> StandardMaterial3D:
-	return _off_mat(color, 1.2)
 
 
 # --- Floor 8: Reactor Control ---
