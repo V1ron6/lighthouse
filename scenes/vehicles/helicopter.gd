@@ -88,7 +88,7 @@ func _read_input() -> Dictionary:
 	var input := super._read_input()
 	if Input.is_key_pressed(KEY_S):
 		input["throttle"] = -1.0
-	var touch_brake := touch != null and touch.brake_held
+	var touch_brake: bool = touch != null and bool(touch.brake_held)
 	input["brake"] = Input.is_key_pressed(KEY_B) or touch_brake
 	return input
 

@@ -19,7 +19,7 @@ func _build_model() -> void:
 	var hull := _m(Color(0.62, 0.66, 0.72), 0.0, 0.5)
 	var dark := _m(Color(0.16, 0.18, 0.22), 0.0, 0.4)
 	var accent := _m(Color(0.95, 0.55, 0.2), 0.0, 0.3)
-	var glow := _m(Color(0.3, 0.88, 1.0), 2.0)
+	var glow := _m(Color(0.3, 0.88, 1.0), 2.0, 0.0)
 	match model_file:
 		"fighter":
 			_fighter(hull, dark, accent, glow)
