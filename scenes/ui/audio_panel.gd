@@ -27,6 +27,27 @@ func _ready() -> void:
 	subs.button_pressed = AudioMix.subtitles
 	subs.toggled.connect(func(on): AudioMix.set_subtitles(on))
 	box.add_child(subs)
+	var voice_row := HBoxContainer.new()
+	voice_row.add_theme_constant_override("separation", 8)
+	var voice_label := Label.new()
+	voice_label.text = "Speech voice"
+	voice_label.custom_minimum_size = Vector2(130, 0)
+	voice_row.add_child(voice_label)
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(280, 0)
+	picker.clip_text = true
+	var voices := RadioVoice.voices()
+	if voices.is_empty():
+		picker.add_item("None found (subtitles only)")
+		picker.disabled = true
+	else:
+		for i in voices.size():
+			picker.add_item("%s (%s)" % [str(voices[i]["name"]), str(voices[i]["language"])])
+			if str(voices[i]["id"]) == RadioVoice.voice_id():
+				picker.select(i)
+		picker.item_selected.connect(func(index: int): RadioVoice.set_voice(str(voices[index]["id"])))
+	voice_row.add_child(picker)
+	box.add_child(voice_row)
 	var graphics := HBoxContainer.new()
 	graphics.add_theme_constant_override("separation", 8)
 	box.add_child(graphics)

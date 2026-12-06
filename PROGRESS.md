@@ -118,3 +118,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 15y: code-built starships, spaceship pack removed. Untested.
 - Stage 15z: S descends helicopters/starships, B brakes. Untested.
 - Stage 16 (PC): display settings, controls screen, Windows/Linux export presets, README. Untested. Android returns after the PC release.
+- Stage 16b: story narration, voice picker, no-voice fallback. Untested.

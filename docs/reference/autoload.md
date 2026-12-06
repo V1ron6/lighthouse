@@ -161,11 +161,14 @@ Back to [index](README.md).
 
 **Signals:** `subtitle(text: String, seconds: float)`, `subtitle_cleared`
 
-**Public functions:** `has_voice()`, `stop()`, `say()`
+**Public functions:** `voices()`, `voice_id()`, `set_voice()`, `narrate()`, `has_voice()`, `stop()`, `say()`
+
+**Constants:** `VOICE_PATH`
 
 **Used by:**
 
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/story/story_screen.gd` (autoload `RadioVoice`)
 - `scenes/ui/audio_panel.gd` (autoload `RadioVoice`)
 - `scenes/ui/game_hud.gd` (autoload `RadioVoice`)
 
@@ -186,6 +189,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `autoload/radio_voice.gd` (autoload `Sfx`)
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/comrade.gd` (autoload `Sfx`)
 - `scenes/base/perimeter_fence.gd` (autoload `Sfx`)

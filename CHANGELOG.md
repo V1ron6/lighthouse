@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 16b
+- Voice: story pages (intro, endings, radio log) are now read aloud; before, only radio messages were. Settings has a speech-voice picker listing the voices installed on the PC, and says so when none is found. With no voice available, radio messages play a radio crackle instead of silence.
+
 ## Stage 16 (PC)
 - Display settings: window mode (Windowed, Fullscreen, Borderless), resolution (1280x720 to 2560x1440), V-sync, mouse speed; F11 / Alt+Enter toggles fullscreen anywhere. Saved in `user://graphics.cfg`.
 - Controls screen (title screen, pause menu, settings): every key grouped by on foot, interior, land vehicles, jets, helicopter and starships.

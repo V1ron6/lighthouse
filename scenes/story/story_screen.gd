@@ -85,6 +85,7 @@ func _ready() -> void:
 
 func _show_page() -> void:
 	_body.text = str(_pages[_index])
+	RadioVoice.narrate(_body.text)
 	_counter.text = "%d / %d" % [_index + 1, _pages.size()]
 	var last := _index >= _pages.size() - 1
 	var choices: Array = _story.get("choices", [])
@@ -115,5 +116,6 @@ func _choose(key: String) -> void:
 
 
 func _finish() -> void:
+	RadioVoice.stop()
 	GameManager.finish_story(str(_story.get("done", "")))
 	get_tree().change_scene_to_file(str(_story.get("return", MAIN_SCENE)))
