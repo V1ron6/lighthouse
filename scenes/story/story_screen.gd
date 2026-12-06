@@ -22,7 +22,7 @@ var _choices: VBoxContainer
 func _ready() -> void:
 	_story = GameManager.pending_story
 	GameManager.pending_story = {}
-	_pages = _story.get("pages", ["(nothing here yet)"])
+	_pages = _pack(_story.get("pages", ["(nothing here yet)"]))
 
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -51,12 +51,15 @@ func _ready() -> void:
 	_title.modulate = Color(0.3, 0.88, 1.0)
 	root.add_child(_title)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
 	_body = Label.new()
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_font_size_override("font_size", 28)
-	root.add_child(_body)
+	_body.add_theme_font_size_override("font_size", 24)
+	scroll.add_child(_body)
 
 	_counter = Label.new()
 	_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -81,6 +84,27 @@ func _ready() -> void:
 	row.add_child(_next)
 
 	_show_page()
+
+
+## Merges short pages so each screen carries a good amount of text (about 900 characters).
+## An "ENDING:" or "FINAL" title page always stands alone.
+func _pack(raw: Array) -> Array:
+	var packed: Array = []
+	var current := ""
+	for page in raw:
+		var text := str(page)
+		var alone := text.begins_with("ENDING:")
+		if alone or (current != "" and current.length() + text.length() > 900):
+			if current != "":
+				packed.append(current)
+			current = ""
+		current = text if current == "" else current + "\n\n" + text
+		if alone:
+			packed.append(current)
+			current = ""
+	if current != "":
+		packed.append(current)
+	return packed
 
 
 func _show_page() -> void:

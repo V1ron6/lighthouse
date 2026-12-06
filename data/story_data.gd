@@ -3,14 +3,61 @@ extends RefCounted
 ## Radio messages play once, when their trigger fires (see GameManager).
 
 const INTRO_PAGES: Array[String] = [
-	"The sky went quiet first.\n\nBirds stopped. Satellites went dark one by one, and for eleven minutes nobody on Earth could say why.",
-	"Then they came down. Not machines, not animals. Both. Flesh grown around metal, metal threaded through flesh.\n\nThe old armies met them and lost within a week.",
-	"What saved us was the lighthouse.\n\nBuilt on the cliff before anyone remembered why, it holds the Core: the one power source that turns the planet's grid, its engines, its tides of light.",
-	"The aliens did not come for our land, our cities or our people. They came for the Core. It is their food. Everything else is in the way.",
-	"You are the newest recruit of the agency that holds the lighthouse. Ten colonies stand with us, run by their own people. They trade with you, and they need you.\n\nKeep the light on.",
+	"The sky went quiet first.\n\nBirds stopped mid-song. Satellites went dark one by one, and for eleven minutes nobody on Earth could say why. Pilots later swore the stars had moved.",
+	"Then they came down. Not machines, not animals. Both. Flesh grown around metal, metal threaded through flesh, shapes no engineer would draw and no butcher would name.\n\nThe old armies met them in the fields and lost within a week.",
+	"Cities emptied. Roads filled with people walking away from lights that were failing behind them. The swarm did not chase them. It did not stop to loot. It crossed the land in straight lines, as if following a smell.",
+	"It took the survivors a month to see where the lines led. They all ended at one cliff, on one coast, at one lighthouse that had stood there longer than any record could explain.",
+	"Inside it sits the Core. A sphere of slow light, the size of a house, that turns the planet's grid, its engines, its tides of power. Nobody built the machines around it. They were built to be near it, the way a village forms around a well.",
+	"The lighthouse held. Not because of walls, but because a few hundred people, engineers, soldiers, cooks and schoolteachers, stayed when everyone else ran. They called themselves the Agency. It had no budget, no flag and no plan, only a rule: the light stays on.",
+	"The aliens did not come for our land, our cities or our people. They came for the Core. It is their food. Everything else is in the way.\n\nThat is the one thing the Agency knows for certain.",
+	"What it does not know is why the Core is here. Or who lit the first lamp above it. Or why the swarm, after all this time, still arrives like a tide that knows the hour.",
+	"Ten colonies stand with the lighthouse, each run by its own people, each living on whatever the land lets them grow, forge or trade. They send goods, news and prayers. In return they need the one thing only you can give: a reason to believe tomorrow will come.",
+	"Down in the lighthouse there are children learning to read by lamplight, a doctor who never sleeps, a scientist who asks too many questions of the things in his cells, and a cook who feeds all of them from one pot. They are why the light matters.",
+	"You are the newest recruit of the Agency. You carry a rifle, a rank of nothing, and a key to a jet in the hangar. The base will be attacked when you are least ready. You will have to choose between the mission and the people.\n\nThere is no right answer. Only consequences.",
+	"Keep the light on.",
 ]
 
 const RADIO := {
+	"mission_2": {
+		"title": "Command: scouts regrouping",
+		"text": "Two sorties down. The scouts are scattering, but not retreating. They are gathering somewhere. Keep your ammunition counted and your head down.",
+	},
+	"mission_4": {
+		"title": "Lab: a sample worth keeping",
+		"text": "Whitlock, in the laboratory. One of the soldiers came back with a living fragment on your boots. It was warm and it was humming at the same pitch as the Core. I would like more, and I would like to know why.",
+	},
+	"mission_5": {
+		"title": "Colony relay: quiet nights",
+		"text": "Colony relay net. Three colonies report their first quiet night since the landing. The children are asking for you by your rank. We told them you were busy. You are.",
+	},
+	"mission_8": {
+		"title": "Command: the swarm has a shape",
+		"text": "We plotted every attack since the landing. They are not random. They arrive in a spiral that tightens around the lighthouse. Whatever is leading them is closer than it was last year.",
+	},
+	"mission_12": {
+		"title": "Archive: older than the cliff",
+		"text": "Library and archive. We have dated the stone beneath the lamp room. It predates the cliff above it. Someone lifted a lighthouse onto the coast and built the coast around it afterward.",
+	},
+	"mission_15": {
+		"title": "Command: they are afraid",
+		"text": "Intercepted swarm traffic. The soldiers are calling for their larger kin. The larger kin are slow to answer. For the first time, the swarm is short of something. Press the advantage before it finds it.",
+	},
+	"mission_18": {
+		"title": "Core room: the hum has changed",
+		"text": "Reactor control. The Core is no longer humming at the same note. It is rising, slowly, like a held breath. Marsh says it is ripening. Marsh does not say that lightly.",
+	},
+	"mission_20": {
+		"title": "Command: the last sortie",
+		"text": "That is every mission we can brief you for. What is left is not on any map. Rest. Eat at the mess hall. Visit the school. When you are ready, rank will bring you to the last transmission.",
+	},
+	"first_fall": {
+		"title": "Colony relay: we lost one",
+		"text": "A colony has fallen. Nobody tells you this part of the job. The people there are not dead, they are scattered, and some of them are walking toward the lighthouse. Win missions and we will take their home back.",
+	},
+	"first_retake": {
+		"title": "Colony relay: they are home",
+		"text": "A colony is ours again. The traders are returning, the lamps are being lit, and a banner with your rank on it has been hung over the gate. It is not a good banner. They are very proud of it.",
+	},
 	"mothership_down": {
 		"title": "Command: the Mothership is down",
 		"text": "Its hull is breaking up over the field. The swarm has lost its anchor. Whatever comes next, you made it possible.",
@@ -59,19 +106,28 @@ const RADIO := {
 
 const FINAL_PAGES: Array[String] = [
 	"FINAL TRANSMISSION\n\nKeeper, we have decoded the signal behind the swarm. It is not an invasion. It is a harvest, and it has been repeating for ten thousand years.",
-	"The Core is a seed. It was planted here to ripen, and the swarm returns when it is ready. Every time, someone lights a lighthouse to protect it. Every time, it feeds them in the end.",
+	"The archive found them first: the Builders. They never fought the swarm. They did not need to. They planted the Core on this coast, wound a lighthouse around it, and left, trusting that someone would keep it safe until it was ripe.",
+	"The Core is a seed, and a very patient one. It drinks a planet's slow light for ten thousand years, and when it is full, it blooms. What it blooms into, the records do not say. Only that the swarm returns on the hour it is ready.",
+	"Every cycle has a Keeper. Every cycle the Keeper holds the light, rebuilds the walls, trains the next. Every cycle the swarm comes, and the Keeper survives it. And every cycle, in the end, the Core is picked.",
+	"There are bones in the cliff beneath the lamp room. Ninety-one of them, each with a lantern. The earliest lantern is older than any language we still speak. The last is warm.",
 	"You hold the switch.\n\nSever the Core and the swarm starves. The grid dies with it, and the colonies will have to learn the dark again.\n\nKeep the light and the Core stays. The grid stays. So does the harvest, and the next Keeper after you.",
 ]
 
 const ENDINGS := {
 	"sever": [
-		"You pull the lever.\n\nThe Core goes dark for the first time in ten thousand years. Across the planet the lights fail, the engines stop, the tides of light go still.",
-		"In orbit, the swarm falters. Without the scent of the Core they have nothing to follow. Within a month they are gone.\n\nThe colonies light fires and learn the dark. It is slow. It is hard. It is theirs.",
-		"ENDING: THE DARK DAWN\n\nThe lighthouse stands empty on its cliff, a monument and a warning. The Keeper walks down to the first town and asks for work.",
+		"You pull the lever.\n\nThe Core goes dark for the first time in ten thousand years. Across the planet the lights fail, the engines stop, the tides of light go still. For a moment nobody breathes.",
+		"In the lighthouse, Marsh takes off her headset and sets it down very carefully. Whitlock closes his notebook. In the mess, someone laughs once, and then the whole room is laughing, and some of it is crying.",
+		"In orbit, the swarm falters. Without the scent of the Core they have nothing to follow. Within a month the sky is empty, and the stars have settled back where they belong.",
+		"The colonies light fires and learn the dark. It is slow. It is hard. Old skills come back first: how to forge, how to mend, how to read by a lamp that you filled yourself. It is theirs.",
+		"The school stays open. The children are taught what the Core was, and why it was lost. Some of them will grow up to rebuild what the Builders planted. Some will not forgive you. Most will.",
+		"ENDING: THE DARK DAWN\n\nThe lighthouse stands empty on its cliff, a monument and a warning. The Keeper walks down to the first town and asks for work. The last lantern in the cliff goes cold, and nobody lights another.",
 	],
 	"keep": [
 		"You step back from the lever.\n\nThe Core steadies. The lights hold. The colonies cheer, and the sound reaches the lighthouse on the wind.",
-		"You know what that means. The harvest is not ended, only delayed. You will train a Keeper after you, and they will train another.\n\nThe light will burn for ten thousand more years, and so will the war.",
-		"ENDING: THE ETERNAL WATCH\n\nThe lighthouse never goes dark. Neither does the fight. Somewhere in the sky, patient, the swarm begins to turn back toward home.",
+		"You know what that means. The harvest is not ended, only delayed. You will train a Keeper after you, and they will train another, and the bones in the cliff will grow by one.",
+		"The mess hall fills that night. Dot serves soup until the pot is empty. The jukebox plays its three songs and everybody sings the wrong words to all of them. For one night the harvest is just a rumour.",
+		"Down in the laboratory, Whitlock starts a new notebook. He believes the swarm can be understood, and that understanding may one day turn the harvest into a conversation. He may be wrong. He is the only one still asking.",
+		"The Agency grows. The colonies send engineers instead of prayers. A second lighthouse is planned, and a third. The Core steadies under the weight of so many hands.",
+		"ENDING: THE ETERNAL WATCH\n\nThe lighthouse never goes dark. Neither does the fight. Somewhere in the sky, patient, the swarm begins to turn back toward home, and somewhere in the cliff, a new lantern waits to be lit.",
 	],
 }

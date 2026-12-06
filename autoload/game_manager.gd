@@ -571,6 +571,7 @@ func _advance_colonies(success: bool) -> void:
 			colony_progress[id] += 1
 			if colony_progress[id] >= retake_after():
 				mark_colony_retaken(id)
+				broadcast("first_retake")
 				add_radio_entry("Colony retaken: %s" % ColonyData.colony_name(id),
 					"%s is ours again. The swarm has been driven out and the traders are returning." % ColonyData.colony_name(id))
 	var chance := FALL_CHANCE_WIN if success else FALL_CHANCE_LOSS
@@ -586,6 +587,7 @@ func _advance_colonies(success: bool) -> void:
 		return
 	var fallen_id: String = standing.pick_random()
 	mark_colony_fallen(fallen_id)
+	broadcast("first_fall")
 	add_radio_entry("Colony lost: %s" % ColonyData.colony_name(fallen_id),
 		"%s has stopped answering. The swarm took it. Win %d more missions and we will take it back. Until then it pays less and sells cheaper." % [
 			ColonyData.colony_name(fallen_id), retake_after()])

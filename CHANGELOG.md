@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 16d
+- Story screen packs short pages together (about 900 characters a page; ending title pages stand alone), body text is 24 pt inside a scroll area. The intro is now about 4 pages instead of 12.
+
+## Stage 16c
+- Story expanded: intro from 5 to 12 pages (the landing, the lines to the cliff, the Core, the Agency, the people inside); 10 new radio transmissions (missions 2, 4, 5, 8, 12, 15, 18, 20, first colony lost, first colony retaken); the final transmission now reveals the Builders, the ten-thousand-year cycle and the ninety-one lanterns; each ending runs 6 pages and references the lighthouse residents.
+- Existing saves keep their heard-radio list, so new messages arrive as their triggers are reached.
+
 ## Stage 16b
 - Voice: story pages (intro, endings, radio log) are now read aloud; before, only radio messages were. Settings has a speech-voice picker listing the voices installed on the PC, and says so when none is found. With no voice available, radio messages play a radio crackle instead of silence.
 
