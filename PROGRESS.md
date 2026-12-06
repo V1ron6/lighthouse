@@ -121,3 +121,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 16b: story narration, voice picker, no-voice fallback. Untested.
 - Stage 16c: longer story (intro, radio, final, endings). Untested.
 - Stage 16d: denser story pages. Untested.
+- Stage 17: weapon models and varieties, armoury loadout, redrawn starships, adaptive render scale. Untested.

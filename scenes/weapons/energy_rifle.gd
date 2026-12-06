@@ -7,6 +7,7 @@ signal fired
 signal heat_changed(heat: float, overheated: bool)
 
 const WeaponData := preload("res://data/weapon_data.gd")
+const WeaponModels := preload("res://scenes/weapons/weapon_models.gd")
 
 const COOL_RATE := 28.0
 const COOL_DELAY := 0.35
@@ -36,6 +37,9 @@ var _since_shot := 0.0
 var _camera: Camera3D
 var _muzzle: Node3D
 var _flash: MeshInstance3D
+var _rig: Node3D
+var _rig_home := Vector3.ZERO
+var _recoil := 0.0
 var _last_heat := -1.0
 var _last_overheated := false
 
@@ -65,6 +69,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_cooldown -= delta
 	_since_shot += delta
+	# Recoil: the model kicks back and eases home.
+	_recoil = move_toward(_recoil, 0.0, delta * 7.0)
+	if _rig != null:
+		_rig.position = _rig_home + Vector3(0.0, 0.012 * _recoil, 0.07 * _recoil)
+		_rig.rotation.x = 0.06 * _recoil
 
 	if trigger_held and not overheated and _cooldown <= 0.0:
 		_shoot()
@@ -88,6 +97,7 @@ func _shoot() -> void:
 		heat = OVERHEAT_AT
 		overheated = true
 	fired.emit()
+	_recoil = 1.0 if damage < 100 else 1.6
 	_show_flash()
 
 	var from := _camera.global_position
@@ -157,37 +167,11 @@ func _apply_chain(start: Vector3, first: Object) -> void:
 
 
 func _build_model() -> void:
-	var body := MeshInstance3D.new()
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(0.12, 0.12, 0.6)
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.12, 0.16, 0.24)
-	body_material.metallic = 0.6
-	body_mesh.material = body_material
-	body.mesh = body_mesh
-	body.position = Vector3(0.22, -0.2, -0.5)
-	add_child(body)
-
-	var strip := MeshInstance3D.new()
-	var strip_mesh := BoxMesh.new()
-	strip_mesh.size = Vector3(0.125, 0.03, 0.4)
-	strip_mesh.material = _glow_material(bolt_color)
-	strip.mesh = strip_mesh
-	strip.position = Vector3(0.22, -0.13, -0.5)
-	add_child(strip)
-
-	_muzzle = Node3D.new()
-	_muzzle.position = Vector3(0.22, -0.2, -0.85)
-	add_child(_muzzle)
-
-	_flash = MeshInstance3D.new()
-	var flash_mesh := SphereMesh.new()
-	flash_mesh.radius = 0.07
-	flash_mesh.height = 0.14
-	flash_mesh.material = _glow_material(Color(1.0, 0.8, 0.4))
-	_flash.mesh = flash_mesh
-	_flash.visible = false
-	_muzzle.add_child(_flash)
+	var parts := {}
+	_rig = WeaponModels.build(self, weapon_id, bolt_color, parts)
+	_muzzle = parts["muzzle"]
+	_flash = parts["flash"]
+	_rig_home = _rig.position
 
 
 func _show_flash() -> void:

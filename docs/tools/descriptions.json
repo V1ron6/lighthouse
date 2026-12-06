@@ -1,154 +1,158 @@
 {
-  "project.godot": {
-    "what": "Godot project settings: name and icon, the main scene (the title screen), the autoload list (EventBus, AudioMix, GameManager, Sfx, Music, RadioVoice, UiTheme), window size 1280x720 with canvas_items stretch, landscape orientation, and the Compatibility (OpenGL) renderer for Android and old laptops.",
-    "notes": "Autoload ORDER matters: EventBus first (others connect to it), AudioMix before Sfx/Music (they use its buses). Change the start scene with `run/main_scene`."
-  },
-  "scenes/interior/lighthouse_interior.tscn": {
-    "what": "Scene for the lighthouse interior home screen. Just a Node3D with `lighthouse_interior.gd`; the whole room is built in code."
-  },
-  "scenes/levels/main.tscn": {
-    "what": "Scene for the old hub menu (status card and big buttons). Reached from the Command desk console in the interior; also holds the Dev tools panel."
-  },
-  "scenes/levels/art_test.tscn": {
-    "what": "Scene for the Stage 14a art test (imported models, day/night, performance counters). Dev only."
-  },
-  "scenes/levels/character_preview.tscn": {
-    "what": "Scene for the character turntable preview (Stage 14b). Dev only."
-  },
-  "scenes/levels/test_arena.tscn": {
-    "what": "Scene for the early test arena (practice targets and a timed spawner). Dev only."
-  },
-  "scenes/base/base_defence.tscn": {
-    "what": "Scene for defending the lighthouse at the base: waves, turrets, comrades, hangar with aircraft."
-  },
-  "scenes/missions/mission_level.tscn": {
-    "what": "Scene for a mission away from the base. It reads `GameManager.current_mission_id` to know which mission to run."
-  },
-  "scenes/missions/mission_select.tscn": {
-    "what": "Scene for the mission list screen."
-  },
-  "scenes/player/player.tscn": {
-    "what": "The first-person player (CharacterBody3D with `player.gd`). Instanced by the test arena, missions and base defence; camera, weapons and collision are created in code."
-  },
-  "scenes/story/story_screen.tscn": {
-    "what": "Scene for the full-screen story reader (intro, radio log, colonies page, endings). Opened through `GameManager.open_story()`."
-  },
-  "scenes/ui/armoury.tscn": {
-    "what": "Scene for the Armoury screen."
-  },
-  "scenes/ui/loans.tscn": {
-    "what": "Scene for the Loans desk screen."
-  },
-  "scenes/ui/market.tscn": {
-    "what": "Scene for the Market screen."
-  },
-  "scenes/ui/touch_controls.tscn": {
-    "what": "On-screen touch controls (joystick, look area, fire button). Instanced by `game_hud.gd` and the interior on touch devices."
-  },
-  "autoload/sfx.gd": {
-    "what": "Sound effects (autoload: Sfx). Every sound is synthesised in code by `scripts/synth.gd` (four random variants each) at start-up; the .wav files in audio/sfx/ are only a fallback and for the engine hum. Plays through a pool of 12 players on the Sfx bus, reacts to some EventBus signals, and is called directly for gunfire (`Sfx.play(name, volume_db)`).",
-    "notes": "To add a sound: add a recipe name to `Synth.make()` and to the SYNTH list here, then call `Sfx.play(\"name\")`."
-  },
-  "data/item_data.gd": {
-    "what": "Every item in the game (weapons, defences, crew, vehicles, raw goods) with its type, the rank needed to use it (`min_rank`, an index into GameManager.RANK_NAMES) and its base price in qubits. Helper functions look items up.",
-    "notes": "Add a new item here first; the Market and Armoury list items from this table automatically. Weapons also need an entry in weapon_data.gd; vehicles need a spec in scenes/vehicles/aircraft.gd."
-  },
-  "scenes/ui/armoury.gd": {
-    "what": "Armoury screen: every item grouped by type, with the rank it needs, what you own and what is still locked. Read-only; buying happens in the Market."
-  },
-  "scenes/levels/main.gd": {
-    "what": "The old hub menu: a status card (rank, qubits, base and core bars, colonies standing) and big buttons to every screen, plus a Dev tools panel with test buttons (points, qubits, attack base, new game, art test, characters, test arena). Reached from the Command desk in the interior.",
-    "notes": "The dev tools are meant to be removed before release."
-  },
-  "scenes/ui/touch_controls.gd": {
-    "what": "On-screen controls for phones. Left side: a floating move joystick. Right side: drag to look; fire button; plus throttle and brake input for aircraft. Exposes `move_vector`, `fire_held`, `throttle_axis`, `brake_held` and `consume_look()`. Handles raw touch events itself."
-  },
-  "autoload/game_manager.gd": {
-    "notes": "Biggest file. Sections in order: new game, qubits, points and rank, base health, repairs, missions, market (prices, trading, automated trade orders), inventory, colonies (fall and retake), radio and story, save/load (JSON at user://lighthouse_save.json). Anything that must persist is added in BOTH `save_game()` and `load_game()` (and reset in `new_game()`)."
-  },
-  "autoload/event_bus.gd": {
-    "notes": "To add an event: declare the signal here, `emit` it where it happens, `connect` where it matters. See docs/reference/events.md for who uses each."
-  },
-  "autoload/ui_theme.gd": {
-    "notes": "The theme is set once on the root Window, so every scene (including ones added later) inherits it. Change colours here, not per scene."
-  },
-  "autoload/music.gd": {
-    "notes": "Music is synthesised on a thread at start-up, so it starts about a second after launch. Intensity rises with kills, hits, waves and base attacks and falls on its own; `Music.set_floor(x)` sets the calm level for a scene."
-  },
-  "scripts/character_kit.gd": {
-    "notes": "All alien and crew bodies come from here. Add a new creature as a new static builder that returns a rig built with `_new_rig()`, then call `Kit.animate(rig, delta, speed)` every frame."
-  },
-  "scripts/loan_system.gd": {
-    "notes": "Pure logic; the data lives in GameManager so it saves. `tick()` is called by GameManager after every mission. GameManager loads this script with `load()` (not `preload`) because this file refers back to the GameManager autoload."
-  },
-  "scenes/vehicles/aircraft.gd": {
-    "notes": "New aircraft types: add an entry to SPECS here and to VEHICLE_ORDER in base_defence.gd, plus an item in data/item_data.gd and a model in scripts/aircraft_kit.gd."
-  },
-  "scenes/interior/lighthouse_interior.gd": {
-    "notes": "To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring.",
-    "what": ""
-  },
-  "data/mission_data.gd": {
-    "notes": "To add a mission: add an entry here and an entry for its id in data/environment_data.gd (biome and time of day)."
-  },
-  "data/environment_data.gd": {
-    "notes": "Biomes: meadow, badlands, alien, frost. `for_mission(id)` returns [biome, time]."
-  },
-  "scenes/title/title_screen.tscn": {
-    "what": "Scene for the title screen (first page on launch). Control with `title_screen.gd`; built in code."
-  },
-  "data/dialogue_data.gd": {
-    "what": "Everyone you can talk to and what they say: per-person branching trees with conditions and effects.",
-    "notes": "Add a person: a new entry in people() (floor, ring, angle, arc, colour, scale, variant, start, nodes). Condition and effect syntax is at the top of the file."
-  },
-  "scripts/dialogue_engine.gd": {
-    "what": "Evaluates dialogue conditions, applies effects (flags, bond, qubits, points) and fills {placeholders}. State lives in GameManager.npc_flags and npc_bond."
-  },
-  "scenes/ui/dialogue_panel.gd": {
-    "what": "Conversation overlay: speaker line plus choice buttons (keys 1-9). Emits `closed`. Opened by the interior with DialoguePanel.create(id)."
-  },
-  "scripts/model_kit.gd": {
-    "what": "Helpers to load and place Quaternius models fitted to a height or width, and to merge them per material."
-  },
-  "scenes/base/grounds_kit.gd": {
-    "what": "Builds everything outside the tower: hangar, taxiway, runway, control tower, starport, lighthouse door."
-  },
-  "scenes/base/perimeter_fence.gd": {
-    "what": "The fence ring around the grounds. Segments have health; `target_for(pos, tree)` tells ground aliens which section to attack, or null once they may walk through.",
-    "notes": "The segments near each gate position form an automatic gate (GATE_SPAN, GATE_TRIGGER): it opens for people near it, and solid_at() tells vehicles whether the fence blocks them."
-  },
-  "scenes/base/fence_segment.gd": {
-    "what": "One fence section (StaticBody3D) with health; aliens call take_damage on it."
-  },
-  "autoload/quality.gd": {
-    "what": "Graphics quality presets (Low, Medium, High) and the FPS counter. Applies render scale and anti-aliasing to the root viewport; saved to user://graphics.cfg.",
-    "notes": "Autoload, listed last in project.godot. Change preset numbers in PRESETS."
-  },
-  "export_presets.cfg": {
-    "what": "Godot export preset for Android. Needs SDK and keystore paths set in the editor; see docs/ANDROID.md."
-  },
-  "scenes/vehicles/starship.gd": {
-    "what": "A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.",
-    "notes": "Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model."
-  },
-  "scenes/interior/interior_npc.gd": {
-    "what": "A resident of the lighthouse: strolls near home, stops and does little actions (wave, stretch, think, work, sweep, jump), faces you when you walk up. Actions come from `acts` in data/dialogue_data.gd.",
-    "notes": "To add an action: add a case in _apply_pose and use its name in someone's acts list."
-  },
-  "scenes/base/far_colonies.gd": {
-    "what": "Builds the ten far colonies (platform, buildings, tower, light pillar, name tag) 1.2 to 4.2 km out, plus nearest-colony and compass helpers. Distances are the DISTANCES const.",
-    "notes": "Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE)."
-  },
-  "scenes/vehicles/ground_vehicle.gd": {
-    "what": "Drivable land vehicles (buggy, armoured car, battle tank) built from boxes and cylinders. Extends aircraft.gd for boarding, hull, weapons and camera; replaces flight with driving.",
-    "notes": "Speeds, turn rates and hull values are the SPECS entries in aircraft.gd (speed, turn). Obstacles are the OBSTACLES list and HANGAR_RECT."
-  },
-  "scenes/base/patrol_guard.gd": {
-    "what": "A guard comrade walking a beat (an arc of the fence ring) and fighting aliens that come close. Spawned by base_defence._build_guards.",
-    "notes": "Beat limits are arc_start and arc_end in radians; the gate sector is excluded by the spawner."
-  },
-  "scenes/ui/controls_panel.gd": {
-    "what": "The controls screen: every key grouped by activity.",
-    "notes": "Opened from the title screen, pause menu and settings. Edit SECTIONS to change the list."
-  }
+ "project.godot": {
+  "what": "Godot project settings: name and icon, the main scene (the title screen), the autoload list (EventBus, AudioMix, GameManager, Sfx, Music, RadioVoice, UiTheme), window size 1280x720 with canvas_items stretch, landscape orientation, and the Compatibility (OpenGL) renderer for Android and old laptops.",
+  "notes": "Autoload ORDER matters: EventBus first (others connect to it), AudioMix before Sfx/Music (they use its buses). Change the start scene with `run/main_scene`."
+ },
+ "scenes/interior/lighthouse_interior.tscn": {
+  "what": "Scene for the lighthouse interior home screen. Just a Node3D with `lighthouse_interior.gd`; the whole room is built in code."
+ },
+ "scenes/levels/main.tscn": {
+  "what": "Scene for the old hub menu (status card and big buttons). Reached from the Command desk console in the interior; also holds the Dev tools panel."
+ },
+ "scenes/levels/art_test.tscn": {
+  "what": "Scene for the Stage 14a art test (imported models, day/night, performance counters). Dev only."
+ },
+ "scenes/levels/character_preview.tscn": {
+  "what": "Scene for the character turntable preview (Stage 14b). Dev only."
+ },
+ "scenes/levels/test_arena.tscn": {
+  "what": "Scene for the early test arena (practice targets and a timed spawner). Dev only."
+ },
+ "scenes/base/base_defence.tscn": {
+  "what": "Scene for defending the lighthouse at the base: waves, turrets, comrades, hangar with aircraft."
+ },
+ "scenes/missions/mission_level.tscn": {
+  "what": "Scene for a mission away from the base. It reads `GameManager.current_mission_id` to know which mission to run."
+ },
+ "scenes/missions/mission_select.tscn": {
+  "what": "Scene for the mission list screen."
+ },
+ "scenes/player/player.tscn": {
+  "what": "The first-person player (CharacterBody3D with `player.gd`). Instanced by the test arena, missions and base defence; camera, weapons and collision are created in code."
+ },
+ "scenes/story/story_screen.tscn": {
+  "what": "Scene for the full-screen story reader (intro, radio log, colonies page, endings). Opened through `GameManager.open_story()`."
+ },
+ "scenes/ui/armoury.tscn": {
+  "what": "Scene for the Armoury screen."
+ },
+ "scenes/ui/loans.tscn": {
+  "what": "Scene for the Loans desk screen."
+ },
+ "scenes/ui/market.tscn": {
+  "what": "Scene for the Market screen."
+ },
+ "scenes/ui/touch_controls.tscn": {
+  "what": "On-screen touch controls (joystick, look area, fire button). Instanced by `game_hud.gd` and the interior on touch devices."
+ },
+ "autoload/sfx.gd": {
+  "what": "Sound effects (autoload: Sfx). Every sound is synthesised in code by `scripts/synth.gd` (four random variants each) at start-up; the .wav files in audio/sfx/ are only a fallback and for the engine hum. Plays through a pool of 12 players on the Sfx bus, reacts to some EventBus signals, and is called directly for gunfire (`Sfx.play(name, volume_db)`).",
+  "notes": "To add a sound: add a recipe name to `Synth.make()` and to the SYNTH list here, then call `Sfx.play(\"name\")`."
+ },
+ "data/item_data.gd": {
+  "what": "Every item in the game (weapons, defences, crew, vehicles, raw goods) with its type, the rank needed to use it (`min_rank`, an index into GameManager.RANK_NAMES) and its base price in qubits. Helper functions look items up.",
+  "notes": "Add a new item here first; the Market and Armoury list items from this table automatically. Weapons also need an entry in weapon_data.gd; vehicles need a spec in scenes/vehicles/aircraft.gd."
+ },
+ "scenes/ui/armoury.gd": {
+  "what": "Armoury screen: every item grouped by type, with the rank it needs, what you own and what is still locked. Read-only; buying happens in the Market."
+ },
+ "scenes/levels/main.gd": {
+  "what": "The old hub menu: a status card (rank, qubits, base and core bars, colonies standing) and big buttons to every screen, plus a Dev tools panel with test buttons (points, qubits, attack base, new game, art test, characters, test arena). Reached from the Command desk in the interior.",
+  "notes": "The dev tools are meant to be removed before release."
+ },
+ "scenes/ui/touch_controls.gd": {
+  "what": "On-screen controls for phones. Left side: a floating move joystick. Right side: drag to look; fire button; plus throttle and brake input for aircraft. Exposes `move_vector`, `fire_held`, `throttle_axis`, `brake_held` and `consume_look()`. Handles raw touch events itself."
+ },
+ "autoload/game_manager.gd": {
+  "notes": "Biggest file. Sections in order: new game, qubits, points and rank, base health, repairs, missions, market (prices, trading, automated trade orders), inventory, colonies (fall and retake), radio and story, save/load (JSON at user://lighthouse_save.json). Anything that must persist is added in BOTH `save_game()` and `load_game()` (and reset in `new_game()`)."
+ },
+ "autoload/event_bus.gd": {
+  "notes": "To add an event: declare the signal here, `emit` it where it happens, `connect` where it matters. See docs/reference/events.md for who uses each."
+ },
+ "autoload/ui_theme.gd": {
+  "notes": "The theme is set once on the root Window, so every scene (including ones added later) inherits it. Change colours here, not per scene."
+ },
+ "autoload/music.gd": {
+  "notes": "Music is synthesised on a thread at start-up, so it starts about a second after launch. Intensity rises with kills, hits, waves and base attacks and falls on its own; `Music.set_floor(x)` sets the calm level for a scene."
+ },
+ "scripts/character_kit.gd": {
+  "notes": "All alien and crew bodies come from here. Add a new creature as a new static builder that returns a rig built with `_new_rig()`, then call `Kit.animate(rig, delta, speed)` every frame."
+ },
+ "scripts/loan_system.gd": {
+  "notes": "Pure logic; the data lives in GameManager so it saves. `tick()` is called by GameManager after every mission. GameManager loads this script with `load()` (not `preload`) because this file refers back to the GameManager autoload."
+ },
+ "scenes/vehicles/aircraft.gd": {
+  "notes": "New aircraft types: add an entry to SPECS here and to VEHICLE_ORDER in base_defence.gd, plus an item in data/item_data.gd and a model in scripts/aircraft_kit.gd."
+ },
+ "scenes/interior/lighthouse_interior.gd": {
+  "notes": "To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring.",
+  "what": ""
+ },
+ "data/mission_data.gd": {
+  "notes": "To add a mission: add an entry here and an entry for its id in data/environment_data.gd (biome and time of day)."
+ },
+ "data/environment_data.gd": {
+  "notes": "Biomes: meadow, badlands, alien, frost. `for_mission(id)` returns [biome, time]."
+ },
+ "scenes/title/title_screen.tscn": {
+  "what": "Scene for the title screen (first page on launch). Control with `title_screen.gd`; built in code."
+ },
+ "data/dialogue_data.gd": {
+  "what": "Everyone you can talk to and what they say: per-person branching trees with conditions and effects.",
+  "notes": "Add a person: a new entry in people() (floor, ring, angle, arc, colour, scale, variant, start, nodes). Condition and effect syntax is at the top of the file."
+ },
+ "scripts/dialogue_engine.gd": {
+  "what": "Evaluates dialogue conditions, applies effects (flags, bond, qubits, points) and fills {placeholders}. State lives in GameManager.npc_flags and npc_bond."
+ },
+ "scenes/ui/dialogue_panel.gd": {
+  "what": "Conversation overlay: speaker line plus choice buttons (keys 1-9). Emits `closed`. Opened by the interior with DialoguePanel.create(id)."
+ },
+ "scripts/model_kit.gd": {
+  "what": "Helpers to load and place Quaternius models fitted to a height or width, and to merge them per material."
+ },
+ "scenes/base/grounds_kit.gd": {
+  "what": "Builds everything outside the tower: hangar, taxiway, runway, control tower, starport, lighthouse door."
+ },
+ "scenes/base/perimeter_fence.gd": {
+  "what": "The fence ring around the grounds. Segments have health; `target_for(pos, tree)` tells ground aliens which section to attack, or null once they may walk through.",
+  "notes": "The segments near each gate position form an automatic gate (GATE_SPAN, GATE_TRIGGER): it opens for people near it, and solid_at() tells vehicles whether the fence blocks them."
+ },
+ "scenes/base/fence_segment.gd": {
+  "what": "One fence section (StaticBody3D) with health; aliens call take_damage on it."
+ },
+ "autoload/quality.gd": {
+  "what": "Graphics quality presets (Low, Medium, High) and the FPS counter. Applies render scale and anti-aliasing to the root viewport; saved to user://graphics.cfg.",
+  "notes": "Autoload, listed last in project.godot. Change preset numbers in PRESETS."
+ },
+ "export_presets.cfg": {
+  "what": "Godot export preset for Android. Needs SDK and keystore paths set in the editor; see docs/ANDROID.md."
+ },
+ "scenes/vehicles/starship.gd": {
+  "what": "A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.",
+  "notes": "Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model."
+ },
+ "scenes/interior/interior_npc.gd": {
+  "what": "A resident of the lighthouse: strolls near home, stops and does little actions (wave, stretch, think, work, sweep, jump), faces you when you walk up. Actions come from `acts` in data/dialogue_data.gd.",
+  "notes": "To add an action: add a case in _apply_pose and use its name in someone's acts list."
+ },
+ "scenes/base/far_colonies.gd": {
+  "what": "Builds the ten far colonies (platform, buildings, tower, light pillar, name tag) 1.2 to 4.2 km out, plus nearest-colony and compass helpers. Distances are the DISTANCES const.",
+  "notes": "Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE)."
+ },
+ "scenes/vehicles/ground_vehicle.gd": {
+  "what": "Drivable land vehicles (buggy, armoured car, battle tank) built from boxes and cylinders. Extends aircraft.gd for boarding, hull, weapons and camera; replaces flight with driving.",
+  "notes": "Speeds, turn rates and hull values are the SPECS entries in aircraft.gd (speed, turn). Obstacles are the OBSTACLES list and HANGAR_RECT."
+ },
+ "scenes/base/patrol_guard.gd": {
+  "what": "A guard comrade walking a beat (an arc of the fence ring) and fighting aliens that come close. Spawned by base_defence._build_guards.",
+  "notes": "Beat limits are arc_start and arc_end in radians; the gate sector is excluded by the spawner."
+ },
+ "scenes/ui/controls_panel.gd": {
+  "what": "The controls screen: every key grouped by activity.",
+  "notes": "Opened from the title screen, pause menu and settings. Edit SECTIONS to change the list."
+ },
+ "scenes/weapons/weapon_models.gd": {
+  "what": "Builds the first-person 3D model of every ranged weapon and the two blades from boxes and low-sided cylinders.",
+  "notes": "Models are guesses made without running Godot; adjust BASE or per-weapon offsets if one sits wrong on screen."
+ }
 }

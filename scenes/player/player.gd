@@ -64,15 +64,15 @@ func _ready() -> void:
 
 ## One node per owned weapon the current rank may use. The rifle is always available.
 func _build_weapons() -> void:
-	for id in WeaponData.ORDER:
-		if id != "energy_rifle" and not (GameManager.has_item(id) and GameManager.can_use(id)):
-			continue
+	for id in GameManager.equipped_weapons():
+		var wid := str(id)
 		var weapon: Node3D
-		if id == "machete":
+		if WeaponData.MELEE.has(wid):
 			weapon = MacheteScript.new()
+			weapon.configure(wid)
 		else:
 			weapon = RifleScript.new()
-			weapon.configure(id)
+			weapon.configure(wid)
 		weapon.exclude_rid = get_rid()
 		weapon.heat_changed.connect(_on_weapon_heat.bind(weapon))
 		camera.add_child(weapon)
@@ -112,6 +112,10 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("swap_weapon"):
 		next_weapon()
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k := (event as InputEventKey).keycode
+		if k >= KEY_1 and k <= KEY_4 and k - KEY_1 < weapons.size():
+			_select_weapon(k - KEY_1)
 	if _has_touchscreen:
 		return
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:

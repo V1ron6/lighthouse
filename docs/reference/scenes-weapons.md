@@ -34,9 +34,31 @@ Back to [index](README.md).
 
 **Signals:** `fired`, `heat_changed(heat: float, overheated: bool)`
 
-**Constants:** `REACH`, `CONE_DOT`, `DAMAGE`, `INTERVAL`
+**Public functions:** `configure()`
+
+**Constants:** `CONE_DOT`
 
 **Used by:**
 
 - `scenes/player/player.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/weapons/weapon_models.gd`
+
+**What it is:** Builds the first-person 3D model of every ranged weapon and the two blades from boxes and low-sided cylinders.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`, `build_melee()`
+
+**Constants:** `BASE`
+
+**Notes:** Models are guesses made without running Godot; adjust BASE or per-weapon offsets if one sits wrong on screen.
+
+**Used by:**
+
+- `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
+- `scenes/weapons/machete.gd` (path reference (preload/load/scene change))
 

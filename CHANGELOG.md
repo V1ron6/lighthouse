@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 17
+- Weapons: new first-person models per weapon (`weapon_models.gd`) with recoil; new weapons: Plasma pistol, Burst rifle, Rail sniper, Rocket launcher, Vibro blade (melee, 85 dmg).
+- Loadout: carry up to 4 weapons; the Armoury shows stats and Equip/Unequip buttons; keys 1-4 pick a slot in the field, Q cycles. New weapons bought auto-equip when a slot is free. Saved with the game.
+- Starships redrawn with tapered hulls, swept wings, glass canopies, per-ship colours and engine glow.
+- Performance: the FPS overlay (Settings) now also shows draw calls, objects, triangles and render scale; the game lowers its render scale automatically (down to 50%) when fps stays under 22 and raises it again when fast.
+
 ## Stage 16d
 - Story screen packs short pages together (about 900 characters a page; ending title pages stand alone), body text is 24 pt inside a scroll area. The intro is now about 4 pages instead of 12.
 

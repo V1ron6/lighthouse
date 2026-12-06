@@ -5,10 +5,15 @@ extends RefCounted
 
 const ITEMS := {
 	"energy_rifle": {"name": "Energy rifle", "type": "weapon", "min_rank": 0, "price": 800},
+	"plasma_pistol": {"name": "Plasma pistol", "type": "weapon", "min_rank": 0, "price": 400},
 	"machete": {"name": "Machete", "type": "weapon", "min_rank": 0, "price": 300},
+	"vibro_blade": {"name": "Vibro blade", "type": "weapon", "min_rank": 3, "price": 2200},
 	"scatter_blaster": {"name": "Scatter blaster", "type": "weapon", "min_rank": 1, "price": 1500},
 	"pulse_carbine": {"name": "Pulse carbine", "type": "weapon", "min_rank": 2, "price": 2800},
+	"burst_rifle": {"name": "Burst rifle", "type": "weapon", "min_rank": 2, "price": 3500},
+	"rail_sniper": {"name": "Rail sniper", "type": "weapon", "min_rank": 3, "price": 5200},
 	"plasma_cannon": {"name": "Plasma cannon", "type": "weapon", "min_rank": 4, "price": 6000},
+	"rocket_launcher": {"name": "Rocket launcher", "type": "weapon", "min_rank": 4, "price": 8000},
 	"arc_launcher": {"name": "Arc launcher", "type": "weapon", "min_rank": 5, "price": 9500},
 
 	"turret": {"name": "Auto turret", "type": "defence", "min_rank": 0, "price": 1200},

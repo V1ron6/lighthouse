@@ -25,6 +25,9 @@ var resolution := Vector2i(1280, 720)
 var vsync := true
 var mouse_sens := 1.0  ## multiplier on the mouse look speed
 var _label: Label
+var _auto := 1.0  ## adaptive multiplier on the render scale (drops when fps stays low)
+var _acc_t := 0.0
+var _acc_n := 0
 var _has_saved := false
 
 
@@ -55,10 +58,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_label.visible = show_fps
 	if show_fps:
-		_label.text = "%d fps" % Engine.get_frames_per_second()
+		_label.text = "%d fps  |  %d draws  |  %d objects  |  %dk tris  |  scale %d%%" % [
+			Engine.get_frames_per_second(),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAWCALLS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) / 1000,
+			int(get_tree().root.scaling_3d_scale * 100.0)]
+	# Adaptive resolution: if the game stays slow, render smaller until it is playable.
+	_acc_t += delta
+	_acc_n += 1
+	if _acc_t >= 2.5:
+		var fps := float(_acc_n) / _acc_t
+		_acc_t = 0.0
+		_acc_n = 0
+		if fps < 22.0 and _auto > 0.5:
+			_auto = maxf(0.5, _auto - 0.1)
+			apply()
+		elif fps > 55.0 and _auto < 1.0:
+			_auto = minf(1.0, _auto + 0.05)
+			apply()
 
 
 func set_preset(preset_name: String) -> void:
@@ -124,7 +145,7 @@ func set_show_fps(on: bool) -> void:
 func apply() -> void:
 	var data: Dictionary = PRESETS[preset]
 	var root := get_tree().root
-	root.scaling_3d_scale = float(data["scale"])
+	root.scaling_3d_scale = clampf(float(data["scale"]) * _auto, 0.35, 1.0)
 	root.msaa_3d = int(data["msaa"])
 
 

@@ -4,6 +4,7 @@ extends Node
 ## Other scenes read from here and listen to EventBus for changes.
 
 const ItemData := preload("res://data/item_data.gd")
+const WeaponData := preload("res://data/weapon_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const StoryData := preload("res://data/story_data.gd")
 ## Loaded when needed, not preloaded: the loan script refers back to this autoload.
@@ -86,6 +87,8 @@ var core_integrity: int = MAX_CORE_INTEGRITY
 var mission_state: MissionState = MissionState.NONE
 var current_mission_id: String = ""
 var inventory: Dictionary = {}
+const LOADOUT_SLOTS := 4
+var loadout: Array = ["energy_rifle", "machete"]
 var fallen_colonies: Array[String] = []
 var has_seen_intro: bool = false
 ## Set when the player chose to defend the base. Read by the base defence level.
@@ -152,6 +155,7 @@ func new_game() -> void:
 	mission_state = MissionState.NONE
 	current_mission_id = ""
 	inventory = STARTING_INVENTORY.duplicate()
+	loadout = ["energy_rifle", "machete"]
 	fallen_colonies.clear()
 	has_seen_intro = false
 	pending_attack = {}
@@ -525,6 +529,41 @@ func add_item(item_id: String, count: int = 1) -> void:
 	if count <= 0:
 		return
 	inventory[item_id] = inventory.get(item_id, 0) + count
+	if WeaponData.ORDER.has(item_id) and not loadout.has(item_id) and loadout.size() < LOADOUT_SLOTS:
+		loadout.append(item_id)
+
+
+func _weapon_ok(id: String) -> bool:
+	return id == "energy_rifle" or (has_item(id) and can_use(id))
+
+
+## Weapons the player carries, in slot order (only ones they own and may use).
+func equipped_weapons() -> Array:
+	var out: Array = []
+	for id in loadout:
+		var wid := str(id)
+		if _weapon_ok(wid) and not out.has(wid):
+			out.append(wid)
+	if out.is_empty():
+		out.append("energy_rifle")
+	return out
+
+
+func is_equipped(id: String) -> bool:
+	return loadout.has(id)
+
+
+## Equip or unequip. Returns false if refused (full, or it would leave no weapon).
+func toggle_equipped(id: String) -> bool:
+	if loadout.has(id):
+		if equipped_weapons().size() <= 1 and equipped_weapons().has(id):
+			return false
+		loadout.erase(id)
+		return true
+	if not _weapon_ok(id) or loadout.size() >= LOADOUT_SLOTS:
+		return false
+	loadout.append(id)
+	return true
 
 
 ## Returns false if the player does not have enough of the item.
@@ -657,6 +696,7 @@ func save_game() -> void:
 		"base_health": base_health,
 		"core_integrity": core_integrity,
 		"inventory": inventory,
+		"loadout": loadout,
 		"fallen_colonies": fallen_colonies,
 		"has_seen_intro": has_seen_intro,
 		"raw_prices": raw_prices,
@@ -701,6 +741,15 @@ func load_game() -> bool:
 	if typeof(saved_inventory) == TYPE_DICTIONARY:
 		for key in saved_inventory:
 			inventory[str(key)] = int(saved_inventory[key])
+	loadout = []
+	var saved_loadout: Variant = data.get("loadout", null)
+	if typeof(saved_loadout) == TYPE_ARRAY:
+		for wid in saved_loadout:
+			loadout.append(str(wid))
+	else:
+		for wid in WeaponData.ORDER:
+			if loadout.size() < LOADOUT_SLOTS and (wid == "energy_rifle" or inventory.get(wid, 0) > 0):
+				loadout.append(wid)
 	# Older saves: everyone now starts with a helicopter beside the fighter jet.
 	if not inventory.has("helicopter"):
 		inventory["helicopter"] = 1
