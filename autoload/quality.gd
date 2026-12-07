@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 	if show_fps:
 		_label.text = "%d fps  |  %d draws  |  %d objects  |  %dk tris  |  scale %d%%" % [
 			Engine.get_frames_per_second(),
-			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAWCALLS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) / 1000,
 			int(get_tree().root.scaling_3d_scale * 100.0)]
