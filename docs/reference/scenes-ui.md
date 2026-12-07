@@ -211,6 +211,25 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/minimap.gd`
+
+**What it is:** Minimap drawn while flying or driving: heading-up map with the lighthouse, fence, stands, starport and colonies; off-map targets are pinned to the rim.
+
+**Script:** extends `Control`.
+
+**Public functions:** `set_craft()`
+
+**Constants:** `SIZE`, `RANGES`, `CYAN`, `RED`
+
+**Notes:** M cycles the range. Building positions are passed in by base_defence.gd.
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/touch_controls.gd`
 
 **What it is:** On-screen controls for phones. Left side: a floating move joystick. Right side: drag to look; fire button; plus throttle and brake input for aircraft. Exposes `move_vector`, `fire_held`, `throttle_axis`, `brake_held` and `consume_look()`. Handles raw touch events itself.

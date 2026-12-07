@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Performance: the FPS overlay (Settings) now also shows draw calls, objects, triangles and render scale; a second line lists which parts of the scene hold the most meshes. Far actors (guards, comrades, turrets, parked craft) are hidden beyond 55-90 m. (The automatic render-scale drop was removed: it only made the picture blurry.)
 
 ## Stage 17b
+- Minimap (top right) while flying or driving: heading-up, shows the lighthouse, fence ring, aircraft stand, motor pool, starport and every colony (cyan standing, red lost); anything off the map is pinned to the rim as an arrow, so home is always findable. Shows distance to home; M cycles the range (250 m, 700 m, 2 km, 6 km).
 - New top floor: the Observation Deck (elevator button "Roof"), open to the sky above the Command Centre: railing, central lamp (glows with a sweeping beam at night), benches, compass rose, a telescope console (opens the colonies screen), real sky with the day/night clock, and a view of the tower, ground, fence ring, aircraft stand, motor pool, starport pads and trees far below.
 - The walled hangar (hundreds of draw calls) is replaced by a light aircraft stand: service slab, gantry sign, two light posts, fuel tanks, crates and a bench. Aircraft park on the same pads.
 - Starships now take off vertically on belly thrusters (spin up, rise 16 m level, nose over), then fly like the fighter jet (plane physics, A/D bank-turn, arrows pitch, W throttle). Auto-land and landing limits tuned for them.

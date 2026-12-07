@@ -28,7 +28,7 @@ const SECTIONS := [
 		["Space / click", "Fire the cannon"],
 		["E", "Get out (stop near the base)"],
 	]],
-	["Jets", [
+	["Jets and starships (starships lift off vertically first)", [
 		["W", "Throttle up (falls back when released)"],
 		["S / B", "Brake"],
 		["R / F", "Throttle up / down"],
@@ -36,8 +36,9 @@ const SECTIONS := [
 		["Up / Down arrows", "Nose down / nose up"],
 		["T / L", "Flight assist / auto-land"],
 		["Space / click", "Fire"],
+		["M", "Minimap zoom (shown while flying or driving)"],
 	]],
-	["Helicopter and starships", [
+	["Helicopter", [
 		["W", "Climb (let go and it hovers)"],
 		["S / F", "Descend"],
 		["B", "Brake"],

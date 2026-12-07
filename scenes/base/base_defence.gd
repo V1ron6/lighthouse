@@ -4,6 +4,7 @@ extends Node3D
 
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScript := preload("res://scenes/ui/game_hud.gd")
+const MinimapScript := preload("res://scenes/ui/minimap.gd")
 const BaseScript := preload("res://scenes/base/lighthouse_base.gd")
 const TurretScript := preload("res://scenes/base/turret.gd")
 const ComradeScript := preload("res://scenes/base/comrade.gd")
@@ -49,6 +50,7 @@ const BOARD_DISTANCE := 6.0
 const WAVE_REPAIR := 150
 
 var _hud = null
+var _minimap = null
 var _player = null
 var _waves = null
 var _craft: Array = []
@@ -106,6 +108,19 @@ func _ready() -> void:
 
 	_hud = HudScript.new()
 	add_child(_hud)
+	_minimap = MinimapScript.new()
+	_minimap.colonies = _colonies
+	_minimap.fence_centre = FENCE_CENTRE
+	_minimap.fence_radius = FENCE_RADIUS
+	_minimap.blocks = [
+		[Vector3(28.0, 0.0, 20.0), Vector2(52.0, 8.0)],
+		[Vector3(32.5, 0.0, -22.0), Vector2(56.0, 14.0)],
+		[Vector3(84.0, 0.0, -53.3), Vector2(6.0, 6.0)],
+		[Vector3(0.0, 0.0, 0.0), Vector2(10.0, 10.0)],
+	]
+	for spot in GroundsKit.STARSHIP_SPOTS:
+		_minimap.blocks.append([spot[1], Vector2(float(spot[2]), float(spot[2]))])
+	_hud.add_child(_minimap)
 	_spawn_player()
 	_hud.action_pressed.connect(_on_action_pressed)
 
@@ -540,6 +555,7 @@ func _board(craft) -> void:
 		craft.launch_dir = Vector3(0.0, 0.0, -1.0)
 	craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
+	_minimap.set_craft(craft)
 	_hud.hide_action()
 	if String(craft.spec["kind"]) == "car":
 		_hud.show_banner("%s: W accelerate, S brake / reverse, A/D steer, Space fire" % craft.display_name, 3.5)
@@ -596,6 +612,7 @@ func _exit_craft() -> void:
 	_player.add_to_group("player")
 	_player.camera.make_current()
 	_hud.set_aircraft_mode(false)
+	_minimap.set_craft(null)
 	_hud.hide_action()
 	var cost := int(result["cost"])
 	if cost > 0 and bool(result["paid"]):

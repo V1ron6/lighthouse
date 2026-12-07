@@ -154,5 +154,9 @@
  "scenes/weapons/weapon_models.gd": {
   "what": "Builds the first-person 3D model of every ranged weapon and the two blades from boxes and low-sided cylinders.",
   "notes": "Models are guesses made without running Godot; adjust BASE or per-weapon offsets if one sits wrong on screen."
+ },
+ "scenes/ui/minimap.gd": {
+  "what": "Minimap drawn while flying or driving: heading-up map with the lighthouse, fence, stands, starport and colonies; off-map targets are pinned to the rim.",
+  "notes": "M cycles the range. Building positions are passed in by base_defence.gd."
  }
 }
