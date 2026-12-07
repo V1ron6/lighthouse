@@ -104,6 +104,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 
 
 ---

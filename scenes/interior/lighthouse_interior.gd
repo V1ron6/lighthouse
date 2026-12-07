@@ -25,11 +25,13 @@ const StoryData := preload("res://data/story_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const ItemData := preload("res://data/item_data.gd")
 const LoanSystem := preload("res://scripts/loan_system.gd")
+const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const Icons := preload("res://scripts/icons.gd")
 
 const ROOM_RADIUS := 10.0
 const ROOM_HEIGHT := 7.0
 const FLOOR_GAP := 8.0
+const FAR_FENCE_R := 88.0
 const CONSOLE_RADIUS := 8.6
 const USE_RANGE := 3.0
 const TALK_RANGE := 2.4
@@ -43,6 +45,7 @@ const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every 
 const CORE_FLOOR := 14
 
 const FLOORS := {
+	0: {"name": "Observation Deck", "tint": Color(0.75, 0.9, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.16, 0.18, 0.22)},
 	1: {"name": "Command Centre", "tint": Color(0.3, 0.88, 1.0), "wall": Color(0.12, 0.2, 0.3), "floor": Color(0.09, 0.13, 0.19)},
 	2: {"name": "Conference Hall", "tint": Color(1.0, 0.85, 0.55), "wall": Color(0.2, 0.22, 0.3), "floor": Color(0.13, 0.15, 0.2)},
 	3: {"name": "Family Quarters", "tint": Color(1.0, 0.78, 0.55), "wall": Color(0.32, 0.24, 0.2), "floor": Color(0.26, 0.19, 0.14)},
@@ -81,6 +84,12 @@ var _off_mats: Array = []  # {"mat","color","glow"}: glows that only switch off 
 var _rods: Array = []  # control rods sliding in the reactor
 var _lit_state := true
 var _core_lights: Array[OmniLight3D] = []
+var _world_env: WorldEnvironment
+var _env_in: Environment
+var _env_deck: Environment
+var _deck_sky: ProceduralSkyMaterial
+var _deck_sun: DirectionalLight3D
+var _deck_lamp: Array = []  # materials that glow only at night
 var _spinners: Array = []  # {"node": Node3D, "speed": float}
 var _beam: Node3D
 var _core_title: Label3D
@@ -162,9 +171,10 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.45, 0.6, 0.8)
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	var world := WorldEnvironment.new()
-	world.environment = env
-	add_child(world)
+	_env_in = env
+	_world_env = WorldEnvironment.new()
+	_world_env.environment = env
+	add_child(_world_env)
 
 
 func _mat(color: Color, glow: float = 0.0, metallic: float = 0.0) -> StandardMaterial3D:
@@ -299,6 +309,9 @@ func _omni(parent: Node, pos: Vector3, color: Color, energy: float, range_m: flo
 # --- Floor shell (walls, floor, ceiling, windows, lights) ---
 
 func _build_shell(f: int, root: Node3D) -> void:
+	if f == 0:
+		_build_deck(root)
+		return
 	var info: Dictionary = FLOORS[f]
 	var tint: Color = info["tint"]
 	var body := StaticBody3D.new()
@@ -376,6 +389,197 @@ func _build_shell(f: int, root: Node3D) -> void:
 		_beam.add_child(spot)
 
 
+# --- Observation deck (open roof floor above the Command Centre) ---
+
+func _build_deck(root: Node3D) -> void:
+	var body := StaticBody3D.new()
+	root.add_child(body)
+	var steel := _mat(Color(0.3, 0.34, 0.4), 0.0, 0.6)
+	var dark := _mat(Color(0.1, 0.12, 0.16), 0.0, 0.4)
+	_cyl(root, ROOM_RADIUS, 0.2, Vector3(0, -0.1, 0), _mat(Color(0.16, 0.18, 0.22), 0.0, 0.3))
+	_cyl(root, 9.0, 0.02, Vector3(0, 0.012, 0), _mat(Color(0.2, 0.24, 0.3)))
+	_cyl(root, 3.9, 0.02, Vector3(0, 0.02, 0), _mat(Color(0.3, 0.88, 1.0).darkened(0.4), 0.9))
+	var floor_shape := CollisionShape3D.new()
+	var floor_cyl := CylinderShape3D.new()
+	floor_cyl.radius = ROOM_RADIUS
+	floor_cyl.height = 0.4
+	floor_shape.shape = floor_cyl
+	floor_shape.position = Vector3(0, -0.2, 0)
+	body.add_child(floor_shape)
+	# Railing: collision ring, posts and two rails.
+	var chord := TAU * (ROOM_RADIUS + 0.5) / 24.0 + 0.2
+	for i in 24:
+		var a := TAU * float(i) / 24.0
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(chord, 3.0, 1.0)
+		shape.shape = box
+		shape.position = Vector3(cos(a), 0.0, sin(a)) * (ROOM_RADIUS + 0.45) + Vector3(0, 1.5, 0)
+		shape.rotation.y = -a + PI * 0.5
+		body.add_child(shape)
+		var post := _box(root, Vector3(0.12, 1.2, 0.12), Vector3(cos(a), 0.0, sin(a)) * (ROOM_RADIUS - 0.2) + Vector3(0, 0.6, 0), steel)
+		post.rotation.y = -a
+	for h in [1.2, 0.65]:
+		var rail := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = ROOM_RADIUS - 0.26
+		torus.outer_radius = ROOM_RADIUS - 0.14
+		torus.rings = 40
+		torus.ring_segments = 4
+		torus.material = steel
+		rail.mesh = torus
+		rail.position = Vector3(0, float(h), 0)
+		root.add_child(rail)
+	# The lamp: a pedestal, a glass lens that glows at night and a sweeping beam.
+	_cyl(root, 1.6, 1.2, Vector3(0, 0.6, 0), dark, 12)
+	_cyl(root, 1.7, 0.2, Vector3(0, 1.25, 0), steel, 12)
+	var lens := StandardMaterial3D.new()
+	lens.albedo_color = Color(1.0, 0.85, 0.5)
+	lens.emission_enabled = true
+	lens.emission = Color(1.0, 0.8, 0.4)
+	lens.emission_energy_multiplier = 0.2
+	lens.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lens.albedo_color.a = 0.7
+	_deck_lamp.append(lens)
+	_cyl(root, 1.2, 2.2, Vector3(0, 2.45, 0), lens, 12)
+	_cyl(root, 1.5, 0.2, Vector3(0, 3.65, 0), steel, 12)
+	_cyl(root, 0.9, 0.5, Vector3(0, 3.9, 0), dark, 12)
+	var sweep := Node3D.new()
+	sweep.position = Vector3(0, 2.45, 0)
+	root.add_child(sweep)
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.albedo_color = Color(1.0, 0.85, 0.45, 0.25)
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_deck_lamp.append(beam_mat)
+	for side in [-1.0, 1.0]:
+		var beam := _box(sweep, Vector3(0.5, 0.5, 40.0), Vector3(0, 0, side * 21.0), beam_mat)
+		beam.rotation.y = PI * 0.5
+		beam.position = Vector3(side * 21.0, 0, 0)
+	_spinners.append({"node": sweep, "speed": 0.6})
+	# Benches facing outwards and a compass rose set into the floor.
+	for deg in [30.0, 150.0, 270.0]:
+		var pos := _polar(8.2, deg)
+		var yaw := _yaw_in(pos)
+		var bench := _b(root, Vector3(2.4, 0.15, 0.6), pos + Vector3(0, 0.5, 0), Color(0.45, 0.32, 0.2), 0.0, true, yaw)
+		bench.name = "Bench"
+		_b(root, Vector3(2.4, 0.5, 0.1), pos + Vector3(0, 0.8, 0) + Vector3(sin(yaw), 0, cos(yaw)) * -0.28, Color(0.4, 0.28, 0.18), 0.0, false, yaw)
+		_b(root, Vector3(0.1, 0.5, 0.5), pos + Vector3(0, 0.25, 0), Color(0.2, 0.2, 0.24), 0.0, false, yaw)
+	for k in 4:
+		var rose := _b(root, Vector3(0.3, 0.02, 7.0), Vector3(0, 0.03, 0), Color(0.3, 0.88, 1.0).darkened(0.3), 0.7)
+		rose.rotation.y = PI * 0.25 * float(k)
+	_label(root, "N", Vector3(0, 0.05, -5.2), 64, 0.02, Color(1, 1, 1, 0.7)).rotation_degrees = Vector3(-90, 0, 0)
+	_omni(root, Vector3(0, 5.0, 0), Color(0.9, 0.95, 1.0), 0.6, 18.0)
+	_label(root, "OBSERVATION DECK", Vector3(0, 2.0, -9.4), 48, 0.01, Color(0.75, 0.9, 1.0))
+	_build_view(root)
+	# Sun and sky for the open air.
+	_deck_sun = DirectionalLight3D.new()
+	root.add_child(_deck_sun)
+	_env_deck = Environment.new()
+	_deck_sky = ProceduralSkyMaterial.new()
+	var sky := Sky.new()
+	sky.sky_material = _deck_sky
+	_env_deck.background_mode = Environment.BG_SKY
+	_env_deck.sky = sky
+	_env_deck.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env_deck.fog_enabled = true
+	_env_deck.fog_density = 0.0035
+	_env_deck.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+
+
+## The grounds seen from far above: the tower below, ground, fence ring, stands and trees.
+func _build_view(root: Node3D) -> void:
+	var ground_y := -112.1
+	var ground := _cyl(root, 2600.0, 0.4, Vector3(0, ground_y - 0.2, 0), _mat(Color(0.2, 0.36, 0.2)), 24)
+	ground.name = "FarGround"
+	# The tower wall under the deck, with red bands.
+	var tower := MeshInstance3D.new()
+	var tower_mesh := CylinderMesh.new()
+	tower_mesh.top_radius = ROOM_RADIUS + 0.6
+	tower_mesh.bottom_radius = ROOM_RADIUS + 3.2
+	tower_mesh.height = -ground_y - 0.25
+	tower_mesh.radial_segments = 24
+	tower_mesh.rings = 1
+	tower_mesh.material = _mat(Color(0.85, 0.88, 0.92), 0.0, 0.2)
+	tower.mesh = tower_mesh
+	tower.position = Vector3(0, -0.25 + ground_y * 0.5 + 0.125, 0)
+	root.add_child(tower)
+	var depth_total := -ground_y - 0.25
+	for k in 5:
+		var d := 10.0 + 22.0 * float(k)
+		var r := lerpf(ROOM_RADIUS + 0.6, ROOM_RADIUS + 3.2, d / depth_total) + 0.06
+		_cyl(root, r, 6.0, Vector3(0, -0.25 - d, 0), _mat(Color(0.8, 0.2, 0.18)), 24)
+	var y := ground_y + 0.08
+	# Fence ring.
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = FAR_FENCE_R - 0.5
+	torus.outer_radius = FAR_FENCE_R + 0.5
+	torus.rings = 64
+	torus.ring_segments = 3
+	torus.material = _mat(Color(0.3, 0.88, 1.0).darkened(0.35), 0.8)
+	ring.mesh = torus
+	ring.position = Vector3(14.0, y + 0.3, 0.0)
+	root.add_child(ring)
+	# Aircraft stand, motor pool and starport pads.
+	_b(root, Vector3(52.0, 0.2, 8.0), Vector3(28.0, y, 20.0), Color(0.2, 0.24, 0.3))
+	_b(root, Vector3(56.0, 0.2, 14.0), Vector3(32.5, y, -22.0), Color(0.12, 0.14, 0.17))
+	for spot in GroundsKit.STARSHIP_SPOTS:
+		var pos: Vector3 = spot[1]
+		_c(root, float(spot[2]) * 0.7, 0.2, Vector3(pos.x, y, pos.z), Color(0.22, 0.26, 0.32), 0.0, false, 14)
+	_b(root, Vector3(2.0, 3.0, 2.0), Vector3(84.0, y + 1.5, -53.3), Color(0.3, 0.88, 1.0), 1.0)
+	# Trees: one draw call.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 2.2
+	cone.height = 7.0
+	cone.radial_segments = 6
+	cone.rings = 1
+	cone.material = _mat(Color(0.2, 0.5, 0.25))
+	multi.mesh = cone
+	multi.instance_count = 160
+	for i in 160:
+		var a := rng.randf() * TAU
+		var dist := rng.randf_range(110.0, 420.0)
+		var pos2 := Vector3(cos(a) * dist, y + 3.5, sin(a) * dist)
+		var sc := rng.randf_range(0.8, 1.7)
+		multi.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(sc, sc, sc)), pos2))
+	var trees := MultiMeshInstance3D.new()
+	trees.multimesh = multi
+	root.add_child(trees)
+
+
+func _refresh_deck_sky() -> void:
+	if _deck_sky == null:
+		return
+	var t := GameManager.day_time
+	var h := sin(deg_to_rad((t - 0.25) * 360.0))
+	var day := smoothstep(-0.15, 0.35, h)
+	var night := 1.0 - day
+	var dusk := clampf(1.0 - absf(h) * 4.0, 0.0, 1.0) * 0.85
+	var top: Color = WorldEnv.NIGHT_TOP.lerp(WorldEnv.DAY_TOP, day).lerp(WorldEnv.DUSK_TOP, dusk)
+	var horizon: Color = WorldEnv.NIGHT_HORIZON.lerp(WorldEnv.DAY_HORIZON, day).lerp(WorldEnv.DUSK_HORIZON, dusk)
+	_deck_sky.sky_top_color = top
+	_deck_sky.sky_horizon_color = horizon
+	_deck_sky.ground_horizon_color = horizon
+	_deck_sky.ground_bottom_color = horizon.darkened(0.5)
+	_env_deck.fog_light_color = horizon
+	_env_deck.ambient_light_color = Color(0.25, 0.3, 0.55).lerp(Color(0.85, 0.9, 1.0), day)
+	_env_deck.ambient_light_energy = lerpf(0.5, 0.9, day)
+	_deck_sun.rotation_degrees = Vector3(-(t - 0.25) * 360.0 if h >= 0.0 else -((t - 0.25) * 360.0 + 180.0), 30.0, 0.0)
+	_deck_sun.light_energy = lerpf(0.25, 1.1, day)
+	_deck_sun.light_color = Color(1.0, 0.96, 0.86).lerp(Color(0.6, 0.7, 1.0), night)
+	# The lamp glows (and its beam shows) at night.
+	var lens: StandardMaterial3D = _deck_lamp[0]
+	lens.emission_energy_multiplier = lerpf(0.2, 3.0, night)
+	var beam: StandardMaterial3D = _deck_lamp[1]
+	beam.albedo_color.a = lerpf(0.0, 0.3, night)
+
+
 # --- Stations ---
 
 func _define_stations() -> void:
@@ -399,6 +603,7 @@ func _define_stations() -> void:
 	for s in top:
 		s["floor"] = 1
 		_stations.append(s)
+	_stations.append({"id": "scope", "floor": 0, "label": "Telescope (look out at the colonies)", "icon": "colonies", "action": _open_colonies})
 	_stations.append({"id": "bunk", "floor": 3, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
 	_stations.append({"id": "repair", "floor": 7, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
 	_stations.append({"id": "exit", "floor": 7, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
@@ -1892,9 +2097,13 @@ func _show_floor(f: int, announce: bool = true) -> void:
 	_floor = f
 	for key in _roots:
 		_roots[key].visible = (key == f)
-	_floor_label.text = "FLOOR %d  %s" % [f, str(FLOORS[f]["name"]).to_upper()] + ("  (top)" if f == 1 else "")
+	_floor_label.text = ("ROOF  %s" % str(FLOORS[f]["name"]).to_upper()) if f == 0 else ("FLOOR %d  %s" % [f, str(FLOORS[f]["name"]).to_upper()])
+	if _world_env != null:
+		_world_env.environment = _env_deck if f == 0 else _env_in
+		if f == 0:
+			_refresh_deck_sky()
 	if announce:
-		_say("Floor %d: %s" % [f, FLOORS[f]["name"]], 2.5)
+		_say(("The roof: %s" % FLOORS[f]["name"]) if f == 0 else ("Floor %d: %s" % [f, FLOORS[f]["name"]]), 2.5)
 
 
 func _travel_to(f: int) -> void:
@@ -1940,8 +2149,8 @@ func _open_elevator() -> void:
 	floor_numbers.sort()
 	for f in floor_numbers:
 		var button := Button.new()
-		var tag := "  (top)" if f == 1 else ("  (core)" if f == CORE_FLOOR else "")
-		button.text = "%d   %s%s%s" % [f, FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
+		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else "")
+		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(f), FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(440, 46)
 		button.disabled = (f == _floor)

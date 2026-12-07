@@ -209,5 +209,6 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (class name `WorldEnv`)
+- `scenes/interior/lighthouse_interior.gd` (class name `WorldEnv`)
 - `scenes/missions/mission_level.gd` (class name `WorldEnv`)
 
