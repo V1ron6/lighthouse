@@ -1,6 +1,6 @@
-extends "res://scenes/vehicles/helicopter.gd"
-## A starship from the starport. Flies like the helicopter (lifts straight up, hovers when you
-## let go of the controls, tilts to fly). The ships are built from code out of boxes and
+extends "res://scenes/vehicles/fighter_jet.gd"
+## A starship from the starport. Takes off vertically (lift-off on belly thrusters), then
+## pitches over and flies like the fighter jet. The ships are built from code out of boxes and
 ## low-sided cylinders; parts are merged into one mesh per material so each ship costs a
 ## few draw calls. The base scene sets `model_file` (a design name) and `model_width` (length
 ## in metres) before adding it. Nose points to -Z.
@@ -8,7 +8,53 @@ extends "res://scenes/vehicles/helicopter.gd"
 var model_file := "shuttle"
 var model_width := 10.0
 
+const LIFT_SPIN_UP := 1.3
+const LIFT_TIME := 3.0
+const LIFT_HEIGHT := 16.0
+const CRUISE_SPEED := 34.0
+
 var _parts: Dictionary = {}  # material -> SurfaceTool
+var _lift_from := Vector3.ZERO
+
+
+func _is_plane() -> bool:
+	return true
+
+
+func _touchdown_limits() -> Dictionary:
+	return {"rough_sink": 4.0, "crash_sink": 9.0, "rough_speed": 56.0, "crash_speed": 85.0}
+
+
+## Vertical lift-off: engines spin up, the ship rises level, then noses over into forward flight.
+func _begin_launch() -> void:
+	var toward := launch_dir if launch_dir != Vector3.ZERO else Vector3(-home_pad.x, 0.0, -home_pad.z).normalized()
+	rotation = Vector3(0.0, atan2(-toward.x, -toward.z), 0.0)
+	global_position = home_pad + Vector3(0.0, GROUND_Y, 0.0)
+	_lift_from = global_position
+	vel = Vector3.ZERO
+	throttle = 0.0
+	_launch_time = 0.0
+	phase = "launching"
+
+
+func _launch_step(delta: float) -> void:
+	_launch_time += delta
+	throttle = clampf(_launch_time / LIFT_SPIN_UP, 0.0, 1.0)
+	if _launch_time > LIFT_SPIN_UP:
+		var t := clampf((_launch_time - LIFT_SPIN_UP) / LIFT_TIME, 0.0, 1.0)
+		var old_y := global_position.y
+		global_position.y = _lift_from.y + LIFT_HEIGHT * smoothstep(0.0, 1.0, t)
+		vel = Vector3(0.0, (global_position.y - old_y) / maxf(delta, 0.0001), 0.0)
+		# Nose tips up slightly as the ship hangs on its engines.
+		rotation.x = lerpf(rotation.x, 0.12 * sin(t * PI), minf(1.0, 3.0 * delta))
+		if global_position.y > GROUND_Y + 2.0:
+			_airborne = true
+			_has_flown = true
+		if t >= 1.0:
+			var forward := -global_transform.basis.z
+			vel = forward * CRUISE_SPEED
+			throttle = 0.8
+			phase = "flying"
 
 
 func _build_model() -> void:
@@ -187,6 +233,28 @@ func _shuttle(m: Dictionary) -> void:
 	_leg(0.0, -3.0, 0.8, dark)
 
 
+## Belly lift thrusters: glowing rings set into the underside.
+func _lift_pods(points: Array, radius: float, y: float, dark: Material, glow: Material) -> void:
+	for pt in points:
+		var pos: Vector2 = pt
+		_disc(radius * 1.25, 0.12, Vector3(pos.x, y + 0.04, pos.y), dark, 10)
+		_disc(radius, 0.1, Vector3(pos.x, y, pos.y), glow, 10)
+
+
+## Thin dark plating bands across a constant-section hull.
+func _bands(z0: float, z1: float, count: int, size: Vector2, y: float, material: Material) -> void:
+	for k in count:
+		var z := lerpf(z0, z1, (float(k) + 0.5) / float(count))
+		_bx(Vector3(size.x, size.y, 0.07), Vector3(0, y, z), material)
+	_bands(0.0, 3.6, 6, Vector2(2.55, 1.82), 1.4, trim)
+	_lift_pods([Vector2(-1.0, -1.2), Vector2(1.0, -1.2), Vector2(-1.0, 2.2), Vector2(1.0, 2.2)], 0.38, 0.42, dark, glow)
+	_bx(Vector3(0.05, 1.0, 0.05), Vector3(0.7, 2.9, 0.6), dark)
+	_bx(Vector3(0.1, 0.1, 0.1), Vector3(0.7, 3.45, 0.6), glow)
+	for side in [-1.0, 1.0]:
+		_bx(Vector3(0.5, 0.55, 1.0), Vector3(side * 1.35, 1.6, 1.8), dark)
+		_bx(Vector3(0.3, 0.06, 2.2), Vector3(side * 1.0, 2.1, -0.4), accent)
+
+
 func _fighter(m: Dictionary) -> void:
 	var hull: Material = m["hull"]
 	var dark: Material = m["dark"]
@@ -208,6 +276,13 @@ func _fighter(m: Dictionary) -> void:
 		_leg(side * 0.9, 1.6, 0.65, dark)
 	_leg(0.0, -2.2, 0.65, dark)
 	_bx(Vector3(2.0, 0.08, 1.0), Vector3(0, 0.9, 4.0), trim)
+	_bands(-0.4, 4.4, 5, Vector2(1.45, 0.86), 1.0, trim)
+	_lift_pods([Vector2(0, -0.6), Vector2(-0.7, 2.6), Vector2(0.7, 2.6)], 0.3, 0.52, dark, glow)
+	for side in [-1.0, 1.0]:
+		_taper(0.3, 0.3, 0.5, 0.5, 1.6, Vector3(side * 0.85, 0.95, 0.0), dark)
+		_tube(0.1, 1.8, Vector3(side * 2.5, 0.68, 0.6), dark, 0.12, 6)
+		_bx(Vector3(0.25, 0.2, 0.7), Vector3(side * 2.5, 0.62, -0.5), accent)
+	_bx(Vector3(0.04, 0.9, 0.04), Vector3(0, 1.9, 1.0), dark)
 
 
 func _freighter(m: Dictionary) -> void:
@@ -235,6 +310,13 @@ func _freighter(m: Dictionary) -> void:
 		_leg(side * 1.5, -2.6, 0.9, dark)
 		_leg(side * 1.5, 3.0, 0.9, dark)
 	_bx(Vector3(2.4, 0.5, 0.2), Vector3(0, 1.2, -5.0), glow)
+	_bands(-2.3, 5.0, 7, Vector2(3.46, 1.86), 1.5, trim)
+	_lift_pods([Vector2(-1.1, -2.2), Vector2(1.1, -2.2), Vector2(-1.1, 2.0), Vector2(1.1, 2.0)], 0.42, 0.58, dark, glow)
+	_bx(Vector3(0.1, 0.9, 0.1), Vector3(0.7, 3.95, -3.4), dark)
+	_bx(Vector3(1.1, 0.08, 0.5), Vector3(0.7, 4.4, -3.4), trim)
+	_bx(Vector3(0.12, 0.12, 0.12), Vector3(-0.7, 4.0, -3.4), glow)
+	for side in [-1.0, 1.0]:
+		_bx(Vector3(0.12, 0.12, 8.2), Vector3(side * 1.55, 0.7, 1.2), accent)
 
 
 func _scout(m: Dictionary) -> void:
@@ -260,6 +342,10 @@ func _scout(m: Dictionary) -> void:
 		_leg(cos(a) * 2.9, sin(a) * 2.9, 0.9, dark)
 	_bx(Vector3(0.12, 1.2, 0.12), Vector3(0, 3.7, 0), dark)
 	_bx(Vector3(0.3, 0.12, 0.3), Vector3(0, 4.3, 0), glow)
+	_lift_pods([Vector2(2.2, 0), Vector2(-2.2, 0), Vector2(0, 2.2), Vector2(0, -2.2)], 0.45, 0.6, dark, glow)
+	for k in 6:
+		var a := TAU * float(k) / 6.0
+		_bx(Vector3(0.14, 0.1, 1.9), Vector3(cos(a) * 3.3, 1.62, sin(a) * 3.3), accent, Vector3(0, -a + PI * 0.5, 0))
 
 
 func _skiff(m: Dictionary) -> void:
@@ -281,3 +367,8 @@ func _skiff(m: Dictionary) -> void:
 		_leg(side * 2.5, -1.2, 0.7, dark)
 		_leg(side * 2.5, 3.0, 0.7, dark)
 	_bx(Vector3(1.0, 0.3, 0.2), Vector3(0, 0.9, 2.8), glow)
+	_bands(-0.5, 2.6, 4, Vector2(1.45, 0.84), 1.1, trim)
+	_lift_pods([Vector2(-2.5, -0.5), Vector2(2.5, -0.5), Vector2(-2.5, 2.4), Vector2(2.5, 2.4), Vector2(0, 0.8)], 0.34, 0.5, dark, glow)
+	_bx(Vector3(0.05, 0.8, 0.05), Vector3(0, 2.0, 2.4), dark)
+	for side in [-1.0, 1.0]:
+		_bx(Vector3(0.2, 0.2, 1.4), Vector3(side * 2.5, 1.5, -1.8), glow)

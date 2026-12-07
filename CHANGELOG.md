@@ -7,7 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Weapons: new first-person models per weapon (`weapon_models.gd`) with recoil; new weapons: Plasma pistol, Burst rifle, Rail sniper, Rocket launcher, Vibro blade (melee, 85 dmg).
 - Loadout: carry up to 4 weapons; the Armoury shows stats and Equip/Unequip buttons; keys 1-4 pick a slot in the field, Q cycles. New weapons bought auto-equip when a slot is free. Saved with the game.
 - Starships redrawn with tapered hulls, swept wings, glass canopies, per-ship colours and engine glow.
-- Performance: the FPS overlay (Settings) now also shows draw calls, objects, triangles and render scale; the game lowers its render scale automatically (down to 50%) when fps stays under 22 and raises it again when fast.
+- Performance: the FPS overlay (Settings) now also shows draw calls, objects, triangles and render scale; a second line lists which parts of the scene hold the most meshes. Far actors (guards, comrades, turrets, parked craft) are hidden beyond 55-90 m. (The automatic render-scale drop was removed: it only made the picture blurry.)
+
+## Stage 17b
+- The walled hangar (hundreds of draw calls) is replaced by a light aircraft stand: service slab, gantry sign, two light posts, fuel tanks, crates and a bench. Aircraft park on the same pads.
+- Starships now take off vertically on belly thrusters (spin up, rise 16 m level, nose over), then fly like the fighter jet (plane physics, A/D bank-turn, arrows pitch, W throttle). Auto-land and landing limits tuned for them.
+- Starship models gain plating ribs, belly lift pods, intakes, weapon pods, antennas and radar.
 
 ## Stage 16d
 - Story screen packs short pages together (about 900 characters a page; ending title pages stand alone), body text is 24 pt inside a scroll area. The intro is now about 4 pages instead of 12.

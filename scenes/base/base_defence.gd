@@ -134,8 +134,33 @@ func _ready() -> void:
 		_hud.show_banner("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
 
 
+var _lod_t := 0.0
+
+
+## Hides actors that are far from the camera: far fewer draw calls on weak GPUs.
+func _update_lod(delta: float) -> void:
+	_lod_t -= delta
+	if _lod_t > 0.0:
+		return
+	_lod_t = 0.4
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var eye := cam.global_position
+	for node in get_tree().get_nodes_in_group("allies"):
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 55.0
+	for node in get_tree().get_nodes_in_group("turrets"):
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 70.0
+	for craft in _craft:
+		if craft == _current:
+			craft.visible = true
+		else:
+			craft.visible = craft.global_position.distance_to(eye) < 90.0
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_update_lod(delta)
 	for item in _bobbers:
 		var node: Node3D = item[0]
 		node.position.y = float(item[1]) + sin(_t * 0.8 + float(item[2])) * 0.35

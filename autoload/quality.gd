@@ -25,9 +25,8 @@ var resolution := Vector2i(1280, 720)
 var vsync := true
 var mouse_sens := 1.0  ## multiplier on the mouse look speed
 var _label: Label
-var _auto := 1.0  ## adaptive multiplier on the render scale (drops when fps stays low)
-var _acc_t := 0.0
-var _acc_n := 0
+var _scan_t := 0.0
+var _breakdown := ""
 var _has_saved := false
 
 
@@ -67,19 +66,11 @@ func _process(delta: float) -> void:
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)) / 1000,
 			int(get_tree().root.scaling_3d_scale * 100.0)]
-	# Adaptive resolution: if the game stays slow, render smaller until it is playable.
-	_acc_t += delta
-	_acc_n += 1
-	if _acc_t >= 2.5:
-		var fps := float(_acc_n) / _acc_t
-		_acc_t = 0.0
-		_acc_n = 0
-		if fps < 22.0 and _auto > 0.5:
-			_auto = maxf(0.5, _auto - 0.1)
-			apply()
-		elif fps > 55.0 and _auto < 1.0:
-			_auto = minf(1.0, _auto + 0.05)
-			apply()
+		_scan_t += delta
+		if _scan_t >= 1.5:
+			_scan_t = 0.0
+			_breakdown = _scan_meshes()
+		_label.text += "\n" + _breakdown
 
 
 func set_preset(preset_name: String) -> void:
@@ -145,7 +136,7 @@ func set_show_fps(on: bool) -> void:
 func apply() -> void:
 	var data: Dictionary = PRESETS[preset]
 	var root := get_tree().root
-	root.scaling_3d_scale = clampf(float(data["scale"]) * _auto, 0.35, 1.0)
+	root.scaling_3d_scale = float(data["scale"])
 	root.msaa_3d = int(data["msaa"])
 
 
@@ -177,3 +168,32 @@ func _load() -> void:
 	if PRESETS.has(saved):
 		preset = saved
 	show_fps = bool(config.get_value("graphics", "show_fps", false))
+
+
+## Debug: how many visible meshes each top-level node of the scene holds (largest first).
+func _scan_meshes() -> String:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return ""
+	var rows: Array = []
+	for child in scene.get_children():
+		var n := 0
+		var stack: Array = [child]
+		while not stack.is_empty():
+			var node: Node = stack.pop_back()
+			if node is Node3D and not (node as Node3D).visible:
+				continue
+			if node is MeshInstance3D or node is Label3D or node is MultiMeshInstance3D:
+				n += 1
+			stack.append_array(node.get_children())
+		if n > 0:
+			var label := child.name
+			var script: Variant = child.get_script()
+			if script is Script:
+				label = (script as Script).resource_path.get_file().get_basename()
+			rows.append([n, label])
+	rows.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) > int(y[0]))
+	var text := ""
+	for i in mini(rows.size(), 7):
+		text += "%s %d   " % [rows[i][1], rows[i][0]]
+	return text
