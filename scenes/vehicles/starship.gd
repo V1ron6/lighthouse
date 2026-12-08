@@ -69,6 +69,7 @@ func _build_model() -> void:
 	var glow := _m(palette[2], 2.2, 0.0)
 	var glass := _m(Color(0.1, 0.22, 0.34), 0.5, 0.85)
 	var trim := _m(palette[0].darkened(0.35), 0.0, 0.6)
+	_afterburner = glow  # the jet code pulses this while the throttle is up
 	var mats := {"hull": hull, "dark": dark, "accent": accent, "glow": glow, "glass": glass, "trim": trim}
 	match model_file:
 		"fighter":

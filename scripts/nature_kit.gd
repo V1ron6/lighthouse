@@ -3,7 +3,7 @@ extends RefCounted
 ## Scatters plants and rocks from the nature pack, coloured by biome, merged per kind
 ## so the whole field costs a handful of draw calls.
 
-const MODELS := "res://assets/models/nature_vol3/FBX/"
+const MODELS := "res://assets/models/nature_vol3/fbx/"
 const KINDS := [
 	{"file": "Tree", "variants": 4, "key": "trees", "height": 6.0, "role": "tree"},
 	{"file": "Bush", "variants": 3, "key": "bushes", "height": 1.3, "role": "tree"},

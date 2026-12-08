@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Performance: the FPS overlay (Settings) now also shows draw calls, objects, triangles and render scale; a second line lists which parts of the scene hold the most meshes. Far actors (guards, comrades, turrets, parked craft) are hidden beyond 55-90 m. (The automatic render-scale drop was removed: it only made the picture blurry.)
 
 ## Stage 18
+- Fix: the nature pack folder is `fbx` (lower case) on disk, so the trees/bushes/rocks never loaded (case-mismatch errors); the path now matches. Starships now drive the jet engine-glow material.
 - Feel: sprint (Shift while moving forward), crouch (Ctrl), head bob, camera shake on firing (scaled by weapon damage), right-mouse zoom (the rail sniper zooms furthest, look speed drops while zoomed).
 - Combat feedback: floating damage numbers on hits, glowing chunk bursts when aliens die (soldiers, scouts, flyers).
 - Performance: new "Minimal" graphics preset (renamed from Minimal) plus separate Fog and Shadows switches in Settings (shadows default off) (50% render size, 40% of the trees, actors hidden closer); Low trims trees and actor distance too.
