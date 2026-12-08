@@ -45,7 +45,7 @@ func _ready() -> void:
 	add_child(world)
 	world.setup(float(look[1]))
 	Builder.build_ground(self, FIELD_SIZE, biome["ground"])
-	NatureKit.scatter(self, str(look[0]), 6.0, FIELD_SIZE / 2.0 - 2.0, [[Vector3.ZERO, 5.0]], 0.8, hash(str(_mission["id"])))
+	NatureKit.scatter(self, str(look[0]), 6.0, FIELD_SIZE / 2.0 - 2.0, [[Vector3.ZERO, 5.0]], 0.8 * Quality.detail(), hash(str(_mission["id"])))
 	_build_cover()
 
 	_hud = HudScript.new()

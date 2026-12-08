@@ -15,6 +15,10 @@ const WeaponData := preload("res://data/weapon_data.gd")
 
 const SPEED := 6.0
 const EYE_HEIGHT := 1.6
+const CROUCH_EYE := 1.0
+const SPRINT_MULT := 1.55
+const CROUCH_MULT := 0.5
+const BASE_FOV := 75.0
 const MAX_PITCH := PI * 85.0 / 180.0
 const MAX_HEALTH := 100
 
@@ -34,6 +38,10 @@ var camera: Camera3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _has_touchscreen := false
+var _shake := 0.0
+var _bob := 0.0
+var _eye := EYE_HEIGHT
+var _zoom := 0.0  ## 0 hip .. 1 aiming down (right mouse)
 
 
 func _ready() -> void:
@@ -54,7 +62,7 @@ func _ready() -> void:
 	add_child(head)
 
 	camera = Camera3D.new()
-	camera.fov = 75.0
+	camera.fov = BASE_FOV
 	camera.current = true
 	head.add_child(camera)
 
@@ -75,6 +83,7 @@ func _build_weapons() -> void:
 			weapon.configure(wid)
 		weapon.exclude_rid = get_rid()
 		weapon.heat_changed.connect(_on_weapon_heat.bind(weapon))
+		weapon.fired.connect(_on_weapon_fired.bind(weapon))
 		camera.add_child(weapon)
 		weapon.visible = false
 		weapon.set_physics_process(false)
@@ -137,13 +146,15 @@ func _physics_process(delta: float) -> void:
 	input = input.limit_length(1.0)
 
 	var direction := transform.basis * Vector3(input.x, 0.0, input.y)
-	velocity.x = direction.x * SPEED
-	velocity.z = direction.z * SPEED
+	var speed := SPEED * _speed_multiplier()
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	_update_feel(delta, input)
 
 	rifle.trigger_held = Input.is_action_pressed("fire") or (touch != null and touch.fire_held)
 
@@ -164,7 +175,48 @@ func reset() -> void:
 	health_changed.emit(health, MAX_HEALTH)
 
 
+func _on_weapon_fired(weapon: Node) -> void:
+	var dmg := float(weapon.get("damage"))
+	_shake = minf(_shake + clampf(dmg / 100.0, 0.15, 1.3) * 0.5, 1.0)
+
+
+## Sprint, crouch, head bob, camera shake and zoom (hold right mouse).
+func _update_feel(delta: float, input: Vector2) -> void:
+	var sprinting := Input.is_key_pressed(KEY_SHIFT) and input.y < 0.0 and not Input.is_key_pressed(KEY_CTRL)
+	var crouching := Input.is_key_pressed(KEY_CTRL)
+	_eye = move_toward(_eye, CROUCH_EYE if crouching else EYE_HEIGHT, delta * 5.0)
+	var moving := is_on_floor() and input.length() > 0.1
+	var rate := 12.0 if sprinting else (6.0 if crouching else 9.0)
+	if moving:
+		_bob += delta * rate
+	var bob_y := sin(_bob) * (0.045 if sprinting else 0.025) if moving else 0.0
+	var bob_x := cos(_bob * 0.5) * 0.02 if moving else 0.0
+	head.position = Vector3(bob_x, _eye + bob_y, 0.0)
+	_shake = move_toward(_shake, 0.0, delta * 3.5)
+	camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.03
+	camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.03
+	var aiming := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	_zoom = move_toward(_zoom, 1.0 if aiming else 0.0, delta * 6.0)
+	var zoom_fov := 28.0 if weapon_id_now() == "rail_sniper" else 52.0
+	camera.fov = lerpf(BASE_FOV + (6.0 if sprinting else 0.0), zoom_fov, _zoom)
+
+
+func weapon_id_now() -> String:
+	if rifle == null:
+		return ""
+	return str(rifle.get("weapon_id"))
+
+
+func _speed_multiplier() -> float:
+	if Input.is_key_pressed(KEY_CTRL):
+		return CROUCH_MULT
+	if Input.is_key_pressed(KEY_SHIFT) and Input.is_action_pressed("move_forward"):
+		return SPRINT_MULT
+	return 1.0
+
+
 func _rotate_view(amount: Vector2) -> void:
+	amount *= lerpf(1.0, 0.45, _zoom)
 	rotate_y(-amount.x)
 	head.rotation.x = clampf(head.rotation.x - amount.y, -MAX_PITCH, MAX_PITCH)
 

@@ -15,9 +15,9 @@ Back to [index](README.md).
 
 **Signals:** `died`, `health_changed(current: int, maximum: int)`, `weapon_changed(weapon_name: String)`, `weapon_heat_changed(heat: float, overheated: bool)`
 
-**Public functions:** `next_weapon()`, `take_damage()`, `reset()`
+**Public functions:** `next_weapon()`, `take_damage()`, `reset()`, `weapon_id_now()`
 
-**Constants:** `SPEED`, `EYE_HEIGHT`, `MAX_PITCH`, `MAX_HEALTH`
+**Constants:** `SPEED`, `EYE_HEIGHT`, `CROUCH_EYE`, `SPRINT_MULT`, `CROUCH_MULT`, `BASE_FOV`, `MAX_PITCH`, `MAX_HEALTH`
 
 **Used by:**
 

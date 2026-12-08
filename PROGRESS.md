@@ -123,3 +123,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 16d: denser story pages. Untested.
 - Stage 17: weapon models and varieties, armoury loadout, redrawn starships, adaptive render scale. Untested.
 - Stage 17b: aircraft stand replaces hangar, starships VTOL then jet flight, more detailed models. Untested.
+- Stage 18: sprint/crouch/zoom/shake, damage numbers, death bursts, Minimal preset, autosave. Untested.

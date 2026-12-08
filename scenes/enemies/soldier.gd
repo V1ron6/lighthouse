@@ -383,6 +383,7 @@ func _restore_color() -> void:
 
 func _die() -> void:
 	_dead = true
+	preload("res://scripts/fx.gd").burst(self, global_position + Vector3(0.0, 1.0, 0.0), Color(0.55, 1.0, 0.45), 12, 3.5)
 	remove_from_group("enemies")
 	_shape.set_deferred("disabled", true)
 	died.emit()

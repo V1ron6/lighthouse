@@ -74,6 +74,16 @@ func _ready() -> void:
 	vsync.button_pressed = Quality.vsync
 	vsync.toggled.connect(func(on): Quality.set_vsync(on))
 	box.add_child(vsync)
+	var fog := CheckButton.new()
+	fog.text = "Fog"
+	fog.button_pressed = Quality.fog
+	fog.toggled.connect(func(on): Quality.set_fog(on))
+	box.add_child(fog)
+	var shadows := CheckButton.new()
+	shadows.text = "Shadows (slow)"
+	shadows.button_pressed = Quality.shadows
+	shadows.toggled.connect(func(on): Quality.set_shadows(on))
+	box.add_child(shadows)
 	var sens_row := HBoxContainer.new()
 	var sens_label := Label.new()
 	sens_label.text = "Mouse speed"

@@ -127,8 +127,19 @@ const DAY_SECONDS := 240.0
 var day_time := 0.3
 
 
+## Autosave every 90 s once a game is running (set by new_game / a successful load_game).
+const AUTOSAVE_SECONDS := 90.0
+var autosave_armed := false
+var _autosave_t := 0.0
+
+
 func _process(delta: float) -> void:
 	day_time = fposmod(day_time + delta / DAY_SECONDS, 1.0)
+	if autosave_armed:
+		_autosave_t += delta
+		if _autosave_t >= AUTOSAVE_SECONDS:
+			_autosave_t = 0.0
+			save_game()
 
 
 ## True while the sky is dark (matches the grounds' night).
@@ -147,6 +158,7 @@ func _ready() -> void:
 # --- New game / reset ---
 
 func new_game() -> void:
+	autosave_armed = true
 	qubits = STARTING_QUBITS
 	points = 0
 	rank_index = 0
@@ -731,6 +743,7 @@ func load_game() -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parsed
+	autosave_armed = true
 	qubits = int(data.get("qubits", STARTING_QUBITS))
 	points = int(data.get("points", 0))
 	base_health = int(data.get("base_health", MAX_BASE_HEALTH))

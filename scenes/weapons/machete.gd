@@ -6,6 +6,7 @@ signal fired
 signal heat_changed(heat: float, overheated: bool)
 
 const WeaponData := preload("res://data/weapon_data.gd")
+const FxScript := preload("res://scripts/fx.gd")
 const WeaponModels := preload("res://scenes/weapons/weapon_models.gd")
 const CONE_DOT := 0.5
 
@@ -64,4 +65,5 @@ func _swipe() -> void:
 		if offset.length() <= reach + 1.0 and offset.normalized().dot(forward) >= CONE_DOT:
 			enemy.take_hit(damage)
 			EventBus.hit_landed.emit()
+			FxScript.damage_number(self, (enemy as Node3D).global_position + Vector3(0.0, 1.2, 0.0), damage, Color(1.0, 0.7, 0.6))
 	Sfx.play("hit", -3.0)

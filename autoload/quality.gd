@@ -1,6 +1,7 @@
 extends Node
 ## Graphics quality and the FPS counter. Presets trade looks for speed on weak devices.
 ## Saved to user://graphics.cfg and applied at start-up and whenever changed.
+##   Minimal  render at 50% size, far fewer trees, shorter draw distance for actors
 ##   Low     render at 60% size, no anti-aliasing (old laptops, cheap phones)
 ##   Medium  render at 80% size, no anti-aliasing
 ##   High    full size, 2x anti-aliasing
@@ -8,11 +9,12 @@ extends Node
 
 const PATH := "user://graphics.cfg"
 const PRESETS := {
+	"Minimal": {"scale": 0.5, "msaa": Viewport.MSAA_DISABLED},
 	"Low": {"scale": 0.6, "msaa": Viewport.MSAA_DISABLED},
 	"Medium": {"scale": 0.8, "msaa": Viewport.MSAA_DISABLED},
 	"High": {"scale": 1.0, "msaa": Viewport.MSAA_2X},
 }
-const ORDER: Array[String] = ["Low", "Medium", "High"]
+const ORDER: Array[String] = ["Minimal", "Low", "Medium", "High"]
 
 ## PC display options (saved with the graphics settings).
 const WINDOW_MODES: Array[String] = ["Windowed", "Fullscreen", "Borderless"]
@@ -23,11 +25,23 @@ var show_fps := false
 var window_mode := "Windowed"
 var resolution := Vector2i(1280, 720)
 var vsync := true
+var fog := true  ## distance fog
+var shadows := false  ## sun shadows (slow on weak GPUs)
 var mouse_sens := 1.0  ## multiplier on the mouse look speed
 var _label: Label
 var _scan_t := 0.0
 var _breakdown := ""
 var _has_saved := false
+
+
+## 1.0 on Medium/High, less on weak presets: scales tree counts and actor draw distance.
+func detail() -> float:
+	match preset:
+		"Minimal":
+			return 0.4
+		"Low":
+			return 0.75
+	return 1.0
 
 
 func _ready() -> void:
@@ -93,6 +107,16 @@ func set_resolution(size: Vector2i) -> void:
 	save()
 
 
+func set_fog(on: bool) -> void:
+	fog = on
+	save()
+
+
+func set_shadows(on: bool) -> void:
+	shadows = on
+	save()
+
+
 func set_vsync(on: bool) -> void:
 	vsync = on
 	apply_vsync()
@@ -147,6 +171,8 @@ func save() -> void:
 	config.set_value("display", "window_mode", window_mode)
 	config.set_value("display", "resolution", resolution)
 	config.set_value("display", "vsync", vsync)
+	config.set_value("display", "fog", fog)
+	config.set_value("display", "shadows", shadows)
 	config.set_value("input", "mouse_sens", mouse_sens)
 	config.save(PATH)
 
@@ -163,6 +189,8 @@ func _load() -> void:
 	if res is Vector2i:
 		resolution = res
 	vsync = bool(config.get_value("display", "vsync", true))
+	fog = bool(config.get_value("display", "fog", true))
+	shadows = bool(config.get_value("display", "shadows", false))
 	mouse_sens = clampf(float(config.get_value("input", "mouse_sens", 1.0)), 0.3, 3.0)
 	var saved := str(config.get_value("graphics", "preset", "Medium"))
 	if PRESETS.has(saved):

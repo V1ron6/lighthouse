@@ -137,7 +137,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `Quality`.
 
-**Public functions:** `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
+**Public functions:** `detail()`, `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_fog()`, `set_shadows()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
 
 **Constants:** `PATH`, `PRESETS`, `ORDER`, `WINDOW_MODES`, `RESOLUTIONS`
 
@@ -146,9 +146,13 @@ Back to [index](README.md).
 **Used by:**
 
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/base/base_defence.gd` (autoload `Quality`)
 - `scenes/interior/interior_player.gd` (autoload `Quality`)
+- `scenes/interior/lighthouse_interior.gd` (autoload `Quality`)
+- `scenes/missions/mission_level.gd` (autoload `Quality`)
 - `scenes/player/player.gd` (autoload `Quality`)
 - `scenes/ui/audio_panel.gd` (autoload `Quality`)
+- `scripts/world_env.gd` (autoload `Quality`)
 
 
 ---

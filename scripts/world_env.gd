@@ -93,6 +93,9 @@ func _apply() -> void:
 	_env.ambient_light_energy = lerpf(0.3, 0.8, day)
 	_env.fog_light_color = horizon * tint
 	# Vision: dense fog at night shortens how far you can see.
+	_env.fog_enabled = Quality.fog
+	_sun.shadow_enabled = Quality.shadows
+	_sun.directional_shadow_max_distance = 90.0
 	_env.fog_density = lerpf(0.035, 0.006, day) * fog_scale
 	_stars.visible = night > 0.3
 

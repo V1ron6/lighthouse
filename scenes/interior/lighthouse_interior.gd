@@ -574,6 +574,8 @@ func _refresh_deck_sky() -> void:
 	_deck_sun.light_energy = lerpf(0.25, 1.1, day)
 	_deck_sun.light_color = Color(1.0, 0.96, 0.86).lerp(Color(0.6, 0.7, 1.0), night)
 	# The lamp glows (and its beam shows) at night.
+	_env_deck.fog_enabled = Quality.fog
+	_deck_sun.shadow_enabled = Quality.shadows
 	var lens: StandardMaterial3D = _deck_lamp[0]
 	lens.emission_energy_multiplier = lerpf(0.2, 3.0, night)
 	var beam: StandardMaterial3D = _deck_lamp[1]

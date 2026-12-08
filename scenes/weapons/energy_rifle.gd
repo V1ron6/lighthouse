@@ -7,6 +7,7 @@ signal fired
 signal heat_changed(heat: float, overheated: bool)
 
 const WeaponData := preload("res://data/weapon_data.gd")
+const FxScript := preload("res://scripts/fx.gd")
 const WeaponModels := preload("res://scenes/weapons/weapon_models.gd")
 
 const COOL_RATE := 28.0
@@ -124,6 +125,7 @@ func _fire_ray(from: Vector3, dir: Vector3) -> void:
 		if collider != null and collider.has_method("take_hit"):
 			collider.take_hit(damage)
 			EventBus.hit_landed.emit()
+			FxScript.damage_number(self, end, damage, bolt_color.lerp(Color.WHITE, 0.5))
 		if splash > 0.0:
 			_apply_splash(end, collider)
 		if chain > 0 and collider != null:

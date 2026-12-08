@@ -9,6 +9,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Starships redrawn with tapered hulls, swept wings, glass canopies, per-ship colours and engine glow.
 - Performance: the FPS overlay (Settings) now also shows draw calls, objects, triangles and render scale; a second line lists which parts of the scene hold the most meshes. Far actors (guards, comrades, turrets, parked craft) are hidden beyond 55-90 m. (The automatic render-scale drop was removed: it only made the picture blurry.)
 
+## Stage 18
+- Feel: sprint (Shift while moving forward), crouch (Ctrl), head bob, camera shake on firing (scaled by weapon damage), right-mouse zoom (the rail sniper zooms furthest, look speed drops while zoomed).
+- Combat feedback: floating damage numbers on hits, glowing chunk bursts when aliens die (soldiers, scouts, flyers).
+- Performance: new "Minimal" graphics preset (renamed from Minimal) plus separate Fog and Shadows switches in Settings (shadows default off) (50% render size, 40% of the trees, actors hidden closer); Low trims trees and actor distance too.
+- Autosave every 90 seconds once a game is running.
+
 ## Stage 17b
 - Minimap (top right) while flying or driving: heading-up, shows the lighthouse, fence ring, aircraft stand, motor pool, starport and every colony (cyan standing, red lost); anything off the map is pinned to the rim as an arrow, so home is always findable. Shows distance to home; M cycles the range (250 m, 700 m, 2 km, 6 km).
 - New top floor: the Observation Deck (elevator button "Roof"), open to the sky above the Command Centre: railing, central lamp (glows with a sweeping beam at night), benches, compass rose, a telescope console (opens the colonies screen), real sky with the day/night clock, and a view of the tower, ground, fence ring, aircraft stand, motor pool, starport pads and trees far below.

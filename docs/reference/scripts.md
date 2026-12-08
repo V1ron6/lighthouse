@@ -70,7 +70,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `glow_material()`, `tracer()`
+**Public functions:** `glow_material()`, `tracer()`, `burst()`, `damage_number()`
 
 **Used by:**
 
@@ -80,8 +80,11 @@ Back to [index](README.md).
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
+- `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
+- `scenes/weapons/machete.gd` (path reference (preload/load/scene change))
 - `scripts/aircraft_kit.gd` (path reference (preload/load/scene change))
 - `scripts/character_kit.gd` (path reference (preload/load/scene change))
 

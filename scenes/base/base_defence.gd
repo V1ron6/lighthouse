@@ -163,14 +163,14 @@ func _update_lod(delta: float) -> void:
 		return
 	var eye := cam.global_position
 	for node in get_tree().get_nodes_in_group("allies"):
-		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 55.0
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 55.0 * Quality.detail()
 	for node in get_tree().get_nodes_in_group("turrets"):
-		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 70.0
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 70.0 * Quality.detail()
 	for craft in _craft:
 		if craft == _current:
 			craft.visible = true
 		else:
-			craft.visible = craft.global_position.distance_to(eye) < 90.0
+			craft.visible = craft.global_position.distance_to(eye) < 90.0 * Quality.detail()
 
 
 func _process(delta: float) -> void:
@@ -232,7 +232,7 @@ func _build_environment() -> void:
 	add_child(world)
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
-	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9, 31)
+	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9 * Quality.detail(), 31)
 
 
 func _build_ground() -> void:

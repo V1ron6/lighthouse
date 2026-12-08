@@ -12,6 +12,8 @@ const SECTIONS := [
 		["Q", "Next weapon"],
 		["1-4", "Pick weapon slot"],
 		["E", "Use / talk / enter / board"],
+		["Shift / Ctrl", "Sprint (forward) / crouch"],
+		["Right mouse (hold)", "Zoom in (the rail sniper zooms most)"],
 		["Esc", "Pause, or release the mouse"],
 		["F11 / Alt+Enter", "Fullscreen on or off"],
 	]],
