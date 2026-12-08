@@ -231,6 +231,13 @@ func _shuttle(m: Dictionary) -> void:
 		_leg(side * 1.1, 2.6, 0.8, dark)
 	_taper(0.2, 0.2, 0.3, 1.9, 1.8, Vector3(0, 2.8, 3.7), accent)
 	_leg(0.0, -3.0, 0.8, dark)
+	_bands(0.0, 3.6, 6, Vector2(2.55, 1.82), 1.4, trim)
+	_lift_pods([Vector2(-1.0, -1.2), Vector2(1.0, -1.2), Vector2(-1.0, 2.2), Vector2(1.0, 2.2)], 0.38, 0.42, dark, glow)
+	_bx(Vector3(0.05, 1.0, 0.05), Vector3(0.7, 2.9, 0.6), dark)
+	_bx(Vector3(0.1, 0.1, 0.1), Vector3(0.7, 3.45, 0.6), glow)
+	for side in [-1.0, 1.0]:
+		_bx(Vector3(0.5, 0.55, 1.0), Vector3(side * 1.35, 1.6, 1.8), dark)
+		_bx(Vector3(0.3, 0.06, 2.2), Vector3(side * 1.0, 2.1, -0.4), accent)
 
 
 ## Belly lift thrusters: glowing rings set into the underside.
@@ -246,13 +253,6 @@ func _bands(z0: float, z1: float, count: int, size: Vector2, y: float, material:
 	for k in count:
 		var z := lerpf(z0, z1, (float(k) + 0.5) / float(count))
 		_bx(Vector3(size.x, size.y, 0.07), Vector3(0, y, z), material)
-	_bands(0.0, 3.6, 6, Vector2(2.55, 1.82), 1.4, trim)
-	_lift_pods([Vector2(-1.0, -1.2), Vector2(1.0, -1.2), Vector2(-1.0, 2.2), Vector2(1.0, 2.2)], 0.38, 0.42, dark, glow)
-	_bx(Vector3(0.05, 1.0, 0.05), Vector3(0.7, 2.9, 0.6), dark)
-	_bx(Vector3(0.1, 0.1, 0.1), Vector3(0.7, 3.45, 0.6), glow)
-	for side in [-1.0, 1.0]:
-		_bx(Vector3(0.5, 0.55, 1.0), Vector3(side * 1.35, 1.6, 1.8), dark)
-		_bx(Vector3(0.3, 0.06, 2.2), Vector3(side * 1.0, 2.1, -0.4), accent)
 
 
 func _fighter(m: Dictionary) -> void:
