@@ -475,7 +475,7 @@ func _update_traffic() -> void:
 		var pos: Vector3 = s["pos"]
 		truck.position = Vector3(pos.x, TradeSim.ROAD_Y, pos.z)
 		truck.rotation.y = float(s["yaw"])
-		var dist := truck.position.distance_to(eye)
+		var dist: float = truck.position.distance_to(eye)
 		truck.visible = dist < 2600.0
 		truck.set_label_visible(dist < 1800.0)
 		if bool(s["suspended"]):
