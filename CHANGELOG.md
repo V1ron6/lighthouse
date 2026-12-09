@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 19
+- Trade: the starships are gone (the starport is now the Freight Depot). Ten convoys of tankers, cargo trucks and flatbed haulers drive between the colonies and the lighthouse depot all day on built roads, load and unload at depot pads, and show their route and cargo above them. They appear on the minimap as amber dots. Halted when a colony on their route has fallen.
+- Market: deliveries move prices. A colony that just received a load of ammo, fuel or supplies sees it get cheaper, one that just shipped it out sees it get dearer, on top of a slow swing; the Market uses these live prices.
+- New floor 15, the Server Hall (below the reactor core): racks with blinking lights, twelve operators typing behind their monitors, wall boards with the live convoy list and the market swing per colony, and a trade console that opens the Market.
+- People: every floor except the reactor core now has extra residents wandering and working (4 to 12 per floor, more in the mess hall). Only the current floor runs, and at night most floors empty out except the command, hospital, control, server and roof floors.
+- Reactor Control is fitted out: five manned operator desks round the reactor table, a primary-loop mimic board, animated control-rod bars, an annunciator panel, a SCRAM button on a pedestal, floor markings and cable trays.
+- Roof: the bench in front of the elevator is moved.
+- Fix: the starship load error disappears with the starships.
+
 ## Stage 17
 - Weapons: new first-person models per weapon (`weapon_models.gd`) with recoil; new weapons: Plasma pistol, Burst rifle, Rail sniper, Rocket launcher, Vibro blade (melee, 85 dmg).
 - Loadout: carry up to 4 weapons; the Armoury shows stats and Equip/Unequip buttons; keys 1-4 pick a slot in the field, Q cycles. New weapons bought auto-equip when a slot is free. Saved with the game.

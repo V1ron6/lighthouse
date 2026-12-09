@@ -63,7 +63,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `build()`, `nearest()`, `compass()`
+**Public functions:** `build()`, `position_of()`, `nearest()`, `compass()`
 
 **Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`
 
@@ -72,6 +72,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -99,7 +100,7 @@ Back to [index](README.md).
 
 **Public functions:** `build()`, `bay_position()`
 
-**Constants:** `CYAN`, `STEEL`, `TARMAC`, `AMBER`, `MOTOR_POOL_X0`, `MOTOR_POOL_STEP`, `MOTOR_POOL_Z`, `MOTOR_POOL_BAYS`, `HANGAR_X0`, `HANGAR_X1`, `HANGAR_Z0`, `HANGAR_Z1`, `HANGAR_H`, `STARSHIP_SPOTS`
+**Constants:** `CYAN`, `STEEL`, `TARMAC`, `AMBER`, `MOTOR_POOL_X0`, `MOTOR_POOL_STEP`, `MOTOR_POOL_Z`, `MOTOR_POOL_BAYS`, `HANGAR_X0`, `HANGAR_X1`, `HANGAR_Z0`, `HANGAR_Z1`, `HANGAR_H`, `DEPOT_BAYS`
 
 **Used by:**
 

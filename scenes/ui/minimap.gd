@@ -15,6 +15,8 @@ var fence_centre := Vector3.ZERO
 var fence_radius := 88.0
 ## Each: [Vector3 centre, Vector2 size (x, z)].
 var blocks: Array = []
+## Trade trucks (scenes/vehicles/convoy_truck.gd), drawn as small amber dots.
+var traffic: Array = []
 var _zoom := 2
 
 
@@ -95,6 +97,12 @@ func _draw() -> void:
 		if p.length() < radius - 4.0:
 			var half := maxf(2.0, maxf(b_size.x, b_size.y) * scale_px * 0.5)
 			draw_rect(Rect2(mid + p - Vector2(half, half), Vector2(half, half) * 2.0), Color(0.55, 0.62, 0.72, 0.8))
+
+	# Trade traffic.
+	for truck in traffic:
+		var tp := _to_map((truck as Node3D).global_position, centre, fwd, right, scale_px)
+		if tp.length() < radius - 4.0:
+			draw_rect(Rect2(mid + tp - Vector2(2.0, 2.0), Vector2(4.0, 4.0)), Color(1.0, 0.75, 0.25))
 
 	# Colonies.
 	var font := ThemeDB.fallback_font

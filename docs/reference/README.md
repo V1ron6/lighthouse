@@ -11,7 +11,7 @@
 - [Missions](scenes-missions.md) (4 files)
 - [Player](scenes-player.md) (2 files)
 - [Project settings](project-godot.md) (1 files)
-- [Shared scripts (builders, kits, helpers)](scripts.md) (11 files)
+- [Shared scripts (builders, kits, helpers)](scripts.md) (12 files)
 - [Story screen](scenes-story.md) (2 files)
 - [UI](scenes-ui.md) (15 files)
 - [Weapons](scenes-weapons.md) (3 files)

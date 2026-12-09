@@ -199,6 +199,27 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/trade_sim.gd`
+
+**What it is:** The colonies' trade, as a pure function of the clock: ten convoys (tankers, cargo trucks, flatbed haulers) load, drive their route, unload and return with another cargo. Gives each convoy's position/status/cargo and a price multiplier per colony and good.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `clock()`, `place_name()`, `place_pos()`, `stop_pos()`, `route()`, `route_length()`, `period()`, `state()`, `line()`, `price_mod()`
+
+**Constants:** `DEPOT_POS`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `CONVOYS`
+
+**Notes:** Add a convoy by appending to CONVOYS (colony ids from data/colony_data.gd, or 'lighthouse' for the depot). GameManager.buy_price/sell_price apply price_mod to raw goods.
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/world_env.gd`
 
 **What it is:** Sky, sun, fog and ambient light driven by one time-of-day value (0..1, 0.5 = noon). Night is darker AND shortens vision through denser fog. Set `cycle_speed` > 0 for a slow day/night cycle (the hub); missions keep a fixed time.

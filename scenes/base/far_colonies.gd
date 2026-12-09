@@ -19,12 +19,17 @@ static func build(parent: Node3D, fallen_ids: Array) -> Array:
 	var ids := ColonyData.ids()
 	for i in ids.size():
 		var id: String = ids[i]
-		var angle := deg_to_rad(20.0 + 36.0 * float(i))
-		var pos := Vector3(cos(angle), 0.0, sin(angle)) * float(DISTANCES[i % DISTANCES.size()])
+		var pos := position_of(i)
 		var fallen := id in fallen_ids
 		_town(parent, pos, i, ColonyData.colony_name(id), fallen)
 		result.append({"id": id, "name": ColonyData.colony_name(id), "pos": pos, "fallen": fallen})
 	return result
+
+
+## Where colony number `i` (in ColonyData order) stands.
+static func position_of(i: int) -> Vector3:
+	var angle := deg_to_rad(20.0 + 36.0 * float(i))
+	return Vector3(cos(angle), 0.0, sin(angle)) * float(DISTANCES[i % DISTANCES.size()])
 
 
 static func _town(parent: Node3D, pos: Vector3, seed_value: int, label_text: String, fallen: bool) -> void:

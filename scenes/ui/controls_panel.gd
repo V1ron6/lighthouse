@@ -30,7 +30,7 @@ const SECTIONS := [
 		["Space / click", "Fire the cannon"],
 		["E", "Get out (stop near the base)"],
 	]],
-	["Jets and starships (starships lift off vertically first)", [
+	["Jets", [
 		["W", "Throttle up (falls back when released)"],
 		["S / B", "Brake"],
 		["R / F", "Throttle up / down"],

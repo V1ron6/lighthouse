@@ -5,7 +5,7 @@ extends RefCounted
 ##   hangar    x 2..54, z 16..28 (behind the pads)
 ##   taxiway   z -1..5 from the lighthouse to the runway
 ##   runway    x 75..93, z +30 to -330 (aircraft take off toward -Z)
-##   starport  x -62..-22, z 8..42, built-from-code starships stand on it
+##   freight depot  x -62..-22, z 8..42, trade trucks load and unload here
 
 const CYAN := Color(0.3, 0.88, 1.0)
 const STEEL := Color(0.13, 0.19, 0.28)
@@ -23,13 +23,13 @@ const HANGAR_X1 := 54.0
 const HANGAR_Z0 := 16.0
 const HANGAR_Z1 := 28.0
 const HANGAR_H := 7.0
-## The starport apron's ships: [model file, position, width in metres].
-const STARSHIP_SPOTS := [
-	["shuttle", Vector3(-53.0, 0.0, 21.0), 12.0],
-	["fighter", Vector3(-40.0, 0.0, 33.0), 10.0],
-	["freighter", Vector3(-30.0, 0.0, 20.0), 11.0],
-	["scout", Vector3(-54.0, 0.0, 34.0), 8.0],
-	["skiff", Vector3(-28.0, 0.0, 36.0), 8.0],
+## Parking bays on the freight depot apron (trade trucks load and unload here).
+const DEPOT_BAYS := [
+	Vector3(-53.0, 0.0, 21.0),
+	Vector3(-40.0, 0.0, 33.0),
+	Vector3(-30.0, 0.0, 20.0),
+	Vector3(-54.0, 0.0, 34.0),
+	Vector3(-28.0, 0.0, 36.0),
 ]
 
 
@@ -286,20 +286,13 @@ static func _starport(parent: Node3D, bobbers: Array) -> void:
 	_box(parent, Vector3(cx, 0.07, cz + 17.0), Vector3(40.0, 0.04, 0.35), edge)
 	_box(parent, Vector3(cx - 20.0, 0.07, cz), Vector3(0.35, 0.04, 34.0), edge)
 	_box(parent, Vector3(cx + 20.0, 0.07, cz), Vector3(0.35, 0.04, 34.0), edge)
-	_label(parent, "STARPORT", Vector3(cx, 0.1, cz - 14.5), 4.0, 0.0, -PI * 0.5)
+	_label(parent, "FREIGHT DEPOT", Vector3(cx, 0.1, cz - 14.5), 4.0, 0.0, -PI * 0.5)
 
-	# A landing ring under each starship; the ships themselves are flyable aircraft that the
-	# base scene creates (see STARSHIP_SPOTS and scenes/vehicles/starship.gd).
-	for spot in STARSHIP_SPOTS:
-		var ring := MeshInstance3D.new()
-		var ring_mesh := CylinderMesh.new()
-		ring_mesh.top_radius = float(spot[2]) * 0.55
-		ring_mesh.bottom_radius = float(spot[2]) * 0.55
-		ring_mesh.height = 0.02
-		ring_mesh.material = _mat(CYAN.darkened(0.45), 0.9)
-		ring.mesh = ring_mesh
-		ring.position = Vector3(spot[1].x, 0.08, spot[1].z)
-		parent.add_child(ring)
+	# Parking bays for the trade trucks, with a hazard-yellow outline each.
+	var bay_mat := _mat(Color(0.95, 0.75, 0.1), 0.6)
+	for bay in DEPOT_BAYS:
+		for side in [-1.0, 1.0]:
+			_box(parent, Vector3(bay.x + side * 2.6, 0.08, bay.z), Vector3(0.25, 0.03, 16.0), bay_mat)
 	var light := OmniLight3D.new()
 	light.position = Vector3(cx, 8.0, cz)
 	light.omni_range = 36.0

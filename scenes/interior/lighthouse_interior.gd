@@ -26,6 +26,7 @@ const ColonyData := preload("res://data/colony_data.gd")
 const ItemData := preload("res://data/item_data.gd")
 const LoanSystem := preload("res://scripts/loan_system.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
+const TradeSim := preload("res://scripts/trade_sim.gd")
 const Icons := preload("res://scripts/icons.gd")
 
 const ROOM_RADIUS := 10.0
@@ -43,6 +44,8 @@ const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every 
 ## Floor 1 is the top. `tint` colours the floor's light, `wall` its walls.
 ## The floor with the reactor.
 const CORE_FLOOR := 14
+## The server hall sits below the reactor core.
+const SERVER_FLOOR := 15
 
 const FLOORS := {
 	0: {"name": "Observation Deck", "tint": Color(0.75, 0.9, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.16, 0.18, 0.22)},
@@ -59,6 +62,7 @@ const FLOORS := {
 	13: {"name": "Reactor Control", "tint": Color(0.4, 0.95, 1.0), "wall": Color(0.14, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
 	14: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
 	5: {"name": "Mess Hall", "tint": Color(1.0, 0.8, 0.5), "wall": Color(0.3, 0.22, 0.16), "floor": Color(0.22, 0.16, 0.12)},
+	15: {"name": "Server Hall", "tint": Color(0.35, 0.8, 1.0), "wall": Color(0.1, 0.15, 0.21), "floor": Color(0.07, 0.1, 0.14)},
 	10: {"name": "Armoury and Vault", "tint": Color(0.7, 0.85, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.13, 0.14, 0.16)},
 }
 
@@ -90,6 +94,11 @@ var _env_deck: Environment
 var _deck_sky: ProceduralSkyMaterial
 var _deck_sun: DirectionalLight3D
 var _deck_lamp: Array = []  # materials that glow only at night
+var _crowd: Array = []  # {"node", "floor"}: people with no lines, who just live here
+var _blink_mats: Array = []  # {"mat", "speed", "phase"}: server lights
+var _server_board: Dictionary = {}
+var _board_timer := 0.0
+var _bars: Array = []  # rod position bars in the reactor control room
 var _spinners: Array = []  # {"node": Node3D, "speed": float}
 var _beam: Node3D
 var _core_title: Label3D
@@ -145,7 +154,9 @@ func _ready() -> void:
 	_furnish_lab(_roots[12])
 	_furnish_control(_roots[13])
 	_furnish_core(_roots[CORE_FLOOR])
+	_furnish_servers(_roots[SERVER_FLOOR])
 	_build_npcs()
+	_build_crowd()
 	_build_player()
 	_build_ui()
 	EventBus.qubits_changed.connect(func(_q): _refresh_stats())
@@ -458,7 +469,7 @@ func _build_deck(root: Node3D) -> void:
 		beam.position = Vector3(side * 21.0, 0, 0)
 	_spinners.append({"node": sweep, "speed": 0.6})
 	# Benches facing outwards and a compass rose set into the floor.
-	for deg in [30.0, 150.0, 270.0]:
+	for deg in [30.0, 150.0, 210.0]:
 		var pos := _polar(8.2, deg)
 		var yaw := _yaw_in(pos)
 		var bench := _b(root, Vector3(2.4, 0.15, 0.6), pos + Vector3(0, 0.5, 0), Color(0.45, 0.32, 0.2), 0.0, true, yaw)
@@ -489,7 +500,7 @@ func _build_deck(root: Node3D) -> void:
 
 ## The grounds seen from far above: the tower below, ground, fence ring, stands and trees.
 func _build_view(root: Node3D) -> void:
-	var ground_y := -112.1
+	var ground_y := -120.1
 	var ground := _cyl(root, 2600.0, 0.4, Vector3(0, ground_y - 0.2, 0), _mat(Color(0.2, 0.36, 0.2)), 24)
 	ground.name = "FarGround"
 	# The tower wall under the deck, with red bands.
@@ -521,12 +532,10 @@ func _build_view(root: Node3D) -> void:
 	ring.mesh = torus
 	ring.position = Vector3(14.0, y + 0.3, 0.0)
 	root.add_child(ring)
-	# Aircraft stand, motor pool and starport pads.
+	# Aircraft stand, motor pool and freight depot.
 	_b(root, Vector3(52.0, 0.2, 8.0), Vector3(28.0, y, 20.0), Color(0.2, 0.24, 0.3))
 	_b(root, Vector3(56.0, 0.2, 14.0), Vector3(32.5, y, -22.0), Color(0.12, 0.14, 0.17))
-	for spot in GroundsKit.STARSHIP_SPOTS:
-		var pos: Vector3 = spot[1]
-		_c(root, float(spot[2]) * 0.7, 0.2, Vector3(pos.x, y, pos.z), Color(0.22, 0.26, 0.32), 0.0, false, 14)
+	_b(root, Vector3(40.0, 0.2, 34.0), Vector3(-42.0, y, 25.0), Color(0.22, 0.26, 0.32))
 	_b(root, Vector3(2.0, 3.0, 2.0), Vector3(84.0, y + 1.5, -53.3), Color(0.3, 0.88, 1.0), 1.0)
 	# Trees: one draw call.
 	var rng := RandomNumberGenerator.new()
@@ -619,6 +628,7 @@ func _define_stations() -> void:
 	_stations.append({"id": "mess", "floor": 5, "label": "Serving hatch (a hot meal)", "icon": "base", "action": _mess_meal})
 	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (browse)", "icon": "armoury", "action": _armoury_browse})
 	_stations.append({"id": "vault", "floor": 10, "label": "Vault console (inventory)", "icon": "radio", "action": _vault_summary})
+	_stations.append({"id": "tradenet", "floor": SERVER_FLOOR, "label": "Trade network (live market)", "icon": "market", "action": func(): _go("res://scenes/ui/market.tscn")})
 	_stations.append({"id": "coreterm", "floor": CORE_FLOOR, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
@@ -1350,6 +1360,7 @@ func _furnish_control(root: Node3D) -> void:
 		_label(gauge, names[k], Vector3(0, -0.9, 0.05), 32, 0.007, Color(1, 1, 1))
 	_plant(root, _polar(9.0, 90.0 + 30.0))
 	_plant(root, _polar(9.0, 270.0 + 30.0))
+	_control_extras(root)
 
 
 # --- Floor 14: Reactor Core ---
@@ -1451,6 +1462,296 @@ func _furnish_core(root: Node3D) -> void:
 	_label(warn, "RADIATION", Vector3(0, 0.3, 0.06), 56, 0.012, Color(0.05, 0.05, 0.05))
 	_label(warn, "AUTHORISED KEEPERS ONLY", Vector3(0, -0.35, 0.06), 28, 0.008, Color(0.05, 0.05, 0.05))
 	_plant(root, _polar(9.2, 90.0 + 20.0))
+
+
+# --- Floor 15: Server Hall ---
+
+const SERVER_COLS := 4
+const SERVER_ROWS := 3
+
+
+## Racks round the wall, three rows of operator desks (operators sit behind their monitors,
+## facing the elevator), cable trays and two big boards fed by the colonies' trade (trade_sim).
+func _furnish_servers(root: Node3D) -> void:
+	var colours := [Color(0.3, 1.0, 0.5), Color(0.3, 0.8, 1.0), Color(1.0, 0.75, 0.3)]
+	var blink: Array[StandardMaterial3D] = []
+	for k in 6:
+		var m := StandardMaterial3D.new()
+		var c: Color = colours[k % 3]
+		m.albedo_color = c
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 1.6
+		blink.append(m)
+		_blink_mats.append({"mat": m, "speed": 2.5 + 1.7 * float(k), "phase": 1.3 * float(k)})
+	for k in 18:
+		var deg := 20.0 * float(k)
+		if absf(wrapf(deg - LIFT_ANGLE, -180.0, 180.0)) < 25.0 or absf(wrapf(deg - 90.0, -180.0, 180.0)) < 22.0:
+			continue
+		var pos := _polar(9.0, deg)
+		var rack := Node3D.new()
+		rack.position = pos
+		rack.rotation.y = _yaw_in(pos)
+		root.add_child(rack)
+		_b(rack, Vector3(2.9, 2.8, 0.9), Vector3(0, 1.4, 0), Color(0.09, 0.1, 0.13), 0.0, true)
+		_b(rack, Vector3(2.7, 2.5, 0.04), Vector3(0, 1.4, 0.47), Color(0.14, 0.16, 0.2))
+		_b(rack, Vector3(0.05, 2.5, 0.05), Vector3(0, 1.4, 0.5), Color(0.05, 0.05, 0.07))
+		for row in 4:
+			var y := 0.7 + 0.55 * float(row)
+			_box(rack, Vector3(1.0, 0.07, 0.02), Vector3(-0.7, y, 0.5), blink[(k + row) % blink.size()])
+			_box(rack, Vector3(1.0, 0.07, 0.02), Vector3(0.7, y, 0.5), blink[(k + row + 3) % blink.size()])
+	# Cable trays overhead and cold-aisle light strips in the floor.
+	for x in [-5.0, 0.0, 5.0]:
+		_b(root, Vector3(0.6, 0.15, 17.0), Vector3(x, 6.3, 0), Color(0.12, 0.13, 0.16))
+	for z in [-3.0, 3.0]:
+		_b(root, Vector3(17.0, 0.15, 0.6), Vector3(0, 6.15, z), Color(0.12, 0.13, 0.16))
+	for x in [-3.6, 0.0, 3.6]:
+		_b(root, Vector3(0.12, 0.02, 15.0), Vector3(x, 0.03, 0), Color(0.3, 0.88, 1.0), 0.9)
+	_omni(root, Vector3(0, 5.5, -4.0), Color(0.55, 0.8, 1.0), 0.7)
+	_omni(root, Vector3(0, 5.5, 4.0), Color(0.55, 0.8, 1.0), 0.7)
+	# Operator desks.
+	var names := ["Ivo", "Mara", "Dev", "Yui", "Sol", "Anke", "Tobi", "Lena", "Cass", "Ravi", "Noor", "Pim"]
+	var index := 0
+	for row in SERVER_ROWS:
+		for col in SERVER_COLS:
+			var desk_pos := Vector3(-5.4 + 3.6 * float(col), 0.0, -3.0 + 4.0 * float(row))
+			_workstation(root, desk_pos, index, blink)
+			var npc := NpcScript.new()
+			root.add_child(npc)
+			npc.setup(str(names[index % names.size()]), 0.0, 5.0, Color(0.25, 0.4 + 0.05 * float(index % 4), 0.55), index, _random_look(index))
+			npc.configure("", 1.0, 0.0, ["work"], false)
+			npc.position = desk_pos + Vector3(0.0, 0.0, 1.05)
+			npc.sit(0.0)
+			_crowd.append({"node": npc, "floor": SERVER_FLOOR})
+			index += 1
+	# Big boards on the side walls, above the racks.
+	var specs := [[180.0, "LIVE CONVOYS"], [0.0, "MARKET SWING"]]
+	for spec in specs:
+		var bpos := _polar(9.75, float(spec[0]))
+		var board := Node3D.new()
+		board.position = bpos + Vector3(0, 4.7, 0)
+		board.rotation.y = _yaw_in(bpos)
+		root.add_child(board)
+		_b(board, Vector3(6.0, 2.5, 0.1), Vector3.ZERO, Color(0.04, 0.07, 0.11))
+		_box(board, Vector3(6.1, 0.06, 0.12), Vector3(0, 1.28, 0.0), _mat(ACCENT, 1.4))
+		var title := _label(board, str(spec[1]), Vector3(0, 1.0, 0.07), 40, 0.007, ACCENT)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var body := _label(board, "", Vector3(-2.85, 0.35, 0.07), 26, 0.0055, Color(0.8, 0.95, 1.0))
+		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		body.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		_server_board["convoys" if float(spec[0]) > 90.0 else "prices"] = body
+	_refresh_server_boards()
+
+
+func _workstation(root: Node3D, pos: Vector3, index: int, blink: Array[StandardMaterial3D]) -> void:
+	var ws := Node3D.new()
+	ws.position = pos
+	root.add_child(ws)
+	_b(ws, Vector3(2.4, 0.78, 0.9), Vector3(0, 0.39, 0), Color(0.14, 0.17, 0.22), 0.0, true)
+	_b(ws, Vector3(2.5, 0.05, 1.0), Vector3(0, 0.8, 0), Color(0.25, 0.3, 0.36))
+	for side in [-1.0, 1.0]:
+		var sx: float = side * 0.6
+		_b(ws, Vector3(0.95, 0.58, 0.07), Vector3(sx, 1.25, -0.1), Color(0.05, 0.06, 0.08))
+		_b(ws, Vector3(0.1, 0.3, 0.1), Vector3(sx, 0.97, -0.1), Color(0.08, 0.08, 0.1))
+		_box(ws, Vector3(0.88, 0.5, 0.02), Vector3(sx, 1.25, -0.055), blink[(index + int(side) + 2) % blink.size()])
+	_b(ws, Vector3(0.7, 0.03, 0.25), Vector3(0, 0.84, 0.25), Color(0.06, 0.06, 0.08))
+	# The operator's chair.
+	_b(ws, Vector3(0.55, 0.08, 0.55), Vector3(0, 0.48, 1.1), Color(0.1, 0.12, 0.16))
+	_b(ws, Vector3(0.55, 0.6, 0.08), Vector3(0, 0.85, 1.4), Color(0.1, 0.12, 0.16))
+	_b(ws, Vector3(0.08, 0.45, 0.08), Vector3(0, 0.22, 1.1), Color(0.2, 0.2, 0.24))
+
+
+func _random_look(seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 700 + seed_value
+	var female := rng.randf() < 0.5
+	var hairs := [Color(0.1, 0.08, 0.07), Color(0.3, 0.2, 0.1), Color(0.55, 0.35, 0.15), Color(0.7, 0.7, 0.72), Color(0.15, 0.1, 0.08)]
+	var styles: Array = ["long", "bun"] if female else ["short", "beard", "short"]
+	return {"female": female, "hair": hairs[rng.randi() % hairs.size()], "style": styles[rng.randi() % styles.size()]}
+
+
+func _refresh_server_boards() -> void:
+	if _server_board.is_empty():
+		return
+	var t := TradeSim.clock()
+	var lines := ""
+	for i in TradeSim.CONVOYS.size():
+		var s := TradeSim.state(i, t, GameManager.fallen_colonies)
+		if bool(s["suspended"]):
+			lines += "%s   %s <> %s   HALTED\n" % [s["name"], str(s["from"]).replace("Lighthouse Depot", "Depot"), str(s["to"]).replace("Lighthouse Depot", "Depot")]
+			continue
+		lines += "%s  %s > %s  %s x%d  %s %ds\n" % [
+			s["name"], str(s["from"]).replace("Lighthouse Depot", "Depot"), str(s["to"]).replace("Lighthouse Depot", "Depot"),
+			ItemData.item_name(str(s["cargo"])), int(s["amount"]), str(s["status"]), int(ceil(float(s["eta"])))]
+	(_server_board["convoys"] as Label3D).text = lines
+	var price_lines := ""
+	for cid in ColonyData.ids():
+		var row := "%-12s" % ColonyData.colony_name(cid)
+		for good in ["ammo", "fuel", "supplies"]:
+			row += "  %s %+d%%" % [ItemData.item_name(good).split(" ")[0], roundi((TradeSim.price_mod(cid, good, t) - 1.0) * 100.0)]
+		price_lines += row + "\n"
+	(_server_board["prices"] as Label3D).text = price_lines
+
+
+func _animate_servers(t: float) -> void:
+	for entry in _blink_mats:
+		var m: StandardMaterial3D = entry["mat"]
+		var on := sin(t * float(entry["speed"]) + float(entry["phase"])) > -0.2
+		m.emission_energy_multiplier = 1.8 if on else 0.2
+
+
+# --- Crowds: ordinary people on every floor ---
+
+## How many extra people wander each floor (the named crew are not counted).
+const CROWD_PER_FLOOR := {0: 4, 1: 8, 2: 6, 3: 9, 4: 8, 5: 12, 6: 9, 7: 9, 8: 8, 9: 8, 10: 7, 11: 10, 12: 8, 13: 3, 15: 3}
+## Floors that stay busy at night; the rest empty out.
+const CROWD_NIGHT := [0, 1, 6, 13, 15]
+const CROWD_NAMES := ["Abe", "Bea", "Cy", "Dana", "Eli", "Fay", "Gil", "Hana", "Ian", "Jo", "Kai", "Lou", "Mo", "Nia", "Ola", "Pax", "Quin", "Rae", "Sam", "Tess", "Uma", "Vic", "Wren", "Yara", "Zed"]
+
+
+func _crowd_acts(f: int) -> Array:
+	match f:
+		0:
+			return ["look", "think", "stretch", "wave"]
+		4, 5:
+			return ["work", "sweep", "look", "wave"]
+		6, 8, 9:
+			return ["work", "think", "look"]
+		11:
+			return ["stretch", "jump", "look", "wave"]
+		_:
+			return ["wave", "stretch", "look", "think", "work"]
+
+
+func _build_crowd() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	for f in CROWD_PER_FLOOR:
+		var tint: Color = FLOORS[f]["tint"]
+		var count: int = CROWD_PER_FLOOR[f]
+		for k in count:
+			var npc := NpcScript.new()
+			_roots[f].add_child(npc)
+			var angle := rng.randf_range(0.0, 360.0)
+			if f != 0 and absf(wrapf(angle - LIFT_ANGLE, -180.0, 180.0)) < 15.0:
+				angle += 40.0
+			var ring := rng.randf_range(4.2, 7.6)
+			if f == SERVER_FLOOR:
+				ring = rng.randf_range(8.2, 8.5)
+			var body := Color.from_hsv(rng.randf(), 0.35, 0.6).lerp(tint, 0.2)
+			var look := _random_look(int(rng.randi() % 100000))
+			npc.setup(str(CROWD_NAMES[rng.randi() % CROWD_NAMES.size()]), deg_to_rad(angle), ring, body, rng.randi_range(0, 7), look)
+			npc.configure("", 1.0, deg_to_rad(rng.randf_range(30.0, 80.0)), _crowd_acts(f), false)
+			_crowd.append({"node": npc, "floor": f})
+
+
+## Only the people on the floor you are on run, and at night most floors empty out.
+func _refresh_crowd() -> void:
+	var night := GameManager.is_night()
+	for entry in _crowd:
+		var node: Node3D = entry["node"]
+		var f := int(entry["floor"])
+		var on := f == _floor and (not night or f in CROWD_NIGHT)
+		node.visible = on
+		node.set_process(on)
+
+
+# --- Reactor control room extras (floor 13) ---
+
+func _control_extras(root: Node3D) -> void:
+	var dark := Color(0.08, 0.1, 0.13)
+	# Hazard ring and a yellow path from the elevator to the reactor table.
+	_c(root, 2.6, 0.02, Vector3(0, 0.015, 0), Color(0.95, 0.75, 0.1), 0.0, false, 36)
+	_c(root, 2.4, 0.02, Vector3(0, 0.024, 0), Color(0.07, 0.08, 0.1), 0.0, false, 36)
+	_b(root, Vector3(0.3, 0.015, 5.2), Vector3(0, 0.02, -5.6), Color(0.95, 0.75, 0.1))
+	# Operator horseshoe: five desks round the table, each manned.
+	for k in 5:
+		var deg := 120.0 + 30.0 * float(k)
+		var pos := _polar(3.9, deg)
+		var desk := Node3D.new()
+		desk.position = pos
+		desk.rotation.y = _yaw_in(pos)
+		root.add_child(desk)
+		_b(desk, Vector3(1.9, 0.85, 0.9), Vector3(0, 0.425, 0), dark, 0.0, true)
+		_b(desk, Vector3(2.0, 0.05, 1.0), Vector3(0, 0.87, 0), Color(0.22, 0.27, 0.32))
+		for side in [-1.0, 1.0]:
+			var sx: float = side * 0.5
+			_b(desk, Vector3(0.8, 0.5, 0.06), Vector3(sx, 1.3, 0.1), Color(0.04, 0.05, 0.07))
+			var face := _box(desk, Vector3(0.74, 0.44, 0.02), Vector3(sx, 1.3, 0.06), _off_mat(Color(0.3, 0.9, 1.0) if k % 2 == 0 else Color(0.5, 1.0, 0.5), 1.3))
+			face.rotation_degrees = Vector3(-6, 0, 0)
+		_b(desk, Vector3(0.6, 0.03, 0.22), Vector3(0, 0.9, -0.2), Color(0.06, 0.06, 0.08))
+		_b(desk, Vector3(0.55, 0.08, 0.55), Vector3(0, 0.48, -1.1), Color(0.12, 0.14, 0.18))
+		_b(desk, Vector3(0.55, 0.6, 0.08), Vector3(0, 0.85, -1.4), Color(0.12, 0.14, 0.18))
+		_b(desk, Vector3(0.08, 0.45, 0.08), Vector3(0, 0.22, -1.1), Color(0.2, 0.2, 0.24))
+		var npc := NpcScript.new()
+		desk.add_child(npc)
+		npc.setup("Operator", 0.0, 5.0, Color(0.2, 0.5, 0.55), k + 2, _random_look(300 + k))
+		npc.configure("", 1.0, 0.0, ["work"], false)
+		npc.position = Vector3(0.0, 0.0, -1.05)
+		npc.sit(PI)
+		_crowd.append({"node": npc, "floor": 13})
+	# Mimic board (flow diagram) above the banks on one side, rod positions on the other.
+	var left := _polar(9.75, 180.0)
+	var mimic := Node3D.new()
+	mimic.position = left + Vector3(0, 4.7, 0)
+	mimic.rotation.y = _yaw_in(left)
+	root.add_child(mimic)
+	_b(mimic, Vector3(6.0, 2.5, 0.1), Vector3.ZERO, Color(0.04, 0.07, 0.1))
+	_label(mimic, "PRIMARY LOOP", Vector3(0, 1.0, 0.07), 36, 0.007, Color(0.4, 0.95, 1.0))
+	var node_x := [-2.3, -0.9, 0.5, 1.9]
+	var node_colours := [Color(1.0, 0.7, 0.25), Color(0.3, 0.8, 1.0), Color(0.3, 1.0, 0.5), Color(1.0, 0.9, 0.4)]
+	var node_names := ["CORE", "EXCHANGER", "TURBINE", "GRID"]
+	for k in 4:
+		_box(mimic, Vector3(0.9, 0.7, 0.04), Vector3(float(node_x[k]), 0.0, 0.07), _off_mat(node_colours[k], 1.2))
+		_label(mimic, str(node_names[k]), Vector3(float(node_x[k]), -0.55, 0.08), 22, 0.0045, Color(0.85, 0.95, 1.0))
+		if k < 3:
+			_box(mimic, Vector3(0.5, 0.06, 0.03), Vector3(float(node_x[k]) + 0.7, 0.0, 0.07), _off_mat(Color(0.3, 0.9, 1.0), 1.5))
+	_box(mimic, Vector3(4.2, 0.05, 0.03), Vector3(-0.2, 0.6, 0.07), _off_mat(Color(0.3, 0.6, 1.0), 1.2))
+	_box(mimic, Vector3(4.2, 0.05, 0.03), Vector3(-0.2, -0.85, 0.07), _off_mat(Color(1.0, 0.45, 0.25), 1.2))
+	var right := _polar(9.75, 0.0)
+	var rods := Node3D.new()
+	rods.position = right + Vector3(0, 4.7, 0)
+	rods.rotation.y = _yaw_in(right)
+	root.add_child(rods)
+	_b(rods, Vector3(6.0, 2.5, 0.1), Vector3.ZERO, Color(0.04, 0.07, 0.1))
+	_label(rods, "CONTROL ROD POSITION", Vector3(0, 1.0, 0.07), 36, 0.007, Color(1.0, 0.85, 0.4))
+	for k in 8:
+		var bar := _box(rods, Vector3(0.38, 1.0, 0.04), Vector3(-2.45 + 0.7 * float(k), -0.2, 0.07), _off_mat(Color(1.0, 0.8, 0.4), 1.3))
+		_bars.append({"node": bar, "phase": 0.8 * float(k), "speed": 0.45 + 0.07 * float(k)})
+	# Annunciator board with status tiles.
+	var wall := _polar(9.7, 300.0)
+	var ann := Node3D.new()
+	ann.position = wall + Vector3(0, 4.3, 0)
+	ann.rotation.y = _yaw_in(wall)
+	root.add_child(ann)
+	_b(ann, Vector3(3.3, 1.7, 0.08), Vector3.ZERO, Color(0.05, 0.06, 0.08))
+	var tiles := ["COOLANT", "TURBINE", "GRID", "FUEL", "PRESSURE", "RADIATION", "SCRAM", "PUMP A", "PUMP B", "BACKUP", "ALARMS", "SENSORS"]
+	for k in tiles.size():
+		var tx := -1.2 + 0.8 * float(k % 4)
+		var ty := 0.5 - 0.5 * float(k >> 2)
+		var warn := k == 5 or k == 9
+		_box(ann, Vector3(0.7, 0.38, 0.03), Vector3(tx, ty, 0.06), _off_mat(Color(1.0, 0.7, 0.2) if warn else Color(0.3, 0.9, 0.5), 0.9))
+		_label(ann, str(tiles[k]), Vector3(tx, ty, 0.085), 24, 0.0036, Color(0.02, 0.05, 0.04))
+	# The SCRAM button: a red cover on a hazard-striped pedestal.
+	var scram := _polar(8.0, 252.0)
+	_c(root, 0.4, 0.95, scram + Vector3(0, 0.475, 0), Color(0.12, 0.12, 0.14), 0.0, true, 12)
+	_c(root, 0.42, 0.1, scram + Vector3(0, 0.9, 0), Color(0.95, 0.75, 0.1), 0.0, false, 12)
+	_c(root, 0.28, 0.16, scram + Vector3(0, 1.03, 0), Color(1.0, 0.1, 0.08), 1.2, false, 12)
+	var scram_label := _label(root, "SCRAM", scram + Vector3(0, 1.45, 0), 32, 0.006, Color(1.0, 0.3, 0.25))
+	scram_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# Cable trays overhead.
+	for x in [-4.0, 4.0]:
+		_b(root, Vector3(0.6, 0.15, 17.0), Vector3(x, 6.3, 0), Color(0.12, 0.13, 0.16))
+
+
+func _animate_control(t: float) -> void:
+	if GameManager.core_off():
+		return
+	for entry in _bars:
+		var bar: MeshInstance3D = entry["node"]
+		var h := 0.35 + 0.65 * (0.5 + 0.5 * sin(t * float(entry["speed"]) + float(entry["phase"])))
+		bar.scale.y = h * 1.5
+		bar.position.y = -1.1 + h * 0.75
 
 
 # --- Floor 2: Conference Hall ---
@@ -1957,6 +2258,7 @@ func _update_sleepers() -> void:
 			entry["floor"] = 3
 			slot += 1
 		_cot_root.visible = true
+		_refresh_crowd()
 		_say("Night: the crew have turned in. Cots are out in the family quarters.", 4.0)
 	else:
 		for entry in _npcs:
@@ -1967,6 +2269,7 @@ func _update_sleepers() -> void:
 			entry["asleep"] = false
 			entry["floor"] = int(entry["home_floor"])
 		_cot_root.visible = false
+		_refresh_crowd()
 		_say("Morning: the lighthouse is waking up.", 3.5)
 
 
@@ -2099,6 +2402,7 @@ func _show_floor(f: int, announce: bool = true) -> void:
 	_floor = f
 	for key in _roots:
 		_roots[key].visible = (key == f)
+	_refresh_crowd()
 	_floor_label.text = ("ROOF  %s" % str(FLOORS[f]["name"]).to_upper()) if f == 0 else ("FLOOR %d  %s" % [f, str(FLOORS[f]["name"]).to_upper()])
 	if _world_env != null:
 		_world_env.environment = _env_deck if f == 0 else _env_in
@@ -2151,7 +2455,7 @@ func _open_elevator() -> void:
 	floor_numbers.sort()
 	for f in floor_numbers:
 		var button := Button.new()
-		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else "")
+		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ""))
 		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(f), FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(440, 46)
@@ -2222,6 +2526,14 @@ func _process(delta: float) -> void:
 		_alert.color.a = lerpf(_alert.color.a, target_alpha, minf(1.0, delta * 3.0))
 	if _floor == 12:
 		_animate_lab(_t)
+	elif _floor == SERVER_FLOOR:
+		_animate_servers(_t)
+		_board_timer -= delta
+		if _board_timer <= 0.0:
+			_board_timer = 1.0
+			_refresh_server_boards()
+	elif _floor == 13:
+		_animate_control(_t)
 	if _beam != null:
 		_beam.rotation.y += delta * 0.6
 	if GameManager.core_off():

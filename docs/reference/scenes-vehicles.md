@@ -32,6 +32,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/vehicles/convoy_truck.gd`
+
+**What it is:** A scenery trade truck (tanker, transport or hauler) merged into one mesh per material, with a fixed-size name label. Moved by base_defence.gd from scripts/trade_sim.gd.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `setup()`, `set_caption()`, `set_label_visible()`
+
+**Notes:** Models face -Z. Add a design by writing a _build_* function and a case in setup().
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/vehicles/fighter_jet.gd`
 
 **What it is:** Fixed-wing aircraft with a simple but honest flight model. thrust     throttle times the engine's maximum, along the nose lift       grows with the square of airspeed and with angle of attack, and collapses past the stall angle: slow and nose high means you fall drag       grows with the square of speed; the airbrake adds more gravity    always Controls bite harder the faster you go. Launched by catapult (launch assist) at 40 m/s.  Flight assist (on by default): wings level and flight path level when you let go, stall protection (limits nose-up and adds power when slow), and a pull-up near the ground. Turn it off (T) for raw control.
@@ -43,7 +60,6 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
-- `scenes/vehicles/starship.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -74,23 +90,6 @@ Back to [index](README.md).
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 
 **Constants:** `SPIN_UP_TIME`, `RISE_TIME`, `RISE_HEIGHT`, `MAX_TILT`, `YAW_RATE`, `CLIMB_RATE`, `DESCENT_RATE`, `HORIZONTAL_DRAG`, `VERTICAL_DRAG`, `THROTTLE_RATE`
-
-**Used by:**
-
-- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
-
-
----
-
-## `scenes/vehicles/starship.gd`
-
-**What it is:** A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.
-
-**Script:** extends `res://scenes/vehicles/fighter_jet.gd`.
-
-**Constants:** `LIFT_SPIN_UP`, `LIFT_TIME`, `LIFT_HEIGHT`, `CRUISE_SPEED`
-
-**Notes:** Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model.
 
 **Used by:**
 

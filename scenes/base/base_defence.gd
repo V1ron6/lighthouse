@@ -19,7 +19,8 @@ const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
-const StarshipScript := preload("res://scenes/vehicles/starship.gd")
+const TradeSim := preload("res://scripts/trade_sim.gd")
+const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
@@ -62,6 +63,8 @@ var _peaceful := false
 var _bobbers: Array = []
 var _fence = null
 var _colonies: Array = []
+var _trucks: Array = []
+var _traffic_t := 0.0
 ## How far aircraft may roam from the lighthouse (reaches the farthest colony).
 const FLIGHT_RADIUS := 5200.0
 ## How close (flat metres) and how low an aircraft must be to dock with a colony.
@@ -100,7 +103,7 @@ func _ready() -> void:
 	_build_motor_pool()
 	_build_guards()
 	_start_patrols()
-	_build_starships()
+	_build_traffic()
 	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
 	for craft in _craft:
 		craft.arena_radius = FLIGHT_RADIUS
@@ -118,8 +121,8 @@ func _ready() -> void:
 		[Vector3(84.0, 0.0, -53.3), Vector2(6.0, 6.0)],
 		[Vector3(0.0, 0.0, 0.0), Vector2(10.0, 10.0)],
 	]
-	for spot in GroundsKit.STARSHIP_SPOTS:
-		_minimap.blocks.append([spot[1], Vector2(float(spot[2]), float(spot[2]))])
+	_minimap.blocks.append([TradeSim.DEPOT_POS, Vector2(40.0, 34.0)])
+	_minimap.traffic = _trucks
 	_hud.add_child(_minimap)
 	_spawn_player()
 	_hud.action_pressed.connect(_on_action_pressed)
@@ -176,6 +179,10 @@ func _update_lod(delta: float) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_update_lod(delta)
+	_traffic_t -= delta
+	if _traffic_t <= 0.0:
+		_traffic_t = 0.1
+		_update_traffic()
 	for item in _bobbers:
 		var node: Node3D = item[0]
 		node.position.y = float(item[1]) + sin(_t * 0.8 + float(item[2])) * 0.35
@@ -396,18 +403,85 @@ func _start_patrols() -> void:
 			24.0 + 6.0 * i, i % 2 == 0)
 
 
-## The starport's ships are flyable too: always available, free, parked on their landing rings.
-func _build_starships() -> void:
-	for spot in GroundsKit.STARSHIP_SPOTS:
-		var craft = StarshipScript.new()
-		craft.model_file = str(spot[0])
-		craft.model_width = float(spot[2])
-		craft.setup("starship")
-		add_child(craft)
-		craft.park(spot[1])
-		craft.shot_down.connect(_on_craft_shot_down.bind(craft))
-		craft.landed.connect(_on_craft_landed.bind(craft))
-		_craft.append(craft)
+## Trade traffic: tankers, cargo trucks and haulers drive between the colonies and the
+## lighthouse depot all day (see scripts/trade_sim.gd). Roads and depot pads are built once;
+## the trucks are moved from the shared clock every frame.
+func _build_traffic() -> void:
+	var road_mat := StandardMaterial3D.new()
+	road_mat.albedo_color = Color(0.13, 0.14, 0.17)
+	road_mat.roughness = 0.9
+	var pad_mat := StandardMaterial3D.new()
+	pad_mat.albedo_color = Color(0.2, 0.22, 0.27)
+	var glow_mat := StandardMaterial3D.new()
+	glow_mat.albedo_color = Color(1.0, 0.75, 0.25)
+	glow_mat.emission_enabled = true
+	glow_mat.emission = Color(1.0, 0.75, 0.25)
+	glow_mat.emission_energy_multiplier = 2.0
+	var pads: Dictionary = {}
+	var kinds_tint := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35)}
+	for i in TradeSim.CONVOYS.size():
+		var pts: Array = TradeSim.route(i)
+		for k in pts.size() - 1:
+			_road(pts[k], pts[k + 1], road_mat)
+		for end in [pts[0], pts[pts.size() - 1]]:
+			var key := "%d,%d" % [int(end.x), int(end.z)]
+			if not pads.has(key):
+				pads[key] = true
+				var pad := MeshInstance3D.new()
+				var pad_mesh := BoxMesh.new()
+				pad_mesh.size = Vector3(30.0, 0.5, 30.0)
+				pad_mesh.material = pad_mat
+				pad.mesh = pad_mesh
+				pad.position = Vector3(end.x, 0.22, end.z)
+				add_child(pad)
+				var post := MeshInstance3D.new()
+				var post_mesh := BoxMesh.new()
+				post_mesh.size = Vector3(1.0, 6.0, 1.0)
+				post_mesh.material = glow_mat
+				post.mesh = post_mesh
+				post.position = Vector3(end.x + 13.0, 3.2, end.z + 13.0)
+				add_child(post)
+		var c: Dictionary = TradeSim.CONVOYS[i]
+		var truck = TruckScript.new()
+		truck.setup(str(c["kind"]), str(c["name"]), kinds_tint[str(c["kind"])])
+		add_child(truck)
+		_trucks.append(truck)
+	_update_traffic()
+
+
+func _road(p0: Vector3, p1: Vector3, mat: Material) -> void:
+	var d := p1 - p0
+	var length := d.length()
+	if length < 1.0:
+		return
+	var road := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(10.0, 0.5, length)
+	mesh.material = mat
+	road.mesh = mesh
+	road.position = (p0 + p1) * 0.5 + Vector3(0.0, 0.2, 0.0)
+	road.rotation.y = atan2(-d.x, -d.z)
+	add_child(road)
+
+
+## Moves every truck to where the clock says it is; far ones are hidden, near ones are named.
+func _update_traffic() -> void:
+	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam != null else Vector3.ZERO
+	var t := TradeSim.clock()
+	for i in _trucks.size():
+		var truck = _trucks[i]
+		var s := TradeSim.state(i, t, GameManager.fallen_colonies)
+		var pos: Vector3 = s["pos"]
+		truck.position = Vector3(pos.x, TradeSim.ROAD_Y, pos.z)
+		truck.rotation.y = float(s["yaw"])
+		var dist := truck.position.distance_to(eye)
+		truck.visible = dist < 2600.0
+		truck.set_label_visible(dist < 1800.0)
+		if bool(s["suspended"]):
+			truck.set_caption(str(s["status"]))
+		else:
+			truck.set_caption("%s > %s  %s" % [s["from"], s["to"], str(s["status"]).to_lower()])
 
 
 func _pad_position(index: int) -> Vector3:

@@ -127,10 +127,6 @@
  "export_presets.cfg": {
   "what": "Godot export preset for Android. Needs SDK and keystore paths set in the editor; see docs/ANDROID.md."
  },
- "scenes/vehicles/starship.gd": {
-  "what": "A flyable starport ship: helicopter flight model with a Quaternius spaceship model. The base scene sets model_file and model_width.",
-  "notes": "Models face their own way; if a ship flies sideways, rotate it with the yaw argument in _build_model."
- },
  "scenes/interior/interior_npc.gd": {
   "what": "A resident of the lighthouse: strolls near home, stops and does little actions (wave, stretch, think, work, sweep, jump), faces you when you walk up. Actions come from `acts` in data/dialogue_data.gd.",
   "notes": "To add an action: add a case in _apply_pose and use its name in someone's acts list."
@@ -156,7 +152,15 @@
   "notes": "Models are guesses made without running Godot; adjust BASE or per-weapon offsets if one sits wrong on screen."
  },
  "scenes/ui/minimap.gd": {
-  "what": "Minimap drawn while flying or driving: heading-up map with the lighthouse, fence, stands, starport and colonies; off-map targets are pinned to the rim.",
+  "what": "Minimap drawn while flying or driving: heading-up map with the lighthouse, fence, stands, freight depot, trade trucks (amber dots) and colonies; off-map targets are pinned to the rim.",
   "notes": "M cycles the range. Building positions are passed in by base_defence.gd."
+ },
+ "scripts/trade_sim.gd": {
+  "what": "The colonies' trade, as a pure function of the clock: ten convoys (tankers, cargo trucks, flatbed haulers) load, drive their route, unload and return with another cargo. Gives each convoy's position/status/cargo and a price multiplier per colony and good.",
+  "notes": "Add a convoy by appending to CONVOYS (colony ids from data/colony_data.gd, or 'lighthouse' for the depot). GameManager.buy_price/sell_price apply price_mod to raw goods."
+ },
+ "scenes/vehicles/convoy_truck.gd": {
+  "what": "A scenery trade truck (tanker, transport or hauler) merged into one mesh per material, with a fixed-size name label. Moved by base_defence.gd from scripts/trade_sim.gd.",
+  "notes": "Models face -Z. Add a design by writing a _build_* function and a case in setup()."
  }
 }

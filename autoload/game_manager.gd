@@ -6,6 +6,7 @@ extends Node
 const ItemData := preload("res://data/item_data.gd")
 const WeaponData := preload("res://data/weapon_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const TradeSim := preload("res://scripts/trade_sim.gd")
 const StoryData := preload("res://data/story_data.gd")
 ## Loaded when needed, not preloaded: the loan script refers back to this autoload.
 const LOAN_SCRIPT := "res://scripts/loan_system.gd"
@@ -397,7 +398,6 @@ func fleet_rows() -> Array:
 		var n := int(inventory.get(id, 0))
 		if n > 0 and can_use(id):
 			rows.append({"name": str(specs[id]["name"]), "count": n, "hull": int(specs[id]["hull"])})
-	rows.append({"name": "Starship (starport)", "count": 5, "hull": int(specs["starship"]["hull"])})
 	return rows
 
 
@@ -465,14 +465,21 @@ func roll_prices() -> void:
 		raw_prices[id] = clampi(moved, roundi(base * 0.5), roundi(base * 1.5))
 
 
+## The colonies' own trade (scripts/trade_sim.gd) pushes raw-good prices up and down.
+func _trade_mod(colony_id: String, item_id: String) -> float:
+	if not ItemData.is_raw(item_id):
+		return 1.0
+	return TradeSim.price_mod(colony_id, item_id)
+
+
 func buy_price(item_id: String, colony_id: String) -> int:
 	var factor := FALLEN_BUY_FACTOR if colony_id in fallen_colonies else 1.0
-	return maxi(1, roundi(current_price(item_id) * factor))
+	return maxi(1, roundi(current_price(item_id) * factor * _trade_mod(colony_id, item_id)))
 
 
 func sell_price(item_id: String, colony_id: String) -> int:
 	var factor := FALLEN_SELL_FACTOR if colony_id in fallen_colonies else 1.0
-	return maxi(1, roundi(current_price(item_id) * SELL_SHARE * factor))
+	return maxi(1, roundi(current_price(item_id) * SELL_SHARE * factor * _trade_mod(colony_id, item_id)))
 
 
 ## False if unknown item or not enough qubits.

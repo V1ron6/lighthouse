@@ -25,6 +25,9 @@ var arc := TAU
 ## Set by the room while the player is close: stand still and look at them.
 var hold := false
 var sleeping := false
+## Seated people (operators at a desk) stay put and keep typing; the rig sinks into the chair.
+var seated := false
+var seat_drop := 0.4
 var _home_parent: Node
 var _player_pos := Vector3.ZERO
 
@@ -59,12 +62,14 @@ func setup(npc_name: String, start_angle: float, radius: float, body_color: Colo
 
 
 ## Kids are smaller; `wander` limits how far (radians) they roam from where they start.
-func configure(id: String, size: float, wander: float, action_list: Array = []) -> void:
+func configure(id: String, size: float, wander: float, action_list: Array = [], show_tag: bool = true) -> void:
 	person_id = id
 	_rig.scale = Vector3.ONE * size
 	arc = wander
 	if not action_list.is_empty():
 		acts = action_list
+	if not show_tag:
+		return
 	var tag := Label3D.new()
 	tag.text = display_name
 	tag.font_size = 36
@@ -80,6 +85,14 @@ func configure(id: String, size: float, wander: float, action_list: Array = []) 
 func set_hold(on: bool, player_pos: Vector3) -> void:
 	hold = on
 	_player_pos = player_pos
+
+
+## Sit at a desk facing `yaw` and type until told otherwise.
+func sit(yaw: float) -> void:
+	seated = true
+	rotation.y = yaw
+	_action = "work"
+	_pose_action = "work"
 
 
 ## Lie down on a cot (the cot node's local +Z is toward the pillow).
@@ -115,6 +128,12 @@ func wake() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if sleeping:
+		return
+	if seated:
+		if hold:
+			face(_player_pos)
+		_apply_pose(delta)
+		_rig.position.y = -seat_drop
 		return
 	if hold:
 		_walking = false

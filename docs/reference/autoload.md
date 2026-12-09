@@ -103,6 +103,7 @@ Back to [index](README.md).
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
 - `scripts/dialogue_engine.gd` (autoload `GameManager`)
 - `scripts/loan_system.gd` (autoload `GameManager`)
+- `scripts/trade_sim.gd` (autoload `GameManager`)
 
 
 ---

@@ -213,7 +213,7 @@ Back to [index](README.md).
 
 ## `scenes/ui/minimap.gd`
 
-**What it is:** Minimap drawn while flying or driving: heading-up map with the lighthouse, fence, stands, starport and colonies; off-map targets are pinned to the rim.
+**What it is:** Minimap drawn while flying or driving: heading-up map with the lighthouse, fence, stands, freight depot, trade trucks (amber dots) and colonies; off-map targets are pinned to the rim.
 
 **Script:** extends `Control`.
 

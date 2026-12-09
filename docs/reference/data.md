@@ -27,6 +27,7 @@ Back to [index](README.md).
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
+- `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -89,6 +90,7 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
+- `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 
 ---
