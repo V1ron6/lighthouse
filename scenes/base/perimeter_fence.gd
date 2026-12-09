@@ -31,6 +31,9 @@ var _gate_points: Array = []
 var _gate_segments: Array = []  # segment indices that belong to a gate
 var _gate_open := 0.0
 var gate_is_open := false
+## Trade trucks (anything with a position): they open the gate from further away, since they are fast.
+var extra_openers: Array = []
+const TRUCK_TRIGGER := 70.0
 
 
 ## Builds the ring. `gates` are world positions where the fence is left open (the runway).
@@ -138,6 +141,10 @@ func _person_near_gate() -> bool:
 		for person in people:
 			var node := person as Node3D
 			if node != null and Vector2(node.global_position.x - gate.x, node.global_position.z - gate.z).length() < GATE_TRIGGER:
+				return true
+		for truck in extra_openers:
+			var tn := truck as Node3D
+			if tn != null and tn.visible and Vector2(tn.global_position.x - gate.x, tn.global_position.z - gate.z).length() < TRUCK_TRIGGER:
 				return true
 	return false
 

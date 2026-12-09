@@ -21,6 +21,12 @@ const GATE_POS := Vector3(84.0, 0.0, -53.3)
 const STOP_DISTANCE := 96.0
 const DWELL := 12.0
 const ROAD_Y := 0.45
+## The fence ring (matches base_defence.gd) and the way from the depot to the gate: north of the
+## lighthouse and the motor pool, both of which stay clear.
+const FENCE_CENTRE := Vector3(14.0, 0.0, 0.0)
+const DEPOT_WAYPOINTS := [Vector3(-42.0, 0.0, -42.0), Vector3(70.0, 0.0, -46.0)]
+## Colony roads keep this far from the lighthouse.
+const AVOID_RADIUS := 300.0
 
 ## kind: tanker / transport / hauler.  a, b: colony id or DEPOT_ID.  out: goods A->B, back: B->A.
 const CONVOYS := [
@@ -68,6 +74,9 @@ static func stop_pos(id: String, toward: Vector3) -> Vector3:
 
 
 ## The road a convoy follows from its A end to its B end, as a list of points.
+## From the depot the road runs north round the lighthouse and the motor pool to the runway
+## gate, out through it, then round the outside of the fence to face its colony. Between two
+## colonies it is a straight road, bent away from the lighthouse if it would pass close to it.
 static func route(index: int) -> Array:
 	if _route_cache.has(index):
 		return _route_cache[index]
@@ -79,11 +88,37 @@ static func route(index: int) -> Array:
 	var a_centre := place_pos(a)
 	if a == DEPOT_ID:
 		pts.append(DEPOT_POS)
+		for w in DEPOT_WAYPOINTS:
+			pts.append(w)
 		pts.append(GATE_POS)
-		pts.append(stop_pos(b, GATE_POS))
+		var out := (GATE_POS - FENCE_CENTRE)
+		out.y = 0.0
+		var exit_pt := GATE_POS + out.normalized() * 38.0
+		pts.append(exit_pt)
+		var ring_r := Vector3(exit_pt.x - FENCE_CENTRE.x, 0.0, exit_pt.z - FENCE_CENTRE.z).length()
+		var a0 := atan2(exit_pt.z - FENCE_CENTRE.z, exit_pt.x - FENCE_CENTRE.x)
+		var a1 := atan2(b_centre.z - FENCE_CENTRE.z, b_centre.x - FENCE_CENTRE.x)
+		var diff := wrapf(a1 - a0, -PI, PI)
+		var steps := maxi(1, int(ceil(absf(diff) / deg_to_rad(30.0))))
+		var last := exit_pt
+		for k in range(1, steps + 1):
+			var ang := a0 + diff * float(k) / float(steps)
+			last = FENCE_CENTRE + Vector3(cos(ang), 0.0, sin(ang)) * ring_r
+			pts.append(last)
+		pts.append(stop_pos(b, last))
 	else:
-		pts.append(stop_pos(a, b_centre))
-		pts.append(stop_pos(b, a_centre))
+		var p0 := stop_pos(a, b_centre)
+		var p1 := stop_pos(b, a_centre)
+		pts.append(p0)
+		var d := p1 - p0
+		var len2 := maxf(d.length_squared(), 1.0)
+		var tt := clampf(-p0.dot(d) / len2, 0.0, 1.0)
+		var closest := p0 + d * tt
+		closest.y = 0.0
+		if closest.length() < AVOID_RADIUS:
+			var away := closest.normalized() if closest.length() > 1.0 else Vector3(-d.z, 0.0, d.x).normalized()
+			pts.append(away * (AVOID_RADIUS + 60.0))
+		pts.append(p1)
 	_route_cache[index] = pts
 	return pts
 

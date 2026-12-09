@@ -38,7 +38,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Public functions:** `setup()`, `set_caption()`, `set_label_visible()`
+**Public functions:** `setup()`
 
 **Notes:** Models face -Z. Add a design by writing a _build_* function and a case in setup().
 

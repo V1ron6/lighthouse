@@ -156,7 +156,7 @@ Back to [index](README.md).
 
 **Public functions:** `build()`, `solid_at()`, `segment_broken()`, `alive_count()`, `integrity()`, `target_for()`
 
-**Constants:** `SEGMENT_HEALTH`, `HEIGHT`, `CYAN`, `GATE_SPAN`, `GATE_TRIGGER`, `GATE_HEALTH`
+**Constants:** `SEGMENT_HEALTH`, `HEIGHT`, `CYAN`, `GATE_SPAN`, `GATE_TRIGGER`, `GATE_HEALTH`, `TRUCK_TRIGGER`
 
 **Notes:** The segments near each gate position form an automatic gate (GATE_SPAN, GATE_TRIGGER): it opens for people near it, and solid_at() tells vehicles whether the fence blocks them.
 

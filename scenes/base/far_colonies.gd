@@ -1,7 +1,6 @@
 extends RefCounted
 ## The ten colonies, far away from the lighthouse in every direction. Each is a small low-poly
-## town on a raised platform with a tall tower, a name tag that stays readable at any distance
-## and (while standing) a pillar of light you can see for kilometres. Fallen colonies are dark
+## town on a raised platform with a tall tower, and (while standing) a pillar of light you can see for kilometres. Fallen colonies are dark
 ## ruins with a dim red beacon. Fly to one and press E to dock and trade.
 ##
 ## build(parent, fallen_ids) returns [{id, name, pos, fallen}] for the base scene.
@@ -21,7 +20,7 @@ static func build(parent: Node3D, fallen_ids: Array) -> Array:
 		var id: String = ids[i]
 		var pos := position_of(i)
 		var fallen := id in fallen_ids
-		_town(parent, pos, i, ColonyData.colony_name(id), fallen)
+		_town(parent, pos, i, fallen)
 		result.append({"id": id, "name": ColonyData.colony_name(id), "pos": pos, "fallen": fallen})
 	return result
 
@@ -32,7 +31,7 @@ static func position_of(i: int) -> Vector3:
 	return Vector3(cos(angle), 0.0, sin(angle)) * float(DISTANCES[i % DISTANCES.size()])
 
 
-static func _town(parent: Node3D, pos: Vector3, seed_value: int, label_text: String, fallen: bool) -> void:
+static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool) -> void:
 	var root := Node3D.new()
 	root.position = pos
 	parent.add_child(root)
@@ -120,18 +119,6 @@ static func _town(parent: Node3D, pos: Vector3, seed_value: int, label_text: Str
 		light.light_energy = 1.2
 		light.position = Vector3(0, 3.0 + tower_height + 6.0, 0)
 		root.add_child(light)
-
-	var label := Label3D.new()
-	label.text = label_text + ("  (lost)" if fallen else "")
-	label.font_size = 64
-	label.pixel_size = 0.0016
-	label.outline_size = 12
-	label.fixed_size = true
-	label.no_depth_test = true
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = Color(1.0, 0.55, 0.5) if fallen else Color(0.8, 1.0, 1.0)
-	label.position = Vector3(0, 3.0 + tower_height + 22.0, 0)
-	root.add_child(label)
 
 
 static func _mat(color: Color, glow: float) -> StandardMaterial3D:

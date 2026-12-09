@@ -207,7 +207,7 @@ Back to [index](README.md).
 
 **Public functions:** `clock()`, `place_name()`, `place_pos()`, `stop_pos()`, `route()`, `route_length()`, `period()`, `state()`, `line()`, `price_mod()`
 
-**Constants:** `DEPOT_POS`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `CONVOYS`
+**Constants:** `DEPOT_POS`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `FENCE_CENTRE`, `DEPOT_WAYPOINTS`, `AVOID_RADIUS`, `CONVOYS`
 
 **Notes:** Add a convoy by appending to CONVOYS (colony ids from data/colony_data.gd, or 'lighthouse' for the depot). GameManager.buy_price/sell_price apply price_mod to raw goods.
 

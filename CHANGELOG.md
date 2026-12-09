@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Reactor Control is fitted out: five manned operator desks round the reactor table, a primary-loop mimic board, animated control-rod bars, an annunciator panel, a SCRAM button on a pedestal, floor markings and cable trays.
 - Roof: the bench in front of the elevator is moved.
 - Fix: the starship load error disappears with the starships.
+- Trade routes: trucks leave the depot northward round the lighthouse and motor pool, go out through the runway gate (which now opens for them) and loop round outside the fence to face their colony; colony roads bend away from the lighthouse. The name labels over colonies and trucks are gone (the minimap and flight hint still name colonies).
+- The FPS overlay's second line now also totals meshes, labels, lights and nodes, and lists the ten heaviest parts of the scene.
 
 ## Stage 17
 - Weapons: new first-person models per weapon (`weapon_models.gd`) with recoil; new weapons: Plasma pistol, Burst rifle, Rail sniper, Rocket launcher, Vibro blade (melee, 85 dmg).

@@ -204,6 +204,10 @@ func _scan_meshes() -> String:
 	if scene == null:
 		return ""
 	var rows: Array = []
+	var meshes := 0
+	var labels := 0
+	var multis := 0
+	var lights := 0
 	for child in scene.get_children():
 		var n := 0
 		var stack: Array = [child]
@@ -211,8 +215,17 @@ func _scan_meshes() -> String:
 			var node: Node = stack.pop_back()
 			if node is Node3D and not (node as Node3D).visible:
 				continue
-			if node is MeshInstance3D or node is Label3D or node is MultiMeshInstance3D:
+			if node is MeshInstance3D:
 				n += 1
+				meshes += 1
+			elif node is Label3D:
+				n += 1
+				labels += 1
+			elif node is MultiMeshInstance3D:
+				n += 1
+				multis += 1
+			elif node is Light3D:
+				lights += 1
 			stack.append_array(node.get_children())
 		if n > 0:
 			var label := child.name
@@ -221,7 +234,7 @@ func _scan_meshes() -> String:
 				label = (script as Script).resource_path.get_file().get_basename()
 			rows.append([n, label])
 	rows.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) > int(y[0]))
-	var text := ""
-	for i in mini(rows.size(), 7):
+	var text := "meshes %d  labels %d  multi %d  lights %d  nodes %d\n" % [meshes, labels, multis, lights, rows.size()]
+	for i in mini(rows.size(), 10):
 		text += "%s %d   " % [rows[i][1], rows[i][0]]
 	return text

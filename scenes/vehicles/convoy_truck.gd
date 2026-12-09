@@ -8,7 +8,6 @@ var kind := "tanker"
 var truck_name := ""
 var _parts: Dictionary = {}
 var _mats: Dictionary = {}
-var _label: Label3D
 
 
 func setup(truck_kind: String, display_name: String, tint: Color) -> void:
@@ -31,28 +30,6 @@ func setup(truck_kind: String, display_name: String, tint: Color) -> void:
 		_:
 			_build_hauler()
 	_flush()
-	_label = Label3D.new()
-	_label.text = truck_name
-	_label.font_size = 48
-	_label.pixel_size = 0.0016
-	_label.outline_size = 10
-	_label.fixed_size = true
-	_label.no_depth_test = true
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.modulate = Color(1.0, 0.9, 0.6)
-	_label.position = Vector3(0.0, 6.0, 0.0)
-	add_child(_label)
-
-
-## Text under the truck's name (what it carries and where to).
-func set_caption(text: String) -> void:
-	if _label != null:
-		_label.text = "%s\n%s" % [truck_name, text]
-
-
-func set_label_visible(on: bool) -> void:
-	if _label != null:
-		_label.visible = on
 
 
 # --- Designs ---

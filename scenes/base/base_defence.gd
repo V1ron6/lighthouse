@@ -104,6 +104,7 @@ func _ready() -> void:
 	_build_guards()
 	_start_patrols()
 	_build_traffic()
+	_fence.extra_openers = _trucks
 	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
 	for craft in _craft:
 		craft.arena_radius = FLIGHT_RADIUS
@@ -464,7 +465,7 @@ func _road(p0: Vector3, p1: Vector3, mat: Material) -> void:
 	add_child(road)
 
 
-## Moves every truck to where the clock says it is; far ones are hidden, near ones are named.
+## Moves every truck to where the clock says it is; far ones are hidden.
 func _update_traffic() -> void:
 	var cam := get_viewport().get_camera_3d()
 	var eye := cam.global_position if cam != null else Vector3.ZERO
@@ -476,12 +477,7 @@ func _update_traffic() -> void:
 		truck.position = Vector3(pos.x, TradeSim.ROAD_Y, pos.z)
 		truck.rotation.y = float(s["yaw"])
 		var dist: float = truck.position.distance_to(eye)
-		truck.visible = dist < 2600.0
-		truck.set_label_visible(dist < 1800.0)
-		if bool(s["suspended"]):
-			truck.set_caption(str(s["status"]))
-		else:
-			truck.set_caption("%s > %s  %s" % [s["from"], s["to"], str(s["status"]).to_lower()])
+		truck.visible = dist < 2000.0
 
 
 func _pad_position(index: int) -> Vector3:
