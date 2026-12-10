@@ -127,3 +127,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 19: trade convoys replace starships, price moves from deliveries, server floor, crowds on every floor, fuller reactor control room, roof bench moved. Untested.
 - Stage 19b: touch UI removed (PC only), prompt as text, home/heading readout. Untested.
 - Stage 20: walkable colony towns with locals, dialogue, stalls, Market trade, trucks and rigid-body crates. Untested.
+- Stage 20b: four biomes (shore, desert, mountain, rocky) and per-colony layouts. Untested.

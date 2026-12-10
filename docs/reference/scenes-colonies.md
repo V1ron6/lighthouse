@@ -32,7 +32,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `BASE_SCENE`, `TOWN_SCENE`, `RADIUS`, `RAIL_RADIUS`, `PLAZA_RADIUS`, `STALL_RADIUS`, `YARD_RADIUS`, `DAY_LENGTH`, `TALK_RANGE`, `PAD_RANGE`, `TRUCK_SHOW`, `GOODS`, `GOOD_COLORS`, `KIND_TINT`, `ACTS`
+**Constants:** `BASE_SCENE`, `TOWN_SCENE`, `RADIUS`, `RAIL_RADIUS`, `PLAZA_RADIUS`, `STALL_RADIUS`, `YARD_RADIUS`, `DAY_LENGTH`, `TALK_RANGE`, `PAD_RANGE`, `TRUCK_SHOW`, `GOODS`, `GOOD_COLORS`, `BIOMES`, `KIND_TINT`, `ACTS`
 
 **Notes:** Set ColonyTown.pending to a colony id, then load colony_town.tscn. Trucks follow scripts/trade_sim.gd.
 

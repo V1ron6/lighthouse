@@ -32,6 +32,12 @@ const PAD_RANGE := 7.0
 const TRUCK_SHOW := 300.0
 const GOODS := ["ammo", "fuel", "supplies"]
 const GOOD_COLORS := {"ammo": Color(0.85, 0.35, 0.25), "fuel": Color(0.95, 0.75, 0.2), "supplies": Color(0.3, 0.75, 0.45)}
+const BIOMES := {
+	"desert": {"ground": Color(0.76, 0.63, 0.4), "far": Color(0.82, 0.68, 0.44), "tint": Color(1.0, 0.9, 0.72), "far_y": -6.0},
+	"shore": {"ground": Color(0.5, 0.38, 0.27), "far": Color(0.1, 0.36, 0.52), "tint": Color(0.8, 0.92, 1.0), "far_y": -2.5},
+	"mountain": {"ground": Color(0.8, 0.84, 0.9), "far": Color(0.3, 0.38, 0.34), "tint": Color(0.85, 0.9, 1.0), "far_y": -90.0},
+	"rocky": {"ground": Color(0.42, 0.38, 0.34), "far": Color(0.34, 0.3, 0.27), "tint": Color(0.95, 0.88, 0.82), "far_y": -6.0},
+}
 const KIND_TINT := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35)}
 const ACTS := {
 	"trader": ["work", "look", "wave"], "mayor": ["think", "look", "wave"], "engineer": ["work", "look"],
@@ -43,6 +49,11 @@ const ACTS := {
 static var pending := ""
 
 var _id := ""
+var _biome := "rocky"
+var _stalls: Array = []
+var _placed: Array = []
+var _boats: Array = []
+var _clock := 0.0
 var _name := ""
 var _centre := Vector3.ZERO
 var _prof: Dictionary = {}
@@ -84,6 +95,7 @@ func _ready() -> void:
 	_name = ColonyData.colony_name(_id)
 	_centre = TradeSim.place_pos(_id)
 	_prof = ColonyPeople.profile(_id)
+	_biome = str(_prof.get("biome", "rocky"))
 	_detail = Quality.detail()
 	_rng.seed = hash(_id) ^ 0x51ED
 	_find_roads()
@@ -96,6 +108,7 @@ func _ready() -> void:
 	_build_yards()
 	_build_houses()
 	_build_pad()
+	_build_scenery()
 	_build_board()
 	_build_trucks()
 	_spawn_locals()
@@ -183,12 +196,14 @@ func _find_roads() -> void:
 		_yard_angles.append(PI * 0.25)
 	_road_angles = _yard_angles.duplicate()
 	_street_angles = _yard_angles.duplicate()
-	var cand := 0.0
-	while _street_angles.size() < 4 and cand < TAU:
+	var want := int(_prof.get("streets", 4))
+	var cand := deg_to_rad(float(_prof.get("spin", 0.0)))
+	var limit := cand + TAU
+	while _street_angles.size() < want and cand < limit:
 		var best := PI
 		for a in _street_angles:
 			best = minf(best, absf(wrapf(float(a) - cand, -PI, PI)))
-		if best > deg_to_rad(40.0):
+		if best > deg_to_rad(216.0 / float(want)):
 			_street_angles.append(cand)
 		cand += deg_to_rad(15.0)
 	# The pad sits in the middle of the widest gap between streets.
@@ -233,11 +248,14 @@ func _is_clear(pos: Vector3, margin: float) -> bool:
 func _build_environment() -> void:
 	var world := WorldEnv.new()
 	add_child(world)
-	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
+	var biome: Dictionary = BIOMES[_biome]
+	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH, biome["tint"])
 	world.fog_scale = 0.25
 
 
 func _build_ground() -> void:
+	var biome: Dictionary = BIOMES[_biome]
+	var tint: Color = _prof["tint"]
 	var ground := StaticBody3D.new()
 	ground.position = Vector3(0.0, -0.5, 0.0)
 	var shape := CollisionShape3D.new()
@@ -253,18 +271,27 @@ func _build_ground() -> void:
 	cyl_mesh.height = 1.0
 	cyl_mesh.radial_segments = 48
 	cyl_mesh.rings = 1
-	var tint: Color = _prof["tint"]
-	cyl_mesh.material = _mat(Color(0.36, 0.4, 0.34).lerp(tint, 0.25))
+	var ground_col: Color = biome["ground"]
+	cyl_mesh.material = _mat(ground_col.lerp(tint, 0.12))
 	mesh.mesh = cyl_mesh
 	ground.add_child(mesh)
 	add_child(ground)
-	# The land far below, so the platform floats like the colonies seen from the air.
+	# The land (or sea) far below, so the platform floats like the colonies seen from the air.
 	var far := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(9000.0, 9000.0)
-	plane.material = _mat(Color(0.2, 0.34, 0.2))
+	var far_col: Color = biome["far"]
+	if _biome == "shore":
+		var water := StandardMaterial3D.new()
+		water.albedo_color = Color(far_col.r, far_col.g, far_col.b, 0.88)
+		water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		water.roughness = 0.12
+		water.metallic = 0.25
+		plane.material = water
+	else:
+		plane.material = _mat(far_col)
 	far.mesh = plane
-	far.position = Vector3(0.0, -6.0, 0.0)
+	far.position = Vector3(0.0, float(biome["far_y"]), 0.0)
 	add_child(far)
 
 
@@ -344,46 +371,103 @@ func _build_plaza() -> void:
 	disc.mesh = cyl
 	disc.position = Vector3(0.0, 0.05, 0.0)
 	add_child(disc)
-	# The tower in the middle: a solid pillar topped with a beacon.
-	var tint: Color = _prof["tint"]
-	_solid(self, Vector3(0.0, 6.0, 0.0), Vector3(3.0, 12.0, 3.0), Color(0.6, 0.64, 0.7).lerp(tint, 0.2))
-	_visual(self, Vector3(0.0, 12.6, 0.0), Vector3(1.4, 1.2, 1.4), Color(1.0, 0.9, 0.55), 2.2)
+	var top := _build_tower()
+	_visual(self, Vector3(0.0, top + 0.6, 0.0), Vector3(1.4, 1.2, 1.4), Color(1.0, 0.9, 0.55), 2.2)
 	var light := OmniLight3D.new()
-	light.position = Vector3(0.0, 13.5, 0.0)
+	light.position = Vector3(0.0, top + 1.5, 0.0)
 	light.omni_range = 40.0
 	light.light_energy = 1.2
 	light.light_color = Color(1.0, 0.9, 0.65)
 	add_child(light)
+	var spin := deg_to_rad(float(_prof.get("spin", 0.0)))
 	for k in 4:
-		var a := deg_to_rad(45.0 + 90.0 * float(k))
+		var a := spin + deg_to_rad(45.0 + 90.0 * float(k))
 		var bench := _solid(self, _dir(a) * 6.2 + Vector3(0.0, 0.3, 0.0), Vector3(2.6, 0.6, 0.7), Color(0.45, 0.32, 0.2))
 		bench.rotation.y = -(a + PI * 0.5)
 
 
+## The colony's tower, shaped by its land. Returns the height of its top.
+func _build_tower() -> float:
+	var tint: Color = _prof["tint"]
+	match _biome:
+		"shore":
+			var white := Color(0.92, 0.93, 0.95)
+			var red := Color(0.8, 0.22, 0.2)
+			for k in 4:
+				_solid(self, Vector3(0.0, 1.8 + 3.6 * float(k), 0.0), Vector3(2.8 - 0.3 * float(k), 3.6, 2.8 - 0.3 * float(k)), white if k % 2 == 0 else red)
+			return 14.4
+		"desert":
+			_solid(self, Vector3(0.0, 1.0, 0.0), Vector3(7.0, 2.0, 7.0), Color(0.78, 0.65, 0.42))
+			_solid(self, Vector3(0.0, 3.5, 0.0), Vector3(5.2, 3.0, 5.2), Color(0.74, 0.6, 0.38))
+			_solid(self, Vector3(0.0, 6.5, 0.0), Vector3(3.6, 3.0, 3.6), Color(0.7, 0.56, 0.34))
+			_solid(self, Vector3(0.0, 10.0, 0.0), Vector3(2.2, 4.0, 2.2), Color(0.66, 0.52, 0.32))
+			return 12.0
+		"mountain":
+			_solid(self, Vector3(0.0, 3.5, 0.0), Vector3(4.6, 7.0, 4.6), Color(0.55, 0.57, 0.6))
+			_solid(self, Vector3(0.0, 9.0, 0.0), Vector3(3.2, 4.0, 3.2), Color(0.62, 0.64, 0.68))
+			_cone(self, Vector3(0.0, 12.6, 0.0), 2.6, 3.2, Color(0.35, 0.3, 0.3))
+			return 13.5
+		_:
+			_solid(self, Vector3(0.0, 0.75, 0.0), Vector3(4.4, 1.5, 4.4), Color(0.35, 0.32, 0.3).lerp(tint, 0.2))
+			var crystal := _solid(self, Vector3(0.0, 7.0, 0.0), Vector3(2.4, 11.0, 2.4), Color(0.3, 0.85, 0.9), 0.7)
+			crystal.rotation.z = 0.06
+			return 12.5
+
+
+func _cone(parent: Node, pos: Vector3, radius: float, height: float, color: Color, glow: float = 0.0) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = radius
+	cone.height = height
+	cone.radial_segments = 8
+	cone.rings = 1
+	cone.material = _mat(color, glow)
+	mesh.mesh = cone
+	mesh.position = pos
+	parent.add_child(mesh)
+	return mesh
+
+
 func _build_stalls() -> void:
+	_stalls.clear()
+	var mode := str(_prof.get("stalls", "ring"))
+	var spin := deg_to_rad(float(_prof.get("spin", 0.0)))
 	for k in 6:
-		var a := deg_to_rad(30.0 + 60.0 * float(k))
-		var out := _dir(a)
+		var spot := Vector3.ZERO
+		var face := Vector3.ZERO
+		match mode:
+			"line":
+				var row := 1 if k >= 3 else 0
+				var col := k - row * 3
+				spot = Vector3(-8.0 + 8.0 * float(col), 0.0, 7.0 if row == 1 else -7.0).rotated(Vector3.UP, spin)
+				face = Vector3(0.0, 0.0, 1.0 if row == 1 else -1.0).rotated(Vector3.UP, spin)
+			"arc":
+				face = _dir(spin + (float(k) - 2.5) * 0.5)
+				spot = face * 12.0
+			_:
+				face = _dir(spin + deg_to_rad(30.0 + 60.0 * float(k)))
+				spot = face * STALL_RADIUS
+		_stalls.append({"pos": spot, "face": face})
 		var good: String = GOODS[k % 3]
-		var col: Color = GOOD_COLORS[good]
+		var col_good: Color = GOOD_COLORS[good]
 		var root := Node3D.new()
-		root.position = out * STALL_RADIUS
-		root.rotation.y = _yaw_facing(out)
+		root.position = spot
+		root.rotation.y = _yaw_facing(face)
 		add_child(root)
 		_solid(root, Vector3(0.0, 0.5, 0.0), Vector3(3.2, 1.0, 1.0), Color(0.5, 0.4, 0.3))
-		_visual(root, Vector3(0.0, 2.7, 0.3), Vector3(3.8, 0.14, 2.8), col.darkened(0.1))
+		_visual(root, Vector3(0.0, 2.7, 0.3), Vector3(3.8, 0.14, 2.8), col_good.darkened(0.1))
 		for sx in [-1.7, 1.7]:
 			for sz in [-0.9, 1.4]:
 				_visual(root, Vector3(float(sx), 1.35, float(sz)), Vector3(0.12, 2.7, 0.12), Color(0.3, 0.3, 0.32))
 		for c in 3:
-			_visual(root, Vector3(-0.9 + 0.9 * float(c), 1.25, 0.0), Vector3(0.6, 0.5, 0.6), col)
+			_visual(root, Vector3(-0.9 + 0.9 * float(c), 1.25, 0.0), Vector3(0.6, 0.5, 0.6), col_good)
 		var sign_label := Label3D.new()
 		sign_label.text = ItemData.item_name(good).to_upper()
 		sign_label.font_size = 40
 		sign_label.pixel_size = 0.008
 		sign_label.outline_size = 8
 		sign_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		sign_label.position = Vector3(0.0, 3.3, 0.0)
 		add_child(sign_label)
 		sign_label.global_position = root.global_position + Vector3(0.0, 3.3, 0.0)
 
@@ -474,36 +558,77 @@ func _barrel(pos: Vector3) -> void:
 
 func _build_houses() -> void:
 	var count := 10 + int(8.0 * _detail)
-	var placed: Array = []
+	var mode := str(_prof.get("houses", "scatter"))
 	var tint: Color = _prof["tint"]
-	var tries := 0
-	while placed.size() < count and tries < 500:
-		tries += 1
-		var ang := _rng.randf() * TAU
-		var r := _rng.randf_range(32.0, 110.0)
-		var pos := _dir(ang) * r
-		if not _is_clear(pos, 10.0):
+	var spots: Array = []
+	match mode:
+		"rows":
+			for a in _street_angles:
+				var s := _dir(float(a))
+				var side := Vector3(-s.z, 0.0, s.x)
+				var r := 36.0
+				while r < 86.0:
+					for sgn in [-1.0, 1.0]:
+						spots.append({"pos": s * r + side * (9.5 * float(sgn)), "face": -side * float(sgn)})
+					r += 15.0
+			count += 6
+		"ring":
+			var turn := _rng.randf() * TAU
+			for ring_r in [42.0, 66.0, 90.0]:
+				var n := int(float(ring_r) / 6.0)
+				for k in n:
+					var p := _dir(turn + TAU * float(k) / float(n)) * float(ring_r)
+					spots.append({"pos": p, "face": -p.normalized()})
+		"cluster":
+			for c in 3:
+				var centre := _dir(_rng.randf() * TAU) * _rng.randf_range(58.0, 92.0)
+				for k in 7:
+					var p := centre + _dir(TAU * float(k) / 7.0 + _rng.randf()) * _rng.randf_range(8.0, 14.0)
+					spots.append({"pos": p, "face": (centre - p).normalized()})
+		_:
+			for k in 120:
+				var p := _dir(_rng.randf() * TAU) * _rng.randf_range(32.0, 110.0)
+				spots.append({"pos": p, "face": -p.normalized()})
+	var gap := 16.0 if mode == "scatter" else 13.0
+	var street_gap := 6.5 if mode == "rows" else 10.0
+	for spot in spots:
+		if _placed.size() >= count:
+			break
+		var pos: Vector3 = spot["pos"]
+		if pos.length() < 30.0 or pos.length() > 112.0:
+			continue
+		if not _is_clear(pos, street_gap) and mode != "rows":
+			continue
+		if mode == "rows" and not _off_yards(pos):
 			continue
 		var too_close := false
-		for p in placed:
-			if (p as Vector3).distance_to(pos) < 16.0:
+		for p2 in _placed:
+			if (p2 as Vector3).distance_to(pos) < gap:
 				too_close = true
 				break
 		if too_close:
 			continue
-		placed.append(pos)
+		_placed.append(pos)
 		var w := _rng.randf_range(6.0, 9.0)
 		var d := _rng.randf_range(6.0, 9.0)
 		var h := _rng.randf_range(3.2, 5.5)
 		var wall_col := tint.lightened(_rng.randf_range(0.0, 0.25)).darkened(_rng.randf_range(0.0, 0.2))
 		var root := Node3D.new()
 		root.position = pos
-		root.rotation.y = _yaw_facing(-pos.normalized())
+		root.rotation.y = _yaw_facing(spot["face"])
 		add_child(root)
 		_solid(root, Vector3(0.0, h * 0.5, 0.0), Vector3(w, h, d), wall_col)
 		_visual(root, Vector3(0.0, h + 0.15, 0.0), Vector3(w + 0.5, 0.3, d + 0.5), wall_col.darkened(0.4))
 		_visual(root, Vector3(-w * 0.22, 1.7, -d * 0.5 - 0.03), Vector3(w * 0.3, 0.8, 0.06), Color(1.0, 0.85, 0.5), 0.9)
 		_visual(root, Vector3(w * 0.22, 1.2, -d * 0.5 - 0.03), Vector3(1.0, 2.2, 0.08), Color(0.18, 0.15, 0.13))
+
+
+## True when `pos` is away from the depot yards and the landing pad (rows ignore the street check).
+func _off_yards(pos: Vector3) -> bool:
+	for a in _yard_angles:
+		if (_dir(float(a)) * YARD_RADIUS).distance_to(pos) < 27.0:
+			return false
+	return _pad_pos.distance_to(pos) > 16.0
 
 
 func _build_pad() -> void:
@@ -621,10 +746,11 @@ func _spawn_locals() -> void:
 		var route: Array = []
 		match where:
 			"stall":
-				var a := deg_to_rad(30.0 + 60.0 * float(slot))
-				start = _dir(a) * (STALL_RADIUS - 1.3)
+				var st: Dictionary = _stalls[slot % _stalls.size()]
+				var face: Vector3 = st["face"]
+				start = (st["pos"] as Vector3) - face * 1.3
 				npc.position = start
-				npc.rotation.y = _yaw_facing(_dir(a))
+				npc.rotation.y = _yaw_facing(face)
 			"plaza":
 				var a := deg_to_rad(20.0 + 140.0 * float(slot))
 				start = _dir(a) * (4.0 + 1.5 * float(slot))
@@ -694,6 +820,11 @@ func _holster() -> void:
 func _process(delta: float) -> void:
 	if _player == null:
 		return
+	_clock += delta
+	for b in _boats:
+		var boat: Node3D = b["node"]
+		boat.position.y = -2.5 + 0.12 * sin(_clock * 1.3 + float(b["phase"]))
+		boat.rotation.z = 0.04 * sin(_clock * 0.9 + float(b["phase"]))
 	_truck_t -= delta
 	if _truck_t <= 0.0:
 		_truck_t = 0.05
@@ -801,3 +932,185 @@ func _leave() -> void:
 	GameManager.grounds_visit = true
 	GameManager.save_game()
 	get_tree().change_scene_to_file(BASE_SCENE)
+
+
+# --- Land around the colony: shore, desert, mountains or rocks ---
+
+func _xf(pos: Vector3, yaw: float, scl: Vector3) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(scl), pos)
+
+
+func _multi(mesh: Mesh, transforms: Array[Transform3D]) -> void:
+	if transforms.is_empty():
+		return
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = mesh
+	multi.instance_count = transforms.size()
+	for k in transforms.size():
+		multi.set_instance_transform(k, transforms[k])
+	var inst := MultiMeshInstance3D.new()
+	inst.multimesh = multi
+	add_child(inst)
+
+
+func _cyl_mesh(radius: float, top: float, height: float, color: Color, sides: int = 8) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = top
+	m.bottom_radius = radius
+	m.height = height
+	m.radial_segments = sides
+	m.rings = 1
+	m.material = _mat(color)
+	return m
+
+
+func _prop_spot(gap: float) -> Vector3:
+	for i in 40:
+		var p := _dir(_rng.randf() * TAU) * _rng.randf_range(24.0, 118.0)
+		if not _is_clear(p, 4.0):
+			continue
+		var ok := true
+		for q in _placed:
+			if (q as Vector3).distance_to(p) < gap:
+				ok = false
+				break
+		if ok:
+			_placed.append(p)
+			return p
+	return Vector3(0.0, -99.0, 0.0)
+
+
+func _build_scenery() -> void:
+	var n := int(16.0 * _detail)
+	var far_y := float(BIOMES[_biome]["far_y"])
+	match _biome:
+		"desert":
+			var dunes: Array[Transform3D] = []
+			for k in int(24.0 * _detail):
+				var s := _rng.randf_range(30.0, 100.0)
+				var r := maxf(_rng.randf_range(220.0, 900.0), 1.4 * s + 160.0)
+				var a := _rng.randf() * TAU
+				dunes.append(_xf(_dir(a) * r + Vector3(0.0, -8.0, 0.0), _rng.randf() * TAU, Vector3(s * 1.4, s * 0.12, s)))
+			var sphere := SphereMesh.new()
+			sphere.radius = 1.0
+			sphere.height = 2.0
+			sphere.radial_segments = 12
+			sphere.rings = 6
+			sphere.material = _mat(Color(0.78, 0.63, 0.4))
+			_multi(sphere, dunes)
+			var trunks: Array[Transform3D] = []
+			var arms: Array[Transform3D] = []
+			for k in n:
+				var p := _prop_spot(8.0)
+				if p.y < -50.0:
+					continue
+				var h := _rng.randf_range(1.8, 3.2)
+				trunks.append(_xf(p + Vector3(0.0, h * 0.5, 0.0), 0.0, Vector3(1.0, h, 1.0)))
+				arms.append(_xf(p + Vector3(0.5, h * 0.65, 0.0), 0.0, Vector3(0.7, h * 0.35, 0.7)))
+			_multi(_cyl_mesh(0.35, 0.3, 1.0, Color(0.3, 0.55, 0.3)), trunks)
+			_multi(_cyl_mesh(0.25, 0.22, 1.0, Color(0.3, 0.55, 0.3)), arms)
+		"shore":
+			var piles: Array[Transform3D] = []
+			for k in 60:
+				var a := TAU * float(k) / 60.0
+				piles.append(_xf(_dir(a) * (RADIUS - 3.0) + Vector3(0.0, -3.0, 0.0), 0.0, Vector3(1.0, 6.0, 1.0)))
+			for k in 30:
+				var a2 := TAU * float(k) / 30.0
+				piles.append(_xf(_dir(a2) * (RADIUS - 40.0) + Vector3(0.0, -3.0, 0.0), 0.0, Vector3(1.0, 6.0, 1.0)))
+			_multi(_cyl_mesh(0.45, 0.45, 1.0, Color(0.32, 0.24, 0.17), 6), piles)
+			for k in 4:
+				var a3 := _rng.randf() * TAU
+				var clear := true
+				for ra in _road_angles:
+					if absf(wrapf(float(ra) - a3, -PI, PI)) < 0.4:
+						clear = false
+				if not clear:
+					continue
+				var boat := Node3D.new()
+				boat.position = _dir(a3) * _rng.randf_range(150.0, 200.0) + Vector3(0.0, -2.5, 0.0)
+				boat.rotation.y = _rng.randf() * TAU
+				add_child(boat)
+				_visual(boat, Vector3(0.0, 0.2, 0.0), Vector3(2.4, 0.9, 6.4), Color(0.2, 0.3, 0.5))
+				_visual(boat, Vector3(0.0, 1.0, 0.8), Vector3(1.6, 1.0, 2.0), Color(0.92, 0.92, 0.94))
+				_visual(boat, Vector3(0.0, 2.2, -0.6), Vector3(0.12, 3.0, 0.12), Color(0.5, 0.45, 0.4))
+				_boats.append({"node": boat, "phase": _rng.randf() * TAU})
+			var trunks2: Array[Transform3D] = []
+			var crowns: Array[Transform3D] = []
+			for k in int(10.0 * _detail):
+				var p2 := _prop_spot(9.0)
+				if p2.y < -50.0:
+					continue
+				var h2 := _rng.randf_range(4.0, 6.0)
+				trunks2.append(_xf(p2 + Vector3(0.0, h2 * 0.5, 0.0), 0.0, Vector3(1.0, h2, 1.0)))
+				crowns.append(_xf(p2 + Vector3(0.0, h2 + 0.2, 0.0), _rng.randf() * TAU, Vector3(3.0, 0.9, 3.0)))
+			_multi(_cyl_mesh(0.3, 0.2, 1.0, Color(0.5, 0.38, 0.25), 6), trunks2)
+			var crown := SphereMesh.new()
+			crown.radius = 1.0
+			crown.height = 2.0
+			crown.radial_segments = 8
+			crown.rings = 4
+			crown.material = _mat(Color(0.2, 0.55, 0.3))
+			_multi(crown, crowns)
+		"mountain":
+			var peaks: Array[Transform3D] = []
+			var caps: Array[Transform3D] = []
+			for k in int(22.0 * _detail):
+				var b := _rng.randf_range(60.0, 160.0)
+				var h := _rng.randf_range(120.0, 300.0)
+				var r := maxf(_rng.randf_range(260.0, 900.0), b + 160.0)
+				var a := _rng.randf() * TAU
+				var base := _dir(a) * r
+				peaks.append(_xf(base + Vector3(0.0, far_y + h * 0.5, 0.0), 0.0, Vector3(b, h, b)))
+				caps.append(_xf(base + Vector3(0.0, far_y + h * 0.8, 0.0), 0.0, Vector3(b * 0.4, h * 0.4, b * 0.4)))
+			_multi(_cyl_mesh(1.0, 0.0, 1.0, Color(0.42, 0.42, 0.46), 7), peaks)
+			_multi(_cyl_mesh(1.0, 0.0, 1.0, Color(0.95, 0.96, 0.98), 7), caps)
+			var boles: Array[Transform3D] = []
+			var low: Array[Transform3D] = []
+			var high: Array[Transform3D] = []
+			for k in n:
+				var p3 := _prop_spot(7.0)
+				if p3.y < -50.0:
+					continue
+				var h3 := _rng.randf_range(4.0, 7.0)
+				boles.append(_xf(p3 + Vector3(0.0, 0.8, 0.0), 0.0, Vector3(0.4, 1.6, 0.4)))
+				low.append(_xf(p3 + Vector3(0.0, 1.6 + h3 * 0.25, 0.0), 0.0, Vector3(h3 * 0.35, h3 * 0.5, h3 * 0.35)))
+				high.append(_xf(p3 + Vector3(0.0, 1.6 + h3 * 0.65, 0.0), 0.0, Vector3(h3 * 0.25, h3 * 0.45, h3 * 0.25)))
+			_multi(_cyl_mesh(1.0, 1.0, 1.0, Color(0.3, 0.22, 0.15), 5), boles)
+			_multi(_cyl_mesh(1.0, 0.0, 1.0, Color(0.15, 0.4, 0.25), 7), low)
+			_multi(_cyl_mesh(1.0, 0.0, 1.0, Color(0.2, 0.46, 0.3), 7), high)
+		_:
+			var boulders: Array[Transform3D] = []
+			for k in int(40.0 * _detail):
+				var sx := _rng.randf_range(6.0, 30.0)
+				var sy := _rng.randf_range(4.0, 22.0)
+				var sz := _rng.randf_range(6.0, 30.0)
+				var r := maxf(_rng.randf_range(150.0, 600.0), 0.9 * maxf(sx, sz) + 145.0)
+				var a := _rng.randf() * TAU
+				var basis_r := Basis.from_euler(Vector3(_rng.randf() * 0.5, _rng.randf() * TAU, _rng.randf() * 0.5)) * Basis.from_scale(Vector3(sx, sy, sz))
+				boulders.append(Transform3D(basis_r, _dir(a) * r + Vector3(0.0, far_y + sy * 0.3, 0.0)))
+			var rock := BoxMesh.new()
+			rock.size = Vector3.ONE
+			rock.material = _mat(Color(0.45, 0.4, 0.36))
+			_multi(rock, boulders)
+			var spires: Array[Transform3D] = []
+			for k in int(12.0 * _detail):
+				var rr := _rng.randf_range(6.0, 14.0)
+				var hh := _rng.randf_range(40.0, 110.0)
+				var dist := _rng.randf_range(190.0, 500.0)
+				spires.append(_xf(_dir(_rng.randf() * TAU) * dist + Vector3(0.0, far_y + hh * 0.5, 0.0), 0.0, Vector3(rr, hh, rr)))
+			_multi(_cyl_mesh(1.0, 0.15, 1.0, Color(0.4, 0.35, 0.32), 6), spires)
+			for k in int(10.0 * _detail):
+				var p4 := _prop_spot(9.0)
+				if p4.y < -50.0:
+					continue
+				var sz4 := Vector3(_rng.randf_range(2.0, 4.0), _rng.randf_range(1.5, 3.0), _rng.randf_range(2.0, 4.0))
+				var big := _solid(self, p4 + Vector3(0.0, sz4.y * 0.4, 0.0), sz4, Color(0.47, 0.42, 0.38))
+				big.rotation.y = _rng.randf() * TAU
+			for k in int(5.0 * _detail):
+				var p5 := _prop_spot(9.0)
+				if p5.y < -50.0:
+					continue
+				for j in 3:
+					var cr := _visual(self, p5 + Vector3(float(j) * 0.7, 1.2, 0.0), Vector3(0.5, 2.6, 0.5), Color(0.3, 0.85, 0.9), 0.9)
+					cr.rotation = Vector3(0.0, float(j), 0.25 * float(j - 1))
