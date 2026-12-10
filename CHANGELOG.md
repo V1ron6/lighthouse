@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 20
+- Colonies are real places now. Press E over a colony in the aircraft ("Visit <colony> [E]") to land on its pad and walk it: a round platform with a plaza and beacon tower, six market stalls, houses, streets, a depot yard with a loading shed and a rail round the edge.
+- Locals: every colony has about 17 residents (traders, mayor, engineer, guards, dockhands, kids, an elder, residents) who stand at their stalls or walk the streets, turn to you when you come near, and can be talked to with E. Their talk is live: convoy arrivals, which goods are cheap or dear right now, and the lighthouse.
+- Trade: stall traders, the mayor and dockhands open the Market for that colony ("Show me your stock"); Back returns you to the town. A price board near the pad shows the three prices and the next delivery.
+- Physics: the platform, rail, houses, stalls, people, tower and board are solid. Crates and barrels are rigid bodies that fall, stack and slide, and you shove them by walking into them. Convoy trucks are solid bodies on the same schedule as in the air, so a convoy you watched leave the lighthouse pulls into the depot yard here. No weapons in town.
+- Fix: base_defence.gd "Cannot infer the type of here / forward" parse error in the home readout.
+- Pause > Leave, or E on the pad, returns to the lighthouse grounds.
+
 ## Stage 19
 - Trade: the starships are gone (the starport is now the Freight Depot). Ten convoys of tankers, cargo trucks and flatbed haulers drive between the colonies and the lighthouse depot all day on built roads, load and unload at depot pads, and show their route and cargo above them. They appear on the minimap as amber dots. Halted when a colony on their route has fallen.
 - Market: deliveries move prices. A colony that just received a load of ammo, fuel or supplies sees it get cheaper, one that just shipped it out sees it get dearer, on top of a slow swing; the Market uses these live prices.

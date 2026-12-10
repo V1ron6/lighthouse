@@ -35,6 +35,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/levels/test_arena.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 

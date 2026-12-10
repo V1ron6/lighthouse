@@ -30,6 +30,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))

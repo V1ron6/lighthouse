@@ -3,6 +3,8 @@ extends Control
 ## Number keys 1-9 pick an option. Emits `closed` when the talk ends.
 
 signal closed
+## Emitted for an option effect such as "action:trade" (the scene decides what it means).
+signal action(action_name: String)
 
 const DialogueData := preload("res://data/dialogue_data.gd")
 const Engine_ := preload("res://scripts/dialogue_engine.gd")
@@ -87,6 +89,9 @@ func _show(node_id: String) -> void:
 func _choose(option: Dictionary) -> void:
 	Sfx.play("click")
 	Engine_.apply(str(option["do"]), person_id)
+	for part in str(option["do"]).split(",", false):
+		if part.begins_with("action:"):
+			action.emit(part.substr(7))
 	var go := str(option["go"])
 	if go == "":
 		_end()

@@ -16,6 +16,8 @@ const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 
 ## Set before opening this scene to start on a given colony (docking from the air).
 static var preselect := ""
+## Scene the Back button returns to (a colony town sets this); empty means the lighthouse.
+static var return_scene := ""
 var _colony_ids: Array[String] = []
 var _colony_pick: OptionButton
 var _header: Label
@@ -70,7 +72,7 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(0, 64)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/interior/lighthouse_interior.tscn"))
+	back.pressed.connect(_go_back)
 	root.add_child(back)
 
 	_rebuild()
@@ -177,3 +179,9 @@ func _small_button(text: String, action: Callable) -> Button:
 	button.custom_minimum_size = Vector2(90, 48)
 	button.pressed.connect(action)
 	return button
+
+
+func _go_back() -> void:
+	var target := return_scene if return_scene != "" else "res://scenes/interior/lighthouse_interior.tscn"
+	return_scene = ""
+	get_tree().change_scene_to_file(target)

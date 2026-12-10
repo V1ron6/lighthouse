@@ -21,6 +21,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/colonies/colony_local.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 
 

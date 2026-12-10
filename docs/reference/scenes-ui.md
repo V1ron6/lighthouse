@@ -98,7 +98,7 @@ Back to [index](README.md).
 
 **Script:** extends `Control`.
 
-**Signals:** `closed`
+**Signals:** `closed`, `action(action_name: String)`
 
 **Public functions:** `create()`
 
@@ -106,6 +106,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 
 
@@ -124,6 +125,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 
 
@@ -168,6 +170,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.tscn` (path reference (preload/load/scene change))
 
 
@@ -181,7 +184,7 @@ Back to [index](README.md).
 
 **Used by:**
 
-- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 

@@ -20,7 +20,9 @@ Back to [index](README.md).
 **Used by:**
 
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `data/colony_people.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
@@ -28,6 +30,26 @@ Back to [index](README.md).
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/colony_people.gd`
+
+**What it is:** The people of the ten colonies: per-colony profile (tint, specialty, mayor, place), the list of locals for a town, and their dialogue built on the fly (live convoy and price talk).
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `profile()`, `locals_for()`, `person()`
+
+**Constants:** `PROFILES`, `FEMALE`, `MALE`, `HAIRS`, `GOODS`
+
+**Notes:** Ids look like col:<colony>:<kind><n>. dialogue_data.get_person routes them here. Option effect action:trade opens the Market.
+
+**Used by:**
+
+- `data/dialogue_data.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -87,6 +109,8 @@ Back to [index](README.md).
 **Used by:**
 
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `data/colony_people.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))

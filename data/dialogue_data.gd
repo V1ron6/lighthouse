@@ -15,12 +15,16 @@ extends RefCounted
 ## Text may use {rank} {qubits} {debt} {fallen} {standing} {core} {base}.
 ## `met_<id>` is set automatically after the first talk; `bond` rises with kind choices.
 
+const ColonyPeople := preload("res://data/colony_people.gd")
+
 
 static func _o(t: String, go: String = "", cond: String = "", effect: String = "") -> Dictionary:
 	return {"t": t, "go": go, "if": cond, "do": effect}
 
 
 static func get_person(id: String) -> Dictionary:
+	if id.begins_with("col:"):
+		return ColonyPeople.person(id)
 	return people().get(id, {})
 
 

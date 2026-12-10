@@ -162,5 +162,21 @@
  "scenes/vehicles/convoy_truck.gd": {
   "what": "A scenery trade truck (tanker, transport or hauler) merged into one mesh per material, with a fixed-size name label. Moved by base_defence.gd from scripts/trade_sim.gd.",
   "notes": "Models face -Z. Add a design by writing a _build_* function and a case in setup()."
+ },
+ "data/colony_people.gd": {
+  "what": "The people of the ten colonies: per-colony profile (tint, specialty, mayor, place), the list of locals for a town, and their dialogue built on the fly (live convoy and price talk).",
+  "notes": "Ids look like col:<colony>:<kind><n>. dialogue_data.get_person routes them here. Option effect action:trade opens the Market."
+ },
+ "scenes/colonies/colony_local.gd": {
+  "what": "A colony resident: the lighthouse crew body and poses, walking between ground points instead of round a ring; stops and faces you when you are near.",
+  "notes": "set_route(points). Stall traders have no route."
+ },
+ "scenes/colonies/colony_town.gd": {
+  "what": "The walkable colony: platform, rail, plaza, stalls, houses, streets, depot yards, landing pad, price board, rigid-body crates, convoy trucks and the locals. E talks, trades or leaves.",
+  "notes": "Set ColonyTown.pending to a colony id, then load colony_town.tscn. Trucks follow scripts/trade_sim.gd."
+ },
+ "scenes/colonies/colony_town.tscn": {
+  "what": "Scene shell for colony_town.gd.",
+  "notes": ""
  }
 }

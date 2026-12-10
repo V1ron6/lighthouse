@@ -79,6 +79,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `data/colony_people.gd` (autoload `GameManager`)
 - `data/item_data.gd` (autoload `GameManager`)
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `GameManager`)
@@ -86,6 +87,7 @@ Back to [index](README.md).
 - `scenes/base/lighthouse_base.gd` (autoload `GameManager`)
 - `scenes/base/perimeter_fence.gd` (autoload `GameManager`)
 - `scenes/base/turret.gd` (autoload `GameManager`)
+- `scenes/colonies/colony_town.gd` (autoload `GameManager`)
 - `scenes/enemies/soldier.gd` (autoload `GameManager`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `GameManager`)
 - `scenes/levels/main.gd` (autoload `GameManager`)
@@ -124,6 +126,7 @@ Back to [index](README.md).
 
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Music`)
+- `scenes/colonies/colony_town.gd` (autoload `Music`)
 - `scenes/enemies/mothership.gd` (autoload `Music`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Music`)
 - `scenes/levels/main.gd` (autoload `Music`)
@@ -148,6 +151,7 @@ Back to [index](README.md).
 
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Quality`)
+- `scenes/colonies/colony_town.gd` (autoload `Quality`)
 - `scenes/interior/interior_player.gd` (autoload `Quality`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Quality`)
 - `scenes/missions/mission_level.gd` (autoload `Quality`)
@@ -199,6 +203,7 @@ Back to [index](README.md).
 - `scenes/base/comrade.gd` (autoload `Sfx`)
 - `scenes/base/perimeter_fence.gd` (autoload `Sfx`)
 - `scenes/base/turret.gd` (autoload `Sfx`)
+- `scenes/colonies/colony_town.gd` (autoload `Sfx`)
 - `scenes/enemies/flyer.gd` (autoload `Sfx`)
 - `scenes/enemies/mothership.gd` (autoload `Sfx`)
 - `scenes/enemies/scout.gd` (autoload `Sfx`)

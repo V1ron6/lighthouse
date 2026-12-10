@@ -19,6 +19,7 @@ const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
+const TownScript := preload("res://scenes/colonies/colony_town.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
@@ -522,10 +523,10 @@ func _colony_hint() -> String:
 
 ## "Home: 3.2 km SW   heading NE" for the flight status line, so the lighthouse is never lost.
 func _home_hint() -> String:
-	var here := _current.global_position
+	var here: Vector3 = _current.global_position
 	var distance := _flat_distance(here, Vector3.ZERO)
 	var where := "%d m" % int(distance) if distance < 1000.0 else "%.1f km" % (distance / 1000.0)
-	var forward := -_current.global_transform.basis.z
+	var forward: Vector3 = -_current.global_transform.basis.z
 	var bearing := fposmod(rad_to_deg(atan2(forward.x, -forward.z)), 360.0)
 	var names := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 	return "Home: %s %s   heading %s (%d deg)" % [where, FarColonies.compass(here, Vector3.ZERO), names[int(round(bearing / 45.0)) % 8], int(bearing)]
@@ -553,7 +554,7 @@ func _update_prompt() -> void:
 	elif _flying and _current != null:
 		var colony := _colony_near()
 		if not colony.is_empty():
-			text = "Dock with %s [E]" % colony["name"]
+			text = "Visit %s [E]" % colony["name"]
 		elif _current.can_exit():
 			text = "Leave the %s [E]" % _current.display_name.to_lower()
 		elif _current.can_autoland():
@@ -605,9 +606,9 @@ func _on_action_pressed() -> void:
 			if bool(colony["fallen"]):
 				_hud.show_banner("%s is silent. Win missions to retake it." % colony["name"], 3.0)
 			else:
-				MarketScript.preselect = str(colony["id"])
+				TownScript.pending = str(colony["id"])
 				GameManager.save_game()
-				get_tree().change_scene_to_file("res://scenes/ui/market.tscn")
+				get_tree().change_scene_to_file("res://scenes/colonies/colony_town.tscn")
 			return
 		if _current.can_exit():
 			_exit_craft()
