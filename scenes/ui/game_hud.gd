@@ -22,7 +22,6 @@ var touch: Control
 
 var _flash: ColorRect
 var _heat_bar: ProgressBar
-var _swap_button: Button
 var _weapon_label: Label
 var _rank_label: Label
 var _qubit_label: Label
@@ -33,10 +32,7 @@ var _player = null
 var _status: Label
 var _banner: Label
 var _banner_tween: Tween
-var _action_button: Button
-var _flight_bar: HBoxContainer
-var _hold_buttons: Array[Button] = []
-var _toggle_buttons := {}
+var _prompt: Label
 var _over_panel: ColorRect
 var _over_label: Label
 var _over_buttons: VBoxContainer
@@ -47,7 +43,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Sfx.start_ambience()
 
+	# PC only: the touch controls node stays (players read it) but never shows.
 	touch = TouchScene.instantiate()
+	touch.visible = false
 	add_child(touch)
 
 	_flash = ColorRect.new()
@@ -112,15 +110,6 @@ func _ready() -> void:
 	back.offset_bottom = 76.0
 	add_child(back)
 
-	_swap_button = _make_button("Swap weapon", func(): pass)
-	_swap_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_swap_button.offset_left = -170.0
-	_swap_button.offset_right = -20.0
-	_swap_button.offset_top = 84.0
-	_swap_button.offset_bottom = 140.0
-	_swap_button.icon = Icons.get_icon("swap")
-	add_child(_swap_button)
-
 	_weapon_label = Label.new()
 	_weapon_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_weapon_label.offset_left = -150.0
@@ -138,16 +127,22 @@ func _ready() -> void:
 	_weapon_icon.offset_bottom = 78.0
 	add_child(_weapon_icon)
 
-	_action_button = _make_button("", func(): action_pressed.emit())
-	_action_button.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_action_button.offset_left = -160.0
-	_action_button.offset_right = 160.0
-	_action_button.offset_top = -170.0
-	_action_button.offset_bottom = -106.0
-	_action_button.visible = false
-	add_child(_action_button)
+	# The "press E" prompt: plain text, no button (keyboard and mouse only).
+	_prompt = Label.new()
+	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt.offset_left = -300.0
+	_prompt.offset_right = 300.0
+	_prompt.offset_top = -150.0
+	_prompt.offset_bottom = -100.0
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.add_theme_font_size_override("font_size", 28)
+	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_prompt.add_theme_constant_override("outline_size", 8)
+	_prompt.modulate = Color(0.75, 0.95, 1.0)
+	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt.visible = false
+	add_child(_prompt)
 
-	_build_flight_bar()
 	_build_panel()
 
 	EventBus.qubits_changed.connect(_refresh_info)
@@ -175,7 +170,6 @@ func bind_player(player) -> void:
 	player.health_changed.connect(_on_player_health_changed)
 	player.weapon_heat_changed.connect(_on_heat_changed)
 	player.weapon_changed.connect(_on_weapon_changed)
-	_swap_button.pressed.connect(player.next_weapon)
 	_on_weapon_changed(player.rifle.weapon_name)
 	_last_health = player.health
 
@@ -184,14 +178,14 @@ func set_status(text: String) -> void:
 	_status.text = text
 
 
-## A button at the bottom centre for the thing you can do right now.
+## A line at the bottom centre for the thing you can do right now ("Board the jet [E]").
 func show_action(text: String) -> void:
-	_action_button.text = text
-	_action_button.visible = true
+	_prompt.text = text
+	_prompt.visible = true
 
 
 func hide_action() -> void:
-	_action_button.visible = false
+	_prompt.visible = false
 
 
 func show_banner(text: String, seconds: float = 2.0) -> void:
@@ -251,51 +245,13 @@ func _build_panel() -> void:
 	box.add_child(_over_buttons)
 
 
-func _build_flight_bar() -> void:
-	_flight_bar = HBoxContainer.new()
-	_flight_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_flight_bar.offset_left = -690.0
-	_flight_bar.offset_right = -16.0
-	_flight_bar.offset_top = 84.0
-	_flight_bar.alignment = BoxContainer.ALIGNMENT_END
-	_flight_bar.add_theme_constant_override("separation", 6)
-	_flight_bar.visible = false
-	add_child(_flight_bar)
-	for which in ["assist", "land", "launch"]:
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(124, 46)
-		button.icon = Icons.get_icon(which)
-		button.pressed.connect(func(): flight_toggle.emit(which))
-		_flight_bar.add_child(button)
-		_toggle_buttons[which] = button
-	_hold_button("THR", "plus", func(down): touch.throttle_axis = 1.0 if down else 0.0)
-	_hold_button("THR", "minus", func(down): touch.throttle_axis = -1.0 if down else 0.0)
-	_hold_button("BRAKE", "brake", func(down): touch.brake_held = down)
-	set_flight_states({"assist": true, "land": false, "launch": true})
+## Kept so the base scene can call it; the flight keys are listed in the aircraft readout.
+func show_flight_bar(_mode: int) -> void:
+	pass
 
 
-func _hold_button(text: String, icon_name: String, handler: Callable) -> void:
-	var button := Button.new()
-	button.text = text
-	button.icon = Icons.get_icon(icon_name)
-	button.custom_minimum_size = Vector2(88, 46)
-	button.button_down.connect(func(): handler.call(true))
-	button.button_up.connect(func(): handler.call(false))
-	_flight_bar.add_child(button)
-	_hold_buttons.append(button)
-
-
-## 0 hidden, 1 toggles only (near the hangar), 2 toggles and throttle/brake (flying).
-func show_flight_bar(mode: int) -> void:
-	_flight_bar.visible = mode > 0
-	for button in _hold_buttons:
-		button.visible = mode >= 2
-
-
-func set_flight_states(states: Dictionary) -> void:
-	var names := {"assist": "ASSIST", "land": "AUTO-LAND", "launch": "LAUNCH"}
-	for which in _toggle_buttons:
-		(_toggle_buttons[which] as Button).text = "%s %s" % [names[which], "ON" if bool(states[which]) else "OFF"]
+func set_flight_states(_states: Dictionary) -> void:
+	pass
 
 
 func _icon_rect(icon_name: String) -> TextureRect:

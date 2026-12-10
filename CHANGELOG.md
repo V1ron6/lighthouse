@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Trade routes: trucks leave the depot northward round the lighthouse and motor pool, go out through the runway gate (which now opens for them) and loop round outside the fence to face their colony; colony roads bend away from the lighthouse. The name labels over colonies and trucks are gone (the minimap and flight hint still name colonies).
 - The FPS overlay's second line now also totals meshes, labels, lights and nodes, and lists the ten heaviest parts of the scene.
 
+## Stage 19b
+- PC only: the on-screen touch controls, Swap weapon button and the flight/throttle/brake button bar are gone, outdoors and in the lighthouse. Only Pause remains. The "press E" prompt is plain text at the bottom of the screen.
+- Flight readout gains a Home line (distance, bearing, current heading) next to the nearest-colony line; the keys for assist, auto-land and launch (T / L / G) are listed on the aircraft readout and the Controls screen.
+
 ## Stage 17
 - Weapons: new first-person models per weapon (`weapon_models.gd`) with recoil; new weapons: Plasma pistol, Burst rifle, Rail sniper, Rocket launcher, Vibro blade (melee, 85 dmg).
 - Loadout: carry up to 4 weapons; the Armoury shows stats and Equip/Unequip buttons; keys 1-4 pick a slot in the field, Q cycles. New weapons bought auto-equip when a slot is free. Saved with the game.

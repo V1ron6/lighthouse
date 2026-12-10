@@ -2366,10 +2366,7 @@ func _build_ui() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_layer.add_child(_fade)
 
-	if DisplayServer.is_touchscreen_available():
-		_touch = TouchScene.instantiate()
-		layer.add_child(_touch)
-		_player.touch = _touch
+	# PC only: no touch controls (_touch stays null).
 
 
 func _refresh_stats() -> void:

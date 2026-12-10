@@ -3,7 +3,7 @@ extends Control
 ##   left side  - floating move joystick (appears where the thumb lands)
 ##   right side - drag anywhere to look around
 ##   fire button - bottom right
-## Shown automatically on devices with a touchscreen.
+## Off by default now (the game is PC only); set force_show to bring it back.
 
 @export var force_show: bool = false
 
@@ -30,7 +30,7 @@ var _joy_origin := Vector2.ZERO
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visible = force_show or DisplayServer.is_touchscreen_available()
+	visible = force_show
 	resized.connect(queue_redraw)
 
 

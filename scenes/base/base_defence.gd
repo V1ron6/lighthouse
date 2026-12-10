@@ -201,6 +201,7 @@ func _process(delta: float) -> void:
 		var hint := _colony_hint()
 		if hint != "":
 			wave_line += "\n" + hint
+		wave_line += "\n" + _home_hint()
 	else:
 		for craft in _craft:
 			if not craft.can_board():
@@ -517,6 +518,17 @@ func _colony_hint() -> String:
 	var distance: float = found["distance"]
 	var where := "%d m" % int(distance) if distance < 1000.0 else "%.1f km" % (distance / 1000.0)
 	return "Nearest colony: %s  %s %s%s" % [entry["name"], where, FarColonies.compass(_current.global_position, entry["pos"]), "  (lost)" if entry["fallen"] else ""]
+
+
+## "Home: 3.2 km SW   heading NE" for the flight status line, so the lighthouse is never lost.
+func _home_hint() -> String:
+	var here := _current.global_position
+	var distance := _flat_distance(here, Vector3.ZERO)
+	var where := "%d m" % int(distance) if distance < 1000.0 else "%.1f km" % (distance / 1000.0)
+	var forward := -_current.global_transform.basis.z
+	var bearing := fposmod(rad_to_deg(atan2(forward.x, -forward.z)), 360.0)
+	var names := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	return "Home: %s %s   heading %s (%d deg)" % [where, FarColonies.compass(here, Vector3.ZERO), names[int(round(bearing / 45.0)) % 8], int(bearing)]
 
 
 ## The colony an aircraft is close and low enough to dock with, or {}.
