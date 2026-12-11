@@ -47,6 +47,11 @@ const ACTS := {
 
 ## The colony to visit. Set before changing to the scene.
 static var pending := ""
+## Exterior mode: only the visible shell of the town, placed in the base scene when you fly near
+## (set `exterior` and `exterior_id` before add_child). Same layout as the real town, no people,
+## physics props, lights or small details.
+var exterior := false
+var exterior_id := ""
 
 var _id := ""
 var _biome := "rocky"
@@ -87,8 +92,8 @@ var _truck_t := 0.0
 
 
 func _ready() -> void:
-	_id = pending
-	if _id == "" or not ColonyData.ids().has(_id) or _id in GameManager.fallen_colonies:
+	_id = exterior_id if exterior else pending
+	if not exterior and (_id == "" or not ColonyData.ids().has(_id) or _id in GameManager.fallen_colonies):
 		GameManager.grounds_visit = true
 		get_tree().change_scene_to_file.call_deferred(BASE_SCENE)
 		return
@@ -99,6 +104,20 @@ func _ready() -> void:
 	_detail = Quality.detail()
 	_rng.seed = hash(_id) ^ 0x51ED
 	_find_roads()
+	if exterior:
+		_build_ground()
+		_build_rail()
+		_build_streets()
+		_build_plaza()
+		_build_stalls()
+		_build_yards()
+		_build_houses()
+		_build_pad()
+		_build_scenery()
+		set_process(false)
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		return
 	_build_environment()
 	_build_ground()
 	_build_rail()
@@ -150,11 +169,12 @@ func _visual(parent: Node, pos: Vector3, size: Vector3, color: Color, glow: floa
 func _solid(parent: Node, pos: Vector3, size: Vector3, color: Color, glow: float = 0.0) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.position = pos
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	shape.shape = box
-	body.add_child(shape)
+	if not exterior:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = size
+		shape.shape = box
+		body.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = size
@@ -257,18 +277,19 @@ func _build_ground() -> void:
 	var biome: Dictionary = BIOMES[_biome]
 	var tint: Color = _prof["tint"]
 	var ground := StaticBody3D.new()
-	ground.position = Vector3(0.0, -0.5, 0.0)
+	var thick := 4.0 if exterior else 1.0
+	ground.position = Vector3(0.0, -thick * 0.5, 0.0)
 	var shape := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = RADIUS
-	cyl.height = 1.0
+	cyl.height = thick
 	shape.shape = cyl
 	ground.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var cyl_mesh := CylinderMesh.new()
 	cyl_mesh.top_radius = RADIUS
 	cyl_mesh.bottom_radius = RADIUS
-	cyl_mesh.height = 1.0
+	cyl_mesh.height = thick
 	cyl_mesh.radial_segments = 48
 	cyl_mesh.rings = 1
 	var ground_col: Color = biome["ground"]
@@ -276,6 +297,8 @@ func _build_ground() -> void:
 	mesh.mesh = cyl_mesh
 	ground.add_child(mesh)
 	add_child(ground)
+	if exterior:
+		return
 	# The land (or sea) far below, so the platform floats like the colonies seen from the air.
 	var far := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -317,7 +340,10 @@ func _build_rail() -> void:
 		box.size = Vector3(seg_len + 0.2, 3.0, 0.8)
 		shape.shape = box
 		shape.transform = Transform3D(rot, pos + Vector3(0.0, 1.5, 0.0))
-		wall.add_child(shape)
+		if not exterior:
+			wall.add_child(shape)
+		else:
+			shape.free()
 		var gap := false
 		for ra in _road_angles:
 			if absf(wrapf(float(ra) - a, -PI, PI)) < step * 0.9:
@@ -373,6 +399,8 @@ func _build_plaza() -> void:
 	add_child(disc)
 	var top := _build_tower()
 	_visual(self, Vector3(0.0, top + 0.6, 0.0), Vector3(1.4, 1.2, 1.4), Color(1.0, 0.9, 0.55), 2.2)
+	if exterior:
+		return
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, top + 1.5, 0.0)
 	light.omni_range = 40.0
@@ -457,6 +485,8 @@ func _build_stalls() -> void:
 		add_child(root)
 		_solid(root, Vector3(0.0, 0.5, 0.0), Vector3(3.2, 1.0, 1.0), Color(0.5, 0.4, 0.3))
 		_visual(root, Vector3(0.0, 2.7, 0.3), Vector3(3.8, 0.14, 2.8), col_good.darkened(0.1))
+		if exterior:
+			continue
 		for sx in [-1.7, 1.7]:
 			for sz in [-0.9, 1.4]:
 				_visual(root, Vector3(float(sx), 1.35, float(sz)), Vector3(0.12, 2.7, 0.12), Color(0.3, 0.3, 0.32))
@@ -481,12 +511,16 @@ func _build_yards() -> void:
 		var pad := _visual(self, centre + Vector3(0.0, 0.05, 0.0), Vector3(20.0, 0.08, 16.0), Color(0.3, 0.31, 0.33))
 		pad.rotation.y = -ang
 		for sx in [-9.5, 9.5]:
+			if exterior:
+				break
 			for sz in [-7.5, 7.5]:
 				var p := centre + _dir(ang) * float(sx) + perp * float(sz)
 				_visual(self, p + Vector3(0.0, 0.9, 0.0), Vector3(0.3, 1.8, 0.3), Color(1.0, 0.75, 0.25), 1.6)
 		var shed := _solid(self, centre + perp * 15.0 + Vector3(0.0, 2.6, 0.0), Vector3(11.0, 5.2, 8.0), Color(0.55, 0.57, 0.6))
 		shed.rotation.y = -ang
 		_visual(self, centre + perp * 15.0 + Vector3(0.0, 5.4, 0.0), Vector3(11.6, 0.4, 8.6), Color(0.3, 0.32, 0.36))
+		if exterior:
+			continue
 		_visual(self, centre + perp * 15.0 - perp * 4.05 + Vector3(0.0, 1.6, 0.0), Vector3(5.0, 3.2, 0.1), Color(0.15, 0.17, 0.2)).rotation.y = -ang
 		# Goods waiting to be loaded: crates in a pyramid and barrels in a row.
 		var stack := centre - perp * 8.2 - _dir(ang) * 3.0
@@ -499,6 +533,8 @@ func _build_yards() -> void:
 		if _detail >= 0.75:
 			for b in 4:
 				_barrel(centre - perp * 8.6 + _dir(ang) * (2.0 + 1.0 * float(b)) + Vector3(0.0, 0.52, 0.0))
+	if exterior:
+		return
 	# A few spare crates beside the stalls.
 	for k in 3:
 		var a := deg_to_rad(60.0 * float(k) + 5.0)
@@ -619,6 +655,8 @@ func _build_houses() -> void:
 		add_child(root)
 		_solid(root, Vector3(0.0, h * 0.5, 0.0), Vector3(w, h, d), wall_col)
 		_visual(root, Vector3(0.0, h + 0.15, 0.0), Vector3(w + 0.5, 0.3, d + 0.5), wall_col.darkened(0.4))
+		if exterior:
+			continue
 		_visual(root, Vector3(-w * 0.22, 1.7, -d * 0.5 - 0.03), Vector3(w * 0.3, 0.8, 0.06), Color(1.0, 0.85, 0.5), 0.9)
 		_visual(root, Vector3(w * 0.22, 1.2, -d * 0.5 - 0.03), Vector3(1.0, 2.2, 0.08), Color(0.18, 0.15, 0.13))
 
@@ -1011,6 +1049,19 @@ func _build_scenery() -> void:
 			_multi(_cyl_mesh(0.35, 0.3, 1.0, Color(0.3, 0.55, 0.3)), trunks)
 			_multi(_cyl_mesh(0.25, 0.22, 1.0, Color(0.3, 0.55, 0.3)), arms)
 		"shore":
+			if exterior:
+				var bay := MeshInstance3D.new()
+				var bay_mesh := CylinderMesh.new()
+				bay_mesh.top_radius = 330.0
+				bay_mesh.bottom_radius = 330.0
+				bay_mesh.height = 0.1
+				bay_mesh.radial_segments = 32
+				bay_mesh.rings = 1
+				bay_mesh.material = _mat(Color(0.1, 0.36, 0.52))
+				bay.mesh = bay_mesh
+				bay.position = Vector3(0.0, -2.5, 0.0)
+				add_child(bay)
+				return
 			var piles: Array[Transform3D] = []
 			for k in 60:
 				var a := TAU * float(k) / 60.0

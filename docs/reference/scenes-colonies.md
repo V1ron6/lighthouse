@@ -39,6 +39,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.tscn` (path reference (preload/load/scene change))
 
 

@@ -167,6 +167,7 @@ func _update_lod(delta: float) -> void:
 	if cam == null:
 		return
 	var eye := cam.global_position
+	FarColonies.update_lod(_colonies, eye)
 	for node in get_tree().get_nodes_in_group("allies"):
 		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 55.0 * Quality.detail()
 	for node in get_tree().get_nodes_in_group("turrets"):
@@ -476,7 +477,11 @@ func _update_traffic() -> void:
 		var truck = _trucks[i]
 		var s := TradeSim.state(i, t, GameManager.fallen_colonies)
 		var pos: Vector3 = s["pos"]
-		truck.position = Vector3(pos.x, TradeSim.ROAD_Y, pos.z)
+		var lift := 0.0
+		for col in _colonies:
+			var cp: Vector3 = col["pos"]
+			lift = maxf(lift, FarColonies.PLATFORM_H * (1.0 - smoothstep(132.0, 172.0, Vector2(pos.x - cp.x, pos.z - cp.z).length())))
+		truck.position = Vector3(pos.x, TradeSim.ROAD_Y + lift, pos.z)
 		truck.rotation.y = float(s["yaw"])
 		var dist: float = truck.position.distance_to(eye)
 		truck.visible = dist < 2000.0
