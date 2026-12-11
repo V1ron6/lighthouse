@@ -864,7 +864,7 @@ func _update_nearby() -> void:
 	var best = null
 	var best_d := TALK_RANGE
 	for npc in _locals:
-		var d := (npc.global_position - here).length()
+		var d: float = (npc.global_position - here).length()
 		if d < best_d:
 			best_d = d
 			best = npc
