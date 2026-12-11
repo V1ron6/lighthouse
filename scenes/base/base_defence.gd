@@ -21,6 +21,7 @@ const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
 const TownScript := preload("res://scenes/colonies/colony_town.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
+const RoadKit := preload("res://scenes/base/road_kit.gd")
 const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
@@ -411,61 +412,17 @@ func _start_patrols() -> void:
 ## lighthouse depot all day (see scripts/trade_sim.gd). Roads and depot pads are built once;
 ## the trucks are moved from the shared clock every frame.
 func _build_traffic() -> void:
-	var road_mat := StandardMaterial3D.new()
-	road_mat.albedo_color = Color(0.13, 0.14, 0.17)
-	road_mat.roughness = 0.9
-	var pad_mat := StandardMaterial3D.new()
-	pad_mat.albedo_color = Color(0.2, 0.22, 0.27)
-	var glow_mat := StandardMaterial3D.new()
-	glow_mat.albedo_color = Color(1.0, 0.75, 0.25)
-	glow_mat.emission_enabled = true
-	glow_mat.emission = Color(1.0, 0.75, 0.25)
-	glow_mat.emission_energy_multiplier = 2.0
-	var pads: Dictionary = {}
+	var routes: Array = []
 	var kinds_tint := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35)}
 	for i in TradeSim.CONVOYS.size():
-		var pts: Array = TradeSim.route(i)
-		for k in pts.size() - 1:
-			_road(pts[k], pts[k + 1], road_mat)
-		for end in [pts[0], pts[pts.size() - 1]]:
-			var key := "%d,%d" % [int(end.x), int(end.z)]
-			if not pads.has(key):
-				pads[key] = true
-				var pad := MeshInstance3D.new()
-				var pad_mesh := BoxMesh.new()
-				pad_mesh.size = Vector3(30.0, 0.5, 30.0)
-				pad_mesh.material = pad_mat
-				pad.mesh = pad_mesh
-				pad.position = Vector3(end.x, 0.22, end.z)
-				add_child(pad)
-				var post := MeshInstance3D.new()
-				var post_mesh := BoxMesh.new()
-				post_mesh.size = Vector3(1.0, 6.0, 1.0)
-				post_mesh.material = glow_mat
-				post.mesh = post_mesh
-				post.position = Vector3(end.x + 13.0, 3.2, end.z + 13.0)
-				add_child(post)
+		routes.append(TradeSim.route(i))
 		var c: Dictionary = TradeSim.CONVOYS[i]
 		var truck = TruckScript.new()
 		truck.setup(str(c["kind"]), str(c["name"]), kinds_tint[str(c["kind"])])
 		add_child(truck)
 		_trucks.append(truck)
+	RoadKit.build(self, routes, TradeSim.DEPOT_POS)
 	_update_traffic()
-
-
-func _road(p0: Vector3, p1: Vector3, mat: Material) -> void:
-	var d := p1 - p0
-	var length := d.length()
-	if length < 1.0:
-		return
-	var road := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(10.0, 0.5, length)
-	mesh.material = mat
-	road.mesh = mesh
-	road.position = (p0 + p1) * 0.5 + Vector3(0.0, 0.2, 0.0)
-	road.rotation.y = atan2(-d.x, -d.z)
-	add_child(road)
 
 
 ## Moves every truck to where the clock says it is; far ones are hidden.
@@ -480,7 +437,8 @@ func _update_traffic() -> void:
 		var lift := 0.0
 		for col in _colonies:
 			var cp: Vector3 = col["pos"]
-			lift = maxf(lift, FarColonies.PLATFORM_H * (1.0 - smoothstep(132.0, 172.0, Vector2(pos.x - cp.x, pos.z - cp.z).length())))
+			var cd := Vector2(pos.x - cp.x, pos.z - cp.z).length()
+			lift = maxf(lift, (FarColonies.PLATFORM_H - TradeSim.ROAD_Y) * clampf((FarColonies.RAMP_END - cd) / (FarColonies.RAMP_END - FarColonies.PLATFORM_R), 0.0, 1.0))
 		truck.position = Vector3(pos.x, TradeSim.ROAD_Y + lift, pos.z)
 		truck.rotation.y = float(s["yaw"])
 		var dist: float = truck.position.distance_to(eye)

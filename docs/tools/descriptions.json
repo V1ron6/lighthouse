@@ -178,5 +178,9 @@
  "scenes/colonies/colony_town.tscn": {
   "what": "Scene shell for colony_town.gd.",
   "notes": ""
+ },
+ "scenes/base/road_kit.gd": {
+  "what": "Builds the trade roads: raised asphalt strip with sloped shoulders, edge lines and a dashed centre line along each convoy route, trimesh collision near the lighthouse, and the sloped depot apron.",
+  "notes": "Road numbers (top 0.3 m, half-width 5, shoulder 6.4) match TradeSim.surface_height, which vehicles use to ride the road."
  }
 }

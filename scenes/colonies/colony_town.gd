@@ -762,7 +762,7 @@ func _update_trucks() -> void:
 		var s := TradeSim.state(int(entry["index"]), t, GameManager.fallen_colonies)
 		var local: Vector3 = (s["pos"] as Vector3) - _centre
 		var body: AnimatableBody3D = entry["body"]
-		body.position = Vector3(local.x, TradeSim.ROAD_Y, local.z)
+		body.position = Vector3(local.x, 0.06, local.z)
 		body.rotation.y = float(s["yaw"])
 		body.visible = local.length() < TRUCK_SHOW
 

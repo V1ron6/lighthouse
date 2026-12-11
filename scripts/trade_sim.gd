@@ -20,7 +20,10 @@ const GATE_POS := Vector3(84.0, 0.0, -53.3)
 ## Trucks stop this far from a colony's middle (just off its platform edge).
 const STOP_DISTANCE := 96.0
 const DWELL := 12.0
-const ROAD_Y := 0.45
+const ROAD_Y := 0.3
+## Road cross-section: flat top half-width and where the shoulder meets the grass (see road_kit.gd).
+const ROAD_HALF := 5.0
+const ROAD_SHOULDER := 6.4
 ## The fence ring (matches base_defence.gd) and the way from the depot to the gate: north of the
 ## lighthouse and the motor pool, both of which stay clear.
 const FENCE_CENTRE := Vector3(14.0, 0.0, 0.0)
@@ -119,6 +122,7 @@ static func route(index: int) -> Array:
 			var away := closest.normalized() if closest.length() > 1.0 else Vector3(-d.z, 0.0, d.x).normalized()
 			pts.append(away * (AVOID_RADIUS + 60.0))
 		pts.append(p1)
+	pts = _round_corners(pts)
 	_route_cache[index] = pts
 	return pts
 
@@ -264,3 +268,92 @@ static func price_mod(colony_id: String, item_id: String, t: float = -1.0) -> fl
 			if str(c["back"]) == item_id:
 				mod += 0.10 * exp(-fposmod(u - (2.0 * DWELL + leg), p) / 80.0)
 	return clampf(mod, 0.7, 1.35)
+
+
+## Rounds every interior corner of a route with a short curve (the ends stay exactly where they are).
+static func _round_corners(pts: Array) -> Array:
+	if pts.size() < 3:
+		return pts
+	var out: Array = [pts[0]]
+	for i in range(1, pts.size() - 1):
+		var p: Vector3 = pts[i]
+		var d_in: Vector3 = p - (pts[i - 1] as Vector3)
+		var d_out: Vector3 = (pts[i + 1] as Vector3) - p
+		var l_in := d_in.length()
+		var l_out := d_out.length()
+		if l_in < 1.0 or l_out < 1.0:
+			out.append(p)
+			continue
+		var r := minf(24.0, minf(l_in, l_out) * 0.45)
+		var s: Vector3 = p - d_in / l_in * r
+		var e: Vector3 = p + d_out / l_out * r
+		for k in 6:
+			var t := float(k) / 5.0
+			out.append(s.lerp(p, t).lerp(p.lerp(e, t), t))
+	out.append(pts[pts.size() - 1])
+	return out
+
+
+# --- Ground height (roads, depot apron, colony platforms) for vehicles ---
+
+static var _segs: Array = []
+static var _centres: Array = []
+
+
+static func _ensure_surface() -> void:
+	if not _centres.is_empty():
+		return
+	for id in ColonyData.ids():
+		_centres.append(place_pos(id))
+	var seen := {}
+	for i in CONVOYS.size():
+		var pts: Array = route(i)
+		for k in pts.size() - 1:
+			var a: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			var key := "%d,%d,%d,%d" % [roundi(a.x), roundi(a.z), roundi(b.x), roundi(b.z)]
+			var rkey := "%d,%d,%d,%d" % [roundi(b.x), roundi(b.z), roundi(a.x), roundi(a.z)]
+			if seen.has(key) or seen.has(rkey):
+				continue
+			seen[key] = true
+			_segs.append([a, b])
+
+
+## Height of the drivable surface at a flat position: grass 0, road 0.3 with sloped shoulders,
+## the depot apron, a ramp up to each colony platform, and the platform itself.
+static func surface_height(x: float, z: float) -> float:
+	_ensure_surface()
+	var nearest := 1.0e9
+	for c in _centres:
+		var cv: Vector3 = c
+		nearest = minf(nearest, Vector2(x - cv.x, z - cv.z).length())
+	var plat: float = FarColonies.PLATFORM_H
+	if nearest < FarColonies.PLATFORM_R:
+		return plat
+	var best := 0.0
+	var edge := maxf(absf(x - DEPOT_POS.x), absf(z - DEPOT_POS.z))
+	if edge < 16.5:
+		best = ROAD_Y * clampf((16.5 - edge) / 1.5, 0.0, 1.0)
+	var lateral := 1.0e9
+	for s in _segs:
+		var a: Vector3 = s[0]
+		var b: Vector3 = s[1]
+		var abx := b.x - a.x
+		var abz := b.z - a.z
+		var len2 := abx * abx + abz * abz
+		var t := 0.0
+		if len2 > 0.01:
+			t = clampf(((x - a.x) * abx + (z - a.z) * abz) / len2, 0.0, 1.0)
+		var dx := a.x + abx * t - x
+		var dz := a.z + abz * t - z
+		var d2 := dx * dx + dz * dz
+		if d2 < lateral:
+			lateral = d2
+	lateral = sqrt(lateral)
+	if lateral < ROAD_SHOULDER:
+		var h := ROAD_Y * clampf((ROAD_SHOULDER - lateral) / (ROAD_SHOULDER - ROAD_HALF), 0.0, 1.0)
+		if lateral < ROAD_HALF and nearest < FarColonies.RAMP_END:
+			var ramp := ROAD_Y + (plat - ROAD_Y) * clampf((FarColonies.RAMP_END - nearest) / (FarColonies.RAMP_END - FarColonies.PLATFORM_R), 0.0, 1.0)
+			h = maxf(h, ramp)
+		best = maxf(best, h)
+	return best

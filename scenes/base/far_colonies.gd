@@ -14,6 +14,8 @@ const RUIN_RED := Color(1.0, 0.25, 0.15)
 ## Platform: the same size as the walkable town (scenes/colonies/colony_town.gd).
 const PLATFORM_R := 130.0
 const PLATFORM_H := 3.0
+## Where the ramp up to the platform meets the road level.
+const RAMP_END := 170.0
 ## Closer than NEAR_BUILD the real town shell is built; beyond NEAR_FREE it is removed again.
 const NEAR_BUILD := 1000.0
 const NEAR_FREE := 1350.0
@@ -82,17 +84,28 @@ static func _ramps(root: Node3D, colony_id: String) -> void:
 				known = true
 		if not known:
 			angles.append(ang)
-	var run := 40.0
-	var tilt := asin(PLATFORM_H / run)
+	var run := RAMP_END - PLATFORM_R
+	var rise := PLATFORM_H - 0.3
+	var tilt := asin(rise / sqrt(run * run + rise * rise))
 	for a in angles:
 		var ang: float = a
+		var length := sqrt(run * run + rise * rise)
+		var centre := Vector3(cos(ang), 0.0, sin(ang)) * (PLATFORM_R + run * 0.5) + Vector3(0.0, 0.3 + rise * 0.5 - 0.3 / cos(tilt), 0.0)
+		var xf := Transform3D(Basis(Vector3.UP, -ang) * Basis(Vector3(0.0, 0.0, 1.0), -tilt), centre)
+		var body := StaticBody3D.new()
+		body.transform = xf
 		var ramp := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(run + 0.2, 0.3, 8.0)
-		box.material = _mat(Color(0.2, 0.21, 0.24), 0.0)
+		box.size = Vector3(length, 0.6, 10.0)
+		box.material = _mat(Color(0.15, 0.16, 0.19), 0.0)
 		ramp.mesh = box
-		ramp.transform = Transform3D(Basis(Vector3.UP, -ang) * Basis(Vector3(0.0, 0.0, 1.0), -tilt), Vector3(cos(ang), 0.0, sin(ang)) * (PLATFORM_R + run * 0.5) + Vector3(0.0, PLATFORM_H * 0.5 - 0.15, 0.0))
-		root.add_child(ramp)
+		body.add_child(ramp)
+		var shape := CollisionShape3D.new()
+		var box_shape := BoxShape3D.new()
+		box_shape.size = box.size
+		shape.shape = box_shape
+		body.add_child(shape)
+		root.add_child(body)
 
 
 ## The distant version of a colony: platform, a few blocks, a tall tower and the pillar of

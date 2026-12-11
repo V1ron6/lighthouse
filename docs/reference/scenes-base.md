@@ -66,7 +66,7 @@ Back to [index](README.md).
 
 **Public functions:** `build()`, `position_of()`, `update_lod()`, `nearest()`, `compass()`
 
-**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`, `PLATFORM_R`, `PLATFORM_H`, `NEAR_BUILD`, `NEAR_FREE`, `GROUNDS`
+**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`, `PLATFORM_R`, `PLATFORM_H`, `RAMP_END`, `NEAR_BUILD`, `NEAR_FREE`, `GROUNDS`
 
 **Notes:** Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE).
 
@@ -166,6 +166,25 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/road_kit.gd`
+
+**What it is:** Builds the trade roads: raised asphalt strip with sloped shoulders, edge lines and a dashed centre line along each convoy route, trimesh collision near the lighthouse, and the sloped depot apron.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`
+
+**Constants:** `TOP`, `HALF`, `OUTER`, `EDGE_LINE`, `LINE_Y`, `DASH_PERIOD`, `DASH_ON`, `NEAR_COLLISION`
+
+**Notes:** Road numbers (top 0.3 m, half-width 5, shoulder 6.4) match TradeSim.surface_height, which vehicles use to ride the road.
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---

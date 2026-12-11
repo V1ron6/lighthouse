@@ -7,6 +7,8 @@ extends "res://scenes/vehicles/aircraft.gd"
 ## Vehicles stay on the ground, are pushed round the lighthouse, the hangar and the tower,
 ## and can drive all the way out to the colonies (press E near one to dock).
 
+const TradeSim := preload("res://scripts/trade_sim.gd")
+
 const ACCEL_FACTOR := 0.4   ## of top speed per second
 const BRAKE_RATE := 26.0
 const COAST_DRAG := 5.0
@@ -231,7 +233,9 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 
 
 func _after_move(delta: float) -> void:
-	global_position.y = GROUND_Y
+	# Ride the road: raised asphalt, the depot apron, colony ramps and platforms.
+	var ground := TradeSim.surface_height(global_position.x, global_position.z)
+	global_position.y = lerpf(global_position.y, GROUND_Y + ground, minf(1.0, 12.0 * delta))
 	vel.y = 0.0
 	# Walk round the lighthouse, the tower and the hangar.
 	var p := Vector2(global_position.x, global_position.z)
