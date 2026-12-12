@@ -90,8 +90,8 @@ static func _ramps(root: Node3D, colony_id: String) -> void:
 	for a in angles:
 		var ang: float = a
 		var length := sqrt(run * run + rise * rise)
-		var centre := Vector3(cos(ang), 0.0, sin(ang)) * (PLATFORM_R + run * 0.5) + Vector3(0.0, 0.3 + rise * 0.5 - 0.3 / cos(tilt), 0.0)
-		var xf := Transform3D(Basis(Vector3.UP, -ang) * Basis(Vector3(0.0, 0.0, 1.0), -tilt), centre)
+		var mid := Vector3(cos(ang), 0.0, sin(ang)) * (PLATFORM_R + run * 0.5) + Vector3(0.0, 0.3 + rise * 0.5 - 0.3 / cos(tilt), 0.0)
+		var xf := Transform3D(Basis(Vector3.UP, -ang) * Basis(Vector3(0.0, 0.0, 1.0), -tilt), mid)
 		var body := StaticBody3D.new()
 		body.transform = xf
 		var ramp := MeshInstance3D.new()
