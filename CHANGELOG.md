@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 22
+- Smarter drivers: every truck keeps to the right-hand lane (oncoming trucks pass side by side), never closes up on a truck ahead going the same way, and at crossings the lower-numbered convoy goes first; trucks that are loading or unloading are always given way to. Worked out fresh from the clock, so it holds in the air, in the colony towns and on the lighthouse boards.
+- Transport planes: Air A-11 (Helix Point to Kestrel Hold), A-12 (Sable Bay to Vantage) and A-13 (Ironvale to Ashgrove) run the same load, fly, unload, return cycle as the trucks and trade the same goods (they move prices too). Each takes off from a parking spot on its colony platform, climbs to its own cruise height, and lands at the other end. They show on the live convoy boards and in colony talk; over a walkable town they are seen only while airborne. Untested.
+
 ## Stage 21
 - Colonies now stand on real raised land. Each colony sits on a mound: mountain colonies on tall peaks (Kestrel Hold, Vantage, Northreach), rocky ones on hills, desert ones on gentle rises, shore colonies at the water's edge beside a lake. The land slopes down smoothly to the plain, with snow on the high mountain tops.
 - Roads climb up to their colony and detour around other colonies' mounds, so no mountain, hill or dune lies across a road any more. Trucks, the buggy and the road mesh all follow the terrain height.

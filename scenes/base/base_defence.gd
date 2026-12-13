@@ -413,10 +413,11 @@ func _start_patrols() -> void:
 ## the trucks are moved from the shared clock every frame.
 func _build_traffic() -> void:
 	var routes: Array = []
-	var kinds_tint := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35)}
+	var kinds_tint := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35), "plane": Color(0.85, 0.85, 0.9)}
 	for i in TradeSim.CONVOYS.size():
-		routes.append(TradeSim.route(i))
 		var c: Dictionary = TradeSim.CONVOYS[i]
+		if str(c["kind"]) != "plane":
+			routes.append(TradeSim.route(i))
 		var truck = TruckScript.new()
 		truck.setup(str(c["kind"]), str(c["name"]), kinds_tint[str(c["kind"])])
 		add_child(truck)
@@ -434,10 +435,11 @@ func _update_traffic() -> void:
 		var truck = _trucks[i]
 		var s := TradeSim.state(i, t, GameManager.fallen_colonies)
 		var pos: Vector3 = s["pos"]
-		truck.position = Vector3(pos.x, pos.y + TradeSim.ROAD_Y, pos.z)
-		truck.rotation.y = float(s["yaw"])
+		var plane := str(s["kind"]) == "plane"
+		truck.position = Vector3(pos.x, pos.y + (0.0 if plane else TradeSim.ROAD_Y), pos.z)
+		truck.rotation = Vector3(float(s["pitch"]), float(s["yaw"]), 0.0)
 		var dist: float = truck.position.distance_to(eye)
-		truck.visible = dist < 2000.0
+		truck.visible = dist < (3500.0 if plane else 2000.0)
 
 
 func _pad_position(index: int) -> Vector3:

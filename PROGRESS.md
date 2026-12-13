@@ -132,3 +132,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 20e: curved raised roads with markings, vehicles ride road height, ramps solid. Untested.
 
 - Stage 21: colonies on mounds, roads climb and detour, outside scenery avoids roads, fence vegetation removed. Untested.
+
+- Stage 22: traffic rules for convoy trucks (lanes, following gap, right of way); 3 transport planes on the trade cycle. Untested.

@@ -38,7 +38,7 @@ const BIOMES := {
 	"mountain": {"ground": Color(0.8, 0.84, 0.9), "far": Color(0.3, 0.38, 0.34), "tint": Color(0.85, 0.9, 1.0), "far_y": -90.0},
 	"rocky": {"ground": Color(0.42, 0.38, 0.34), "far": Color(0.34, 0.3, 0.27), "tint": Color(0.95, 0.88, 0.82), "far_y": -6.0},
 }
-const KIND_TINT := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35)}
+const KIND_TINT := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.5, 0.75), "hauler": Color(0.35, 0.65, 0.35), "plane": Color(0.85, 0.85, 0.9)}
 const ACTS := {
 	"trader": ["work", "look", "wave"], "mayor": ["think", "look", "wave"], "engineer": ["work", "look"],
 	"guard": ["look", "think"], "dockhand": ["work", "stretch", "look"], "kid": ["jump", "spin", "wave"],
@@ -203,6 +203,8 @@ func _find_roads() -> void:
 		if str(c["a"]) != _id and str(c["b"]) != _id:
 			continue
 		_convoy_idx.append(i)
+		if str(c["kind"]) == "plane":
+			continue
 		var pts: Array = TradeSim.route(i)
 		var stop: Vector3 = pts[pts.size() - 1]
 		if str(c["a"]) == _id:
@@ -743,6 +745,12 @@ func _refresh_board() -> void:
 func _build_trucks() -> void:
 	for i in _convoy_idx:
 		var c: Dictionary = TradeSim.CONVOYS[int(i)]
+		if str(c["kind"]) == "plane":
+			var jet = TruckScript.new()
+			jet.setup("plane", str(c["name"]), KIND_TINT["plane"])
+			add_child(jet)
+			_trucks.append({"index": int(i), "body": jet, "plane": true})
+			continue
 		var body := AnimatableBody3D.new()
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -763,6 +771,13 @@ func _update_trucks() -> void:
 	for entry in _trucks:
 		var s := TradeSim.state(int(entry["index"]), t, GameManager.fallen_colonies)
 		var local: Vector3 = (s["pos"] as Vector3) - _centre
+		if entry.has("plane"):
+			var jet: Node3D = entry["body"]
+			jet.position = Vector3(local.x, local.y - _top, local.z)
+			jet.rotation = Vector3(float(s["pitch"]), float(s["yaw"]), 0.0)
+			## Planes show only while airborne over the town (parked ones stay off the streets).
+			jet.visible = local.y - _top > 6.0 and Vector2(local.x, local.z).length() < 1500.0
+			continue
 		var body: AnimatableBody3D = entry["body"]
 		body.position = Vector3(local.x, 0.06, local.z)
 		body.rotation.y = float(s["yaw"])

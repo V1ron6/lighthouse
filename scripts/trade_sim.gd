@@ -43,6 +43,9 @@ const CONVOYS := [
 	{"name": "Tanker T-6", "kind": "tanker", "a": "kestrel_hold", "b": "lumen_reach", "out": "fuel", "back": "ammo", "amount": 60, "speed": 35.0, "offset": 47.0},
 	{"name": "Hauler H-7", "kind": "hauler", "a": "tidewater", "b": "vantage", "out": "ammo", "back": "supplies", "amount": 28, "speed": 42.0, "offset": 5.0},
 	{"name": "Cargo C-8", "kind": "transport", "a": "northreach", "b": "kestrel_hold", "out": "supplies", "back": "fuel", "amount": 32, "speed": 45.0, "offset": 29.0},
+	{"name": "Air A-11", "kind": "plane", "a": "helix_point", "b": "kestrel_hold", "out": "ammo", "back": "fuel", "amount": 90, "speed": 70.0, "offset": 9.0},
+	{"name": "Air A-12", "kind": "plane", "a": "sable_bay", "b": "vantage", "out": "supplies", "back": "ammo", "amount": 80, "speed": 74.0, "offset": 31.0},
+	{"name": "Air A-13", "kind": "plane", "a": "ironvale", "b": "ashgrove", "out": "fuel", "back": "supplies", "amount": 100, "speed": 68.0, "offset": 18.0},
 	{"name": "Tanker T-9", "kind": "tanker", "a": "lighthouse", "b": "dunmore", "out": "fuel", "back": "supplies", "amount": 50, "speed": 37.0, "offset": 38.0},
 	{"name": "Hauler H-10", "kind": "hauler", "a": "lumen_reach", "b": "tidewater", "out": "supplies", "back": "ammo", "amount": 26, "speed": 41.0, "offset": 12.0},
 ]
@@ -88,6 +91,10 @@ static func route(index: int) -> Array:
 	var c: Dictionary = CONVOYS[index]
 	var a: String = c["a"]
 	var b: String = c["b"]
+	if str(c["kind"]) == "plane":
+		var air := _air_route(index, a, b)
+		_route_cache[index] = air
+		return air
 	var pts: Array = []
 	var b_centre := place_pos(b)
 	var a_centre := place_pos(a)
@@ -131,6 +138,31 @@ static func route(index: int) -> Array:
 	return pts
 
 
+## Flight path: park on the platform, roll out, climb to a cruise height of its own (so planes
+## never share a level), cruise, descend and touch down at the other colony's parking spot.
+static func _air_route(index: int, a: String, b: String) -> Array:
+	var ac := place_pos(a)
+	var bc := place_pos(b)
+	var fwd := Vector3(bc.x - ac.x, 0.0, bc.z - ac.z).normalized()
+	var side := Vector3(-fwd.z, 0.0, fwd.x)
+	var pa := ac + side * 105.0
+	var pb := bc + side * 105.0
+	pa.y = ColonyData.platform_top(a) + 0.5
+	pb.y = ColonyData.platform_top(b) + 0.5
+	var run := Vector3(pb.x - pa.x, 0.0, pb.z - pa.z).normalized()
+	var alt := 240.0 + 35.0 * float(index % 3)
+	var roll := pa + run * 150.0
+	roll.y = pa.y
+	var climb := pa + run * 750.0
+	climb.y = alt
+	var cruise := pb - run * 750.0
+	cruise.y = alt
+	var flare := pb - run * 150.0
+	flare.y = pb.y
+	var out: Array = [pa, roll, climb, cruise, flare, pb]
+	return _round_corners(out)
+
+
 static func route_length(index: int) -> float:
 	var pts := route(index)
 	var total := 0.0
@@ -162,7 +194,7 @@ static func _along(index: int, dist: float) -> Dictionary:
 
 ## Everything about convoy `index` at time `t`.
 ## {name, kind, pos, yaw, status, from, to, cargo, amount, eta, suspended}
-static func state(index: int, t: float, fallen: Array = []) -> Dictionary:
+static func _raw_state(index: int, t: float, fallen: Array) -> Dictionary:
 	var c: Dictionary = CONVOYS[index]
 	var a: String = c["a"]
 	var b: String = c["b"]
@@ -175,6 +207,10 @@ static func state(index: int, t: float, fallen: Array = []) -> Dictionary:
 		var start := _along(index, 0.0)
 		result["pos"] = start["pos"]
 		result["yaw"] = _yaw(start["dir"])
+		result["pitch"] = 0.0
+		result["dist"] = 0.0
+		result["fwd"] = true
+		result["dir"] = start["dir"]
 		result["status"] = "HALTED (colony lost)"
 		result["from"] = place_name(a)
 		result["to"] = place_name(b)
@@ -220,12 +256,95 @@ static func state(index: int, t: float, fallen: Array = []) -> Dictionary:
 		cargo = c["out"]
 	result["pos"] = at["pos"]
 	result["yaw"] = _yaw(dir)
+	result["pitch"] = asin(clampf(dir.y, -1.0, 1.0)) if str(c["kind"]) == "plane" else 0.0
+	result["dist"] = dist
+	result["fwd"] = forward
+	result["dir"] = dir
 	result["status"] = status
 	result["from"] = place_name(from_id)
 	result["to"] = place_name(to_id)
 	result["cargo"] = cargo
 	result["eta"] = eta
 	return result
+
+
+const GAP := 20.0
+const LANE := 2.1
+static var _fleet: Array = []
+static var _fleet_t := -999.0
+static var _fleet_n := -1
+
+
+## Everything about convoy `index` at time `t`, after traffic rules (see _resolve).
+## {name, kind, pos, yaw, pitch, status, from, to, cargo, amount, eta, suspended}
+static func state(index: int, t: float, fallen: Array = []) -> Dictionary:
+	if _fleet.is_empty() or absf(t - _fleet_t) > 0.03 or fallen.size() != _fleet_n:
+		_fleet = _resolve(t, fallen)
+		_fleet_t = t
+		_fleet_n = fallen.size()
+	return _fleet[index]
+
+
+## Traffic rules for the land fleet, worked out fresh from the clock each time: every truck
+## keeps to the right-hand lane (oncoming trucks pass side by side), a truck never closes up on
+## one ahead of it going the same way, and at a crossing the one with the lower number goes first
+## (a truck that is loading or unloading always has the right of way).
+static func _resolve(t: float, fallen: Array) -> Array:
+	var raw: Array = []
+	for i in CONVOYS.size():
+		raw.append(_raw_state(i, t, fallen))
+	var out: Array = []
+	for i in raw.size():
+		var s: Dictionary = raw[i]
+		if str(s["kind"]) == "plane" or bool(s["suspended"]):
+			out.append(s)
+			continue
+		var here: Vector3 = s["pos"]
+		var di: Vector3 = s["dir"]
+		di.y = 0.0
+		di = di.normalized()
+		var moving := str(s["status"]) == "EN ROUTE"
+		var hold := 0.0
+		if moving:
+			for j in raw.size():
+				if j == i:
+					continue
+				var o: Dictionary = raw[j]
+				if str(o["kind"]) == "plane" or bool(o["suspended"]):
+					continue
+				var po: Vector3 = o["pos"]
+				var d := Vector3(po.x - here.x, 0.0, po.z - here.z)
+				var dist := d.length()
+				if dist > GAP or dist < 0.01:
+					continue
+				var dj: Vector3 = o["dir"]
+				dj.y = 0.0
+				dj = dj.normalized()
+				var along := d.dot(di)
+				if along <= 0.0:
+					continue
+				var cosang := di.dot(dj)
+				if cosang < -0.5:
+					continue
+				var o_moving := str(o["status"]) == "EN ROUTE"
+				if cosang > 0.5 or not o_moving or j < i:
+					hold = maxf(hold, GAP - dist)
+		var res := s.duplicate()
+		var length := route_length(i)
+		var nd := float(s["dist"])
+		nd = nd - hold if bool(s["fwd"]) else nd + hold
+		nd = clampf(nd, 0.0, length)
+		var at := _along(i, nd)
+		var pos: Vector3 = at["pos"]
+		var dir: Vector3 = at["dir"]
+		if not bool(s["fwd"]):
+			dir = -dir
+		var right := Vector3(-dir.z, 0.0, dir.x).normalized()
+		pos += right * LANE
+		res["pos"] = pos
+		res["yaw"] = _yaw(dir)
+		out.append(res)
+	return out
 
 
 static func _yaw(dir: Vector3) -> float:
