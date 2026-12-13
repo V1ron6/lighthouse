@@ -8,7 +8,7 @@ const Fx := preload("res://scripts/fx.gd")
 const SegmentScript := preload("res://scenes/base/fence_segment.gd")
 
 const SEGMENT_HEALTH := 150
-const HEIGHT := 3.0
+const HEIGHT := 4.5
 const CYAN := Color(0.3, 0.88, 1.0)
 
 signal segment_destroyed(alive: int, total: int)
@@ -24,8 +24,8 @@ var _transforms: Array[Transform3D] = []
 var _length := 1.0
 ## Automatic gates: the fence segments near each gate position slide open when a person
 ## (on foot, or driving) comes close, and close again behind them.
-const GATE_SPAN := 15.0
-const GATE_TRIGGER := 16.0
+const GATE_SPAN := 22.5
+const GATE_TRIGGER := 24.0
 const GATE_HEALTH := 300
 var _gate_points: Array = []
 var _gate_segments: Array = []  # segment indices that belong to a gate
@@ -33,7 +33,7 @@ var _gate_open := 0.0
 var gate_is_open := false
 ## Trade trucks (anything with a position): they open the gate from further away, since they are fast.
 var extra_openers: Array = []
-const TRUCK_TRIGGER := 70.0
+const TRUCK_TRIGGER := 105.0
 
 
 ## Builds the ring. `gates` are world positions where the fence is left open (the runway).

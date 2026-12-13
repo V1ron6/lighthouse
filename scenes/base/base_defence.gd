@@ -26,29 +26,30 @@ const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
-const PLAYER_START := Vector3(0, 1, 16)
+const WS := preload("res://scripts/world_scale.gd")
+const PLAYER_START := Vector3(0, 1, 24)
 ## Peaceful visits start at the lighthouse door.
-const DOOR_POS := Vector3(0, 0, 5.2)
-const DOOR_RANGE := 4.5
+const DOOR_POS := Vector3(0, 0, 7.8)
+const DOOR_RANGE := 6.75
 ## The fenced perimeter: a ring around the grounds. Ground aliens break it before the tower.
 const DAY_LENGTH := 240.0  ## seconds for one full day and night (2 min day + 2 min night)
-const FENCE_CENTRE := Vector3(14, 0, 0)
-const FENCE_RADIUS := 88.0
+const FENCE_CENTRE := Vector3(21, 0, 0)
+const FENCE_RADIUS := 132.0
 ## Where the runway leaves the fence (left open as a gate).
-const RUNWAY_GATE := Vector3(84, 0, -53.3)
+const RUNWAY_GATE := Vector3(126, 0, -79.95)
 ## Jets take off from here, heading down the runway (-Z), and land back on it.
-const RUNWAY_START := Vector3(84, 0, 24)
+const RUNWAY_START := Vector3(126, 0, 36)
 const TURRET_SPOTS: Array[Vector3] = [
-	Vector3(14, 0, 11), Vector3(-14, 0, 11), Vector3(14, 0, -11), Vector3(-14, 0, -11),
+	Vector3(21, 0, 16.5), Vector3(-21, 0, 16.5), Vector3(21, 0, -16.5), Vector3(-21, 0, -16.5),
 ]
 ## The hangar and its launch pad. The jet is boarded from the pad.
-const HANGAR_POS := Vector3(16, 0, 17)
-const PAD_POS := Vector3(16, 0, 9)
+const HANGAR_POS := Vector3(24, 0, 25.5)
+const PAD_POS := Vector3(24, 0, 13.5)
 ## One pad per parked aircraft, in a row. Any number may be owned; this many are shown.
-const PAD_X: Array[float] = [16.0, 30.0, 44.0, 58.0, 72.0, 86.0]
+const PAD_X: Array[float] = [24.0, 45.0, 66.0, 87.0, 108.0, 129.0]
 const VEHICLE_ORDER: Array[String] = ["fighter_jet", "interceptor", "helicopter", "gunship"]
 const GROUND_ORDER: Array[String] = ["buggy", "armoured_car", "battle_tank"]
-const BOARD_DISTANCE := 6.0
+const BOARD_DISTANCE := 9.0
 ## Base health restored when a wave is cleared (endless mode only).
 const WAVE_REPAIR := 150
 
@@ -90,14 +91,17 @@ func _ready() -> void:
 		GameManager.reset_base()
 	_build_environment()
 	_build_ground()
-	GroundsKit.build(self, _bobbers)
+	var grounds := Node3D.new()
+	grounds.scale = Vector3.ONE * WS.S
+	add_child(grounds)
+	GroundsKit.build(grounds, _bobbers)
 	_fence = FenceScript.new()
 	add_child(_fence)
 	_fence.build(FENCE_CENTRE, FENCE_RADIUS, [RUNWAY_GATE])
 	_fence.segment_destroyed.connect(_on_fence_breached)
 
 	var lighthouse := BaseScript.new()
-	lighthouse.scale = Vector3.ONE * 2.0  # twice the original size
+	lighthouse.scale = Vector3.ONE * 2.0 * WS.S  # three times the original size
 	add_child(lighthouse)
 	_build_turrets()
 	_build_comrades()
@@ -119,12 +123,12 @@ func _ready() -> void:
 	_minimap.fence_centre = FENCE_CENTRE
 	_minimap.fence_radius = FENCE_RADIUS
 	_minimap.blocks = [
-		[Vector3(28.0, 0.0, 20.0), Vector2(52.0, 8.0)],
-		[Vector3(32.5, 0.0, -22.0), Vector2(56.0, 14.0)],
-		[Vector3(84.0, 0.0, -53.3), Vector2(6.0, 6.0)],
-		[Vector3(0.0, 0.0, 0.0), Vector2(10.0, 10.0)],
+		[Vector3(42.0, 0.0, 30.0), Vector2(78.0, 12.0)],
+		[Vector3(48.75, 0.0, -33.0), Vector2(84.0, 21.0)],
+		[Vector3(126.0, 0.0, -79.95), Vector2(9.0, 9.0)],
+		[Vector3(0.0, 0.0, 0.0), Vector2(15.0, 15.0)],
 	]
-	_minimap.blocks.append([TradeSim.DEPOT_POS, Vector2(40.0, 34.0)])
+	_minimap.blocks.append([TradeSim.DEPOT_POS, Vector2(60.0, 51.0)])
 	_minimap.traffic = _trucks
 	_hud.add_child(_minimap)
 	_spawn_player()
@@ -170,14 +174,14 @@ func _update_lod(delta: float) -> void:
 	var eye := cam.global_position
 	FarColonies.update_lod(_colonies, eye)
 	for node in get_tree().get_nodes_in_group("allies"):
-		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 55.0 * Quality.detail()
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 82.0 * Quality.detail()
 	for node in get_tree().get_nodes_in_group("turrets"):
-		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 70.0 * Quality.detail()
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 105.0 * Quality.detail()
 	for craft in _craft:
 		if craft == _current:
 			craft.visible = true
 		else:
-			craft.visible = craft.global_position.distance_to(eye) < 90.0 * Quality.detail()
+			craft.visible = craft.global_position.distance_to(eye) < 135.0 * Quality.detail()
 
 
 func _process(delta: float) -> void:
@@ -228,14 +232,14 @@ func _tune_lights() -> void:
 		var light := node as OmniLight3D
 		light.light_cull_mask = 0xFFFFF & ~GROUND_LAYER
 		light.distance_fade_enabled = true
-		light.distance_fade_begin = 70.0
-		light.distance_fade_length = 30.0
+		light.distance_fade_begin = 105.0
+		light.distance_fade_length = 45.0
 	# Patrol guards and ground vehicles are many small meshes: skip drawing them when far away.
 	for child in get_children():
 		var script: Variant = child.get_script()
 		if script == GuardScript or script == GroundScript:
 			for geo in child.find_children("*", "GeometryInstance3D", true, false):
-				(geo as GeometryInstance3D).visibility_range_end = 75.0
+				(geo as GeometryInstance3D).visibility_range_end = 110.0
 
 
 func _build_environment() -> void:
@@ -244,7 +248,7 @@ func _build_environment() -> void:
 	add_child(world)
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
-	NatureKit.scatter(self, "meadow", 92.0, 220.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9 * Quality.detail(), 31)
+	NatureKit.scatter(self, "meadow", 140.0, 300.0, [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(-63, 0, 37.5), 51.0]], 0.9 * Quality.detail(), 31)
 
 
 func _build_ground() -> void:
@@ -252,7 +256,7 @@ func _build_ground() -> void:
 	ground.position = Vector3(0, -0.5, 0)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(500, 1, 500)
+	box.size = Vector3(750, 1, 750)
 	shape.shape = box
 	ground.add_child(shape)
 	var mesh := MeshInstance3D.new()
@@ -268,7 +272,7 @@ func _build_ground() -> void:
 	add_child(ground)
 
 	# Invisible walls so nobody walks off the map.
-	var edge := 190.0
+	var edge := 285.0
 	_add_wall(Vector3(0, 2, -edge), Vector3(edge * 2.0, 4, 1))
 	_add_wall(Vector3(0, 2, edge), Vector3(edge * 2.0, 4, 1))
 	_add_wall(Vector3(-edge, 2, 0), Vector3(1, 4, edge * 2.0))
@@ -300,7 +304,7 @@ func _build_comrades() -> void:
 	for i in count:
 		var angle := TAU * float(i) / maxf(1.0, float(count)) + 0.4
 		var comrade: CharacterBody3D = ComradeScript.new()
-		comrade.post = Vector3(cos(angle) * 14.0, 0.0, sin(angle) * 14.0)
+		comrade.post = Vector3(cos(angle) * 21.0, 0.0, sin(angle) * 21.0)
 		comrade.position = comrade.post + Vector3(0.0, 0.1, 0.0)
 		add_child(comrade)
 
@@ -327,8 +331,8 @@ func _build_hangar() -> void:
 	for i in maxi(index, 1):
 		var pad := MeshInstance3D.new()
 		var pad_mesh := CylinderMesh.new()
-		pad_mesh.top_radius = 6.0
-		pad_mesh.bottom_radius = 6.0
+		pad_mesh.top_radius = 9.0
+		pad_mesh.bottom_radius = 9.0
 		pad_mesh.height = 0.1
 		pad_mesh.material = Fx.glow_material(Color(0.3, 0.88, 1.0).darkened(0.55))
 		pad.mesh = pad_mesh
@@ -348,7 +352,7 @@ func _build_motor_pool() -> void:
 			var car = GroundScript.new()
 			car.setup(id)
 			add_child(car)
-			car.park(GroundsKit.bay_position(bay))
+			car.park(GroundsKit.bay_position(bay) * WS.S)
 			car.shot_down.connect(_on_craft_shot_down.bind(car))
 			_craft.append(car)
 			bay += 1
@@ -649,7 +653,7 @@ func _exit_craft() -> void:
 		# Step out beside the vehicle where it stopped; it drives itself back to its bay.
 		_player.global_position = drive_stop - drive_side * 3.0 + Vector3(0.0, 0.1, 0.0)
 	else:
-		_player.global_position = pad + Vector3(-4.5, 0.1, 0.0)
+		_player.global_position = pad + Vector3(-6.75, 0.1, 0.0)
 	_player.velocity = Vector3.ZERO
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_player.visible = true
@@ -669,7 +673,7 @@ func _exit_craft() -> void:
 
 func _spawn_player() -> void:
 	_player = PlayerScene.instantiate()
-	_player.position = DOOR_POS + Vector3(0, 1, 2.5) if _peaceful else PLAYER_START
+	_player.position = DOOR_POS + Vector3(0, 1, 3.75) if _peaceful else PLAYER_START
 	if _peaceful:
 		_player.rotation.y = PI  # face away from the door
 	_player.touch = _hud.touch
@@ -679,7 +683,7 @@ func _spawn_player() -> void:
 
 
 func _on_player_died() -> void:
-	_player.global_position = DOOR_POS + Vector3(0, 1, 2.5) if _peaceful else PLAYER_START
+	_player.global_position = DOOR_POS + Vector3(0, 1, 3.75) if _peaceful else PLAYER_START
 	_player.reset()
 	_hud.show_banner("You were downed. Back in the fight.", 2.0)
 

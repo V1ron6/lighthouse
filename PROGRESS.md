@@ -138,3 +138,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 23: aircraft scaled up (jets 1.8x, helis 1.9x); floor 16 Your Room with settings, cheats and save/mission terminals. Untested.
 
 - Stage 24: land vehicles and starship scaled up. Untested.
+
+- Stage 25: compound scaled 1.5x (lighthouse ~3x original, fence radius 132 m). Untested.

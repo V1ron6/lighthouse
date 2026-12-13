@@ -13,10 +13,12 @@ const ColonyData := preload("res://data/colony_data.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 
 ## The lighthouse's freight depot (the apron west of the fence), and the road out through the gate.
-const DEPOT_POS := Vector3(-42.0, 0.0, 25.0)
+const DEPOT_POS := Vector3(-63.0, 0.0, 37.5)
+## Half the width of the raised depot apron.
+const DEPOT_HALF := 24.75
 const DEPOT_ID := "lighthouse"
 const DEPOT_NAME := "Lighthouse Depot"
-const GATE_POS := Vector3(84.0, 0.0, -53.3)
+const GATE_POS := Vector3(126.0, 0.0, -79.95)
 ## Trucks stop this far from a colony's middle (just off its platform edge).
 const STOP_DISTANCE := 96.0
 const DWELL := 12.0
@@ -28,8 +30,8 @@ const ROAD_HALF := 5.0
 const ROAD_SHOULDER := 6.4
 ## The fence ring (matches base_defence.gd) and the way from the depot to the gate: north of the
 ## lighthouse and the motor pool, both of which stay clear.
-const FENCE_CENTRE := Vector3(14.0, 0.0, 0.0)
-const DEPOT_WAYPOINTS := [Vector3(-42.0, 0.0, -42.0), Vector3(70.0, 0.0, -46.0)]
+const FENCE_CENTRE := Vector3(21.0, 0.0, 0.0)
+const DEPOT_WAYPOINTS := [Vector3(-63.0, 0.0, -63.0), Vector3(105.0, 0.0, -69.0)]
 ## Colony roads keep this far from the lighthouse.
 const AVOID_RADIUS := 300.0
 
@@ -582,8 +584,8 @@ static func surface_height(x: float, z: float) -> float:
 	var base := terrain_height(x, z)
 	var bump := 0.0
 	var edge := maxf(absf(x - DEPOT_POS.x), absf(z - DEPOT_POS.z))
-	if edge < 16.5:
-		bump = ROAD_Y * clampf((16.5 - edge) / 1.5, 0.0, 1.0)
+	if edge < DEPOT_HALF:
+		bump = ROAD_Y * clampf((DEPOT_HALF - edge) / 2.25, 0.0, 1.0)
 	var lateral := road_lateral(x, z)
 	if lateral < ROAD_SHOULDER:
 		bump = maxf(bump, ROAD_Y * clampf((ROAD_SHOULDER - lateral) / (ROAD_SHOULDER - ROAD_HALF), 0.0, 1.0))

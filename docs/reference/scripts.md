@@ -207,7 +207,7 @@ Back to [index](README.md).
 
 **Public functions:** `clock()`, `place_name()`, `place_pos()`, `stop_pos()`, `route()`, `route_length()`, `period()`, `state()`, `line()`, `price_mod()`, `terrain_height()`, `road_lateral()`, `road_distance()`, `surface_height()`
 
-**Constants:** `DEPOT_POS`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `MOUND_MARGIN`, `ROAD_HALF`, `ROAD_SHOULDER`, `FENCE_CENTRE`, `DEPOT_WAYPOINTS`, `AVOID_RADIUS`, `CONVOYS`, `GAP`, `LANE`, `CELL`
+**Constants:** `DEPOT_POS`, `DEPOT_HALF`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `MOUND_MARGIN`, `ROAD_HALF`, `ROAD_SHOULDER`, `FENCE_CENTRE`, `DEPOT_WAYPOINTS`, `AVOID_RADIUS`, `CONVOYS`, `GAP`, `LANE`, `CELL`
 
 **Notes:** Add a convoy by appending to CONVOYS (colony ids from data/colony_data.gd, or 'lighthouse' for the depot). GameManager.buy_price/sell_price apply price_mod to raw goods.
 
@@ -239,4 +239,19 @@ Back to [index](README.md).
 - `scenes/colonies/colony_town.gd` (class name `WorldEnv`)
 - `scenes/interior/lighthouse_interior.gd` (class name `WorldEnv`)
 - `scenes/missions/mission_level.gd` (class name `WorldEnv`)
+
+
+---
+
+## `scripts/world_scale.gd`
+
+**What it is:** How much bigger the lighthouse compound is than the first version. The lighthouse, the grounds (hangar, runway, tower, starport, motor pool, depot), the fence and every position that refers to them are multiplied by this. People, vehicles and aircraft keep their own sizes.
+
+**Script:** extends `RefCounted`.
+
+**Constants:** `S`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 

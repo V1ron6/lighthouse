@@ -13,12 +13,12 @@ const ACCEL_FACTOR := 0.4   ## of top speed per second
 const BRAKE_RATE := 26.0
 const COAST_DRAG := 5.0
 const REVERSE_FACTOR := 0.35
-const EXIT_RADIUS := 150.0   ## you can get out within this distance of the lighthouse
+const EXIT_RADIUS := 225.0   ## you can get out within this distance of the lighthouse
 const OBSTACLES := [
 	# [centre x, centre z, radius]: the lighthouse and the control tower
-	[0.0, 0.0, 4.2], [66.0, 20.0, 4.5],
+	[0.0, 0.0, 6.3], [99.0, 30.0, 6.75],
 ]
-const HANGAR_RECT := Rect2(1.0, 15.0, 55.0, 14.0)
+const HANGAR_RECT := Rect2(1.5, 22.5, 82.5, 21.0)
 
 var _wheels: Array[Node3D] = []
 var _wheel_radius := 0.5

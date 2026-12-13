@@ -73,8 +73,8 @@ static func build(parent: Node3D, routes: Array, depot: Vector3) -> void:
 ## The raised, sloped depot apron the trucks load on (a square frustum, with collision).
 static func _depot_pad(parent: Node3D, depot: Vector3) -> void:
 	var mesh := CylinderMesh.new()
-	mesh.top_radius = 15.0 * sqrt(2.0)
-	mesh.bottom_radius = 16.5 * sqrt(2.0)
+	mesh.top_radius = 22.5 * sqrt(2.0)
+	mesh.bottom_radius = 24.75 * sqrt(2.0)
 	mesh.height = TOP
 	mesh.radial_segments = 4
 	mesh.rings = 1
@@ -101,7 +101,7 @@ static func _depot_pad(parent: Node3D, depot: Vector3) -> void:
 	post_mesh.size = Vector3(1.0, 6.0, 1.0)
 	post_mesh.material = glow
 	post.mesh = post_mesh
-	post.position = depot + Vector3(13.0, 3.2, 13.0)
+	post.position = depot + Vector3(19.5, 3.2, 19.5)
 	parent.add_child(post)
 
 

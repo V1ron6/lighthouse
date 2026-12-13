@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 25
+- The compound is half as big again (new `scripts/world_scale.gd`, factor 1.5): the lighthouse is now three times its original size (about 30 m tall), and the hangar, runway, control tower, starport, motor pool, freight depot, turrets, aircraft pads and the fence all grow with it. The fence ring is 132 m in radius (was 88 m), with taller panels (4.5 m) and a wider gate.
+- Matching changes: the door, player start, boarding distance, minimap, wave spawn ring, guard beats, patrol laps, comrades' ring, trade-truck roads and depot apron, vehicle obstacle and hangar rectangles, light fade and actor draw distances, invisible walls and the ground slab. Lawn plants start outside the new fence.
+- People, guards, vehicles and aircraft keep their own sizes (they were scaled in earlier stages). Untested; if any position looks off (a pad, the gate, a road end), tell me where.
+
 ## Stage 24
 - Bigger land vehicles and starship: buggy 1.35x, armoured car 1.6x, battle tank 1.8x, starship 1.6x. Camera and gun muzzles follow. Untested.
 

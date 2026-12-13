@@ -12,7 +12,7 @@ const RED := Color(1.0, 0.4, 0.35)
 var craft: Node3D = null
 var colonies: Array = []
 var fence_centre := Vector3.ZERO
-var fence_radius := 88.0
+var fence_radius := 132.0
 ## Each: [Vector3 centre, Vector2 size (x, z)].
 var blocks: Array = []
 ## Trade trucks (scenes/vehicles/convoy_truck.gd), drawn as small amber dots.
