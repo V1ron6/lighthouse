@@ -35,7 +35,9 @@ const LAND_ZONE_ALT := 45.0
 const PAD_RADIUS := 8.0
 const WEAPON_RANGE := 160.0
 ## Models are drawn at this multiple of their old size (planes and helicopters only).
-const MODEL_SCALE := {"jet": 1.8, "heli": 1.9}
+const MODEL_SCALE := {"jet": 1.8, "heli": 1.9, "ship": 1.6}
+## Land vehicles scale by item (a tank is far bigger than a buggy).
+const ITEM_SCALE := {"buggy": 1.35, "armoured_car": 1.6, "battle_tank": 1.8}
 
 ## What each owned vehicle item flies as.
 const SPECS := {
@@ -111,7 +113,7 @@ func _ready() -> void:
 	_model = Node3D.new()
 	add_child(_model)
 	_build_model()
-	_k = float(MODEL_SCALE.get(str(spec["kind"]), 1.0))
+	_k = float(ITEM_SCALE.get(item_id, MODEL_SCALE.get(str(spec["kind"]), 1.0)))
 	if _k != 1.0:
 		_model.scale = Vector3.ONE * _k
 		_model.position.y = GROUND_Y * (_k - 1.0)

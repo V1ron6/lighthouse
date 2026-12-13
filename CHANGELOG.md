@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 24
+- Bigger land vehicles and starship: buggy 1.35x, armoured car 1.6x, battle tank 1.8x, starship 1.6x. Camera and gun muzzles follow. Untested.
+
 ## Stage 23
 - Bigger aircraft: jets, interceptors, helicopters and gunships are drawn about twice their old size (jet 1.8x, helicopter 1.9x). The chase camera, gun muzzles and hangar pads are scaled to match (pads are 14 m apart with larger markers). Land vehicles and the starship are unchanged for now; the rest of the world scales up in later stages.
 - Floor 16, Your Room: a new floor below the server hall, reached by the elevator. Bed, desk with three screens, shelf, sofa and plants. Three terminals: Settings and controls (the full settings panel, which has the Controls button), Cheats and sandbox (+10,000 qubits, max rank, every weapon, every aircraft, repair lighthouse and core, retake all colonies, god mode, time of day, clear radio log), and Save, load and missions (stats, save now, load last save, mission select, abandon mission).
