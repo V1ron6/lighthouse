@@ -21,6 +21,8 @@ const GATE_POS := Vector3(84.0, 0.0, -53.3)
 const STOP_DISTANCE := 96.0
 const DWELL := 12.0
 const ROAD_Y := 0.3
+## Clearance kept around other colonies' mounds by roads that are not theirs.
+const MOUND_MARGIN := 60.0
 ## Road cross-section: flat top half-width and where the shoulder meets the grass (see road_kit.gd).
 const ROAD_HALF := 5.0
 const ROAD_SHOULDER := 6.4
@@ -122,7 +124,9 @@ static func route(index: int) -> Array:
 			var away := closest.normalized() if closest.length() > 1.0 else Vector3(-d.z, 0.0, d.x).normalized()
 			pts.append(away * (AVOID_RADIUS + 60.0))
 		pts.append(p1)
+	pts = _avoid_colonies(pts, a, b)
 	pts = _round_corners(pts)
+	pts = _resample(pts, 25.0)
 	_route_cache[index] = pts
 	return pts
 
@@ -294,17 +298,78 @@ static func _round_corners(pts: Array) -> Array:
 	return out
 
 
-# --- Ground height (roads, depot apron, colony platforms) for vehicles ---
+## Bends a road away from any colony mound it would cross (the road's own two colonies excepted).
+static func _avoid_colonies(pts: Array, a_id: String, b_id: String) -> Array:
+	for pass_index in 4:
+		var changed := false
+		var out: Array = [pts[0]]
+		for k in pts.size() - 1:
+			var p0: Vector3 = pts[k]
+			var p1: Vector3 = pts[k + 1]
+			for id in ColonyData.ids():
+				if id == a_id or id == b_id:
+					continue
+				var c := place_pos(id)
+				var foot := ColonyData.mound_radius(id) + MOUND_MARGIN
+				var d := p1 - p0
+				d.y = 0.0
+				var len2 := maxf(d.length_squared(), 1.0)
+				var t := clampf(((c.x - p0.x) * d.x + (c.z - p0.z) * d.z) / len2, 0.0, 1.0)
+				var closest := p0 + d * t
+				var off := Vector3(closest.x - c.x, 0.0, closest.z - c.z)
+				if off.length() < foot:
+					var away := off.normalized() if off.length() > 1.0 else Vector3(-d.z, 0.0, d.x).normalized()
+					out.append(c + away * (foot + 60.0))
+					changed = true
+					break
+			out.append(p1)
+		pts = out
+		if not changed:
+			break
+	return pts
 
-static var _segs: Array = []
+
+## Splits long segments into steps of about `step` metres and puts every point on the ground
+## (roads climb the colony mounds).
+static func _resample(pts: Array, step: float) -> Array:
+	var out: Array = []
+	for k in pts.size() - 1:
+		var a: Vector3 = pts[k]
+		var b: Vector3 = pts[k + 1]
+		var n := maxi(1, int(ceil(a.distance_to(b) / step)))
+		for i in n:
+			out.append(a.lerp(b, float(i) / float(n)))
+	out.append(pts[pts.size() - 1])
+	for i in out.size():
+		var p: Vector3 = out[i]
+		p.y = terrain_height(p.x, p.z)
+		out[i] = p
+	return out
+
+
+# --- Ground height (mounds, roads, depot apron, colony platforms) for vehicles and builders ---
+
+static var _ids: Array = []
 static var _centres: Array = []
+static var _radii: Array = []
+static var _segs: Array = []
+static var _grid: Dictionary = {}
+const CELL := 100.0
 
 
-static func _ensure_surface() -> void:
+static func _ensure_centres() -> void:
 	if not _centres.is_empty():
 		return
 	for id in ColonyData.ids():
+		_ids.append(id)
 		_centres.append(place_pos(id))
+		_radii.append(ColonyData.mound_radius(id))
+
+
+static func _ensure_surface() -> void:
+	_ensure_centres()
+	if not _segs.is_empty():
+		return
 	var seen := {}
 	for i in CONVOYS.size():
 		var pts: Array = route(i)
@@ -316,28 +381,46 @@ static func _ensure_surface() -> void:
 			if seen.has(key) or seen.has(rkey):
 				continue
 			seen[key] = true
+			var index := _segs.size()
 			_segs.append([a, b])
+			var x0 := floori((minf(a.x, b.x) - 8.0) / CELL)
+			var x1 := floori((maxf(a.x, b.x) + 8.0) / CELL)
+			var z0 := floori((minf(a.z, b.z) - 8.0) / CELL)
+			var z1 := floori((maxf(a.z, b.z) + 8.0) / CELL)
+			for cx in range(x0, x1 + 1):
+				for cz in range(z0, z1 + 1):
+					var cell := Vector2i(cx, cz)
+					if not _grid.has(cell):
+						_grid[cell] = []
+					(_grid[cell] as Array).append(index)
 
 
-## Height of the drivable surface at a flat position: grass 0, road 0.3 with sloped shoulders,
-## the depot apron, a ramp up to each colony platform, and the platform itself.
-static func surface_height(x: float, z: float) -> float:
-	_ensure_surface()
-	var nearest := 1.0e9
-	for c in _centres:
-		var cv: Vector3 = c
-		nearest = minf(nearest, Vector2(x - cv.x, z - cv.z).length())
-	var plat: float = FarColonies.PLATFORM_H
-	if nearest < FarColonies.PLATFORM_R:
-		return plat
+## Height of the land at a flat position: 0 on the plains, up to the platform top on a mound.
+static func terrain_height(x: float, z: float) -> float:
+	_ensure_centres()
 	var best := 0.0
-	var edge := maxf(absf(x - DEPOT_POS.x), absf(z - DEPOT_POS.z))
-	if edge < 16.5:
-		best = ROAD_Y * clampf((16.5 - edge) / 1.5, 0.0, 1.0)
-	var lateral := 1.0e9
-	for s in _segs:
-		var a: Vector3 = s[0]
-		var b: Vector3 = s[1]
+	for i in _centres.size():
+		var c: Vector3 = _centres[i]
+		var dx := x - c.x
+		var dz := z - c.z
+		var reach: float = _radii[i]
+		if absf(dx) > reach or absf(dz) > reach:
+			continue
+		best = maxf(best, ColonyData.mound_height(str(_ids[i]), dx, dz))
+	return best
+
+
+## Distance to the nearest road centreline, but only reliable under ~8 m (used for driving).
+static func road_lateral(x: float, z: float) -> float:
+	_ensure_surface()
+	var list = _grid.get(Vector2i(floori(x / CELL), floori(z / CELL)))
+	if list == null:
+		return 1.0e9
+	var best := 1.0e9
+	for index in list:
+		var seg: Array = _segs[int(index)]
+		var a: Vector3 = seg[0]
+		var b: Vector3 = seg[1]
 		var abx := b.x - a.x
 		var abz := b.z - a.z
 		var len2 := abx * abx + abz * abz
@@ -346,14 +429,43 @@ static func surface_height(x: float, z: float) -> float:
 			t = clampf(((x - a.x) * abx + (z - a.z) * abz) / len2, 0.0, 1.0)
 		var dx := a.x + abx * t - x
 		var dz := a.z + abz * t - z
-		var d2 := dx * dx + dz * dz
-		if d2 < lateral:
-			lateral = d2
-	lateral = sqrt(lateral)
+		best = minf(best, dx * dx + dz * dz)
+	return sqrt(best)
+
+
+## True distance to the nearest road (slow: loops over every segment; use only while building).
+static func road_distance(x: float, z: float) -> float:
+	_ensure_surface()
+	var best := 1.0e18
+	for seg in _segs:
+		var a: Vector3 = seg[0]
+		var b: Vector3 = seg[1]
+		var abx := b.x - a.x
+		var abz := b.z - a.z
+		var len2 := abx * abx + abz * abz
+		var t := 0.0
+		if len2 > 0.01:
+			t = clampf(((x - a.x) * abx + (z - a.z) * abz) / len2, 0.0, 1.0)
+		var dx := a.x + abx * t - x
+		var dz := a.z + abz * t - z
+		best = minf(best, dx * dx + dz * dz)
+	return sqrt(best)
+
+
+## Height of the drivable surface: the land, plus the road's raised top and sloped shoulders and
+## the depot apron.
+static func surface_height(x: float, z: float) -> float:
+	_ensure_surface()
+	for i in _centres.size():
+		var c: Vector3 = _centres[i]
+		if Vector2(x - c.x, z - c.z).length() < ColonyData.PLATFORM_R:
+			return ColonyData.platform_top(str(_ids[i]))
+	var base := terrain_height(x, z)
+	var bump := 0.0
+	var edge := maxf(absf(x - DEPOT_POS.x), absf(z - DEPOT_POS.z))
+	if edge < 16.5:
+		bump = ROAD_Y * clampf((16.5 - edge) / 1.5, 0.0, 1.0)
+	var lateral := road_lateral(x, z)
 	if lateral < ROAD_SHOULDER:
-		var h := ROAD_Y * clampf((ROAD_SHOULDER - lateral) / (ROAD_SHOULDER - ROAD_HALF), 0.0, 1.0)
-		if lateral < ROAD_HALF and nearest < FarColonies.RAMP_END:
-			var ramp := ROAD_Y + (plat - ROAD_Y) * clampf((FarColonies.RAMP_END - nearest) / (FarColonies.RAMP_END - FarColonies.PLATFORM_R), 0.0, 1.0)
-			h = maxf(h, ramp)
-		best = maxf(best, h)
-	return best
+		bump = maxf(bump, ROAD_Y * clampf((ROAD_SHOULDER - lateral) / (ROAD_SHOULDER - ROAD_HALF), 0.0, 1.0))
+	return base + bump

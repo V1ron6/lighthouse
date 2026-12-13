@@ -130,3 +130,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 20b: four biomes (shore, desert, mountain, rocky) and per-colony layouts. Untested.
 - Stage 20d: colonies built from the real town layout when approached by air; platform ramps for trucks. Untested.
 - Stage 20e: curved raised roads with markings, vehicles ride road height, ramps solid. Untested.
+
+- Stage 21: colonies on mounds, roads climb and detour, outside scenery avoids roads, fence vegetation removed. Untested.

@@ -53,7 +53,7 @@ static func update_lod(colonies: Array, eye: Vector3) -> void:
 			var town = (load("res://scenes/colonies/colony_town.gd") as GDScript).new()
 			town.exterior = true
 			town.exterior_id = str(entry["id"])
-			town.position = p + Vector3(0.0, PLATFORM_H, 0.0)
+			town.position = p + Vector3(0.0, ColonyData.platform_top(str(entry["id"])), 0.0)
 			(entry["parent"] as Node3D).add_child(town)
 			entry["near"] = town
 			(entry["far"] as Node3D).visible = false
@@ -64,55 +64,101 @@ static func update_lod(colonies: Array, eye: Vector3) -> void:
 			(entry["far"] as Node3D).visible = true
 
 
-## Ramps up onto the platform where each convoy road arrives, so trucks can drive on.
-static func _ramps(root: Node3D, colony_id: String) -> void:
-	var sim = load("res://scripts/trade_sim.gd")
-	var centre: Vector3 = sim.place_pos(colony_id)
-	var angles: Array = []
-	for i in sim.CONVOYS.size():
-		var c: Dictionary = sim.CONVOYS[i]
-		if str(c["a"]) != colony_id and str(c["b"]) != colony_id:
-			continue
-		var pts: Array = sim.route(i)
-		var stop: Vector3 = pts[pts.size() - 1]
-		if str(c["a"]) == colony_id:
-			stop = pts[0]
-		var ang := atan2(stop.z - centre.z, stop.x - centre.x)
-		var known := false
-		for a in angles:
-			if absf(wrapf(float(a) - ang, -PI, PI)) < deg_to_rad(14.0):
-				known = true
-		if not known:
-			angles.append(ang)
-	var run := RAMP_END - PLATFORM_R
-	var rise := PLATFORM_H - 0.3
-	var tilt := asin(rise / sqrt(run * run + rise * rise))
-	for a in angles:
-		var ang: float = a
-		var length := sqrt(run * run + rise * rise)
-		var mid := Vector3(cos(ang), 0.0, sin(ang)) * (PLATFORM_R + run * 0.5) + Vector3(0.0, 0.3 + rise * 0.5 - 0.3 / cos(tilt), 0.0)
-		var xf := Transform3D(Basis(Vector3.UP, -ang) * Basis(Vector3(0.0, 0.0, 1.0), -tilt), mid)
-		var body := StaticBody3D.new()
-		body.transform = xf
-		var ramp := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(length, 0.6, 10.0)
-		box.material = _mat(Color(0.15, 0.16, 0.19), 0.0)
-		ramp.mesh = box
-		body.add_child(ramp)
-		var shape := CollisionShape3D.new()
-		var box_shape := BoxShape3D.new()
-		box_shape.size = box.size
-		shape.shape = box_shape
-		body.add_child(shape)
-		root.add_child(body)
+## Height of a colony's platform top above the plains.
+static func platform_top(colony_id: String) -> float:
+	return ColonyData.platform_top(colony_id)
+
+
+const MOUND_BASE := {"desert": Color(0.76, 0.63, 0.4), "shore": Color(0.56, 0.5, 0.34), "mountain": Color(0.4, 0.42, 0.46), "rocky": Color(0.42, 0.38, 0.34)}
+
+
+static func _vert(st: SurfaceTool, v: Array) -> void:
+	st.set_color(v[2])
+	st.set_normal(v[1])
+	st.add_vertex(v[0])
+
+
+## The land the colony stands on: a smooth mound (mountain, mesa, dune or island) that the roads
+## climb. Built from the same height function the roads and vehicles use (ColonyData.mound_profile).
+static func _mound(root: Node3D, colony_id: String, elev: float, biome: String, fallen: bool) -> void:
+	var rings := 28
+	var segs := 48
+	var radius := ColonyData.mound_radius(colony_id)
+	var top := ColonyData.platform_top(colony_id)
+	var base: Color = MOUND_BASE.get(biome, Color(0.4, 0.4, 0.4))
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(mat)
+	var grid: Array = []
+	for i in rings + 1:
+		var t := float(i) / float(rings)
+		var r := ColonyData.PLATFORM_R + (radius - ColonyData.PLATFORM_R) * t
+		var row: Array = []
+		for j in segs:
+			var ang := TAU * float(j) / float(segs)
+			var dx := cos(ang) * r
+			var dz := sin(ang) * r
+			var h := ColonyData.mound_profile(colony_id, dx, dz)
+			var hx := ColonyData.mound_profile(colony_id, dx + 2.0, dz) - ColonyData.mound_profile(colony_id, dx - 2.0, dz)
+			var hz := ColonyData.mound_profile(colony_id, dx, dz + 2.0) - ColonyData.mound_profile(colony_id, dx, dz - 2.0)
+			var n := Vector3(-hx / 4.0, 1.0, -hz / 4.0).normalized()
+			var f := clampf(h / top, 0.0, 1.0)
+			var col := base.darkened(0.3 * (1.0 - f)).lightened(0.05 * sin(ang * 9.0 + r * 0.02))
+			if biome == "mountain":
+				col = col.lerp(Color(0.2, 0.36, 0.2), 0.5 * (1.0 - smoothstep(0.0, 0.3, f)))
+				col = col.lerp(Color(0.95, 0.96, 0.98), smoothstep(0.55, 0.75, f))
+			if fallen:
+				col = col.darkened(0.5)
+			row.append([Vector3(dx, h - elev, dz), n, col])
+		grid.append(row)
+	for i in rings:
+		for j in segs:
+			var j2 := (j + 1) % segs
+			var a: Array = grid[i][j]
+			var b: Array = grid[i][j2]
+			var c: Array = grid[i + 1][j2]
+			var d: Array = grid[i + 1][j]
+			_vert(st, a)
+			_vert(st, b)
+			_vert(st, c)
+			_vert(st, a)
+			_vert(st, c)
+			_vert(st, d)
+	var inst := MeshInstance3D.new()
+	inst.mesh = st.commit()
+	root.add_child(inst)
+
+
+## A lake round a shore colony; its causeway roads stand above it.
+static func _water(root: Node3D, elev: float) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 620.0
+	mesh.bottom_radius = 620.0
+	mesh.height = 0.1
+	mesh.radial_segments = 40
+	mesh.rings = 1
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.08, 0.32, 0.5, 0.88)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.12
+	mat.metallic = 0.25
+	mesh.material = mat
+	var disc := MeshInstance3D.new()
+	disc.mesh = mesh
+	disc.position = Vector3(0.0, 0.1 - elev, 0.0)
+	root.add_child(disc)
 
 
 ## The distant version of a colony: platform, a few blocks, a tall tower and the pillar of
 ## light. Returns the part that hides when the real town shell is built.
 static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool, colony_id: String) -> Node3D:
 	var root := Node3D.new()
-	root.position = pos
+	var elev := ColonyData.platform_top(colony_id) - ColonyData.PLATFORM_THICK
+	root.position = pos + Vector3(0.0, elev, 0.0)
 	parent.add_child(root)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 900 + seed_value
@@ -138,7 +184,10 @@ static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool, c
 	platform.mesh = platform_mesh
 	platform.position = Vector3(0, PLATFORM_H * 0.5, 0)
 	root.add_child(platform)
-	_ramps(root, colony_id)
+	var biome := str(prof.get("biome", "rocky"))
+	_mound(root, colony_id, elev, biome, fallen)
+	if biome == "shore":
+		_water(root, elev)
 
 	# Buildings in one MultiMesh.
 	var count := 18

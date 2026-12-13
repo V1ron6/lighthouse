@@ -13,9 +13,9 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `colony_name()`, `ids()`
+**Public functions:** `colony_name()`, `ids()`, `platform_top()`, `mound_radius()`, `mound_profile()`, `mound_height()`
 
-**Constants:** `COLONIES`
+**Constants:** `COLONIES`, `PLATFORM_R`, `PLATFORM_THICK`, `ELEVATION`, `GRADE`
 
 **Used by:**
 

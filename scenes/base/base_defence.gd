@@ -228,8 +228,8 @@ func _tune_lights() -> void:
 		var light := node as OmniLight3D
 		light.light_cull_mask = 0xFFFFF & ~GROUND_LAYER
 		light.distance_fade_enabled = true
-		light.distance_fade_begin = 110.0
-		light.distance_fade_length = 40.0
+		light.distance_fade_begin = 70.0
+		light.distance_fade_length = 30.0
 	# Patrol guards and ground vehicles are many small meshes: skip drawing them when far away.
 	for child in get_children():
 		var script: Variant = child.get_script()
@@ -244,7 +244,7 @@ func _build_environment() -> void:
 	add_child(world)
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
-	NatureKit.scatter(self, "meadow", 60.0, 170.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9 * Quality.detail(), 31)
+	NatureKit.scatter(self, "meadow", 92.0, 220.0, [[Vector3(28, 0, 22), 36.0], [Vector3(84, 0, -60), 85.0], [Vector3(84, 0, -200), 85.0], [Vector3(-42, 0, 25), 34.0], [Vector3(66, 0, 20), 14.0]], 0.9 * Quality.detail(), 31)
 
 
 func _build_ground() -> void:
@@ -434,12 +434,7 @@ func _update_traffic() -> void:
 		var truck = _trucks[i]
 		var s := TradeSim.state(i, t, GameManager.fallen_colonies)
 		var pos: Vector3 = s["pos"]
-		var lift := 0.0
-		for col in _colonies:
-			var cp: Vector3 = col["pos"]
-			var cd := Vector2(pos.x - cp.x, pos.z - cp.z).length()
-			lift = maxf(lift, (FarColonies.PLATFORM_H - TradeSim.ROAD_Y) * clampf((FarColonies.RAMP_END - cd) / (FarColonies.RAMP_END - FarColonies.PLATFORM_R), 0.0, 1.0))
-		truck.position = Vector3(pos.x, TradeSim.ROAD_Y + lift, pos.z)
+		truck.position = Vector3(pos.x, pos.y + TradeSim.ROAD_Y, pos.z)
 		truck.rotation.y = float(s["yaw"])
 		var dist: float = truck.position.distance_to(eye)
 		truck.visible = dist < 2000.0
@@ -500,12 +495,13 @@ func _colony_near() -> Dictionary:
 	if not _flying or _current == null or _colonies.is_empty():
 		return {}
 	var pos: Vector3 = _current.global_position
-	if pos.y > DOCK_HEIGHT:
-		return {}
 	var found := FarColonies.nearest(_colonies, pos)
 	if found.is_empty() or float(found["distance"]) > DOCK_RANGE:
 		return {}
-	return found["entry"]
+	var entry: Dictionary = found["entry"]
+	if pos.y - FarColonies.platform_top(str(entry["id"])) > DOCK_HEIGHT:
+		return {}
+	return entry
 
 
 func _update_prompt() -> void:

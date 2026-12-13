@@ -54,6 +54,7 @@ var exterior := false
 var exterior_id := ""
 
 var _id := ""
+var _top := 3.0
 var _biome := "rocky"
 var _stalls: Array = []
 var _placed: Array = []
@@ -101,6 +102,7 @@ func _ready() -> void:
 	_centre = TradeSim.place_pos(_id)
 	_prof = ColonyPeople.profile(_id)
 	_biome = str(_prof.get("biome", "rocky"))
+	_top = ColonyData.platform_top(_id)
 	_detail = Quality.detail()
 	_rng.seed = hash(_id) ^ 0x51ED
 	_find_roads()
@@ -1019,17 +1021,37 @@ func _prop_spot(gap: float) -> Vector3:
 	return Vector3(0.0, -99.0, 0.0)
 
 
+## Exterior only: is there room for something `radius` wide here, away from roads, the
+## lighthouse and other colonies' mounds? (Local coordinates.)
+func _site_ok(local: Vector3, radius: float) -> bool:
+	if not exterior:
+		return true
+	var wx := _centre.x + local.x
+	var wz := _centre.z + local.z
+	if Vector2(wx, wz).length() < radius + 350.0:
+		return false
+	if TradeSim.terrain_height(wx, wz) > 0.5:
+		return false
+	return TradeSim.road_distance(wx, wz) >= radius + 30.0
+
+
 func _build_scenery() -> void:
 	var n := int(16.0 * _detail)
 	var far_y := float(BIOMES[_biome]["far_y"])
+	var mr := ColonyData.PLATFORM_R
+	if exterior:
+		far_y = -_top
+		mr = ColonyData.mound_radius(_id)
 	match _biome:
 		"desert":
 			var dunes: Array[Transform3D] = []
 			for k in int(24.0 * _detail):
 				var s := _rng.randf_range(30.0, 100.0)
-				var r := maxf(_rng.randf_range(220.0, 900.0), 1.4 * s + 160.0)
+				var r := _rng.randf_range(mr + 1.4 * s + 30.0, mr + 1.4 * s + 700.0)
 				var a := _rng.randf() * TAU
-				dunes.append(_xf(_dir(a) * r + Vector3(0.0, -8.0, 0.0), _rng.randf() * TAU, Vector3(s * 1.4, s * 0.12, s)))
+				if not _site_ok(_dir(a) * r, 1.4 * s):
+					continue
+				dunes.append(_xf(_dir(a) * r + Vector3(0.0, far_y - 2.0, 0.0), _rng.randf() * TAU, Vector3(s * 1.4, s * 0.12, s)))
 			var sphere := SphereMesh.new()
 			sphere.radius = 1.0
 			sphere.height = 2.0
@@ -1050,17 +1072,6 @@ func _build_scenery() -> void:
 			_multi(_cyl_mesh(0.25, 0.22, 1.0, Color(0.3, 0.55, 0.3)), arms)
 		"shore":
 			if exterior:
-				var bay := MeshInstance3D.new()
-				var bay_mesh := CylinderMesh.new()
-				bay_mesh.top_radius = 330.0
-				bay_mesh.bottom_radius = 330.0
-				bay_mesh.height = 0.1
-				bay_mesh.radial_segments = 32
-				bay_mesh.rings = 1
-				bay_mesh.material = _mat(Color(0.1, 0.36, 0.52))
-				bay.mesh = bay_mesh
-				bay.position = Vector3(0.0, -2.5, 0.0)
-				add_child(bay)
 				return
 			var piles: Array[Transform3D] = []
 			for k in 60:
@@ -1109,8 +1120,10 @@ func _build_scenery() -> void:
 			for k in int(22.0 * _detail):
 				var b := _rng.randf_range(60.0, 160.0)
 				var h := _rng.randf_range(120.0, 300.0)
-				var r := maxf(_rng.randf_range(260.0, 900.0), b + 160.0)
+				var r := _rng.randf_range(mr + b + 40.0, mr + b + 700.0)
 				var a := _rng.randf() * TAU
+				if not _site_ok(_dir(a) * r, b * 0.9):
+					continue
 				var base := _dir(a) * r
 				peaks.append(_xf(base + Vector3(0.0, far_y + h * 0.5, 0.0), 0.0, Vector3(b, h, b)))
 				caps.append(_xf(base + Vector3(0.0, far_y + h * 0.8, 0.0), 0.0, Vector3(b * 0.4, h * 0.4, b * 0.4)))
@@ -1136,8 +1149,10 @@ func _build_scenery() -> void:
 				var sx := _rng.randf_range(6.0, 30.0)
 				var sy := _rng.randf_range(4.0, 22.0)
 				var sz := _rng.randf_range(6.0, 30.0)
-				var r := maxf(_rng.randf_range(150.0, 600.0), 0.9 * maxf(sx, sz) + 145.0)
+				var r := _rng.randf_range(mr + 0.9 * maxf(sx, sz) + 15.0, mr + 0.9 * maxf(sx, sz) + 500.0)
 				var a := _rng.randf() * TAU
+				if not _site_ok(_dir(a) * r, 0.9 * maxf(sx, sz)):
+					continue
 				var basis_r := Basis.from_euler(Vector3(_rng.randf() * 0.5, _rng.randf() * TAU, _rng.randf() * 0.5)) * Basis.from_scale(Vector3(sx, sy, sz))
 				boulders.append(Transform3D(basis_r, _dir(a) * r + Vector3(0.0, far_y + sy * 0.3, 0.0)))
 			var rock := BoxMesh.new()
@@ -1148,8 +1163,11 @@ func _build_scenery() -> void:
 			for k in int(12.0 * _detail):
 				var rr := _rng.randf_range(6.0, 14.0)
 				var hh := _rng.randf_range(40.0, 110.0)
-				var dist := _rng.randf_range(190.0, 500.0)
-				spires.append(_xf(_dir(_rng.randf() * TAU) * dist + Vector3(0.0, far_y + hh * 0.5, 0.0), 0.0, Vector3(rr, hh, rr)))
+				var dist := _rng.randf_range(mr + rr + 30.0, mr + rr + 500.0)
+				var spire_dir := _dir(_rng.randf() * TAU)
+				if not _site_ok(spire_dir * dist, rr):
+					continue
+				spires.append(_xf(spire_dir * dist + Vector3(0.0, far_y + hh * 0.5, 0.0), 0.0, Vector3(rr, hh, rr)))
 			_multi(_cyl_mesh(1.0, 0.15, 1.0, Color(0.4, 0.35, 0.32), 6), spires)
 			for k in int(10.0 * _detail):
 				var p4 := _prop_spot(9.0)

@@ -64,9 +64,9 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `build()`, `position_of()`, `update_lod()`, `nearest()`, `compass()`
+**Public functions:** `build()`, `position_of()`, `update_lod()`, `platform_top()`, `nearest()`, `compass()`
 
-**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`, `PLATFORM_R`, `PLATFORM_H`, `RAMP_END`, `NEAR_BUILD`, `NEAR_FREE`, `GROUNDS`
+**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`, `PLATFORM_R`, `PLATFORM_H`, `RAMP_END`, `NEAR_BUILD`, `NEAR_FREE`, `GROUNDS`, `MOUND_BASE`
 
 **Notes:** Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE).
 

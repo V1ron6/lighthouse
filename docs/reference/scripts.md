@@ -205,9 +205,9 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `clock()`, `place_name()`, `place_pos()`, `stop_pos()`, `route()`, `route_length()`, `period()`, `state()`, `line()`, `price_mod()`, `surface_height()`
+**Public functions:** `clock()`, `place_name()`, `place_pos()`, `stop_pos()`, `route()`, `route_length()`, `period()`, `state()`, `line()`, `price_mod()`, `terrain_height()`, `road_lateral()`, `road_distance()`, `surface_height()`
 
-**Constants:** `DEPOT_POS`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `ROAD_HALF`, `ROAD_SHOULDER`, `FENCE_CENTRE`, `DEPOT_WAYPOINTS`, `AVOID_RADIUS`, `CONVOYS`
+**Constants:** `DEPOT_POS`, `DEPOT_ID`, `DEPOT_NAME`, `GATE_POS`, `STOP_DISTANCE`, `DWELL`, `ROAD_Y`, `MOUND_MARGIN`, `ROAD_HALF`, `ROAD_SHOULDER`, `FENCE_CENTRE`, `DEPOT_WAYPOINTS`, `AVOID_RADIUS`, `CONVOYS`, `CELL`
 
 **Notes:** Add a convoy by appending to CONVOYS (colony ids from data/colony_data.gd, or 'lighthouse' for the depot). GameManager.buy_price/sell_price apply price_mod to raw goods.
 
@@ -216,7 +216,6 @@ Back to [index](README.md).
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `data/colony_people.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
-- `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))

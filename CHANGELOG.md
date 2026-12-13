@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 21
+- Colonies now stand on real raised land. Each colony sits on a mound: mountain colonies on tall peaks (Kestrel Hold, Vantage, Northreach), rocky ones on hills, desert ones on gentle rises, shore colonies at the water's edge beside a lake. The land slopes down smoothly to the plain, with snow on the high mountain tops.
+- Roads climb up to their colony and detour around other colonies' mounds, so no mountain, hill or dune lies across a road any more. Trucks, the buggy and the road mesh all follow the terrain height.
+- Outside scenery (peaks, dunes, boulders, spires) is placed clear of roads, mounds and the lighthouse.
+- Performance: no vegetation inside the fence, lights fade out sooner. Compound fps cause still unknown; send the overlay photo from inside the compound. Untested.
+
 ## Stage 20
 - Colonies are real places now. Press E over a colony in the aircraft ("Visit <colony> [E]") to land on its pad and walk it: a round platform with a plaza and beacon tower, six market stalls, houses, streets, a depot yard with a loading shed and a rail round the edge.
 - Locals: every colony has about 17 residents (traders, mayor, engineer, guards, dockhands, kids, an elder, residents) who stand at their stalls or walk the streets, turn to you when you come near, and can be talked to with E. Their talk is live: convoy arrivals, which goods are cheap or dear right now, and the lighthouse.

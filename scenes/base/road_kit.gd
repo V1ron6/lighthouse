@@ -168,12 +168,12 @@ static func _strip(pts: Array, seen: Dictionary, road: SurfaceTool, edges: Surfa
 		var na := _left(tangents[k])
 		var nb := _left(tangents[k + 1])
 		var offsets := [OUTER, HALF, -HALF, -OUTER]
-		var heights := [0.0, TOP, TOP, 0.0]
+		var heights := [-0.15, TOP, TOP, -0.15]
 		var ring_a: Array = []
 		var ring_b: Array = []
 		for e in 4:
-			ring_a.append(Vector3(a.x, 0.0, a.z) + na * float(offsets[e]) + up * float(heights[e]))
-			ring_b.append(Vector3(b.x, 0.0, b.z) + nb * float(offsets[e]) + up * float(heights[e]))
+			ring_a.append(Vector3(a.x, a.y, a.z) + na * float(offsets[e]) + up * float(heights[e]))
+			ring_b.append(Vector3(b.x, b.y, b.z) + nb * float(offsets[e]) + up * float(heights[e]))
 		var shoulder_l := (na * 0.2 + up).normalized()
 		var shoulder_r := (-na * 0.2 + up).normalized()
 		_quad(road, ring_a[0], ring_a[1], ring_b[1], ring_b[0], shoulder_l, shoulder_l)
@@ -184,7 +184,7 @@ static func _strip(pts: Array, seen: Dictionary, road: SurfaceTool, edges: Surfa
 		for side in [-1.0, 1.0]:
 			var o0: float = EDGE_LINE * float(side) - 0.11
 			var o1: float = EDGE_LINE * float(side) + 0.11
-			_quad(edges, Vector3(a.x, y, a.z) + na * o0, Vector3(a.x, y, a.z) + na * o1, Vector3(b.x, y, b.z) + nb * o1, Vector3(b.x, y, b.z) + nb * o0, up, up)
+			_quad(edges, Vector3(a.x, a.y + y, a.z) + na * o0, Vector3(a.x, a.y + y, a.z) + na * o1, Vector3(b.x, b.y + y, b.z) + nb * o1, Vector3(b.x, b.y + y, b.z) + nb * o0, up, up)
 		# Dashed centre line, in step along the whole route.
 		var seg_n := _left(seg_dir)
 		var u := u0
@@ -193,8 +193,10 @@ static func _strip(pts: Array, seen: Dictionary, road: SurfaceTool, edges: Surfa
 			var phase := fposmod(u, DASH_PERIOD)
 			if phase < DASH_ON:
 				var on_len := minf(DASH_ON - phase, end - u)
-				var p0 := Vector3(a.x, y, a.z) + seg_dir * (u - u0)
-				var p1 := p0 + seg_dir * on_len
+				var f0 := (u - u0) / maxf(seg_len, 0.01)
+				var f1 := (u - u0 + on_len) / maxf(seg_len, 0.01)
+				var p0 := Vector3(a.x, lerpf(a.y, b.y, f0) + y, a.z) + seg_dir * (u - u0)
+				var p1 := Vector3(a.x, lerpf(a.y, b.y, f1) + y, a.z) + seg_dir * (u - u0 + on_len)
 				_quad(dashes, p0 + seg_n * -0.12, p0 + seg_n * 0.12, p1 + seg_n * 0.12, p1 + seg_n * -0.12, up, up)
 				u += on_len
 			else:
