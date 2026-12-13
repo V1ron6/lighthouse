@@ -34,6 +34,8 @@ const LAND_ZONE := 70.0
 const LAND_ZONE_ALT := 45.0
 const PAD_RADIUS := 8.0
 const WEAPON_RANGE := 160.0
+## Models are drawn at this multiple of their old size (planes and helicopters only).
+const MODEL_SCALE := {"jet": 1.8, "heli": 1.9}
 
 ## What each owned vehicle item flies as.
 const SPECS := {
@@ -89,6 +91,7 @@ var _auto_time := 0.0
 var _auto_from := Vector3.ZERO
 var _auto_from_rot := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
+var _k := 1.0
 
 
 ## Call before adding to the tree.
@@ -108,6 +111,10 @@ func _ready() -> void:
 	_model = Node3D.new()
 	add_child(_model)
 	_build_model()
+	_k = float(MODEL_SCALE.get(str(spec["kind"]), 1.0))
+	if _k != 1.0:
+		_model.scale = Vector3.ONE * _k
+		_model.position.y = GROUND_Y * (_k - 1.0)
 	camera = Camera3D.new()
 	camera.fov = 80.0
 	camera.near = 0.8
@@ -224,7 +231,7 @@ func start_autoland() -> void:
 
 
 func take_damage(amount: int) -> void:
-	if not active or amount <= 0:
+	if not active or amount <= 0 or GameManager.god_mode:
 		return
 	hull = maxi(0, hull - amount)
 	if hull == 0:
@@ -461,7 +468,7 @@ func _is_plane() -> bool:
 
 func _fire(forward: Vector3) -> void:
 	_side = -_side
-	var nose := global_position + forward * 3.0 + global_transform.basis.x * _side * 1.2
+	var nose := global_position + forward * 3.0 * _k + global_transform.basis.x * _side * 1.2 * _k
 	var end := nose + forward * WEAPON_RANGE
 	var victim: Node = null
 
@@ -503,12 +510,12 @@ func _camera_target() -> Vector3:
 	if flat.length() < 0.01:
 		flat = Vector3(0.0, 0.0, -1.0)
 	flat = flat.normalized()
-	return global_position - flat * 10.0 + Vector3(0.0, 3.2 - forward.y * 5.0, 0.0)
+	return global_position - flat * 10.0 * _k + Vector3(0.0, (3.2 - forward.y * 5.0) * _k, 0.0)
 
 
 func _aim_camera() -> void:
 	var forward := -global_transform.basis.z
-	camera.look_at(global_position + forward * 12.0, Vector3.UP)
+	camera.look_at(global_position + forward * 12.0 * _k, Vector3.UP)
 
 
 func _update_camera(delta: float) -> void:

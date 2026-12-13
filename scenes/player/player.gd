@@ -160,7 +160,7 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: int) -> void:
-	if health <= 0 or amount <= 0:
+	if health <= 0 or amount <= 0 or GameManager.god_mode:
 		return
 	health = maxi(0, health - amount)
 	health_changed.emit(health, MAX_HEALTH)

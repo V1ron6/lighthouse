@@ -13,7 +13,7 @@
 - [Project settings](project-godot.md) (1 files)
 - [Shared scripts (builders, kits, helpers)](scripts.md) (12 files)
 - [Story screen](scenes-story.md) (2 files)
-- [UI](scenes-ui.md) (15 files)
+- [UI](scenes-ui.md) (16 files)
 - [Weapons](scenes-weapons.md) (3 files)
 - [scenes/colonies](scenes-colonies.md) (3 files)
 - [scenes/title](scenes-title.md) (2 files)

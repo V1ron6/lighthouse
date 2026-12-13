@@ -102,6 +102,7 @@ Back to [index](README.md).
 - `scenes/ui/game_hud.gd` (autoload `GameManager`)
 - `scenes/ui/loans.gd` (autoload `GameManager`)
 - `scenes/ui/market.gd` (autoload `GameManager`)
+- `scenes/ui/room_panel.gd` (autoload `GameManager`)
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
 - `scripts/dialogue_engine.gd` (autoload `GameManager`)
 - `scripts/loan_system.gd` (autoload `GameManager`)

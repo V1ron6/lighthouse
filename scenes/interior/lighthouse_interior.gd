@@ -28,6 +28,7 @@ const LoanSystem := preload("res://scripts/loan_system.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const Icons := preload("res://scripts/icons.gd")
+const RoomPanel := preload("res://scenes/ui/room_panel.gd")
 
 const ROOM_RADIUS := 10.0
 const ROOM_HEIGHT := 7.0
@@ -46,6 +47,8 @@ const LIFT_ANGLE := 270.0  # degrees; the elevator is at the same spot on every 
 const CORE_FLOOR := 14
 ## The server hall sits below the reactor core.
 const SERVER_FLOOR := 15
+## Your own room, the lowest floor.
+const ROOM_FLOOR := 16
 
 const FLOORS := {
 	0: {"name": "Observation Deck", "tint": Color(0.75, 0.9, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.16, 0.18, 0.22)},
@@ -63,6 +66,7 @@ const FLOORS := {
 	14: {"name": "Reactor Core", "tint": Color(1.0, 0.8, 0.4), "wall": Color(0.16, 0.14, 0.2), "floor": Color(0.1, 0.09, 0.13)},
 	5: {"name": "Mess Hall", "tint": Color(1.0, 0.8, 0.5), "wall": Color(0.3, 0.22, 0.16), "floor": Color(0.22, 0.16, 0.12)},
 	15: {"name": "Server Hall", "tint": Color(0.35, 0.8, 1.0), "wall": Color(0.1, 0.15, 0.21), "floor": Color(0.07, 0.1, 0.14)},
+	16: {"name": "Your Room", "tint": Color(0.75, 0.55, 1.0), "wall": Color(0.15, 0.12, 0.22), "floor": Color(0.2, 0.15, 0.12)},
 	10: {"name": "Armoury and Vault", "tint": Color(0.7, 0.85, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.13, 0.14, 0.16)},
 }
 
@@ -155,6 +159,7 @@ func _ready() -> void:
 	_furnish_control(_roots[13])
 	_furnish_core(_roots[CORE_FLOOR])
 	_furnish_servers(_roots[SERVER_FLOOR])
+	_furnish_room(_roots[ROOM_FLOOR])
 	_build_npcs()
 	_build_crowd()
 	_build_player()
@@ -629,6 +634,9 @@ func _define_stations() -> void:
 	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (browse)", "icon": "armoury", "action": _armoury_browse})
 	_stations.append({"id": "vault", "floor": 10, "label": "Vault console (inventory)", "icon": "radio", "action": _vault_summary})
 	_stations.append({"id": "tradenet", "floor": SERVER_FLOOR, "label": "Trade network (live market)", "icon": "market", "action": func(): _go("res://scenes/ui/market.tscn")})
+	_stations.append({"id": "settings", "floor": ROOM_FLOOR, "label": "Settings and controls terminal", "icon": "audio", "action": func(): _open_overlay(AudioPanel.new())})
+	_stations.append({"id": "cheats", "floor": ROOM_FLOOR, "label": "Cheats and sandbox console", "icon": "armoury", "action": func(): _open_room("cheats")})
+	_stations.append({"id": "saves", "floor": ROOM_FLOOR, "label": "Save, load and missions", "icon": "missions", "action": func(): _open_room("saves")})
 	_stations.append({"id": "coreterm", "floor": CORE_FLOOR, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
@@ -2452,7 +2460,7 @@ func _open_elevator() -> void:
 	floor_numbers.sort()
 	for f in floor_numbers:
 		var button := Button.new()
-		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ""))
+		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ("  (your room)" if f == ROOM_FLOOR else "")))
 		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(f), FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(440, 46)
@@ -2665,6 +2673,69 @@ func _interact() -> void:
 
 func _go(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
+
+
+# --- Floor 16: your room ---
+
+func _furnish_room(root: Node3D) -> void:
+	# Rug and lamp glow.
+	_c(root, 4.6, 0.03, Vector3(0, 0.03, 0), Color(0.3, 0.18, 0.4), 0.0, false, 32)
+	_c(root, 3.2, 0.04, Vector3(0, 0.04, 0), Color(0.42, 0.26, 0.55), 0.0, false, 32)
+	# Bed against the wall.
+	var bed := Node3D.new()
+	var bed_pos := _polar(8.4, 135.0)
+	bed.position = bed_pos
+	bed.rotation.y = _yaw_in(bed_pos)
+	root.add_child(bed)
+	_b(bed, Vector3(2.4, 0.5, 3.6), Vector3(0, 0.25, 0), Color(0.2, 0.15, 0.3), 0.0, true)
+	_b(bed, Vector3(2.2, 0.25, 2.6), Vector3(0, 0.62, 0.4), Color(0.5, 0.35, 0.7))
+	_b(bed, Vector3(1.6, 0.2, 0.7), Vector3(0, 0.75, -1.3), Color(0.9, 0.9, 0.95))
+	_b(bed, Vector3(2.6, 1.4, 0.2), Vector3(0, 0.9, -1.9), Color(0.15, 0.11, 0.22))
+	# Desk with the machine.
+	var desk := Node3D.new()
+	var desk_pos := _polar(8.5, 225.0)
+	desk.position = desk_pos
+	desk.rotation.y = _yaw_in(desk_pos)
+	root.add_child(desk)
+	_b(desk, Vector3(3.6, 0.1, 1.4), Vector3(0, 0.95, 0), Color(0.3, 0.2, 0.14), 0.0, true)
+	_b(desk, Vector3(0.12, 0.95, 1.2), Vector3(-1.7, 0.47, 0), Color(0.2, 0.14, 0.1))
+	_b(desk, Vector3(0.12, 0.95, 1.2), Vector3(1.7, 0.47, 0), Color(0.2, 0.14, 0.1))
+	for side in [-1.0, 0.0, 1.0]:
+		_b(desk, Vector3(1.0, 0.62, 0.05), Vector3(side * 1.05, 1.5, -0.35), Color(0.05, 0.3, 0.4), 1.2)
+	_b(desk, Vector3(1.4, 0.04, 0.5), Vector3(0, 1.02, 0.25), Color(0.1, 0.1, 0.13), 0.0)
+	_b(desk, Vector3(0.45, 0.04, 0.3), Vector3(1.0, 1.03, 0.3), Color(0.1, 0.12, 0.16), 0.0)
+	_b(desk, Vector3(0.9, 0.5, 0.9), Vector3(2.4, 0.25, 0.4), Color(0.12, 0.13, 0.18), 0.0, true)
+	_b(desk, Vector3(0.9, 0.04, 0.06), Vector3(2.4, 0.4, -0.03), Color(0.3, 1.0, 0.5), 1.6)
+	_label(desk, "BYTEBANDIT", Vector3(0, 2.4, -0.4), 44, 0.008, Color(0.75, 0.55, 1.0))
+	# Shelf of trophies and a plant.
+	var shelf_pos := _polar(9.1, 315.0)
+	var shelf := Node3D.new()
+	shelf.position = shelf_pos
+	shelf.rotation.y = _yaw_in(shelf_pos)
+	root.add_child(shelf)
+	_b(shelf, Vector3(2.6, 2.4, 0.5), Vector3(0, 1.2, 0), Color(0.25, 0.17, 0.12), 0.0, true)
+	for row in 3:
+		for col in 3:
+			_b(shelf, Vector3(0.5, 0.35, 0.3), Vector3(-0.8 + 0.8 * float(col), 0.5 + 0.7 * float(row), 0.28), Color.from_hsv(0.08 * float(row * 3 + col), 0.5, 0.8), 0.2)
+	_plant(root, _polar(7.0, 20.0))
+	_plant(root, _polar(7.0, 250.0))
+	_sofa(root, _polar(7.2, 45.0), 0.8)
+	_label(root, "HOME", Vector3(0, 5.2, 9.5), 48, 0.01, Color(0.85, 0.7, 1.0, 0.6))
+
+
+func _open_room(kind: String) -> void:
+	var panel = RoomPanel.new()
+	panel.setup(kind)
+	panel.go.connect(_room_go)
+	_open_overlay(panel)
+
+
+func _room_go(what: String) -> void:
+	match what:
+		"missions":
+			_go("res://scenes/missions/mission_select.tscn")
+		"reload":
+			get_tree().reload_current_scene()
 
 
 func _rest() -> void:

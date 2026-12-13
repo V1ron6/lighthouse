@@ -233,6 +233,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/room_panel.gd`
+
+**What it is:** The two panels in the player's room: the cheat and sandbox console ("cheats") and the save, load and mission desk ("saves"). Opened by lighthouse_interior.gd as an overlay.
+
+**Script:** extends `PanelContainer`.
+
+**Signals:** `closed`, `go(what: String)`
+
+**Public functions:** `setup()`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/touch_controls.gd`
 
 **What it is:** On-screen controls for phones. Left side: a floating move joystick. Right side: drag to look; fire button; plus throttle and brake input for aircraft. Exposes `move_vector`, `fire_held`, `throttle_axis`, `brake_held` and `consume_look()`. Handles raw touch events itself.

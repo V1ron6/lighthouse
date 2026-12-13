@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 23
+- Bigger aircraft: jets, interceptors, helicopters and gunships are drawn about twice their old size (jet 1.8x, helicopter 1.9x). The chase camera, gun muzzles and hangar pads are scaled to match (pads are 14 m apart with larger markers). Land vehicles and the starship are unchanged for now; the rest of the world scales up in later stages.
+- Floor 16, Your Room: a new floor below the server hall, reached by the elevator. Bed, desk with three screens, shelf, sofa and plants. Three terminals: Settings and controls (the full settings panel, which has the Controls button), Cheats and sandbox (+10,000 qubits, max rank, every weapon, every aircraft, repair lighthouse and core, retake all colonies, god mode, time of day, clear radio log), and Save, load and missions (stats, save now, load last save, mission select, abandon mission).
+- God mode protects you and your aircraft; it is never saved. Untested.
+
 ## Stage 22
 - Smarter drivers: every truck keeps to the right-hand lane (oncoming trucks pass side by side), never closes up on a truck ahead going the same way, and at crossings the lower-numbered convoy goes first; trucks that are loading or unloading are always given way to. Worked out fresh from the clock, so it holds in the air, in the colony towns and on the lighthouse boards.
 - Transport planes: Air A-11 (Helix Point to Kestrel Hold), A-12 (Sable Bay to Vantage) and A-13 (Ironvale to Ashgrove) run the same load, fly, unload, return cycle as the trucks and trade the same goods (they move prices too). Each takes off from a parking spot on its colony platform, climbs to its own cruise height, and lands at the other end. They show on the live convoy boards and in colony talk; over a walkable town they are seen only while airborne. Untested.

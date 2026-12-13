@@ -27,6 +27,7 @@ Back to [index](README.md).
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
+- `scenes/ui/room_panel.gd` (path reference (preload/load/scene change))
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
@@ -172,6 +173,7 @@ Back to [index](README.md).
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `scenes/player/player.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
+- `scenes/ui/room_panel.gd` (path reference (preload/load/scene change))
 - `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
 - `scenes/weapons/machete.gd` (path reference (preload/load/scene change))
 

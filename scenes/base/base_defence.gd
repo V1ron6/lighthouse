@@ -45,7 +45,7 @@ const TURRET_SPOTS: Array[Vector3] = [
 const HANGAR_POS := Vector3(16, 0, 17)
 const PAD_POS := Vector3(16, 0, 9)
 ## One pad per parked aircraft, in a row. Any number may be owned; this many are shown.
-const PAD_X: Array[float] = [16.0, 8.0, 24.0, 32.0, 40.0, 48.0]
+const PAD_X: Array[float] = [16.0, 30.0, 44.0, 58.0, 72.0, 86.0]
 const VEHICLE_ORDER: Array[String] = ["fighter_jet", "interceptor", "helicopter", "gunship"]
 const GROUND_ORDER: Array[String] = ["buggy", "armoured_car", "battle_tank"]
 const BOARD_DISTANCE := 6.0
@@ -327,8 +327,8 @@ func _build_hangar() -> void:
 	for i in maxi(index, 1):
 		var pad := MeshInstance3D.new()
 		var pad_mesh := CylinderMesh.new()
-		pad_mesh.top_radius = 3.0
-		pad_mesh.bottom_radius = 3.0
+		pad_mesh.top_radius = 6.0
+		pad_mesh.bottom_radius = 6.0
 		pad_mesh.height = 0.1
 		pad_mesh.material = Fx.glow_material(Color(0.3, 0.88, 1.0).darkened(0.55))
 		pad.mesh = pad_mesh

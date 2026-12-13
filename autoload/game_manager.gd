@@ -92,6 +92,8 @@ const LOADOUT_SLOTS := 4
 var loadout: Array = ["energy_rifle", "machete"]
 var fallen_colonies: Array[String] = []
 var has_seen_intro: bool = false
+## Set from the cheat console in the player's room; never saved.
+var god_mode: bool = false
 ## Set when the player chose to defend the base. Read by the base defence level.
 var pending_attack: Dictionary = {}
 ## Current prices of raw goods: item_id -> qubits.

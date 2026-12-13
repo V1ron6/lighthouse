@@ -134,3 +134,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 21: colonies on mounds, roads climb and detour, outside scenery avoids roads, fence vegetation removed. Untested.
 
 - Stage 22: traffic rules for convoy trucks (lanes, following gap, right of way); 3 transport planes on the trade cycle. Untested.
+
+- Stage 23: aircraft scaled up (jets 1.8x, helis 1.9x); floor 16 Your Room with settings, cheats and save/mission terminals. Untested.
