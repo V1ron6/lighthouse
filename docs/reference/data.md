@@ -31,6 +31,7 @@ Back to [index](README.md).
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
+- `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -92,6 +93,7 @@ Back to [index](README.md).
 
 - `scenes/missions/mission_level.gd` (class name `EnvironmentData`)
 - `scripts/nature_kit.gd` (class name `EnvironmentData`)
+- `scripts/vegetation_kit.gd` (class name `EnvironmentData`)
 
 
 ---

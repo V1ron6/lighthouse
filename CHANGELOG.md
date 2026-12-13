@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 26
+- A living world: new `scripts/vegetation_kit.gd` replaces the old ring of plants. Forests grow in clumps across the plains, with bushes, rocks and thick grass round the compound. Every colony mound has plants that suit it: dry scrub and rocks on the desert rises, pines on the lower mountain slopes with bare rock and snow above, rocks and scrub on the rocky hills, lush grass and trees round the shores.
+- Plants keep clear of the fence, the runway, depot, roads and colony platforms. All of it is drawn with MultiMesh in 200 m cells (no shadows, switched off by distance), so it costs a few dozen draw calls. Low quality presets thin it out. New palettes in environment_data.gd: dry, highland, shore. Untested; if fps drops outside the fence, tell me and I will shorten the view distances.
+
 ## Stage 25
 - The compound is half as big again (new `scripts/world_scale.gd`, factor 1.5): the lighthouse is now three times its original size (about 30 m tall), and the hangar, runway, control tower, starport, motor pool, freight depot, turrets, aircraft pads and the fence all grow with it. The fence ring is 132 m in radius (was 88 m), with taller panels (4.5 m) and a wider gate.
 - Matching changes: the door, player start, boarding distance, minimap, wave spawn ring, guard beats, patrol laps, comrades' ring, trade-truck roads and depot apron, vehicle obstacle and hangar rectangles, light fade and actor draw distances, invisible walls and the ground slab. Lawn plants start outside the new fence.

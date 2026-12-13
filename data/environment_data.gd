@@ -11,6 +11,18 @@ const BIOMES := {
 		"ground": Color(0.5, 0.33, 0.2), "tree": Color(0.6, 0.5, 0.2), "trunk": Color(0.35, 0.22, 0.15),
 		"grass": Color(0.72, 0.58, 0.28), "rock": Color(0.62, 0.4, 0.3), "trees": 4, "bushes": 10, "grass_n": 14, "rocks": 16,
 	},
+	"dry": {
+		"ground": Color(0.72, 0.6, 0.38), "tree": Color(0.5, 0.52, 0.24), "trunk": Color(0.4, 0.28, 0.18),
+		"grass": Color(0.76, 0.66, 0.36), "rock": Color(0.72, 0.58, 0.42), "trees": 3, "bushes": 8, "grass_n": 12, "rocks": 10,
+	},
+	"highland": {
+		"ground": Color(0.3, 0.38, 0.3), "tree": Color(0.14, 0.4, 0.26), "trunk": Color(0.32, 0.22, 0.16),
+		"grass": Color(0.38, 0.56, 0.34), "rock": Color(0.46, 0.46, 0.52), "trees": 14, "bushes": 6, "grass_n": 10, "rocks": 12,
+	},
+	"shore": {
+		"ground": Color(0.3, 0.5, 0.3), "tree": Color(0.3, 0.68, 0.36), "trunk": Color(0.45, 0.32, 0.2),
+		"grass": Color(0.5, 0.8, 0.36), "rock": Color(0.58, 0.56, 0.52), "trees": 12, "bushes": 14, "grass_n": 30, "rocks": 6,
+	},
 	"alien": {
 		"ground": Color(0.16, 0.12, 0.26), "tree": Color(0.75, 0.3, 0.8), "trunk": Color(0.25, 0.2, 0.4),
 		"grass": Color(0.3, 0.85, 0.8), "rock": Color(0.35, 0.3, 0.5), "trees": 10, "bushes": 12, "grass_n": 24, "rocks": 8,

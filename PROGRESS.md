@@ -140,3 +140,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 24: land vehicles and starship scaled up. Untested.
 
 - Stage 25: compound scaled 1.5x (lighthouse ~3x original, fence radius 132 m). Untested.
+
+- Stage 26: vegetation kit (forests on plains, biome plants on colony mounds, MultiMesh chunks). Untested.

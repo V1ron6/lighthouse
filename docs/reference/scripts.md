@@ -174,9 +174,9 @@ Back to [index](README.md).
 
 **Used by:**
 
-- `scenes/base/base_defence.gd` (class name `NatureKit`)
 - `scenes/missions/mission_level.gd` (class name `NatureKit`)
 - `scripts/model_kit.gd` (class name `NatureKit`)
+- `scripts/vegetation_kit.gd` (class name `NatureKit`)
 
 
 ---
@@ -219,6 +219,24 @@ Back to [index](README.md).
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/vegetation_kit.gd`
+
+**What it is:** Life for the world outside the fence: forests, bushes, grass and rocks over the plains, and plants on each colony's mound that suit its biome (dry scrub on the desert rises, pines on the mountains, rocks and scrub on the rocky hills, lush grass round the shores).  Everything is drawn with MultiMesh, one per kind per 200 m cell, so a whole forest costs a few draw calls and far cells switch off by distance. Plants keep clear of the fence, the runway, the roads and the colony platforms. Built once by base_defence.gd.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`
+
+**Constants:** `CELL`, `PLAIN_RADIUS`, `KINDS`, `COLONY_BIOME`, `MOUND_DENSITY`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---
