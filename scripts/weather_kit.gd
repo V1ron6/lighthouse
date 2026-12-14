@@ -21,6 +21,11 @@ var _next_change := 90.0
 var _t := 0.0
 var _base_fog := 0.2
 var _rng := RandomNumberGenerator.new()
+var _rain_audio: AudioStreamPlayer
+var _wind_audio: AudioStreamPlayer
+var _thunder_audio: AudioStreamPlayer
+var _thunder_timer := 20.0
+var _thunder_delay := -1.0
 
 
 func _ready() -> void:
@@ -30,6 +35,7 @@ func _ready() -> void:
 	_build_clouds()
 	if Quality.detail() >= 0.6:
 		_build_rain()
+	_build_audio()
 
 
 func _build_clouds() -> void:
@@ -103,8 +109,91 @@ func _build_rain() -> void:
 	add_child(_rain)
 
 
+## Rain, wind and thunder are made from filtered noise when the scene loads (no sound files).
+func _build_audio() -> void:
+	var rate := 22050
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909
+	# Rain: bright hiss. White noise with the low end taken out.
+	var rain := PackedFloat32Array()
+	rain.resize(rate * 2)
+	var low := 0.0
+	for i in rain.size():
+		var white := rng.randf_range(-1.0, 1.0)
+		low += (white - low) * 0.35
+		rain[i] = (white - low) * 0.7
+	# Wind: dark rush that swells and fades, in whole cycles so the loop is seamless.
+	var wind := PackedFloat32Array()
+	wind.resize(rate * 4)
+	var soft := 0.0
+	for i in wind.size():
+		soft += (rng.randf_range(-1.0, 1.0) - soft) * 0.03
+		var swell := 0.65 + 0.35 * sin(float(i) / float(wind.size()) * TAU * 2.0)
+		wind[i] = soft * 5.0 * swell
+	# Thunder: a crack, then a long rolling rumble.
+	var thunder := PackedFloat32Array()
+	thunder.resize(rate * 5)
+	var rumble := 0.0
+	for i in thunder.size():
+		var time := float(i) / float(rate)
+		rumble += (rng.randf_range(-1.0, 1.0) - rumble) * 0.015
+		var env := exp(-time * 0.9) * (1.0 + 0.6 * sin(time * 9.0))
+		var crack := exp(-time * 22.0) * rng.randf_range(-1.0, 1.0)
+		thunder[i] = clampf(rumble * 9.0 * env * 0.5 + crack * 0.7, -1.0, 1.0)
+	_rain_audio = _player(_wav(rain, rate, true))
+	_wind_audio = _player(_wav(wind, rate, true))
+	_thunder_audio = _player(_wav(thunder, rate, false))
+	_wind_audio.volume_db = -80.0
+	_rain_audio.volume_db = -80.0
+	_wind_audio.play()
+	_rain_audio.play()
+
+
+func _wav(samples: PackedFloat32Array, rate: int, loop: bool) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(samples.size() * 2)
+	for i in samples.size():
+		bytes.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32000.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = bytes
+	if loop:
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = samples.size()
+	return wav
+
+
+func _player(stream: AudioStream) -> AudioStreamPlayer:
+	var audio := AudioStreamPlayer.new()
+	audio.stream = stream
+	audio.bus = "Sfx"
+	add_child(audio)
+	return audio
+
+
+func _update_audio(delta: float) -> void:
+	if _rain_audio == null:
+		return
+	_rain_audio.volume_db = linear_to_db(maxf(_rain_amount * 0.22, 0.0001))
+	_wind_audio.volume_db = linear_to_db(0.025 + 0.12 * _rain_amount)
+	if _thunder_delay >= 0.0:
+		_thunder_delay -= delta
+		if _thunder_delay < 0.0:
+			_thunder_audio.volume_db = -4.0
+			_thunder_audio.play()
+	if _rain_amount > 0.8:
+		_thunder_timer -= delta
+		if _thunder_timer <= 0.0:
+			_thunder_timer = _rng.randf_range(15.0, 45.0)
+			_thunder_delay = _rng.randf_range(0.5, 3.0)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_update_audio(delta)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return

@@ -150,3 +150,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 29: clouds and rain showers. Untested.
 
 - Stage 30: bird flocks. Untested.
+
+- Stage 31: rain, wind and thunder sounds. Untested.

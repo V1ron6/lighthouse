@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 31
+- Weather sounds: rain hiss that follows the shower, a faint wind that rises in rain, and thunder rolling in a moment after the heaviest rain. All are made from filtered noise when the scene loads (no audio files) and play on the Sfx bus, so the Sfx volume slider controls them. Untested.
+
 ## Stage 30
 - Wildlife: 12 flocks of birds (new `scripts/bird_kit.gd`) wheel over the plains and mounds, each bird on its own lazy circle and beating its wings. One MultiMesh per flock, off beyond 520 m. Untested.
 
