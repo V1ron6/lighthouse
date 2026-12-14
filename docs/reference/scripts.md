@@ -49,6 +49,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -246,6 +247,7 @@ Back to [index](README.md).
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `data/colony_people.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
@@ -268,6 +270,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -283,6 +286,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -300,6 +304,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (class name `WorldEnv`)
+- `scenes/base/telescope_view.gd` (class name `WorldEnv`)
 - `scenes/colonies/colony_town.gd` (class name `WorldEnv`)
 - `scenes/interior/lighthouse_interior.gd` (class name `WorldEnv`)
 - `scenes/missions/mission_level.gd` (class name `WorldEnv`)
@@ -319,4 +324,5 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 

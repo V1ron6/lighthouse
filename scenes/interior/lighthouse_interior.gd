@@ -620,7 +620,7 @@ func _define_stations() -> void:
 	for s in top:
 		s["floor"] = 1
 		_stations.append(s)
-	_stations.append({"id": "scope", "floor": 0, "label": "Telescope (look out at the colonies)", "icon": "colonies", "action": _open_colonies})
+	_stations.append({"id": "scope", "floor": 0, "label": "Telescope (look out over the world)", "icon": "colonies", "action": func(): _go("res://scenes/base/telescope_view.tscn")})
 	_stations.append({"id": "bunk", "floor": 3, "label": "Bunk (rest and save)", "icon": "base", "action": _rest})
 	_stations.append({"id": "repair", "floor": 7, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
 	_stations.append({"id": "exit", "floor": 7, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})

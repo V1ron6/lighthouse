@@ -73,6 +73,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 
@@ -185,6 +186,35 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/telescope_view.gd`
+
+**What it is:** The telescope on the lighthouse rooftop: a real look out over the world from the top of the tower. Move the mouse to turn, scroll to zoom (up to 30x), Esc or E to step away. Colonies are the real thing: zoom in on one and its detailed town builds in front of you, lit windows, smoke, tower and all. No labels; you find them by looking.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `WS`, `RETURN_SCENE`, `EYE`, `FOV_WIDE`, `FOV_MIN`, `TURN`
+
+**Used by:**
+
+- `scenes/base/telescope_view.tscn` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/telescope_view.tscn`
+
+**What it is:** (no description yet: add one to docs/tools/descriptions.json)
+
+**Scene file.** Root node type: `Script`. Script: `scenes/base/telescope_view.gd`.
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 
 
 ---

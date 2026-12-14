@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 36
+- Rooftop telescope: the telescope on floor 0 now opens a real view from the lamp gallery (new `scenes/base/telescope_view`): turn with the mouse, scroll to zoom up to 30x, Esc or E to step away. You see the actual world: colonies on their mounds with the pillars of light, roads, forests, herds, birds, clouds and weather, day and night. Zoom in on a colony and its detailed town builds in front of you. No names or status text; the list of colonies and who has fallen is still at the Colonies console. Untested.
+
 ## Stage 35
 - Living water: the shore lakes beside Sable Bay and Tidewater now use a moving-water shader (drifting ripples, deeper colour in troughs, faint foam on crests, clearer at the edges). One small shader, no extra geometry. Untested.
 

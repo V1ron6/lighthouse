@@ -86,6 +86,7 @@ Back to [index](README.md).
 - `scenes/base/comrade.gd` (autoload `GameManager`)
 - `scenes/base/lighthouse_base.gd` (autoload `GameManager`)
 - `scenes/base/perimeter_fence.gd` (autoload `GameManager`)
+- `scenes/base/telescope_view.gd` (autoload `GameManager`)
 - `scenes/base/turret.gd` (autoload `GameManager`)
 - `scenes/colonies/colony_town.gd` (autoload `GameManager`)
 - `scenes/enemies/soldier.gd` (autoload `GameManager`)
@@ -152,6 +153,7 @@ Back to [index](README.md).
 
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Quality`)
+- `scenes/base/telescope_view.gd` (autoload `Quality`)
 - `scenes/colonies/colony_town.gd` (autoload `Quality`)
 - `scenes/interior/interior_player.gd` (autoload `Quality`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Quality`)
