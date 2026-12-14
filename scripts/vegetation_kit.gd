@@ -17,6 +17,7 @@ const PLAIN_RADIUS := 1900.0
 const SWAY_AMP := {"tree": 0.22, "bush": 0.05, "grass": 0.09}
 const SWAY_CODE := """
 shader_type spatial;
+global uniform float wind_strength;
 uniform vec4 albedo : source_color = vec4(0.4, 0.5, 0.3, 1.0);
 uniform float height = 8.0;
 uniform float amp = 0.2;
@@ -26,8 +27,8 @@ void vertex() {
 	float h = clamp(VERTEX.y / height, 0.0, 1.0);
 	h = h * h;
 	float gust = 0.65 + 0.35 * sin(TIME * 0.35 + origin.x * 0.01);
-	VERTEX.x += (sin(TIME * 1.3 + phase) + 0.5 * sin(TIME * 2.7 + phase * 1.7)) * amp * h * gust;
-	VERTEX.z += cos(TIME * 1.1 + phase * 1.3) * amp * 0.6 * h * gust;
+	VERTEX.x += (sin(TIME * 1.3 + phase) + 0.5 * sin(TIME * 2.7 + phase * 1.7)) * amp * h * gust * wind_strength;
+	VERTEX.z += cos(TIME * 1.1 + phase * 1.3) * amp * 0.6 * h * gust * wind_strength;
 }
 void fragment() {
 	ALBEDO = albedo.rgb;
@@ -57,6 +58,20 @@ const MOUND_DENSITY := {
 
 static var _protos := {}
 static var _sway_shader: Shader = null
+static var _wind_ready := false
+
+
+## The wind shader reads one global, wind_strength (1 = breeze). Weather raises it in rain.
+static func ensure_wind() -> void:
+	if _wind_ready:
+		return
+	_wind_ready = true
+	RenderingServer.global_shader_parameter_add("wind_strength", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+
+
+static func set_wind(strength: float) -> void:
+	ensure_wind()
+	RenderingServer.global_shader_parameter_set("wind_strength", strength)
 
 
 static func build(parent: Node3D, fence_centre: Vector3, fence_radius: float, keep_clear: Array, density: float) -> void:
@@ -207,6 +222,7 @@ static func _proto(palette: String, kind: String, variant: int) -> Mesh:
 ## Swaps each surface for a wind shader: the top of the plant leans and eases back, every
 ## instance on its own phase (taken from where it stands), so a forest moves like one.
 static func _add_sway(mesh: Mesh, height: float, amp: float) -> void:
+	ensure_wind()
 	if _sway_shader == null:
 		_sway_shader = Shader.new()
 		_sway_shader.code = SWAY_CODE

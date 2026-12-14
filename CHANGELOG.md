@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 38
+- Weather moves the trees: the sway shader reads a global `wind_strength` (set by `VegetationKit.set_wind`). WeatherKit raises it from a breeze to 3.2x as rain builds, and eases it back when the rain stops. Untested; if the shader fails to compile, the cause is the `global uniform` line in `scripts/vegetation_kit.gd`.
+
 ## Stage 37
 - Remappable keys: new `scripts/keybinds.gd` (saved in `user://keybinds.cfg`). Move, use/talk, next weapon, sprint, crouch, throttle up/down, brake, flight assist, auto-land, launch assist, minimap zoom and pause can all be rebound from the Controls screen (title, pause menu, settings): click a key, press the new one, Esc cancels, "Reset all" restores defaults. Binding a key that is already in use swaps the two. Arrow keys, Space/mouse fire and Esc stay fixed. The written key lists in the Controls screen still show the defaults.
 - Wind in the trees: trees, bushes and grass in the vegetation kit sway with a vertex shader (top moves most, every plant on its own phase, slow gusts). No extra draw calls.

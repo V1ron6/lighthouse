@@ -5,6 +5,8 @@ extends Node3D
 ## that follows the camera and drifts with the wind, so the sky never runs out. Rain: a particle
 ## box that follows the camera; the world fog thickens while it falls. Built by base_defence.gd.
 
+const VegetationKit := preload("res://scripts/vegetation_kit.gd")
+
 const TILE := 1800.0
 const CLOUD_HEIGHT := 420.0
 const WIND := Vector2(6.0, 2.5)
@@ -211,6 +213,7 @@ func _process(delta: float) -> void:
 			_rain_target = 1.0 if _rng.randf() < 0.55 else 0.0
 			_next_change = _rng.randf_range(60.0, 130.0) if _rain_target > 0.0 else _rng.randf_range(60.0, 150.0)
 	_rain_amount = move_toward(_rain_amount, _rain_target, delta / 12.0)
+	VegetationKit.set_wind(1.0 + 2.2 * _rain_amount)
 	if _rain != null:
 		_rain.emitting = _rain_amount > 0.05
 		_rain.amount_ratio = clampf(_rain_amount, 0.05, 1.0)

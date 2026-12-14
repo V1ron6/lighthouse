@@ -289,7 +289,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `build()`
+**Public functions:** `ensure_wind()`, `set_wind()`, `build()`
 
 **Constants:** `CELL`, `PLAIN_RADIUS`, `SWAY_AMP`, `SWAY_CODE`, `KINDS`, `COLONY_BIOME`, `MOUND_DENSITY`
 
@@ -297,6 +297,7 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+- `scripts/weather_kit.gd` (path reference (preload/load/scene change))
 
 
 ---

@@ -164,3 +164,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 36: rooftop telescope view of the real world. Untested.
 
 - Stage 37: remappable keys, tree wind sway, colony strays and birds. Untested.
+
+- Stage 38: rain strengthens tree sway via a global wind uniform. Untested.
