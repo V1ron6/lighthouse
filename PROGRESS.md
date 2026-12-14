@@ -148,3 +148,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 28: first-steps tips for new saves. Untested.
 
 - Stage 29: clouds and rain showers. Untested.
+
+- Stage 30: bird flocks. Untested.

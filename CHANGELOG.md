@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 30
+- Wildlife: 12 flocks of birds (new `scripts/bird_kit.gd`) wheel over the plains and mounds, each bird on its own lazy circle and beating its wings. One MultiMesh per flock, off beyond 520 m. Untested.
+
 ## Stage 29
 - Weather over the grounds and the wide world (new `scripts/weather_kit.gd`): drifting clouds that darken at night and in rain, and now and then a rain shower that thickens the fog. Clouds are one MultiMesh and rain is a camera-following particle box; rain is off on low quality presets. Untested.
 

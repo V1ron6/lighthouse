@@ -23,6 +23,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/bird_kit.gd`
+
+**What it is:** Flocks of birds wheeling over the plains, the forests and the colony mounds, so the outside world has something alive in it. Each flock is one MultiMesh; every bird flies a lazy circle of its own round the flock's centre and beats its wings. Flocks switch off by distance.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `FLOCKS`, `SPREAD`, `VIEW_RANGE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/character_kit.gd`
 
 **What it is:** Low-poly characters built from primitives, with simple procedural animation. Every part is flat-shaded (faceted). A "rig" is a Node3D facing -Z whose limbs are pivots; `animate` swings them from the character's speed, `attack` adds a lunge. Each builder returns a rig; `body_material(rig)` is the material that flashes on hits.
