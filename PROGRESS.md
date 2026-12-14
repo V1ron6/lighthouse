@@ -144,3 +144,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 26: vegetation kit (forests on plains, biome plants on colony mounds, MultiMesh chunks). Untested.
 
 - Stage 27: combat ranges/speeds rebalanced for the 1.5x compound; taller colony towers, multi-storey houses. Untested.
+
+- Stage 28: first-steps tips for new saves. Untested.

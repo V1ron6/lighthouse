@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 28
+- First-steps guide: on a new save the lighthouse shows five short tips in turn (use consoles with E, the elevator, the grounds door, trading, your room). They show once and are skipped after your first completed mission. Untested.
+
 ## Stage 27
 - Combat rebalanced for the bigger compound: turret range 28 to 42 m, comrade fire range 24 to 36 m (preferred 12 to 18 m), scouts 7 to 9 m/s, soldiers 5 to 6.5 m/s (they cross 1.5x the distance), flyers circle wider and higher (radius 21, altitude 18) and shoot from 40 m.
 - Colonies: each town tower is now about 55 to 65 m tall and twice as wide, matching the landmark seen from afar; about 4 in 10 houses are two or three storeys. Saving was already done at every landing, trade and mission end, so no extra autosave was needed. Untested.

@@ -144,6 +144,7 @@ func _ready() -> void:
 		_build_shell(f, root)
 	_define_stations()
 	_build_stations()
+	_welcome_tips()
 	_furnish_command(_roots[1])
 	_furnish_conference(_roots[2])
 	_furnish_family(_roots[3])
@@ -2667,6 +2668,29 @@ func _interact() -> void:
 		entry["node"].face(_player.global_position)
 		var panel := DialoguePanel.create(str(entry["id"]))
 		_open_overlay(panel)
+
+
+# --- First-time tips (shown once per save) ---
+
+func _welcome_tips() -> void:
+	if bool(GameManager.npc_flags.get("tip_welcome", false)) or GameManager.missions_completed > 0:
+		return
+	GameManager.npc_flags["tip_welcome"] = true
+	var lines := [
+		"Welcome aboard. Walk up to a glowing console and press E to use it.",
+		"The elevator moves you between floors. Missions, the Market and the Hangar are the consoles to start with.",
+		"The door on floor 7 leads out to the grounds, where your aircraft and vehicles wait.",
+		"Colonies trade with you. Buy low, sell high, and keep the lighthouse stocked.",
+		"Floor 16 is your own room: settings, saves, and the sandbox console.",
+	]
+	for line in lines:
+		await get_tree().create_timer(0.8).timeout
+		if not is_inside_tree():
+			return
+		_say(str(line), 5.5)
+		await get_tree().create_timer(6.0).timeout
+		if not is_inside_tree():
+			return
 
 
 # --- Actions ---
