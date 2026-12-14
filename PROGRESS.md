@@ -142,3 +142,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 25: compound scaled 1.5x (lighthouse ~3x original, fence radius 132 m). Untested.
 
 - Stage 26: vegetation kit (forests on plains, biome plants on colony mounds, MultiMesh chunks). Untested.
+
+- Stage 27: combat ranges/speeds rebalanced for the 1.5x compound; taller colony towers, multi-storey houses. Untested.

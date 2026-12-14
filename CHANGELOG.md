@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 27
+- Combat rebalanced for the bigger compound: turret range 28 to 42 m, comrade fire range 24 to 36 m (preferred 12 to 18 m), scouts 7 to 9 m/s, soldiers 5 to 6.5 m/s (they cross 1.5x the distance), flyers circle wider and higher (radius 21, altitude 18) and shoot from 40 m.
+- Colonies: each town tower is now about 55 to 65 m tall and twice as wide, matching the landmark seen from afar; about 4 in 10 houses are two or three storeys. Saving was already done at every landing, trade and mission end, so no extra autosave was needed. Untested.
+
 ## Stage 26
 - A living world: new `scripts/vegetation_kit.gd` replaces the old ring of plants. Forests grow in clumps across the plains, with bushes, rocks and thick grass round the compound. Every colony mound has plants that suit it: dry scrub and rocks on the desert rises, pines on the lower mountain slopes with bare rock and snow above, rocks and scrub on the rocky hills, lush grass and trees round the shores.
 - Plants keep clear of the fence, the runway, depot, roads and colony platforms. All of it is drawn with MultiMesh in 200 m cells (no shadows, switched off by distance), so it costs a few dozen draw calls. Low quality presets thin it out. New palettes in environment_data.gd: dry, highland, shore. Untested; if fps drops outside the fence, tell me and I will shorten the view distances.

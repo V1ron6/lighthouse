@@ -44,7 +44,7 @@ const BOLT_COLOR := Color(1.0, 0.35, 0.3)
 var intelligence := 1
 ## Tuned by subclasses (the heavy) before the fight starts.
 var max_health := BASE_MAX_HEALTH
-var move_speed := 5.0
+var move_speed := 6.5
 var fire_interval := 1.3
 var shot_damage := 8
 var enemy_type := "soldier"

@@ -4,7 +4,7 @@ extends StaticBody3D
 
 const Fx := preload("res://scripts/fx.gd")
 
-const RANGE := 28.0
+const RANGE := 42.0
 const FIRE_INTERVAL := 0.45
 const DAMAGE := 18
 const BOLT_COLOR := Color(1.0, 0.8, 0.4)

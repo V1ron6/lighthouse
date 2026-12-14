@@ -11,7 +11,7 @@ const Fence := preload("res://scenes/base/perimeter_fence.gd")
 const Kit := preload("res://scripts/character_kit.gd")
 
 const MAX_HEALTH := 40
-const SPEED := 7.0
+const SPEED := 9.0
 const ATTACK_RANGE := 1.8
 const ATTACK_DAMAGE := 10
 const ATTACK_INTERVAL := 0.8

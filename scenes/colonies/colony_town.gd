@@ -22,6 +22,8 @@ const MarketScript := preload("res://scenes/ui/market.gd")
 const BASE_SCENE := "res://scenes/base/base_defence.tscn"
 const TOWN_SCENE := "res://scenes/colonies/colony_town.tscn"
 const RADIUS := 130.0
+## How much taller than first drawn the colony tower is (and 2x wider).
+const TOWER_STRETCH := 4.2
 const RAIL_RADIUS := 126.0
 const PLAZA_RADIUS := 14.0
 const STALL_RADIUS := 11.0
@@ -421,29 +423,33 @@ func _build_plaza() -> void:
 ## The colony's tower, shaped by its land. Returns the height of its top.
 func _build_tower() -> float:
 	var tint: Color = _prof["tint"]
+	# Drawn in a node stretched tall, so the town tower matches the 70 m landmark seen from afar.
+	var t := Node3D.new()
+	t.scale = Vector3(2.0, TOWER_STRETCH, 2.0)
+	add_child(t)
 	match _biome:
 		"shore":
 			var white := Color(0.92, 0.93, 0.95)
 			var red := Color(0.8, 0.22, 0.2)
 			for k in 4:
-				_solid(self, Vector3(0.0, 1.8 + 3.6 * float(k), 0.0), Vector3(2.8 - 0.3 * float(k), 3.6, 2.8 - 0.3 * float(k)), white if k % 2 == 0 else red)
-			return 14.4
+				_solid(t, Vector3(0.0, 1.8 + 3.6 * float(k), 0.0), Vector3(2.8 - 0.3 * float(k), 3.6, 2.8 - 0.3 * float(k)), white if k % 2 == 0 else red)
+			return 14.4 * TOWER_STRETCH
 		"desert":
-			_solid(self, Vector3(0.0, 1.0, 0.0), Vector3(7.0, 2.0, 7.0), Color(0.78, 0.65, 0.42))
-			_solid(self, Vector3(0.0, 3.5, 0.0), Vector3(5.2, 3.0, 5.2), Color(0.74, 0.6, 0.38))
-			_solid(self, Vector3(0.0, 6.5, 0.0), Vector3(3.6, 3.0, 3.6), Color(0.7, 0.56, 0.34))
-			_solid(self, Vector3(0.0, 10.0, 0.0), Vector3(2.2, 4.0, 2.2), Color(0.66, 0.52, 0.32))
-			return 12.0
+			_solid(t, Vector3(0.0, 1.0, 0.0), Vector3(7.0, 2.0, 7.0), Color(0.78, 0.65, 0.42))
+			_solid(t, Vector3(0.0, 3.5, 0.0), Vector3(5.2, 3.0, 5.2), Color(0.74, 0.6, 0.38))
+			_solid(t, Vector3(0.0, 6.5, 0.0), Vector3(3.6, 3.0, 3.6), Color(0.7, 0.56, 0.34))
+			_solid(t, Vector3(0.0, 10.0, 0.0), Vector3(2.2, 4.0, 2.2), Color(0.66, 0.52, 0.32))
+			return 12.0 * TOWER_STRETCH
 		"mountain":
-			_solid(self, Vector3(0.0, 3.5, 0.0), Vector3(4.6, 7.0, 4.6), Color(0.55, 0.57, 0.6))
-			_solid(self, Vector3(0.0, 9.0, 0.0), Vector3(3.2, 4.0, 3.2), Color(0.62, 0.64, 0.68))
-			_cone(self, Vector3(0.0, 12.6, 0.0), 2.6, 3.2, Color(0.35, 0.3, 0.3))
-			return 13.5
+			_solid(t, Vector3(0.0, 3.5, 0.0), Vector3(4.6, 7.0, 4.6), Color(0.55, 0.57, 0.6))
+			_solid(t, Vector3(0.0, 9.0, 0.0), Vector3(3.2, 4.0, 3.2), Color(0.62, 0.64, 0.68))
+			_cone(t, Vector3(0.0, 12.6, 0.0), 2.6, 3.2, Color(0.35, 0.3, 0.3))
+			return 13.5 * TOWER_STRETCH
 		_:
-			_solid(self, Vector3(0.0, 0.75, 0.0), Vector3(4.4, 1.5, 4.4), Color(0.35, 0.32, 0.3).lerp(tint, 0.2))
-			var crystal := _solid(self, Vector3(0.0, 7.0, 0.0), Vector3(2.4, 11.0, 2.4), Color(0.3, 0.85, 0.9), 0.7)
+			_solid(t, Vector3(0.0, 0.75, 0.0), Vector3(4.4, 1.5, 4.4), Color(0.35, 0.32, 0.3).lerp(tint, 0.2))
+			var crystal := _solid(t, Vector3(0.0, 7.0, 0.0), Vector3(2.4, 11.0, 2.4), Color(0.3, 0.85, 0.9), 0.7)
 			crystal.rotation.z = 0.06
-			return 12.5
+			return 12.5 * TOWER_STRETCH
 
 
 func _cone(parent: Node, pos: Vector3, radius: float, height: float, color: Color, glow: float = 0.0) -> MeshInstance3D:
@@ -652,6 +658,8 @@ func _build_houses() -> void:
 		var w := _rng.randf_range(6.0, 9.0)
 		var d := _rng.randf_range(6.0, 9.0)
 		var h := _rng.randf_range(3.2, 5.5)
+		if _rng.randf() < 0.4:
+			h *= _rng.randf_range(1.7, 2.6)  # two and three storeys
 		var wall_col := tint.lightened(_rng.randf_range(0.0, 0.25)).darkened(_rng.randf_range(0.0, 0.2))
 		var root := Node3D.new()
 		root.position = pos
