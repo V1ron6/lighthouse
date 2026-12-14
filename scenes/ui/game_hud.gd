@@ -486,29 +486,62 @@ func _open_pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = Color(0.0, 0.02, 0.03, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_panel = dim
 	add_child(dim)
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.custom_minimum_size = Vector2(420, 0)
-	dim.add_child(panel)
+	# Dark edges, like a vignette.
+	var edge := ColorRect.new()
+	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec2 p = UV - vec2(0.5);\n\tfloat a = smoothstep(0.25, 0.75, length(p * vec2(1.0, 1.25)));\n\tCOLOR = vec4(0.0, 0.0, 0.0, a * 0.85);\n}\n"
+	var edge_mat := ShaderMaterial.new()
+	edge_mat.shader = shader
+	edge.material = edge_mat
+	dim.add_child(edge)
+	var centre := CenterContainer.new()
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(centre)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
+	box.add_theme_constant_override("separation", 12)
+	centre.add_child(box)
 	var title := Label.new()
-	title.text = "PAUSED"
-	title.add_theme_font_size_override("font_size", 28)
+	title.text = "PAUSE MENU"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 76)
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	title.add_theme_constant_override("outline_size", 10)
 	box.add_child(title)
+	var sub := Label.new()
+	sub.text = "Paused"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 36)
+	box.add_child(sub)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap)
 	for entry in [["Resume", _close_pause], ["Settings", _pause_settings], ["Controls", _pause_controls], ["Leave", _pause_leave]]:
 		var button := Button.new()
 		button.text = entry[0]
-		button.custom_minimum_size = Vector2(0, 58)
+		button.custom_minimum_size = Vector2(250, 48)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.add_theme_font_size_override("font_size", 24)
+		button.add_theme_stylebox_override("normal", _pill(Color(0.1, 0.11, 0.12, 0.9), Color(1, 1, 1, 0.06)))
+		button.add_theme_stylebox_override("hover", _pill(Color(0.2, 0.24, 0.27, 0.95), Color(0.3, 0.88, 1.0, 0.9)))
+		button.add_theme_stylebox_override("pressed", _pill(Color(0.16, 0.2, 0.22, 1.0), Color(0.3, 0.88, 1.0, 1.0)))
+		button.add_theme_stylebox_override("focus", _pill(Color(0.2, 0.24, 0.27, 0.95), Color(0.3, 0.88, 1.0, 0.9)))
 		button.pressed.connect(entry[1])
 		box.add_child(button)
+
+
+func _pill(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	return style
 
 
 func _close_pause() -> void:

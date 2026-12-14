@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 44
+- Pause menu restyled from the reference: darkened screen with a vignette, a big "PAUSE MENU" title with "Paused" under it, and centred rounded pill buttons (Resume, Settings, Controls, Leave) that light up cyan on hover. Same actions as before. Untested.
+
 ## Stage 43
 - Settings screen redone in a console-menu layout (`scenes/ui/audio_panel.gd`, same entry points: title, pause menu, lighthouse terminals): back arrow and title on top, tabs on the left (Graphics, Audio, Controls, Gameplay, Interface), the options for the chosen tab on the right in framed rows under small headings (dropdowns, "< value >" steppers, On/Off, sliders with a percent). Graphics: display mode, resolution, V-sync, overall quality, fog, shadows. Audio: music, effects and radio-voice volumes, speech voice, test buttons. Controls: mouse speed and the key bindings screen. Gameplay: flight assist, auto-land, launch assist. Interface: subtitles and the FPS counter. Esc or the arrow closes it and saves.
 - On-foot HUD in the style of the reference: small round minimap top left (the mission text sits under it), your level (rank number), name, a thin green health bar, rank and qubits bottom left, a pickup feed above it (qubit gains and weapon changes, newest highlighted), and a weapon wheel bottom right (big ring for the weapon in hand that fills with heat, small numbered buttons for the other weapons on an arc, the swap key shown). The old top-centre weapon bar is hidden. In an aircraft the racing HUD takes over as before. Untested.
