@@ -134,7 +134,6 @@ Back to [index](README.md).
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
-- `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 
@@ -162,6 +161,7 @@ Back to [index](README.md).
 - `scenes/ui/controls_panel.gd` (path reference (preload/load/scene change))
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 - `scenes/ui/minimap.gd` (path reference (preload/load/scene change))
+- `scenes/ui/vehicle_hud.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
 
 

@@ -8,136 +8,196 @@ const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
 const LoginPanel := preload("res://scenes/title/login_panel.gd")
-const Icons := preload("res://scripts/icons.gd")
 const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 const PICTURE := "res://assets/title/title.png"
 const ACCENT := Color(0.3, 0.88, 1.0)
 
 var _new_button: Button
+var _description: Label
 var _confirming := false
 
 
 func _ready() -> void:
 	Music.set_floor(0.1)
-	var shade := ColorRect.new()
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.02, 0.04, 0.09)
-	add_child(shade)
-
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 36)
-	add_child(margin)
-
-	var frame := PanelContainer.new()
-	margin.add_child(frame)
-	var inner := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		inner.add_theme_constant_override("margin_" + side, 28)
-	frame.add_child(inner)
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 32)
-	inner.add_child(columns)
-	columns.add_child(_build_left())
-	columns.add_child(_build_picture())
+	# The picture (or the animated night scene) fills the whole screen behind the menu.
+	if ResourceLoader.exists(PICTURE):
+		var shade := ColorRect.new()
+		shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		shade.color = Color(0.02, 0.04, 0.09)
+		add_child(shade)
+		var image := TextureRect.new()
+		image.set_anchors_preset(Control.PRESET_FULL_RECT)
+		image.texture = load(PICTURE)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		add_child(image)
+	else:
+		MenuBackdrop.add_to(self)
+	add_child(_build_column())
+	add_child(_build_news())
+	add_child(_build_bar())
 	# First launch (nobody logged in yet): the login comes before anything else.
 	if GameManager.player_name == "":
 		_open_login(false)
 
 
-func _build_left() -> Control:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_stretch_ratio = 0.8
-	column.add_theme_constant_override("separation", 0)
+## The dark column down the left: logo, title and the menu as a plain text list.
+func _build_column() -> Control:
+	var column := PanelContainer.new()
+	column.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	column.offset_right = 400.0
+	column.offset_bottom = -56.0
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.04, 0.08, 0.86)
+	style.border_color = ACCENT
+	style.border_width_right = 3
+	style.content_margin_left = 40.0
+	style.content_margin_right = 24.0
+	style.content_margin_top = 34.0
+	style.content_margin_bottom = 24.0
+	column.add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	column.add_child(box)
 
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 14)
-	column.add_child(head)
 	if ResourceLoader.exists("res://assets/logo/logo.png"):
 		var logo := TextureRect.new()
 		logo.texture = load("res://assets/logo/logo.png")
 		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.custom_minimum_size = Vector2(88, 88)
-		head.add_child(logo)
-	var titles := VBoxContainer.new()
-	titles.add_theme_constant_override("separation", -6)
-	head.add_child(titles)
+		logo.custom_minimum_size = Vector2(0, 96)
+		box.add_child(logo)
 	var title := Label.new()
 	title.text = "LIGHTHOUSE"
-	title.add_theme_font_size_override("font_size", 50)
-	titles.add_child(title)
+	title.add_theme_font_size_override("font_size", 54)
+	box.add_child(title)
 	var tag := Label.new()
 	tag.text = "Keep the light on."
-	tag.add_theme_font_size_override("font_size", 22)
+	tag.add_theme_font_size_override("font_size", 20)
 	tag.modulate = Color(ACCENT, 0.9)
-	titles.add_child(tag)
+	box.add_child(tag)
 
 	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 28)
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(spacer)
-	var who := Label.new()
-	who.text = "Logged in as  %s" % GameManager.display_name() if GameManager.player_name != "" else ""
-	who.add_theme_font_size_override("font_size", 22)
-	who.modulate = Color(ACCENT, 0.95)
-	column.add_child(who)
+	box.add_child(spacer)
 
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
-	column.add_child(stack)
-	_new_button = _big_button(stack, "New game", "plus", _on_new_game)
-	var load_button := _big_button(stack, "Load game", "swap", _on_load_game)
+	_new_button = _menu_item(box, "New game", "Start again from the beginning.", _on_new_game)
+	var load_button := _menu_item(box, "Load game", "Carry on from your last save.", _on_load_game)
 	load_button.disabled = not GameManager.has_save()
-	_big_button(stack, "Switch user", "swap", func(): _open_login(true))
-	_big_button(stack, "Settings", "assist", func(): add_child(AudioPanel.new()))
-	_big_button(stack, "Controls", "assist", func(): add_child(ControlsPanel.new()))
+	_menu_item(box, "Switch user", "Log in as someone else. Every user has their own save.", func(): _open_login(true))
+	_menu_item(box, "Settings", "Sound, graphics and the rest.", func(): add_child(AudioPanel.new()))
+	_menu_item(box, "Controls", "See and rebind every key.", func(): add_child(ControlsPanel.new()))
+	_menu_item(box, "Quit", "Close the game.", func(): get_tree().quit())
 
-	var version := Label.new()
-	version.text = "PC build"
-	version.modulate = Color(1, 1, 1, 0.4)
-	version.add_theme_font_size_override("font_size", 16)
-	column.add_child(version)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap)
+	_description = Label.new()
+	_description.add_theme_font_size_override("font_size", 17)
+	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_description.custom_minimum_size = Vector2(0, 48)
+	_description.modulate = Color(1, 1, 1, 0.6)
+	box.add_child(_description)
 	return column
 
 
-func _build_picture() -> Control:
-	var picture := PanelContainer.new()
-	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	picture.size_flags_stretch_ratio = 1.4
-	picture.clip_contents = true
-	var edge := StyleBoxFlat.new()
-	edge.bg_color = Color(0.02, 0.04, 0.09)
-	edge.border_color = ACCENT
-	edge.set_border_width_all(3)
-	edge.set_corner_radius_all(16)
-	picture.add_theme_stylebox_override("panel", edge)
-	if ResourceLoader.exists(PICTURE):
-		var image := TextureRect.new()
-		image.texture = load(PICTURE)
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		picture.add_child(image)
-	else:
-		MenuBackdrop.add_to(picture)
-	return picture
-
-
-func _big_button(parent: Node, text: String, icon_name: String, action: Callable) -> Button:
+## One menu line: a small arrow appears beside the line under the mouse (or keyboard focus).
+func _menu_item(parent: Node, text: String, description: String, action: Callable) -> Button:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var arrow := Label.new()
+	arrow.text = ">"
+	arrow.custom_minimum_size = Vector2(22, 0)
+	arrow.add_theme_font_size_override("font_size", 30)
+	arrow.modulate = ACCENT
+	arrow.visible = false
+	row.add_child(arrow)
 	var button := Button.new()
 	button.text = text
-	button.icon = Icons.get_icon(icon_name)
+	button.flat = true
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(0, 66)
+	button.custom_minimum_size = Vector2(0, 52)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 30)
-	button.add_theme_constant_override("icon_max_width", 36)
-	button.add_theme_constant_override("h_separation", 16)
+	button.add_theme_color_override("font_hover_color", ACCENT)
+	button.add_theme_color_override("font_focus_color", ACCENT)
+	button.add_theme_color_override("font_pressed_color", ACCENT)
+	var on_enter := func():
+		arrow.visible = true
+		_description.text = description
+	var on_exit := func(): arrow.visible = false
+	button.mouse_entered.connect(on_enter)
+	button.focus_entered.connect(on_enter)
+	button.mouse_exited.connect(on_exit)
+	button.focus_exited.connect(on_exit)
 	button.pressed.connect(func():
 		Sfx.play("click")
 		action.call())
-	parent.add_child(button)
+	row.add_child(button)
 	return button
+
+
+## Framed panel top right (like a news box): where the lighthouse stands.
+func _build_news() -> Control:
+	var frame := PanelContainer.new()
+	frame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	frame.offset_left = -400.0
+	frame.offset_right = -36.0
+	frame.offset_top = 36.0
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.06, 0.12, 0.72)
+	style.border_color = Color(1, 1, 1, 0.85)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(18.0)
+	frame.add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	frame.add_child(box)
+	var head := Label.new()
+	head.text = "THE LIGHTHOUSE"
+	head.add_theme_font_size_override("font_size", 16)
+	head.modulate = Color(1, 1, 1, 0.6)
+	box.add_child(head)
+	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()
+	for line in [
+		"Rank:  %s" % GameManager.get_rank_name(),
+		"Colonies standing:  %d of %d" % [standing, ColonyData.COLONIES.size()],
+		"Qubits:  %d" % GameManager.qubits,
+	]:
+		var label := Label.new()
+		label.text = line
+		label.add_theme_font_size_override("font_size", 22)
+		box.add_child(label)
+	return frame
+
+
+## Dark strip along the bottom: who is logged in, and the build.
+func _build_bar() -> Control:
+	var bar := ColorRect.new()
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_top = -56.0
+	bar.color = Color(0.01, 0.02, 0.05, 0.92)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 40.0
+	row.offset_right = -36.0
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 28)
+	bar.add_child(row)
+	var who := Label.new()
+	who.text = "Logged in as  %s" % GameManager.display_name() if GameManager.player_name != "" else ""
+	who.add_theme_font_size_override("font_size", 20)
+	who.modulate = Color(ACCENT, 0.95)
+	who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(who)
+	var version := Label.new()
+	version.text = "PC build"
+	version.modulate = Color(1, 1, 1, 0.45)
+	version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(version)
+	return bar
 
 
 func _open_login(can_cancel: bool) -> void:

@@ -7,6 +7,7 @@ const Keybinds := preload("res://scripts/keybinds.gd")
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScript := preload("res://scenes/ui/game_hud.gd")
 const MinimapScript := preload("res://scenes/ui/minimap.gd")
+const VehicleHud := preload("res://scenes/ui/vehicle_hud.gd")
 const BaseScript := preload("res://scenes/base/lighthouse_base.gd")
 const TurretScript := preload("res://scenes/base/turret.gd")
 const ComradeScript := preload("res://scenes/base/comrade.gd")
@@ -61,6 +62,7 @@ const WAVE_REPAIR := 150
 
 var _hud = null
 var _minimap = null
+var _vehicle_hud = null
 var _player = null
 var _waves = null
 var _craft: Array = []
@@ -137,6 +139,8 @@ func _ready() -> void:
 	_minimap.blocks.append([TradeSim.DEPOT_POS, Vector2(60.0, 51.0)])
 	_minimap.traffic = _trucks
 	_hud.add_child(_minimap)
+	_vehicle_hud = VehicleHud.new()
+	_hud.add_child(_vehicle_hud)
 	_spawn_player()
 	_hud.action_pressed.connect(_on_action_pressed)
 
@@ -210,11 +214,13 @@ func _process(delta: float) -> void:
 	else:
 		wave_line = "Next wave in %d" % ceili(_waves.seconds_to_next_wave())
 	if _flying and _current != null:
-		wave_line += "\n" + _current.status_text()
+		# The cockpit HUD shows the craft's readout; these lines become its objectives.
+		var goals: Array = [wave_line]
 		var hint := _colony_hint()
 		if hint != "":
-			wave_line += "\n" + hint
-		wave_line += "\n" + _home_hint()
+			goals.append(hint)
+		goals.append(_home_hint())
+		_vehicle_hud.objectives = goals
 	else:
 		for craft in _craft:
 			if not craft.can_board():
@@ -619,6 +625,7 @@ func _board(craft) -> void:
 	craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
 	_minimap.set_craft(craft)
+	_vehicle_hud.set_craft(craft)
 	_hud.hide_action()
 	if String(craft.spec["kind"]) == "car":
 		_hud.show_banner("%s: W accelerate, S brake / reverse, A/D steer, Space fire" % craft.display_name, 3.5)
@@ -676,6 +683,7 @@ func _exit_craft() -> void:
 	_player.camera.make_current()
 	_hud.set_aircraft_mode(false)
 	_minimap.set_craft(null)
+	_vehicle_hud.set_craft(null)
 	_hud.hide_action()
 	var cost := int(result["cost"])
 	if cost > 0 and bool(result["paid"]):

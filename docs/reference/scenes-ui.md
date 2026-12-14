@@ -279,3 +279,20 @@ Back to [index](README.md).
 - `scenes/levels/test_arena.gd` (path reference (preload/load/scene change))
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 
+
+---
+
+## `scenes/ui/vehicle_hud.gd`
+
+**What it is:** Racing-style cockpit HUD for every craft the player drives or flies: a speed dial with a big number (bottom right), a segmented throttle / hull bar (bottom centre), altitude, heading and flight time (top right) and the current objectives under them. The minimap sits bottom left. Set `craft` (null to hide) and, from the level, `objectives` (a list of short lines).
+
+**Script:** extends `Control`.
+
+**Public functions:** `set_craft()`
+
+**Constants:** `CYAN`, `ORANGE`, `RED`, `PANEL`, `DIAL_START`, `DIAL_SWEEP`, `COMPASS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+

@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 42
+- Racing-style vehicle HUD (new `scenes/ui/vehicle_hud.gd`) for every craft you drive or fly: a speed dial bottom right (numbers, red zone, big km/h readout, gear D/N/R for cars or throttle % for aircraft, ASSIST / AUTO-LAND / BRAKE flags), a segmented bar bottom centre (blue throttle, orange hull, red when low), a panel top right with flight time, altitude and heading, and an OBJECTIVES box (wave status, colony hint, way home). The minimap moved to the bottom left. The long text readout of the craft is gone (the same facts are on the new HUD); the warning line shows big in red mid-screen. No other players, scores or laps.
+- Title screen restyled from the reference menus: the picture (or night scene) fills the screen, a dark column down the left holds the logo and a plain text menu with an arrow on the line under the mouse and a one-line description (New game, Load game, Switch user, Settings, Controls, Quit), a framed status panel top right (rank, colonies standing, qubits) and a dark bar along the bottom with who is logged in. Untested.
+
 ## Stage 41
 - Loading screen: new autoload `SceneLoader` (`autoload/scene_loader.gd`). Every scene change (interior, grounds, colonies, telescope, missions, shops, title) now goes through `SceneLoader.go(path)`: a "Loading..." screen with a moving bar and a tip is drawn first, then the scene is built, then it fades out. The bar stops moving while the grounds or lighthouse build (the build blocks the game for a moment), but the screen stays up, so it never looks frozen. This does not make loading faster; the load time itself is still to do (the UI polish phase is the place for that). Untested.
 

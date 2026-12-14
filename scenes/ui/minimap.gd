@@ -23,14 +23,15 @@ var _zoom := 2
 
 
 func _ready() -> void:
-	anchor_left = 1.0
-	anchor_right = 1.0
-	anchor_top = 0.0
-	anchor_bottom = 0.0
-	offset_left = -SIZE - 16.0
-	offset_right = -16.0
-	offset_top = 120.0
-	offset_bottom = 120.0 + SIZE + 28.0
+	# Bottom left, like the racing HUD.
+	anchor_left = 0.0
+	anchor_right = 0.0
+	anchor_top = 1.0
+	anchor_bottom = 1.0
+	offset_left = 20.0
+	offset_right = 20.0 + SIZE
+	offset_top = -SIZE - 48.0
+	offset_bottom = -20.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
