@@ -81,7 +81,14 @@ static func fill(text: String) -> String:
 	var fallen := "a colony"
 	if GameManager.fallen_colonies.size() > 0:
 		fallen = ColonyData.colony_name(GameManager.fallen_colonies[0])
-	return text.format({
+	var out := text
+	# Spoken to you as "keeper": use your name instead (the job in general stays "a keeper").
+	for pattern in ["(?<=, )keeper\\b", "(?<=^)Keeper(?=[!,.?])", "(?<=[.!?] )Keeper(?=[!,.?])"]:
+		var address := RegEx.new()
+		address.compile(pattern)
+		out = address.sub(out, GameManager.display_name(), true)
+	return out.format({
+		"name": GameManager.display_name(),
 		"rank": GameManager.get_rank_name(),
 		"qubits": GameManager.qubits,
 		"debt": LoanSystem.total_debt(),

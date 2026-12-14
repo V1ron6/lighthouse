@@ -71,9 +71,9 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `GameManager`.
 
-**Public functions:** `retake_after()`, `has_research()`, `is_night()`, `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `core_off()`, `core_text()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `equipped_weapons()`, `is_equipped()`, `toggle_equipped()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `save_game()`, `load_game()`
+**Public functions:** `retake_after()`, `has_research()`, `is_night()`, `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `core_off()`, `core_text()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `equipped_weapons()`, `is_equipped()`, `toggle_equipped()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `display_name()`, `clean_name()`, `save_path()`, `login()`, `save_game()`, `load_game()`
 
-**Constants:** `LOAN_SCRIPT`, `STORY_SCENE`, `SAVE_PATH`, `STARTING_QUBITS`, `MAX_BASE_HEALTH`, `MAX_CORE_INTEGRITY`, `RANK_NAMES`, `RANK_THRESHOLDS`, `DEFENDED_PER_TURRET`, `DEFENDED_PER_COMRADE`, `BASE_COMRADE_SLOTS`, `DAMAGE_PER_LEAKED`, `BASE_TURRET_SLOTS`, `SELL_SHARE`, `FALLEN_SELL_FACTOR`, `FALLEN_BUY_FACTOR`, `MAX_TRADE_ORDERS`, `PRICE_SWING`, `FALL_CHANCE_WIN`, `FALL_CHANCE_LOSS`, `MAX_FALLEN`, `RETAKE_AFTER`, `PENALTY_BASE`, `PENALTY_PER_LEAKED` ...
+**Constants:** `LOAN_SCRIPT`, `STORY_SCENE`, `SAVE_PATH`, `PROFILE_PATH`, `NAME_MAX`, `STARTING_QUBITS`, `MAX_BASE_HEALTH`, `MAX_CORE_INTEGRITY`, `RANK_NAMES`, `RANK_THRESHOLDS`, `DEFENDED_PER_TURRET`, `DEFENDED_PER_COMRADE`, `BASE_COMRADE_SLOTS`, `DAMAGE_PER_LEAKED`, `BASE_TURRET_SLOTS`, `SELL_SHARE`, `FALLEN_SELL_FACTOR`, `FALLEN_BUY_FACTOR`, `MAX_TRADE_ORDERS`, `PRICE_SWING`, `FALL_CHANCE_WIN`, `FALL_CHANCE_LOSS`, `MAX_FALLEN`, `RETAKE_AFTER` ...
 
 **Notes:** Biggest file. Sections in order: new game, qubits, points and rank, base health, repairs, missions, market (prices, trading, automated trade orders), inventory, colonies (fall and retake), radio and story, save/load (JSON at user://lighthouse_save.json). Anything that must persist is added in BOTH `save_game()` and `load_game()` (and reset in `new_game()`).
 
@@ -97,6 +97,7 @@ Back to [index](README.md).
 - `scenes/missions/mission_select.gd` (autoload `GameManager`)
 - `scenes/player/player.gd` (autoload `GameManager`)
 - `scenes/story/story_screen.gd` (autoload `GameManager`)
+- `scenes/title/login_panel.gd` (autoload `GameManager`)
 - `scenes/title/title_screen.gd` (autoload `GameManager`)
 - `scenes/ui/armoury.gd` (autoload `GameManager`)
 - `scenes/ui/dialogue_panel.gd` (autoload `GameManager`)
@@ -216,6 +217,7 @@ Back to [index](README.md).
 - `scenes/enemies/soldier.gd` (autoload `Sfx`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Sfx`)
 - `scenes/levels/main.gd` (autoload `Sfx`)
+- `scenes/title/login_panel.gd` (autoload `Sfx`)
 - `scenes/title/title_screen.gd` (autoload `Sfx`)
 - `scenes/ui/audio_panel.gd` (autoload `Sfx`)
 - `scenes/ui/dialogue_panel.gd` (autoload `Sfx`)

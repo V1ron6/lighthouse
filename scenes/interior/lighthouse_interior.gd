@@ -2411,13 +2411,13 @@ func _show_floor(f: int, announce: bool = true) -> void:
 	for key in _roots:
 		_roots[key].visible = (key == f)
 	_refresh_crowd()
-	_floor_label.text = ("ROOF  %s" % str(FLOORS[f]["name"]).to_upper()) if f == 0 else ("FLOOR %d  %s" % [f, str(FLOORS[f]["name"]).to_upper()])
+	_floor_label.text = ("ROOF  %s" % str(_floor_name(f)).to_upper()) if f == 0 else ("FLOOR %d  %s" % [f, str(_floor_name(f)).to_upper()])
 	if _world_env != null:
 		_world_env.environment = _env_deck if f == 0 else _env_in
 		if f == 0:
 			_refresh_deck_sky()
 	if announce:
-		_say(("The roof: %s" % FLOORS[f]["name"]) if f == 0 else ("Floor %d: %s" % [f, FLOORS[f]["name"]]), 2.5)
+		_say(("The roof: %s" % _floor_name(f)) if f == 0 else ("Floor %d: %s" % [f, _floor_name(f)]), 2.5)
 
 
 func _travel_to(f: int) -> void:
@@ -2464,7 +2464,7 @@ func _open_elevator() -> void:
 	for f in floor_numbers:
 		var button := Button.new()
 		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ("  (your room)" if f == ROOM_FLOOR else "")))
-		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(f), FLOORS[f]["name"], tag, "   <  you are here" if f == _floor else ""]
+		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(f), _floor_name(f), tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(440, 46)
 		button.disabled = (f == _floor)
@@ -2679,7 +2679,7 @@ func _welcome_tips() -> void:
 		return
 	GameManager.npc_flags["tip_welcome"] = true
 	var lines := [
-		"Welcome aboard. Walk up to a glowing console and press %s to use it." % Keybinds.label("use"),
+		"Welcome aboard, %s. Walk up to a glowing console and press %s to use it." % [GameManager.display_name(), Keybinds.label("use")],
 		"The elevator moves you between floors. Missions, the Market and the Hangar are the consoles to start with.",
 		"The door on floor 7 leads out to the grounds, where your aircraft and vehicles wait.",
 		"Colonies trade with you. Buy low, sell high, and keep the lighthouse stocked.",
@@ -2732,7 +2732,7 @@ func _furnish_room(root: Node3D) -> void:
 	_b(desk, Vector3(0.45, 0.04, 0.3), Vector3(1.0, 1.03, 0.3), Color(0.1, 0.12, 0.16), 0.0)
 	_b(desk, Vector3(0.9, 0.5, 0.9), Vector3(2.4, 0.25, 0.4), Color(0.12, 0.13, 0.18), 0.0, true)
 	_b(desk, Vector3(0.9, 0.04, 0.06), Vector3(2.4, 0.4, -0.03), Color(0.3, 1.0, 0.5), 1.6)
-	_label(desk, "BYTEBANDIT", Vector3(0, 2.4, -0.4), 44, 0.008, Color(0.75, 0.55, 1.0))
+	_label(desk, GameManager.display_name().to_upper(), Vector3(0, 2.4, -0.4), 44, 0.008, Color(0.75, 0.55, 1.0))
 	# Shelf of trophies and a plant.
 	var shelf_pos := _polar(9.1, 315.0)
 	var shelf := Node3D.new()
@@ -2746,7 +2746,13 @@ func _furnish_room(root: Node3D) -> void:
 	_plant(root, _polar(7.0, 20.0))
 	_plant(root, _polar(7.0, 250.0))
 	_sofa(root, _polar(7.2, 45.0), 0.8)
-	_label(root, "HOME", Vector3(0, 5.2, 9.5), 48, 0.01, Color(0.85, 0.7, 1.0, 0.6))
+	_label(root, ("%s'S ROOM" % GameManager.display_name()).to_upper(), Vector3(0, 5.2, 9.5), 48, 0.01, Color(0.85, 0.7, 1.0, 0.6))
+
+
+func _floor_name(f: int) -> String:
+	if f == ROOM_FLOOR:
+		return "%s's Room" % GameManager.display_name()
+	return str(FLOORS[f]["name"])
 
 
 func _open_room(kind: String) -> void:

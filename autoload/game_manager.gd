@@ -14,7 +14,9 @@ const STORY_SCENE := "res://scenes/story/story_screen.tscn"
 
 enum MissionState { NONE, ACTIVE, BASE_UNDER_ATTACK, COMPLETE, FAILED, ABANDONED }
 
-const SAVE_PATH := "user://lighthouse_save.json"
+const SAVE_PATH := "user://lighthouse_save.json"  # the old single save, adopted by the first user
+const PROFILE_PATH := "user://profile.cfg"
+const NAME_MAX := 16
 
 const STARTING_QUBITS := 3500
 const MAX_BASE_HEALTH := 1000
@@ -151,6 +153,7 @@ func is_night() -> bool:
 
 
 func _ready() -> void:
+	_load_profile()
 	new_game()
 	load_game()
 	EventBus.mission_completed.connect(_on_mission_completed)
@@ -707,7 +710,90 @@ func choose_ending(choice: String) -> void:
 # --- Save / load ---
 
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(save_path())
+
+
+# --- Login: the username, its own save file, and the list of users on this computer ---
+
+## The logged-in username ("" until someone logs in).
+var player_name := ""
+var known_users: Array = []
+
+
+## The name the game calls you by.
+func display_name() -> String:
+	return player_name if player_name != "" else "Keeper"
+
+
+## Letters, digits, spaces, dot, dash and underscore only, trimmed, at most NAME_MAX long.
+func clean_name(raw: String) -> String:
+	var out := ""
+	for ch in raw.strip_edges():
+		var code := ch.unicode_at(0)
+		var ok := (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+		if ok or ch == " " or ch == "." or ch == "-" or ch == "_":
+			out += ch
+	return out.strip_edges().left(NAME_MAX)
+
+
+func _slug(user: String) -> String:
+	var out := ""
+	for ch in user.to_lower():
+		var code := ch.unicode_at(0)
+		out += ch if ((code >= 48 and code <= 57) or (code >= 97 and code <= 122)) else "_"
+	return out
+
+
+func save_path() -> String:
+	if player_name == "":
+		return SAVE_PATH
+	return "user://lighthouse_save_%s.json" % _slug(player_name)
+
+
+func _load_profile() -> void:
+	var config := ConfigFile.new()
+	if config.load(PROFILE_PATH) != OK:
+		return
+	player_name = clean_name(str(config.get_value("profile", "name", "")))
+	var users: Variant = config.get_value("profile", "users", [])
+	known_users = []
+	if typeof(users) == TYPE_ARRAY:
+		for entry in users:
+			var cleaned := clean_name(str(entry))
+			if cleaned != "" and not known_users.has(cleaned):
+				known_users.append(cleaned)
+
+
+func _save_profile() -> void:
+	var config := ConfigFile.new()
+	config.set_value("profile", "name", player_name)
+	config.set_value("profile", "users", known_users)
+	config.save(PROFILE_PATH)
+
+
+## Logs in as this username (a new one starts fresh; a known one gets its own save).
+## Returns false if the name is empty after cleaning.
+func login(raw: String) -> bool:
+	var cleaned := clean_name(raw)
+	if cleaned == "":
+		return false
+	# The first user on a computer adopts the old single save, so nobody loses progress.
+	var first_ever := known_users.is_empty()
+	var matched := ""
+	for existing in known_users:
+		if str(existing).to_lower() == cleaned.to_lower():
+			matched = str(existing)
+	if matched != "":
+		cleaned = matched
+	elif not known_users.has(cleaned):
+		known_users.append(cleaned)
+	player_name = cleaned
+	if first_ever and FileAccess.file_exists(SAVE_PATH) and not FileAccess.file_exists(save_path()):
+		DirAccess.copy_absolute(SAVE_PATH, save_path())
+	_save_profile()
+	new_game()
+	load_game()
+	return true
 
 
 func save_game() -> void:
@@ -734,7 +820,7 @@ func save_game() -> void:
 		"npc_flags": npc_flags,
 		"npc_bond": npc_bond,
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(save_path(), FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not open save file for writing.")
 		return
@@ -743,9 +829,9 @@ func save_game() -> void:
 
 ## Returns true if a save was found and loaded.
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path()):
 		return false
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(save_path(), FileAccess.READ)
 	if file == null:
 		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())

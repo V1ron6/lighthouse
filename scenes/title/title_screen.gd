@@ -7,6 +7,7 @@ extends Control
 const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
+const LoginPanel := preload("res://scenes/title/login_panel.gd")
 const Icons := preload("res://scripts/icons.gd")
 const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 const PICTURE := "res://assets/title/title.png"
@@ -40,6 +41,9 @@ func _ready() -> void:
 	inner.add_child(columns)
 	columns.add_child(_build_left())
 	columns.add_child(_build_picture())
+	# First launch (nobody logged in yet): the login comes before anything else.
+	if GameManager.player_name == "":
+		_open_login(false)
 
 
 func _build_left() -> Control:
@@ -74,6 +78,11 @@ func _build_left() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
+	var who := Label.new()
+	who.text = "Logged in as  %s" % GameManager.display_name() if GameManager.player_name != "" else ""
+	who.add_theme_font_size_override("font_size", 22)
+	who.modulate = Color(ACCENT, 0.95)
+	column.add_child(who)
 
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 10)
@@ -81,6 +90,7 @@ func _build_left() -> Control:
 	_new_button = _big_button(stack, "New game", "plus", _on_new_game)
 	var load_button := _big_button(stack, "Load game", "swap", _on_load_game)
 	load_button.disabled = not GameManager.has_save()
+	_big_button(stack, "Switch user", "swap", func(): _open_login(true))
 	_big_button(stack, "Settings", "assist", func(): add_child(AudioPanel.new()))
 	_big_button(stack, "Controls", "assist", func(): add_child(ControlsPanel.new()))
 
@@ -119,7 +129,7 @@ func _big_button(parent: Node, text: String, icon_name: String, action: Callable
 	button.text = text
 	button.icon = Icons.get_icon(icon_name)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(0, 84)
+	button.custom_minimum_size = Vector2(0, 66)
 	button.add_theme_font_size_override("font_size", 30)
 	button.add_theme_constant_override("icon_max_width", 36)
 	button.add_theme_constant_override("h_separation", 16)
@@ -128,6 +138,13 @@ func _big_button(parent: Node, text: String, icon_name: String, action: Callable
 		action.call())
 	parent.add_child(button)
 	return button
+
+
+func _open_login(can_cancel: bool) -> void:
+	var panel := LoginPanel.new()
+	panel.setup(can_cancel)
+	panel.done.connect(func(): get_tree().reload_current_scene())
+	add_child(panel)
 
 
 func _on_new_game() -> void:
