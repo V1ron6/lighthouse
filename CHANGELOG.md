@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 35
+- Living water: the shore lakes beside Sable Bay and Tidewater now use a moving-water shader (drifting ripples, deeper colour in troughs, faint foam on crests, clearer at the edges). One small shader, no extra geometry. Untested.
+
 ## Stage 34
 - Lit windows seen from outside: the glowing windows and doors of colony houses are now part of the exterior shell too, so colonies show lit windows at night as you fly up to them. Untested.
 

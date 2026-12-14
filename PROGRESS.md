@@ -158,3 +158,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 33: chimney smoke in colonies. Untested.
 
 - Stage 34: lit windows in colony exteriors. Untested.
+
+- Stage 35: animated lake water shader. Untested.

@@ -66,7 +66,7 @@ Back to [index](README.md).
 
 **Public functions:** `build()`, `position_of()`, `update_lod()`, `platform_top()`, `nearest()`, `compass()`
 
-**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`, `PLATFORM_R`, `PLATFORM_H`, `RAMP_END`, `NEAR_BUILD`, `NEAR_FREE`, `GROUNDS`, `MOUND_BASE`
+**Constants:** `DISTANCES`, `CYAN`, `RUIN_RED`, `PLATFORM_R`, `PLATFORM_H`, `RAMP_END`, `NEAR_BUILD`, `NEAR_FREE`, `GROUNDS`, `MOUND_BASE`, `WATER_SHADER`
 
 **Notes:** Docking is handled in base_defence.gd (_colony_near, DOCK_RANGE).
 

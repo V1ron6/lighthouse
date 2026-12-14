@@ -134,6 +134,36 @@ static func _mound(root: Node3D, colony_id: String, elev: float, biome: String, 
 
 
 ## A lake round a shore colony; its causeway roads stand above it.
+## Moving water: drifting ripples that tilt the surface normal, a deeper colour in the troughs,
+## faint foam on the crests and a clearer edge at grazing angles.
+const WATER_SHADER := """
+shader_type spatial;
+render_mode blend_mix, cull_disabled;
+uniform vec4 deep : source_color = vec4(0.04, 0.24, 0.4, 0.92);
+uniform vec4 shallow : source_color = vec4(0.16, 0.52, 0.64, 0.86);
+varying vec3 wpos;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float a = wpos.x * 0.35 + TIME * 0.9;
+	float b = wpos.z * 0.28 - TIME * 0.7;
+	float c = (wpos.x + wpos.z) * 0.17 + TIME * 0.5;
+	float w = (sin(a) + sin(b) + sin(c)) / 3.0;
+	vec3 n = normalize(vec3(cos(a) * 0.09 + cos(c) * 0.04, 1.0, cos(b) * 0.09 + cos(c) * 0.04));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	vec4 col = mix(deep, shallow, 0.5 + 0.5 * w);
+	ALBEDO = col.rgb;
+	ALPHA = mix(col.a, 0.7, fres);
+	EMISSION = vec3(0.8, 0.9, 1.0) * smoothstep(0.78, 1.0, w) * 0.12;
+	ROUGHNESS = 0.08;
+	METALLIC = 0.2;
+	SPECULAR = 0.7;
+}
+"""
+
+
 static func _water(root: Node3D, elev: float) -> void:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 620.0
@@ -141,11 +171,10 @@ static func _water(root: Node3D, elev: float) -> void:
 	mesh.height = 0.1
 	mesh.radial_segments = 40
 	mesh.rings = 1
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.08, 0.32, 0.5, 0.88)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.12
-	mat.metallic = 0.25
+	var shader := Shader.new()
+	shader.code = WATER_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
 	mesh.material = mat
 	var disc := MeshInstance3D.new()
 	disc.mesh = mesh
