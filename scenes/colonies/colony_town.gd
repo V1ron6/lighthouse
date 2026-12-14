@@ -103,7 +103,7 @@ func _ready() -> void:
 	_id = exterior_id if exterior else pending
 	if not exterior and (_id == "" or not ColonyData.ids().has(_id) or _id in GameManager.fallen_colonies):
 		GameManager.grounds_visit = true
-		get_tree().change_scene_to_file.call_deferred(BASE_SCENE)
+		SceneLoader.go.call_deferred(BASE_SCENE)
 		return
 	_name = ColonyData.colony_name(_id)
 	_centre = TradeSim.place_pos(_id)
@@ -1100,14 +1100,14 @@ func _open_market() -> void:
 	MarketScript.return_scene = TOWN_SCENE
 	pending = _id
 	GameManager.save_game()
-	get_tree().change_scene_to_file("res://scenes/ui/market.tscn")
+	SceneLoader.go("res://scenes/ui/market.tscn")
 
 
 func _leave() -> void:
 	get_tree().paused = false
 	GameManager.grounds_visit = true
 	GameManager.save_game()
-	get_tree().change_scene_to_file(BASE_SCENE)
+	SceneLoader.go(BASE_SCENE)
 
 
 # --- Land around the colony: shore, desert, mountains or rocks ---

@@ -684,7 +684,7 @@ func add_radio_entry(title: String, text: String) -> void:
 ## Set up the story screen and open it.
 func open_story(pages: Array, title: String, done_key: String = "", choices: Array = []) -> void:
 	pending_story = {"pages": pages, "title": title, "done": done_key, "choices": choices}
-	get_tree().change_scene_to_file(STORY_SCENE)
+	SceneLoader.go(STORY_SCENE)
 
 
 func finish_story(done_key: String) -> void:

@@ -578,7 +578,7 @@ func _on_action_pressed() -> void:
 		return
 	if _near_door():
 		GameManager.save_game()
-		get_tree().change_scene_to_file(MAIN_SCENE)
+		SceneLoader.go(MAIN_SCENE)
 		return
 	if _flying and _current != null:
 		var colony := _colony_near()
@@ -588,7 +588,7 @@ func _on_action_pressed() -> void:
 			else:
 				TownScript.pending = str(colony["id"])
 				GameManager.save_game()
-				get_tree().change_scene_to_file("res://scenes/colonies/colony_town.tscn")
+				SceneLoader.go("res://scenes/colonies/colony_town.tscn")
 			return
 		if _current.can_exit():
 			_exit_craft()
@@ -746,20 +746,20 @@ func _on_panel_choice(index: int) -> void:
 			if index == 0:
 				get_tree().reload_current_scene()
 			else:
-				get_tree().change_scene_to_file(MAIN_SCENE)
+				SceneLoader.go(MAIN_SCENE)
 		"fell":
 			GameManager.reset_base()
 			GameManager.pending_attack = {}
 			GameManager.save_game()
-			get_tree().change_scene_to_file(SELECT_SCENE if index == 0 else MAIN_SCENE)
+			SceneLoader.go(SELECT_SCENE if index == 0 else MAIN_SCENE)
 		"repelled":
-			get_tree().change_scene_to_file(SELECT_SCENE if index == 0 else MAIN_SCENE)
+			SceneLoader.go(SELECT_SCENE if index == 0 else MAIN_SCENE)
 
 
 func _go_back() -> void:
 	get_tree().paused = false
 	if _attack_mode:
 		GameManager.pending_attack = {}
-		get_tree().change_scene_to_file(SELECT_SCENE)
+		SceneLoader.go(SELECT_SCENE)
 	else:
-		get_tree().change_scene_to_file(MAIN_SCENE)
+		SceneLoader.go(MAIN_SCENE)

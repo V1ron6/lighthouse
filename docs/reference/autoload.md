@@ -191,6 +191,38 @@ Back to [index](README.md).
 
 ---
 
+## `autoload/scene_loader.gd`
+
+**What it is:** Every scene change goes through SceneLoader.go(path). The "Loading" screen is drawn first (two frames), then the scene is built, so while the world builds (it can take a few seconds, especially the grounds and the lighthouse) the player sees a loading screen, not a frozen game.
+
+**Script:** extends `CanvasLayer`, **autoload** as `SceneLoader`.
+
+**Public functions:** `go()`
+
+**Constants:** `HINTS`
+
+**Used by:**
+
+- `autoload/game_manager.gd` (autoload `SceneLoader`)
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/base/base_defence.gd` (autoload `SceneLoader`)
+- `scenes/base/telescope_view.gd` (autoload `SceneLoader`)
+- `scenes/colonies/colony_town.gd` (autoload `SceneLoader`)
+- `scenes/interior/lighthouse_interior.gd` (autoload `SceneLoader`)
+- `scenes/levels/character_preview.gd` (autoload `SceneLoader`)
+- `scenes/levels/main.gd` (autoload `SceneLoader`)
+- `scenes/levels/test_arena.gd` (autoload `SceneLoader`)
+- `scenes/missions/mission_level.gd` (autoload `SceneLoader`)
+- `scenes/missions/mission_select.gd` (autoload `SceneLoader`)
+- `scenes/story/story_screen.gd` (autoload `SceneLoader`)
+- `scenes/title/title_screen.gd` (autoload `SceneLoader`)
+- `scenes/ui/armoury.gd` (autoload `SceneLoader`)
+- `scenes/ui/loans.gd` (autoload `SceneLoader`)
+- `scenes/ui/market.gd` (autoload `SceneLoader`)
+
+
+---
+
 ## `autoload/sfx.gd`
 
 **What it is:** Sound effects (autoload: Sfx). Every sound is synthesised in code by `scripts/synth.gd` (four random variants each) at start-up; the .wav files in audio/sfx/ are only a fallback and for the engine hum. Plays through a pool of 12 players on the Sfx bus, reacts to some EventBus signals, and is called directly for gunfire (`Sfx.play(name, volume_db)`).

@@ -36,7 +36,7 @@ var _summary: Dictionary = {}
 func _ready() -> void:
 	_mission = MissionData.get_mission(GameManager.current_mission_id)
 	if _mission.is_empty():
-		get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn")
+		SceneLoader.go("res://scenes/missions/mission_select.tscn")
 		return
 
 	var look: Array = EnvironmentData.for_mission(str(_mission["id"]))
@@ -212,12 +212,12 @@ func _on_panel_choice(index: int) -> void:
 		"fell":
 			GameManager.reset_base()
 			GameManager.save_game()
-			get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn")
+			SceneLoader.go("res://scenes/missions/mission_select.tscn")
 		"result":
 			if index == 0:
-				get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn")
+				SceneLoader.go("res://scenes/missions/mission_select.tscn")
 			else:
-				get_tree().change_scene_to_file("res://scenes/interior/lighthouse_interior.tscn")
+				SceneLoader.go("res://scenes/interior/lighthouse_interior.tscn")
 
 
 func _defend_base() -> void:
@@ -225,7 +225,7 @@ func _defend_base() -> void:
 	GameManager.abandon_mission()
 	GameManager.pending_attack = {"strength": strength, "mission_id": String(_mission["id"])}
 	EventBus.base_attack_resolved.emit("defend")
-	get_tree().change_scene_to_file("res://scenes/base/base_defence.tscn")
+	SceneLoader.go("res://scenes/base/base_defence.tscn")
 
 
 func _carry_on() -> void:
@@ -305,4 +305,4 @@ func _on_back() -> void:
 	get_tree().paused = false
 	if not _ended:
 		GameManager.abandon_mission()
-	get_tree().change_scene_to_file("res://scenes/missions/mission_select.tscn")
+	SceneLoader.go("res://scenes/missions/mission_select.tscn")

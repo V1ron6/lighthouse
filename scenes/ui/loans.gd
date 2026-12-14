@@ -48,7 +48,7 @@ func _ready() -> void:
 	back.text = "Back"
 	back.icon = Icons.get_icon("back")
 	back.custom_minimum_size = Vector2(0, 64)
-	back.pressed.connect(func(): get_tree().change_scene_to_file(BACK_SCENE))
+	back.pressed.connect(func(): SceneLoader.go(BACK_SCENE))
 	root.add_child(back)
 
 	EventBus.qubits_changed.connect(func(_q): _refresh())

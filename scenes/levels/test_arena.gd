@@ -180,7 +180,7 @@ func _on_enemy_killed(_enemy_type: String) -> void:
 
 
 func _go_back() -> void:
-	get_tree().change_scene_to_file("res://scenes/levels/main.tscn")
+	SceneLoader.go("res://scenes/levels/main.tscn")
 
 
 func _add_box(pos: Vector3, box_size: Vector3, color: Color, glow: bool = false) -> StaticBody3D:

@@ -159,9 +159,9 @@ func _on_new_game() -> void:
 		return
 	GameManager.new_game()
 	GameManager.save_game()
-	get_tree().change_scene_to_file(INTERIOR)
+	SceneLoader.go(INTERIOR)
 
 
 func _on_load_game() -> void:
 	if GameManager.load_game():
-		get_tree().change_scene_to_file(INTERIOR)
+		SceneLoader.go(INTERIOR)

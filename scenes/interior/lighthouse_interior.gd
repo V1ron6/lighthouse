@@ -2698,7 +2698,7 @@ func _welcome_tips() -> void:
 # --- Actions ---
 
 func _go(scene: String) -> void:
-	get_tree().change_scene_to_file(scene)
+	SceneLoader.go(scene)
 
 
 # --- Floor 16: your room ---

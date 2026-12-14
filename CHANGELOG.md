@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 41
+- Loading screen: new autoload `SceneLoader` (`autoload/scene_loader.gd`). Every scene change (interior, grounds, colonies, telescope, missions, shops, title) now goes through `SceneLoader.go(path)`: a "Loading..." screen with a moving bar and a tip is drawn first, then the scene is built, then it fades out. The bar stops moving while the grounds or lighthouse build (the build blocks the game for a moment), but the screen stays up, so it never looks frozen. This does not make loading faster; the load time itself is still to do (the UI polish phase is the place for that). Untested.
+
 ## Stage 40
 - Login: new `scenes/title/login_panel.gd`. On first launch the title asks for a username (letters, numbers, space, dot, dash, underscore; up to 16). The title shows "Logged in as NAME" and a Switch user button listing the usernames on this computer. Each username has its own save file (`user://lighthouse_save_<name>.json`); the first user adopts the old single save so no progress is lost. The profile is stored in `user://profile.cfg`.
 - You are called by name everywhere: dialogue ("keeper" said to you becomes your name, and `{name}` works in dialogue text; the job in general stays "a keeper"), the welcome tip, the room floor ("NAME's Room" in the floor list, floor label and the sign), and the nameplate on your desk. Title buttons made slightly shorter to fit the extra button. Untested.

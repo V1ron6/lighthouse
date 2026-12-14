@@ -154,5 +154,5 @@ func _build_ui() -> void:
 	bar.add_child(spin)
 	var back := Button.new()
 	back.text = "Back"
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/levels/main.tscn"))
+	back.pressed.connect(func(): SceneLoader.go("res://scenes/levels/main.tscn"))
 	bar.add_child(back)

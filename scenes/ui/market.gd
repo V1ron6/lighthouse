@@ -184,4 +184,4 @@ func _small_button(text: String, action: Callable) -> Button:
 func _go_back() -> void:
 	var target := return_scene if return_scene != "" else "res://scenes/interior/lighthouse_interior.tscn"
 	return_scene = ""
-	get_tree().change_scene_to_file(target)
+	SceneLoader.go(target)

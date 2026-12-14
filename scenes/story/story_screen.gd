@@ -142,4 +142,4 @@ func _choose(key: String) -> void:
 func _finish() -> void:
 	RadioVoice.stop()
 	GameManager.finish_story(str(_story.get("done", "")))
-	get_tree().change_scene_to_file(str(_story.get("return", MAIN_SCENE)))
+	SceneLoader.go(str(_story.get("return", MAIN_SCENE)))
