@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 29
+- Weather over the grounds and the wide world (new `scripts/weather_kit.gd`): drifting clouds that darken at night and in rain, and now and then a rain shower that thickens the fog. Clouds are one MultiMesh and rain is a camera-following particle box; rain is off on low quality presets. Untested.
+
 ## Stage 28
 - First-steps guide: on a new save the lighthouse shows five short tips in turn (use consoles with E, the elevator, the grounds door, trading, your room). They show once and are skipped after your first completed mission. Untested.
 

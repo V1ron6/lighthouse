@@ -146,3 +146,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 27: combat ranges/speeds rebalanced for the 1.5x compound; taller colony towers, multi-storey houses. Untested.
 
 - Stage 28: first-steps tips for new saves. Untested.
+
+- Stage 29: clouds and rain showers. Untested.

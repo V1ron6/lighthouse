@@ -241,6 +241,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/weather_kit.gd`
+
+**What it is:** Drifting clouds and the odd rain shower over the lighthouse grounds and the wide world.  Clouds: one MultiMesh of flat blobs laid out as a repeating pattern, 5 x 5 tiles of TILE metres, that follows the camera and drifts with the wind, so the sky never runs out. Rain: a particle box that follows the camera; the world fog thickens while it falls. Built by base_defence.gd.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `TILE`, `CLOUD_HEIGHT`, `WIND`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/world_env.gd`
 
 **What it is:** Sky, sun, fog and ambient light driven by one time-of-day value (0..1, 0.5 = noon). Night is darker AND shortens vision through denser fog. Set `cycle_speed` > 0 for a slow day/night cycle (the hub); missions keep a fixed time.
@@ -257,6 +272,7 @@ Back to [index](README.md).
 - `scenes/colonies/colony_town.gd` (class name `WorldEnv`)
 - `scenes/interior/lighthouse_interior.gd` (class name `WorldEnv`)
 - `scenes/missions/mission_level.gd` (class name `WorldEnv`)
+- `scripts/weather_kit.gd` (class name `WorldEnv`)
 
 
 ---

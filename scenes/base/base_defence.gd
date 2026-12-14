@@ -22,6 +22,7 @@ const MarketScript := preload("res://scenes/ui/market.gd")
 const TownScript := preload("res://scenes/colonies/colony_town.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const VegetationKit := preload("res://scripts/vegetation_kit.gd")
+const WeatherKit := preload("res://scripts/weather_kit.gd")
 const RoadKit := preload("res://scenes/base/road_kit.gd")
 const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
@@ -249,6 +250,9 @@ func _build_environment() -> void:
 	add_child(world)
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
+	var weather := WeatherKit.new()
+	weather.world = world
+	add_child(weather)
 	VegetationKit.build(self, FENCE_CENTRE, FENCE_RADIUS, [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]], Quality.detail())
 
 
