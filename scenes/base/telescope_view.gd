@@ -4,6 +4,8 @@ extends Node3D
 ## the real thing: zoom in on one and its detailed town builds in front of you, lit windows,
 ## smoke, tower and all. No labels; you find them by looking.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const RoadKit := preload("res://scenes/base/road_kit.gd")
@@ -125,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_zoom = maxf(_zoom / 1.18, 1.0)
 		_apply_view()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE or event.keycode == KEY_E:
+		if event.keycode == KEY_ESCAPE or int(event.keycode) == Keybinds.key("use"):
 			_leave()
 
 

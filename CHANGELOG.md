@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 37
+- Remappable keys: new `scripts/keybinds.gd` (saved in `user://keybinds.cfg`). Move, use/talk, next weapon, sprint, crouch, throttle up/down, brake, flight assist, auto-land, launch assist, minimap zoom and pause can all be rebound from the Controls screen (title, pause menu, settings): click a key, press the new one, Esc cancels, "Reset all" restores defaults. Binding a key that is already in use swaps the two. Arrow keys, Space/mouse fire and Esc stay fixed. The written key lists in the Controls screen still show the defaults.
+- Wind in the trees: trees, bushes and grass in the vegetation kit sway with a vertex shader (top moves most, every plant on its own phase, slow gusts). No extra draw calls.
+- Colony life: inside a colony, stray dogs and goats wander the streets and rest, and a flock of birds circles the tower. All in-town only (the exterior shells stay as they were). Untested.
+- Left out on request: fps and the Low preset (UI polish phase).
+
 ## Stage 36
 - Rooftop telescope: the telescope on floor 0 now opens a real view from the lamp gallery (new `scenes/base/telescope_view`): turn with the mouse, scroll to zoom up to 30x, Esc or E to step away. You see the actual world: colonies on their mounds with the pillars of light, roads, forests, herds, birds, clouds and weather, day and night. Zoom in on a colony and its detailed town builds in front of you. No names or status text; the list of colonies and who has fallen is still at the Colonies console. Untested.
 

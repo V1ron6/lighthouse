@@ -4,6 +4,8 @@ extends Control
 ## colonies (cyan = standing, red = lost). Anything off the map is pinned to the rim as an arrow,
 ## so home and every colony can be found from anywhere. M changes the zoom.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const SIZE := 210.0
 const RANGES: Array[float] = [250.0, 700.0, 2000.0, 6000.0]
 const CYAN := Color(0.3, 0.88, 1.0)
@@ -46,7 +48,7 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and not event.echo:
-		if (event as InputEventKey).keycode == KEY_M:
+		if int((event as InputEventKey).keycode) == Keybinds.key("map"):
 			_zoom = (_zoom + 1) % RANGES.size()
 
 

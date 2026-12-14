@@ -13,6 +13,28 @@ const ColonyData := preload("res://data/colony_data.gd")
 const CELL := 200.0
 const PLAIN_RADIUS := 1900.0
 ## [file, variants, height (m), view range (m), role]
+## How far the top of each plant leans, in metres.
+const SWAY_AMP := {"tree": 0.22, "bush": 0.05, "grass": 0.09}
+const SWAY_CODE := """
+shader_type spatial;
+uniform vec4 albedo : source_color = vec4(0.4, 0.5, 0.3, 1.0);
+uniform float height = 8.0;
+uniform float amp = 0.2;
+void vertex() {
+	vec3 origin = MODEL_MATRIX[3].xyz;
+	float phase = origin.x * 0.13 + origin.z * 0.17;
+	float h = clamp(VERTEX.y / height, 0.0, 1.0);
+	h = h * h;
+	float gust = 0.65 + 0.35 * sin(TIME * 0.35 + origin.x * 0.01);
+	VERTEX.x += (sin(TIME * 1.3 + phase) + 0.5 * sin(TIME * 2.7 + phase * 1.7)) * amp * h * gust;
+	VERTEX.z += cos(TIME * 1.1 + phase * 1.3) * amp * 0.6 * h * gust;
+}
+void fragment() {
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = 0.9;
+}
+"""
+
 const KINDS := {
 	"tree": ["Tree", 2, 8.5, 480.0],
 	"bush": ["Bush", 1, 1.6, 260.0],
@@ -34,6 +56,7 @@ const MOUND_DENSITY := {
 }
 
 static var _protos := {}
+static var _sway_shader: Shader = null
 
 
 static func build(parent: Node3D, fence_centre: Vector3, fence_radius: float, keep_clear: Array, density: float) -> void:
@@ -175,5 +198,25 @@ static func _proto(palette: String, kind: String, variant: int) -> Mesh:
 				if merged != null:
 					mesh = merged.mesh
 				holder.free()
+	if mesh != null and kind != "rock":
+		_add_sway(mesh, float(def[2]), float(SWAY_AMP[kind]))
 	_protos[key] = mesh
 	return mesh
+
+
+## Swaps each surface for a wind shader: the top of the plant leans and eases back, every
+## instance on its own phase (taken from where it stands), so a forest moves like one.
+static func _add_sway(mesh: Mesh, height: float, amp: float) -> void:
+	if _sway_shader == null:
+		_sway_shader = Shader.new()
+		_sway_shader.code = SWAY_CODE
+	for i in mesh.get_surface_count():
+		var source := mesh.surface_get_material(i) as BaseMaterial3D
+		if source == null:
+			continue
+		var wind := ShaderMaterial.new()
+		wind.shader = _sway_shader
+		wind.set_shader_parameter("albedo", source.albedo_color)
+		wind.set_shader_parameter("height", height)
+		wind.set_shader_parameter("amp", amp)
+		mesh.surface_set_material(i, wind)

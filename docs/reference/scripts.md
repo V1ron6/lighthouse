@@ -141,6 +141,32 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/keybinds.gd`
+
+**What it is:** Remappable keys. A leaf script (no dependencies) so anything can preload it. Keys are stored in user://keybinds.cfg; arrow keys, the mouse and Esc stay fixed.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `key()`, `held()`, `hit()`, `label()`, `describe()`, `set_key()`, `reset()`, `save()`, `sync_input_map()`
+
+**Constants:** `PATH`, `ACTIONS`, `MAPPED`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
+- `scenes/interior/interior_player.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/player/player.gd` (path reference (preload/load/scene change))
+- `scenes/ui/controls_panel.gd` (path reference (preload/load/scene change))
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+- `scenes/ui/minimap.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/level_builder.gd`
 
 **What it is:** Helpers for building simple levels in code.
@@ -265,7 +291,7 @@ Back to [index](README.md).
 
 **Public functions:** `build()`
 
-**Constants:** `CELL`, `PLAIN_RADIUS`, `KINDS`, `COLONY_BIOME`, `MOUND_DENSITY`
+**Constants:** `CELL`, `PLAIN_RADIUS`, `SWAY_AMP`, `SWAY_CODE`, `KINDS`, `COLONY_BIOME`, `MOUND_DENSITY`
 
 **Used by:**
 

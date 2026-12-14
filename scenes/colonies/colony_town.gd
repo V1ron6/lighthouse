@@ -8,6 +8,8 @@ extends Node3D
 ## are rigid bodies that fall, stack and slide; trucks are moving solid bodies on the same
 ## road schedule you see from the air, so a convoy you watched leave the lighthouse arrives here.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScript := preload("res://scenes/ui/game_hud.gd")
 const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
@@ -93,6 +95,8 @@ var _near_pad := false
 var _talk_t := 0.0
 var _board_t := 0.0
 var _truck_t := 0.0
+var _critters: Array = []
+var _flock: Array = []
 
 
 func _ready() -> void:
@@ -136,6 +140,7 @@ func _ready() -> void:
 	_build_board()
 	_build_trucks()
 	_spawn_locals()
+	_build_life()
 	_spawn_player()
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 20
@@ -935,6 +940,79 @@ func _process(delta: float) -> void:
 	if _talk_t <= 0.0:
 		_talk_t = 0.1
 		_update_nearby()
+	_update_life(delta)
+
+
+# --- Small life: strays that wander the streets and birds that circle the tower ---
+
+func _build_life() -> void:
+	var coats := [Color(0.55, 0.4, 0.28), Color(0.85, 0.8, 0.7), Color(0.2, 0.18, 0.17), Color(0.7, 0.55, 0.3)]
+	for i in 3 + int(4.0 * _detail):
+		var node := Node3D.new()
+		var sz := 0.8 if i % 2 == 1 else 0.6
+		var coat: Color = coats[_rng.randi() % coats.size()]
+		_visual(node, Vector3(0.0, 0.65 * sz, 0.0), Vector3(1.0 * sz, 0.5 * sz, 0.4 * sz), coat)
+		_visual(node, Vector3(0.62 * sz, 0.85 * sz, 0.0), Vector3(0.4 * sz, 0.35 * sz, 0.3 * sz), coat.lightened(0.12))
+		_visual(node, Vector3(-0.55 * sz, 0.8 * sz, 0.0), Vector3(0.3 * sz, 0.1 * sz, 0.1 * sz), coat.darkened(0.2))
+		for lx in [-0.35, 0.35]:
+			for lz in [-0.14, 0.14]:
+				_visual(node, Vector3(float(lx) * sz, 0.2 * sz, float(lz) * sz), Vector3(0.1 * sz, 0.4 * sz, 0.1 * sz), coat.darkened(0.3))
+		var start := _critter_spot()
+		node.position = start
+		add_child(node)
+		_critters.append({"node": node, "target": start, "wait": _rng.randf_range(0.0, 4.0), "speed": _rng.randf_range(0.9, 1.6), "phase": _rng.randf() * TAU})
+	var plume := Color(0.85, 0.87, 0.9)
+	for i in 4 + int(4.0 * _detail):
+		var bird := Node3D.new()
+		_visual(bird, Vector3.ZERO, Vector3(0.4, 0.1, 0.14), plume)
+		var wing := _visual(bird, Vector3.ZERO, Vector3(0.12, 0.03, 0.8), plume.darkened(0.1))
+		add_child(bird)
+		_flock.append({"node": bird, "wing": wing, "angle": _rng.randf() * TAU, "radius": _rng.randf_range(20.0, 46.0), "height": _rng.randf_range(22.0, 38.0), "speed": _rng.randf_range(0.12, 0.22) * (1.0 if i % 2 == 0 else -1.0), "phase": _rng.randf() * TAU})
+
+
+## A spot on a street or in the open, away from houses, for a stray to walk to.
+func _critter_spot() -> Vector3:
+	for attempt in 24:
+		var p := _dir(_rng.randf() * TAU) * _rng.randf_range(PLAZA_RADIUS + 4.0, 88.0)
+		if not _is_clear(p, 0.0):
+			continue
+		var blocked := false
+		for house in _placed:
+			if (house as Vector3).distance_to(p) < 8.0:
+				blocked = true
+				break
+		if not blocked:
+			return p
+	return _dir(_rng.randf() * TAU) * (PLAZA_RADIUS + 5.0)
+
+
+func _update_life(delta: float) -> void:
+	for c in _critters:
+		var node: Node3D = c["node"]
+		var wait: float = c["wait"]
+		if wait > 0.0:
+			c["wait"] = wait - delta
+			continue
+		var to: Vector3 = (c["target"] as Vector3) - node.position
+		to.y = 0.0
+		if to.length() < 0.5:
+			c["wait"] = _rng.randf_range(2.0, 7.0)
+			c["target"] = _critter_spot()
+			continue
+		var heading := to.normalized()
+		node.position += heading * float(c["speed"]) * delta
+		node.position.y = absf(sin(_clock * 9.0 + float(c["phase"]))) * 0.06
+		node.rotation.y = lerp_angle(node.rotation.y, atan2(-heading.z, heading.x), minf(delta * 6.0, 1.0))
+	for b in _flock:
+		var bird: Node3D = b["node"]
+		var a: float = float(b["angle"]) + float(b["speed"]) * delta
+		b["angle"] = a
+		var r: float = b["radius"]
+		bird.position = Vector3(cos(a) * r, float(b["height"]) + sin(_clock * 0.7 + float(b["phase"])) * 2.0, sin(a) * r)
+		var tangent := signf(float(b["speed"]))
+		bird.rotation.y = atan2(-cos(a) * tangent, -sin(a) * tangent)
+		var wing: Node3D = b["wing"]
+		wing.scale.z = 0.35 + absf(sin(_clock * 7.0 + float(b["phase"]))) * 0.9
 
 
 func _physics_process(_delta: float) -> void:
@@ -983,7 +1061,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _overlay != null or _player == null:
 		return
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_E:
+	if key != null and key.pressed and not key.echo and int(key.keycode) == Keybinds.key("use"):
 		if _talk_target != null:
 			_open_dialogue(_talk_target)
 		elif _near_pad:

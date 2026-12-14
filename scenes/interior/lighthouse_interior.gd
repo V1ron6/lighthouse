@@ -15,6 +15,8 @@ extends Node3D
 ## Only the floor you are on is visible. Walk up to a console, door or person and press E
 ## (or the fire button on a phone). People talk through data/dialogue_data.gd.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const PlayerScript := preload("res://scenes/interior/interior_player.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
@@ -2649,7 +2651,7 @@ func _update_target() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _overlay != null:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+	if event is InputEventKey and event.pressed and not event.echo and int(event.keycode) == Keybinds.key("use"):
 		_interact()
 
 

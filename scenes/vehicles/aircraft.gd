@@ -13,6 +13,8 @@ extends Node3D
 ## close. With it off you touch down yourself. A rough landing costs hull, a crash costs a lot,
 ## and landing damage is paid for in qubits when you leave the aircraft (combat damage is free).
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 signal shot_down
 ## Emitted on touch-down and when the autopilot finishes. Keys: quality, damage, auto_exit.
 signal landed(info: Dictionary)
@@ -334,16 +336,16 @@ func _fly(delta: float) -> void:
 
 
 func _read_input() -> Dictionary:
-	var turn := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	var turn := float(Keybinds.held("right")) - float(Keybinds.held("left"))
 	# Pitch is positive for nose up. Up arrow pushes the nose down, Down arrow pulls it up.
 	var pitch := float(Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_UP))
 	var firing := Input.is_action_pressed("fire")
 	var thr := 0.0
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_R):
+	if Keybinds.held("forward") or Keybinds.held("throttle_up"):
 		thr += 1.0
-	if Input.is_key_pressed(KEY_F):
+	if Keybinds.held("throttle_down"):
 		thr -= 1.0
-	var brake := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_B)
+	var brake := Keybinds.held("back") or Keybinds.held("brake")
 	if touch != null:
 		turn += touch.move_vector.x
 		pitch += -touch.move_vector.y * _touch_pitch_sign()

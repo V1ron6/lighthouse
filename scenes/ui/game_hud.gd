@@ -3,6 +3,8 @@ extends CanvasLayer
 ## heat bar, damage flash, banner messages, Back button and a game-over panel.
 ## Keeps working while the game is paused.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 signal back_pressed
 ## A button on the centre panel was pressed. Index follows the labels given to show_panel.
 signal panel_choice(index: int)
@@ -367,7 +369,7 @@ var _pause_panel: Control = null
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_P:
+	if key != null and key.pressed and not key.echo and int(key.keycode) == Keybinds.key("pause"):
 		if _pause_panel == null:
 			_open_pause()
 		else:

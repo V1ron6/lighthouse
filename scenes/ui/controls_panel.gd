@@ -4,6 +4,8 @@ extends PanelContainer
 
 signal closed
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const SECTIONS := [
 	["On foot", [
 		["W A S D", "Move"],
@@ -73,6 +75,11 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 4)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
+	_build_rebind(list)
+	var note := Label.new()
+	note.text = "The lists below show the default keys."
+	note.modulate = Color(1, 1, 1, 0.6)
+	list.add_child(note)
 	for section in SECTIONS:
 		var head := Label.new()
 		head.text = str(section[0]).to_upper()
@@ -98,6 +105,61 @@ func _ready() -> void:
 	done.custom_minimum_size = Vector2(0, 46)
 	done.pressed.connect(_close)
 	box.add_child(done)
+
+
+var _waiting := ""
+var _buttons := {}
+
+
+func _build_rebind(list: VBoxContainer) -> void:
+	var head := Label.new()
+	head.text = "REBIND KEYS  (click a key, then press the new one; Esc cancels)"
+	head.add_theme_font_size_override("font_size", 18)
+	head.modulate = Color(0.45, 0.85, 1.0)
+	list.add_child(head)
+	for id in Keybinds.ACTIONS:
+		var row := HBoxContainer.new()
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(200, 30)
+		button.pressed.connect(_start_wait.bind(str(id)))
+		row.add_child(button)
+		_buttons[str(id)] = button
+		var what := Label.new()
+		what.text = Keybinds.describe(str(id))
+		row.add_child(what)
+		list.add_child(row)
+	var reset := Button.new()
+	reset.text = "Reset all keys to default"
+	reset.pressed.connect(func():
+		Keybinds.reset()
+		_waiting = ""
+		_refresh())
+	list.add_child(reset)
+	_refresh()
+
+
+func _refresh() -> void:
+	for id in _buttons:
+		var button: Button = _buttons[id]
+		button.text = "press a key..." if _waiting == id else Keybinds.label(id)
+
+
+func _start_wait(id: String) -> void:
+	_waiting = id
+	_refresh()
+
+
+func _input(event: InputEvent) -> void:
+	if _waiting == "":
+		return
+	var pressed_key := event as InputEventKey
+	if pressed_key == null or not pressed_key.pressed or pressed_key.echo:
+		return
+	get_viewport().set_input_as_handled()
+	if pressed_key.keycode != KEY_ESCAPE:
+		Keybinds.set_key(_waiting, int(pressed_key.keycode))
+	_waiting = ""
+	_refresh()
 
 
 func _close() -> void:

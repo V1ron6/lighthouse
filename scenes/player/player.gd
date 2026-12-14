@@ -4,6 +4,8 @@ extends CharacterBody3D
 ##          left click or Space to fire.
 ## Phone:   TouchControls node assigned to `touch` (joystick, look area, fire button).
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 signal died
 signal health_changed(current: int, maximum: int)
 signal weapon_changed(weapon_name: String)
@@ -182,8 +184,8 @@ func _on_weapon_fired(weapon: Node) -> void:
 
 ## Sprint, crouch, head bob, camera shake and zoom (hold right mouse).
 func _update_feel(delta: float, input: Vector2) -> void:
-	var sprinting := Input.is_key_pressed(KEY_SHIFT) and input.y < 0.0 and not Input.is_key_pressed(KEY_CTRL)
-	var crouching := Input.is_key_pressed(KEY_CTRL)
+	var sprinting := Keybinds.held("sprint") and input.y < 0.0 and not Keybinds.held("crouch")
+	var crouching := Keybinds.held("crouch")
 	_eye = move_toward(_eye, CROUCH_EYE if crouching else EYE_HEIGHT, delta * 5.0)
 	var moving := is_on_floor() and input.length() > 0.1
 	var rate := 12.0 if sprinting else (6.0 if crouching else 9.0)
@@ -208,9 +210,9 @@ func weapon_id_now() -> String:
 
 
 func _speed_multiplier() -> float:
-	if Input.is_key_pressed(KEY_CTRL):
+	if Keybinds.held("crouch"):
 		return CROUCH_MULT
-	if Input.is_key_pressed(KEY_SHIFT) and Input.is_action_pressed("move_forward"):
+	if Keybinds.held("sprint") and Input.is_action_pressed("move_forward"):
 		return SPRINT_MULT
 	return 1.0
 
@@ -223,12 +225,8 @@ func _rotate_view(amount: Vector2) -> void:
 
 func _ensure_actions() -> void:
 	var first_time := not InputMap.has_action("fire")
-	_add_key_action("move_forward", KEY_W)
-	_add_key_action("move_back", KEY_S)
-	_add_key_action("move_left", KEY_A)
-	_add_key_action("move_right", KEY_D)
+	Keybinds.sync_input_map()
 	_add_key_action("fire", KEY_SPACE)
-	_add_key_action("swap_weapon", KEY_Q)
 	# Touch devices turn taps into mouse clicks, so only bind the mouse without a touchscreen.
 	if first_time and not _has_touchscreen:
 		var click := InputEventMouseButton.new()

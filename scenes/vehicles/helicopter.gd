@@ -86,10 +86,10 @@ func _ground_steer(delta: float, _speed: float) -> void:
 ## Rotor aircraft: S brings you down (like F); B is the brake.
 func _read_input() -> Dictionary:
 	var input := super._read_input()
-	if Input.is_key_pressed(KEY_S):
+	if Keybinds.held("back"):
 		input["throttle"] = -1.0
 	var touch_brake: bool = touch != null and bool(touch.brake_held)
-	input["brake"] = Input.is_key_pressed(KEY_B) or touch_brake
+	input["brake"] = Keybinds.held("brake") or touch_brake
 	return input
 
 

@@ -162,3 +162,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 35: animated lake water shader. Untested.
 
 - Stage 36: rooftop telescope view of the real world. Untested.
+
+- Stage 37: remappable keys, tree wind sway, colony strays and birds. Untested.

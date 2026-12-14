@@ -2,6 +2,8 @@ extends Node3D
 ## Defend the lighthouse. Waves of scouts attack the base. The player and
 ## the turrets hold them off. If the power core is destroyed, it is game over.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScript := preload("res://scenes/ui/game_hud.gd")
 const MinimapScript := preload("res://scenes/ui/minimap.gd")
@@ -554,16 +556,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	match key.keycode:
-		KEY_E:
-			if _prompt_shown:
-				_on_action_pressed()
-		KEY_T:
-			_on_flight_toggle("assist")
-		KEY_L:
-			_on_flight_toggle("land")
-		KEY_G:
-			_on_flight_toggle("launch")
+	var code := int(key.keycode)
+	if code == Keybinds.key("use"):
+		if _prompt_shown:
+			_on_action_pressed()
+	elif code == Keybinds.key("assist"):
+		_on_flight_toggle("assist")
+	elif code == Keybinds.key("land"):
+		_on_flight_toggle("land")
+	elif code == Keybinds.key("launch"):
+		_on_flight_toggle("launch")
 
 
 func _on_flight_toggle(which: String) -> void:

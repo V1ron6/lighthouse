@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## First-person walker for the lighthouse interior. WASD or arrows to move, mouse to look
 ## (click to capture, Esc to release). On a phone, `touch` (joystick and look area) is used.
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 const SPEED := 4.2
 const EYE_HEIGHT := 1.6
 
@@ -54,8 +56,8 @@ func _physics_process(delta: float) -> void:
 	if touch != null:
 		_look(touch.consume_look() * 0.004)
 	var input := Vector2.ZERO
-	input.x = float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
-	input.y = float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+	input.x = float(Keybinds.held("right") or Input.is_key_pressed(KEY_RIGHT)) - float(Keybinds.held("left") or Input.is_key_pressed(KEY_LEFT))
+	input.y = float(Keybinds.held("back") or Input.is_key_pressed(KEY_DOWN)) - float(Keybinds.held("forward") or Input.is_key_pressed(KEY_UP))
 	if touch != null:
 		input += touch.move_vector
 	input = input.limit_length(1.0)
