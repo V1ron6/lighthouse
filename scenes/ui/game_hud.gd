@@ -16,6 +16,8 @@ signal flight_toggle(which: String)
 const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const CrosshairScript := preload("res://scenes/ui/crosshair.gd")
 const Icons := preload("res://scripts/icons.gd")
+const WheelScript := preload("res://scenes/ui/weapon_wheel.gd")
+const HEALTH_COLOUR := Color(0.45, 0.95, 0.45)
 
 var _subtitle_panel: PanelContainer
 var _subtitle_label: Label
@@ -39,6 +41,14 @@ var _over_panel: ColorRect
 var _over_label: Label
 var _over_buttons: VBoxContainer
 var _last_health := 100
+var _stats: Control
+var _wheel: Control
+var _feed: VBoxContainer
+var _level_label: Label
+var _name_label: Label
+var _last_qubits := -1
+var _last_weapon := ""
+var _status_foot_y := 24.0
 
 
 func _ready() -> void:
@@ -70,29 +80,56 @@ func _ready() -> void:
 	_heat_bar.modulate = Color(0.3, 0.88, 1.0)
 	add_child(_heat_bar)
 
-	var stats := PanelContainer.new()
-	stats.position = Vector2(20.0, 16.0)
+	# Bottom left: your level (rank number), name, health bar, rank and qubits.
+	var stats := HBoxContainer.new()
+	stats.anchor_top = 1.0
+	stats.anchor_bottom = 1.0
+	stats.offset_left = 24.0
+	stats.offset_right = 420.0
+	stats.offset_top = -104.0
+	stats.offset_bottom = -18.0
+	stats.add_theme_constant_override("separation", 14)
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stats)
+	_stats = stats
+	_level_label = Label.new()
+	_level_label.add_theme_font_size_override("font_size", 64)
+	_level_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_level_label.add_theme_constant_override("outline_size", 8)
+	_level_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stats.add_child(_level_label)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
+	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stats.add_child(column)
-	_rank_label = _stat_row(column, "rank")
-	_qubit_label = _stat_row(column, "qubit")
+	_name_label = Label.new()
+	_name_label.add_theme_font_size_override("font_size", 22)
+	_name_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_name_label.add_theme_constant_override("outline_size", 6)
+	column.add_child(_name_label)
 	var health_row := HBoxContainer.new()
-	health_row.add_theme_constant_override("separation", 10)
+	health_row.add_theme_constant_override("separation", 8)
 	health_row.add_child(_icon_rect("health"))
 	_health_bar = ProgressBar.new()
-	_health_bar.custom_minimum_size = Vector2(180.0, 16.0)
+	_health_bar.custom_minimum_size = Vector2(250.0, 10.0)
 	_health_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_health_bar.max_value = 100.0
 	_health_bar.value = 100.0
 	_health_bar.show_percentage = false
+	_health_bar.modulate = HEALTH_COLOUR
 	health_row.add_child(_health_bar)
 	column.add_child(health_row)
+	_rank_label = _stat_row(column, "rank")
+	_qubit_label = _stat_row(column, "qubit")
+	_rank_label.add_theme_font_size_override("font_size", 16)
+	_qubit_label.add_theme_font_size_override("font_size", 16)
 
 	_status = Label.new()
 	_status.position = Vector2(24.0, 150.0)
-	_status.add_theme_font_size_override("font_size", 22)
+	_status.add_theme_font_size_override("font_size", 20)
+	_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_status.add_theme_constant_override("outline_size", 6)
+	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_status)
 
 	_banner = Label.new()
@@ -128,6 +165,23 @@ func _ready() -> void:
 	_weapon_icon.offset_top = 46.0
 	_weapon_icon.offset_bottom = 78.0
 	add_child(_weapon_icon)
+	# The weapon wheel (bottom right) replaces the old top-centre weapon readout.
+	_heat_bar.visible = false
+	_weapon_label.visible = false
+	_weapon_icon.visible = false
+	_wheel = WheelScript.new()
+	add_child(_wheel)
+	_feed = VBoxContainer.new()
+	_feed.anchor_top = 1.0
+	_feed.anchor_bottom = 1.0
+	_feed.offset_left = 24.0
+	_feed.offset_right = 340.0
+	_feed.offset_top = -330.0
+	_feed.offset_bottom = -120.0
+	_feed.alignment = BoxContainer.ALIGNMENT_END
+	_feed.add_theme_constant_override("separation", 6)
+	_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_feed)
 
 	# The "press E" prompt: plain text, no button (keyboard and mouse only).
 	_prompt = Label.new()
@@ -174,10 +228,47 @@ func bind_player(player) -> void:
 	player.weapon_changed.connect(_on_weapon_changed)
 	_on_weapon_changed(player.rifle.weapon_name)
 	_last_health = player.health
+	_wheel.player = player
 
 
 func set_status(text: String) -> void:
 	_status.text = text
+
+
+## Where the status text sits on foot (below the minimap, when there is one).
+func set_status_top(y: float) -> void:
+	_status_foot_y = y
+	_status.position.y = y
+
+
+## A line in the pickup feed at the bottom left; gold for gains. Fades by itself.
+func feed(text: String, gold: bool = false) -> void:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.03, 0.06, 0.65)
+	style.border_color = Color(1.0, 0.8, 0.25) if gold else Color(0.3, 0.88, 1.0)
+	style.border_width_left = 4
+	style.content_margin_left = 12.0
+	style.content_margin_right = 12.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
+	panel.add_theme_stylebox_override("panel", style)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 19)
+	if gold:
+		label.modulate = Color(1.0, 0.9, 0.5)
+	panel.add_child(label)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_feed.add_child(panel)
+	while _feed.get_child_count() > 4:
+		var oldest := _feed.get_child(0)
+		_feed.remove_child(oldest)
+		oldest.queue_free()
+	var fade := panel.create_tween()
+	fade.tween_interval(4.0)
+	fade.tween_property(panel, "modulate:a", 0.0, 0.6)
+	fade.tween_callback(panel.queue_free)
 
 
 ## A line at the bottom centre for the thing you can do right now ("Board the jet [E]").
@@ -280,6 +371,9 @@ func _stat_row(parent: Control, icon_name: String) -> Label:
 
 ## True while the player is in an aircraft: swaps the reticle.
 func set_aircraft_mode(on: bool) -> void:
+	_stats.visible = not on
+	_wheel.visible = not on
+	_status.position.y = 24.0 if on else _status_foot_y
 	if on:
 		_crosshair.set_weapon("aircraft")
 	else:
@@ -299,6 +393,12 @@ func _refresh_info(_a: Variant = null, _b: Variant = null) -> void:
 	var progress := "MAX" if to_next == 0 else "%d to next" % to_next
 	_rank_label.text = "%s  (%s)" % [GameManager.get_rank_name(), progress]
 	_qubit_label.text = "%d" % GameManager.qubits
+	_level_label.text = str(GameManager.rank_index + 1)
+	_name_label.text = GameManager.display_name()
+	if _last_qubits >= 0 and GameManager.qubits != _last_qubits:
+		var change := GameManager.qubits - _last_qubits
+		feed("%s%d qubits" % ["+" if change > 0 else "", change], change > 0)
+	_last_qubits = GameManager.qubits
 
 
 func _on_radio_message(title: String) -> void:
@@ -339,7 +439,7 @@ func _on_rank_changed(new_index: int, old_index: int) -> void:
 func _on_player_health_changed(current: int, maximum: int) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
-	_health_bar.modulate = Color(1.0, 0.35, 0.35) if current * 3 < maximum else Color.WHITE
+	_health_bar.modulate = Color(1.0, 0.35, 0.35) if current * 3 < maximum else HEALTH_COLOUR
 	if current < _last_health:
 		_flash.color.a = 0.35
 		create_tween().tween_property(_flash, "color:a", 0.0, 0.3)
@@ -350,6 +450,9 @@ func _on_weapon_changed(weapon_name: String) -> void:
 	if _player == null or _player.rifle == null:
 		return
 	var weapon = _player.rifle
+	if _last_weapon != "" and _last_weapon != String(weapon.weapon_name):
+		feed("Equipped: %s" % String(weapon.weapon_name))
+	_last_weapon = String(weapon.weapon_name)
 	_weapon_label.text = String(weapon.weapon_name) + "  (Q to swap)"
 	_weapon_icon.texture = Icons.get_icon(String(weapon.weapon_id))
 	var color = weapon.get("bolt_color")

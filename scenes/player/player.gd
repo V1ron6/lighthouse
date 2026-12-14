@@ -107,6 +107,10 @@ func _select_weapon(index: int) -> void:
 	weapon_heat_changed.emit(rifle.heat, rifle.overheated)
 
 
+func weapon_index() -> int:
+	return _weapon_index
+
+
 func next_weapon() -> void:
 	_select_weapon(_weapon_index + 1)
 

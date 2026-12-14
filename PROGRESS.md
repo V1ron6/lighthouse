@@ -174,3 +174,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 41: loading screen on every scene change (SceneLoader autoload). Untested.
 
 - Stage 42: racing-style vehicle HUD, minimap bottom-left, title screen restyle. Untested.
+
+- Stage 43: console-style settings screen, on-foot HUD (minimap, level/health, feed, weapon wheel). Untested.

@@ -624,6 +624,7 @@ func _board(craft) -> void:
 		craft.launch_dir = Vector3(0.0, 0.0, -1.0)
 	craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
+	_minimap.dock("bottom")
 	_minimap.set_craft(craft)
 	_vehicle_hud.set_craft(craft)
 	_hud.hide_action()
@@ -682,7 +683,8 @@ func _exit_craft() -> void:
 	_player.add_to_group("player")
 	_player.camera.make_current()
 	_hud.set_aircraft_mode(false)
-	_minimap.set_craft(null)
+	_minimap.dock("top")
+	_minimap.set_craft(_player)
 	_vehicle_hud.set_craft(null)
 	_hud.hide_action()
 	var cost := int(result["cost"])
@@ -702,6 +704,9 @@ func _spawn_player() -> void:
 	_player.touch = _hud.touch
 	add_child(_player)
 	_hud.bind_player(_player)
+	_minimap.dock("top")
+	_minimap.set_craft(_player)
+	_hud.set_status_top(204.0)
 	_player.died.connect(_on_player_died)
 
 

@@ -38,11 +38,13 @@ Back to [index](README.md).
 
 ## `scenes/ui/audio_panel.gd`
 
-**What it is:** Settings: volume sliders for music, effects and radio voice, a subtitles switch, graphics quality (Low, Medium, High) and an FPS counter switch. Changes apply at once and are saved when the panel closes.
+**What it is:** Settings, laid out like a console settings screen: a back arrow and title on top, a column of tabs on the left (Graphics, Audio, Controls, Gameplay, Interface) and the options for the chosen tab on the right, grouped under small headings. Changes apply at once and are saved when the screen closes (Esc or the back arrow).
 
-**Script:** extends `PanelContainer`.
+**Script:** extends `ColorRect`.
 
 **Signals:** `closed`
+
+**Constants:** `TABS`, `LINE`
 
 **Used by:**
 
@@ -120,7 +122,9 @@ Back to [index](README.md).
 
 **Signals:** `back_pressed`, `panel_choice(index: int)`, `action_pressed`, `flight_toggle(which: String)`
 
-**Public functions:** `bind_player()`, `set_status()`, `show_action()`, `hide_action()`, `show_banner()`, `show_game_over()`, `show_panel()`, `show_flight_bar()`, `set_flight_states()`, `set_aircraft_mode()`
+**Public functions:** `bind_player()`, `set_status()`, `set_status_top()`, `feed()`, `show_action()`, `hide_action()`, `show_banner()`, `show_game_over()`, `show_panel()`, `show_flight_bar()`, `set_flight_states()`, `set_aircraft_mode()`
+
+**Constants:** `HEALTH_COLOUR`
 
 **Used by:**
 
@@ -220,7 +224,7 @@ Back to [index](README.md).
 
 **Script:** extends `Control`.
 
-**Public functions:** `set_craft()`
+**Public functions:** `dock()`, `set_craft()`
 
 **Constants:** `SIZE`, `RANGES`, `CYAN`, `RED`
 
@@ -295,4 +299,19 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/weapon_wheel.gd`
+
+**What it is:** On-foot weapon wheel, bottom right: one big round button for the weapon in hand (with a ring that fills as the weapon heats up) and a small round button for each carried weapon on an arc beside it, numbered with the key that picks it. Reads the player; draws only.
+
+**Script:** extends `Control`.
+
+**Constants:** `CYAN`, `BIG`, `SMALL`
+
+**Used by:**
+
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 

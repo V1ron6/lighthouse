@@ -23,17 +23,31 @@ var _zoom := 2
 
 
 func _ready() -> void:
-	# Bottom left, like the racing HUD.
-	anchor_left = 0.0
-	anchor_right = 0.0
-	anchor_top = 1.0
-	anchor_bottom = 1.0
-	offset_left = 20.0
-	offset_right = 20.0 + SIZE
-	offset_top = -SIZE - 48.0
-	offset_bottom = -20.0
+	dock("bottom")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+
+
+## "top": small, top left, for walking (like a quest-map corner). "bottom": full size, bottom left.
+func dock(where: String) -> void:
+	anchor_left = 0.0
+	anchor_right = 0.0
+	if where == "top":
+		scale = Vector2(0.72, 0.72)
+		anchor_top = 0.0
+		anchor_bottom = 0.0
+		offset_left = 20.0
+		offset_right = 20.0 + SIZE
+		offset_top = 16.0
+		offset_bottom = 16.0 + SIZE + 28.0
+	else:
+		scale = Vector2.ONE
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		offset_left = 20.0
+		offset_right = 20.0 + SIZE
+		offset_top = -SIZE - 48.0
+		offset_bottom = -20.0
 
 
 func set_craft(node: Node3D) -> void:
