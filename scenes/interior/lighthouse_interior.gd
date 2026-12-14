@@ -2679,7 +2679,7 @@ func _welcome_tips() -> void:
 		return
 	GameManager.npc_flags["tip_welcome"] = true
 	var lines := [
-		"Welcome aboard. Walk up to a glowing console and press E to use it.",
+		"Welcome aboard. Walk up to a glowing console and press %s to use it." % Keybinds.label("use"),
 		"The elevator moves you between floors. Missions, the Market and the Hangar are the consoles to start with.",
 		"The door on floor 7 leads out to the grounds, where your aircraft and vehicles wait.",
 		"Colonies trade with you. Buy low, sell high, and keep the lighthouse stocked.",

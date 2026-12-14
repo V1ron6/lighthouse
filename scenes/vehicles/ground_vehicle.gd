@@ -384,7 +384,9 @@ func _aim_camera() -> void:
 
 func status_text() -> String:
 	var text := "%s   speed %d km/h   hull %d/%d" % [display_name.to_upper(), int(speed_kmh()), hull, max_hull]
-	text += "\nW accelerate, S brake / reverse, A/D steer, Space fire" + ("   (stop near the base and press E to get out)" if can_exit() else "")
+	text += "\n%s accelerate, %s brake / reverse, %s/%s steer, Space fire" % [Keybinds.label("forward"), Keybinds.label("back"), Keybinds.label("left"), Keybinds.label("right")]
+	if can_exit():
+		text += "   (stop near the base and press %s to get out)" % Keybinds.label("use")
 	if _warning != "":
 		text += "\n!! " + _warning
 	return text

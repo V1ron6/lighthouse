@@ -166,3 +166,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 37: remappable keys, tree wind sway, colony strays and birds. Untested.
 
 - Stage 38: rain strengthens tree sway via a global wind uniform. Untested.
+
+- Stage 39: key prompts and Controls lists follow rebinds. Untested.

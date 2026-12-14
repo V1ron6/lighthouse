@@ -77,7 +77,7 @@ func _ready() -> void:
 	scroll.add_child(list)
 	_build_rebind(list)
 	var note := Label.new()
-	note.text = "The lists below show the default keys."
+	note.text = "The lists below follow your current keys."
 	note.modulate = Color(1, 1, 1, 0.6)
 	list.add_child(note)
 	for section in SECTIONS:
@@ -89,7 +89,7 @@ func _ready() -> void:
 		for entry in section[1]:
 			var row := HBoxContainer.new()
 			var key := Label.new()
-			key.text = str(entry[0])
+			key.text = _live(str(entry[0]))
 			key.custom_minimum_size = Vector2(200, 0)
 			key.modulate = Color(1.0, 0.85, 0.5)
 			row.add_child(key)
@@ -160,6 +160,41 @@ func _input(event: InputEvent) -> void:
 		Keybinds.set_key(_waiting, int(pressed_key.keycode))
 	_waiting = ""
 	_refresh()
+
+
+## Swaps the default key names in the written lists for whatever is bound now.
+func _live(text: String) -> String:
+	var L := func(id: String) -> String: return Keybinds.label(id)
+	match text:
+		"W A S D":
+			return "%s %s %s %s" % [L.call("forward"), L.call("left"), L.call("back"), L.call("right")]
+		"A / D":
+			return "%s / %s" % [L.call("left"), L.call("right")]
+		"W":
+			return L.call("forward")
+		"S":
+			return L.call("back")
+		"F":
+			return L.call("throttle_down")
+		"E":
+			return L.call("use")
+		"Q":
+			return L.call("swap_weapon")
+		"M":
+			return L.call("map")
+		"B":
+			return L.call("brake")
+		"S / B":
+			return "%s / %s" % [L.call("back"), L.call("brake")]
+		"R / F":
+			return "%s / %s" % [L.call("throttle_up"), L.call("throttle_down")]
+		"S / F":
+			return "%s / %s" % [L.call("back"), L.call("throttle_down")]
+		"T / L":
+			return "%s / %s" % [L.call("assist"), L.call("land")]
+		"Shift / Ctrl":
+			return "%s / %s" % [L.call("sprint"), L.call("crouch")]
+	return text
 
 
 func _close() -> void:

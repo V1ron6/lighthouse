@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 39
+- Prompts follow your keys: the on-screen hints ("Board the jet [E]", "[E] Talk to ...", the welcome tip, the vehicle hint line) show whatever key is bound to use, forward, back, left and right. The written lists on the Controls screen now follow your current keys too. Untested.
+
 ## Stage 38
 - Weather moves the trees: the sway shader reads a global `wind_strength` (set by `VegetationKit.set_wind`). WeatherKit raises it from a breeze to 3.2x as rain builds, and eases it back when the rain stops. Untested; if the shader fails to compile, the cause is the `global uniform` line in `scripts/vegetation_kit.gd`.
 

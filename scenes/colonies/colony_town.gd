@@ -145,7 +145,7 @@ func _ready() -> void:
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 20
 	add_child(_ui_layer)
-	_hud.show_banner("You arrive. Walk the streets. Press E to talk or trade.", 4.0)
+	_hud.show_banner("You arrive. Walk the streets. Press %s to talk or trade." % Keybinds.label("use"), 4.0)
 	Music.set_floor(0.1)
 
 
@@ -1050,9 +1050,9 @@ func _update_nearby() -> void:
 	_near_pad = _pad_pos.distance_to(Vector3(here.x, 0.0, here.z)) < PAD_RANGE
 	_holster()
 	if _talk_target != null:
-		_hud.show_action("[E] Talk to %s" % _talk_target.display_name)
+		_hud.show_action("[%s] Talk to %s" % [Keybinds.label("use"), _talk_target.display_name])
 	elif _near_pad:
-		_hud.show_action("[E] Return to the lighthouse")
+		_hud.show_action("[%s] Return to the lighthouse" % Keybinds.label("use"))
 	else:
 		_hud.hide_action()
 

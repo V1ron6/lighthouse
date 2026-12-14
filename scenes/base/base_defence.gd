@@ -530,20 +530,20 @@ func _update_prompt() -> void:
 		return
 	var text := ""
 	if _near_door():
-		text = "Enter the lighthouse [E]"
+		text = "Enter the lighthouse [%s]" % Keybinds.label("use")
 	elif _flying and _current != null:
 		var colony := _colony_near()
 		if not colony.is_empty():
-			text = "Visit %s [E]" % colony["name"]
+			text = "Visit %s [%s]" % [colony["name"], Keybinds.label("use")]
 		elif _current.can_exit():
-			text = "Leave the %s [E]" % _current.display_name.to_lower()
+			text = "Leave the %s [%s]" % [_current.display_name.to_lower(), Keybinds.label("use")]
 		elif _current.can_autoland():
-			text = "Auto-land [E]"
+			text = "Auto-land [%s]" % Keybinds.label("use")
 		_hud.show_flight_bar(2)
 	else:
 		var near = _nearest_craft()
 		if near != null:
-			text = "Board the %s [E]" % near.display_name.to_lower()
+			text = "Board the %s [%s]" % [near.display_name.to_lower(), Keybinds.label("use")]
 		_hud.show_flight_bar(1 if _nearest_craft(BOARD_DISTANCE * 3.0) != null else 0)
 	if text != "":
 		_hud.show_action(text)
