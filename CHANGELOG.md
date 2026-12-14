@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 34
+- Lit windows seen from outside: the glowing windows and doors of colony houses are now part of the exterior shell too, so colonies show lit windows at night as you fly up to them. Untested.
+
+## Stage 33
+- Colony smoke: up to four houses per colony (not the desert ones) now have a chimney and a slow plume of smoke, visible from the walkable town and from outside as you approach. Small particle systems only (18 puffs each). Untested.
+
 ## Stage 32
 - Grazing herds: nine herds of low-poly animals (new `scripts/animal_kit.gd`) wander the open plains, each animal circling its patch of grass and pausing to graze. One MultiMesh per herd, off beyond 380 m; herds keep off roads, mounds, the runway and the fence. Untested.
 

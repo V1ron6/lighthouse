@@ -57,6 +57,7 @@ var exterior_id := ""
 
 var _id := ""
 var _top := 3.0
+var _smokers := 0
 var _biome := "rocky"
 var _stalls: Array = []
 var _placed: Array = []
@@ -667,10 +668,44 @@ func _build_houses() -> void:
 		add_child(root)
 		_solid(root, Vector3(0.0, h * 0.5, 0.0), Vector3(w, h, d), wall_col)
 		_visual(root, Vector3(0.0, h + 0.15, 0.0), Vector3(w + 0.5, 0.3, d + 0.5), wall_col.darkened(0.4))
-		if exterior:
-			continue
+		if _placed.size() % 3 == 0 and _smokers < 4 and _biome != "desert":
+			_smokers += 1
+			_chimney(root, Vector3(w * 0.25, h + 0.3, d * 0.2))
 		_visual(root, Vector3(-w * 0.22, 1.7, -d * 0.5 - 0.03), Vector3(w * 0.3, 0.8, 0.06), Color(1.0, 0.85, 0.5), 0.9)
 		_visual(root, Vector3(w * 0.22, 1.2, -d * 0.5 - 0.03), Vector3(1.0, 2.2, 0.08), Color(0.18, 0.15, 0.13))
+
+
+## A chimney with a slow plume of smoke drifting off downwind.
+func _chimney(parent: Node3D, pos: Vector3) -> void:
+	_visual(parent, pos + Vector3(0.0, 0.6, 0.0), Vector3(0.6, 1.2, 0.6), Color(0.22, 0.2, 0.2))
+	var smoke := GPUParticles3D.new()
+	smoke.amount = 18
+	smoke.lifetime = 7.0
+	smoke.position = pos + Vector3(0.0, 1.3, 0.0)
+	smoke.visibility_aabb = AABB(Vector3(-20, -2, -20), Vector3(40, 40, 40))
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3(0.35, 1.0, 0.15)
+	process.spread = 8.0
+	process.initial_velocity_min = 1.4
+	process.initial_velocity_max = 2.2
+	process.gravity = Vector3(0.0, 0.0, 0.0)
+	process.scale_min = 0.6
+	process.scale_max = 1.2
+	process.color = Color(0.6, 0.6, 0.62, 0.5)
+	smoke.process_material = process
+	var puff := SphereMesh.new()
+	puff.radius = 0.7
+	puff.height = 1.4
+	puff.radial_segments = 6
+	puff.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color(1, 1, 1, 0.5)
+	puff.material = mat
+	smoke.draw_pass_1 = puff
+	parent.add_child(smoke)
 
 
 ## True when `pos` is away from the depot yards and the landing pad (rows ignore the street check).
