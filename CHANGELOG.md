@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 32
+- Grazing herds: nine herds of low-poly animals (new `scripts/animal_kit.gd`) wander the open plains, each animal circling its patch of grass and pausing to graze. One MultiMesh per herd, off beyond 380 m; herds keep off roads, mounds, the runway and the fence. Untested.
+
 ## Stage 31
 - Weather sounds: rain hiss that follows the shower, a faint wind that rises in rain, and thunder rolling in a moment after the heaviest rain. All are made from filtered noise when the scene loads (no audio files) and play on the Sfx bus, so the Sfx volume slider controls them. Untested.
 

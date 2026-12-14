@@ -158,6 +158,7 @@ Back to [index](README.md).
 - `scenes/missions/mission_level.gd` (autoload `Quality`)
 - `scenes/player/player.gd` (autoload `Quality`)
 - `scenes/ui/audio_panel.gd` (autoload `Quality`)
+- `scripts/animal_kit.gd` (autoload `Quality`)
 - `scripts/bird_kit.gd` (autoload `Quality`)
 - `scripts/weather_kit.gd` (autoload `Quality`)
 - `scripts/world_env.gd` (autoload `Quality`)

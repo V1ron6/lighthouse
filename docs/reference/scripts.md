@@ -23,6 +23,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/animal_kit.gd`
+
+**What it is:** Herds of grazing animals on the plains: low-poly beasts that wander slowly round a patch of grass, stopping now and then to graze. One MultiMesh per herd, off beyond 380 m, and herds keep clear of the fence, the runway, the roads and the colony mounds. Built by base_defence.gd.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `HERDS`, `SPREAD`, `VIEW_RANGE`, `COATS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/bird_kit.gd`
 
 **What it is:** Flocks of birds wheeling over the plains, the forests and the colony mounds, so the outside world has something alive in it. Each flock is one MultiMesh; every bird flies a lazy circle of its own round the flock's centre and beats its wings. Flocks switch off by distance.
@@ -234,6 +249,7 @@ Back to [index](README.md).
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scripts/animal_kit.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 
 

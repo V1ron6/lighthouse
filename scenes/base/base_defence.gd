@@ -24,6 +24,7 @@ const TradeSim := preload("res://scripts/trade_sim.gd")
 const VegetationKit := preload("res://scripts/vegetation_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
 const BirdKit := preload("res://scripts/bird_kit.gd")
+const AnimalKit := preload("res://scripts/animal_kit.gd")
 const RoadKit := preload("res://scenes/base/road_kit.gd")
 const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
@@ -255,6 +256,11 @@ func _build_environment() -> void:
 	weather.world = world
 	add_child(weather)
 	add_child(BirdKit.new())
+	var herds := AnimalKit.new()
+	herds.fence_centre = FENCE_CENTRE
+	herds.fence_radius = FENCE_RADIUS
+	herds.keep_clear = [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]]
+	add_child(herds)
 	VegetationKit.build(self, FENCE_CENTRE, FENCE_RADIUS, [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]], Quality.detail())
 
 
