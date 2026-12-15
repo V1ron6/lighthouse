@@ -178,3 +178,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 43: console-style settings screen, on-foot HUD (minimap, level/health, feed, weapon wheel). Untested.
 
 - Stage 44: pause menu restyle. Untested.
+
+- Stage 45: Missions / Market / Armoury frame, loading screen, game-over panel restyled. Untested.

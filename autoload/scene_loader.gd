@@ -18,7 +18,11 @@ var _title: Label
 var _hint: Label
 var _bar: ColorRect
 var _dots := 0.0
-var _sweep := 0.0
+var _track: ColorRect
+var _knob: ColorRect
+var _percent: Label
+var _progress := 0.0
+var _finishing := false
 var _text := "Loading"
 
 
@@ -32,49 +36,92 @@ func _ready() -> void:
 	add_child(_root)
 	var back := ColorRect.new()
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
-	back.color = Color(0.01, 0.03, 0.07)
+	back.color = Color(0.01, 0.03, 0.09)
 	_root.add_child(back)
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(centre)
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(520, 0)
-	box.add_theme_constant_override("separation", 14)
-	centre.add_child(box)
+	# A soft pool of light from above, and thin scan lines.
+	var glow := ColorRect.new()
+	glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = "shader_type canvas_item;\nvoid fragment() {\n\tfloat beam = exp(-pow((UV.x - 0.5) * 5.0, 2.0)) * (1.0 - UV.y) * 0.22;\n\tfloat lines = 0.04 * step(0.5, fract(UV.y * 180.0));\n\tCOLOR = vec4(0.25, 0.6, 1.0, beam + lines);\n}\n"
+	var glow_mat := ShaderMaterial.new()
+	glow_mat.shader = shader
+	glow.material = glow_mat
+	_root.add_child(glow)
+
+	# Top right: the logo.
 	var brand := Label.new()
 	brand.text = "LIGHTHOUSE"
-	brand.add_theme_font_size_override("font_size", 40)
-	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(brand)
-	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 26)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.modulate = Color(0.3, 0.88, 1.0)
-	box.add_child(_title)
-	var track := ColorRect.new()
-	track.color = Color(1, 1, 1, 0.12)
-	track.custom_minimum_size = Vector2(520, 8)
-	track.clip_contents = true
-	box.add_child(track)
-	_bar = ColorRect.new()
-	_bar.color = Color(0.3, 0.88, 1.0)
-	_bar.size = Vector2(160, 8)
-	track.add_child(_bar)
+	brand.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	brand.offset_left = -360.0
+	brand.offset_right = -40.0
+	brand.offset_top = 28.0
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	brand.add_theme_font_size_override("font_size", 34)
+	brand.modulate = Color(1, 1, 1, 0.9)
+	_root.add_child(brand)
 	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 18)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_hint.offset_left = -520.0
+	_hint.offset_right = -40.0
+	_hint.offset_top = 72.0
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint.add_theme_font_size_override("font_size", 16)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.modulate = Color(1, 1, 1, 0.6)
-	box.add_child(_hint)
+	_hint.modulate = Color(1, 1, 1, 0.5)
+	_root.add_child(_hint)
+
+	# Bottom: the label with diamonds, and a long bar with a glowing end and the percent.
+	_title = Label.new()
+	_title.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_title.offset_top = -140.0
+	_title.offset_bottom = -104.0
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 22)
+	_title.modulate = Color(0.75, 0.9, 1.0)
+	_root.add_child(_title)
+	_track = ColorRect.new()
+	_track.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_track.offset_left = 80.0
+	_track.offset_right = -80.0
+	_track.offset_top = -80.0
+	_track.offset_bottom = -77.0
+	_track.color = Color(1, 1, 1, 0.25)
+	_root.add_child(_track)
+	_bar = ColorRect.new()
+	_bar.color = Color(0.4, 0.8, 1.0)
+	_bar.size = Vector2(0, 3)
+	_track.add_child(_bar)
+	_knob = ColorRect.new()
+	_knob.color = Color(1, 1, 1)
+	_knob.size = Vector2(10, 10)
+	_track.add_child(_knob)
+	_percent = Label.new()
+	_percent.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_percent.offset_left = -200.0
+	_percent.offset_right = -80.0
+	_percent.offset_top = -108.0
+	_percent.offset_bottom = -84.0
+	_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_percent.add_theme_font_size_override("font_size", 14)
+	_percent.modulate = Color(1, 1, 1, 0.7)
+	_root.add_child(_percent)
 
 
 func _process(delta: float) -> void:
 	if not _root.visible:
 		return
 	_dots += delta * 2.5
-	_title.text = _text + ".".repeat(int(_dots) % 4)
-	_sweep = fposmod(_sweep + delta * 0.9, 1.0)
-	_bar.position.x = lerpf(-160.0, 520.0, _sweep)
+	_title.text = "<>  <>  <>   %s%s   <>  <>  <>" % [_text, ".".repeat(int(_dots) % 4)]
+	# The real build time is unknown, so the bar eases toward 90% and jumps to 100% when done.
+	if _finishing:
+		_progress = minf(_progress + delta * 3.0, 1.0)
+	else:
+		_progress += (0.9 - _progress) * delta * 0.7
+	var width := _track.size.x * _progress
+	_bar.size.x = width
+	_knob.position = Vector2(width - 5.0, -3.5)
+	_percent.text = "%d%%" % int(_progress * 100.0)
 
 
 ## Shows the loading screen, switches to the scene, then fades the screen out.
@@ -85,6 +132,8 @@ func go(path: String) -> void:
 	_text = _label_for(path)
 	_hint.text = str(HINTS[randi() % HINTS.size()])
 	_root.modulate.a = 1.0
+	_progress = 0.0
+	_finishing = false
 	_root.visible = true
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -92,6 +141,8 @@ func go(path: String) -> void:
 	if err == OK:
 		await get_tree().process_frame
 		await get_tree().process_frame
+	_finishing = true
+	await get_tree().create_timer(0.35).timeout
 	var fade := create_tween()
 	fade.tween_property(_root, "modulate:a", 0.0, 0.3)
 	await fade.finished

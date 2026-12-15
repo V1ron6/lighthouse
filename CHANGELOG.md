@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 45
+- Missions, Market and Armoury redone with a shared frame (`scenes/ui/menu_kit.gd`): a tab strip at the top centre to hop between the three, your qubits top right, "Esc Back" bottom left (Esc also goes back), a content area between. Placement taken from the references, with the game's own colours.
+  - Missions (quest log): the mission list on the left (selected one outlined, locked ones dimmed), the chosen mission in the middle (title bar coloured by risk, description, objective with a tick box, reward, Start), the lighthouse on the right (base and core bars, repair).
+  - Market (store): a column of category buttons on the left, a grid of item cards (art, name, owned, buy / sell price, Buy, Sell, auto-trade switch), the colony picker top right.
+  - Armoury (inventory): details and stat bars of the chosen item on the left, a big picture in the middle, a grid of weapons plus smaller tiles for defences, crew and vehicles on the right; Equip / Unequip under the details.
+- Loading screen restyled: deep blue with a soft beam of light, the title top right, a diamond-framed label and a long thin bar along the bottom with a glowing end and a percent. The percent is a guess (it eases to 90%, then finishes when the scene is ready), since the real build time is unknown.
+- End-of-run panel (game over, mission result, attack alert) restyled: a big title (the first line of the text), the rest in smaller type under it, then the choices: the first as a filled bar, the others as plain text. Game over screens now say GAME OVER. Untested.
+
 ## Stage 44
 - Pause menu restyled from the reference: darkened screen with a vignette, a big "PAUSE MENU" title with "Paused" under it, and centred rounded pill buttons (Resume, Settings, Controls, Leave) that light up cyan on hover. Same actions as before. Untested.
 

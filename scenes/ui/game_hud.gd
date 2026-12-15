@@ -41,6 +41,7 @@ var _over_panel: ColorRect
 var _over_label: Label
 var _over_buttons: VBoxContainer
 var _last_health := 100
+var _over_title: Label
 var _stats: Control
 var _wheel: Control
 var _feed: VBoxContainer
@@ -292,17 +293,23 @@ func show_banner(text: String, seconds: float = 2.0) -> void:
 
 
 func show_game_over(text: String) -> void:
-	show_panel(text, ["Try again", "Back to menu"])
+	show_panel("GAME OVER\n" + text, ["Try again", "Back to menu"])
 
 
 ## Centre panel with a message and one button per label. Releases the mouse.
 func show_panel(text: String, labels: Array) -> void:
-	_over_label.text = text
+	var lines := text.split("\n")
+	_over_title.text = lines[0]
+	_over_label.text = "\n".join(lines.slice(1))
+	_over_label.visible = lines.size() > 1
 	for child in _over_buttons.get_children():
 		child.queue_free()
 	for i in labels.size():
 		var index := i
-		_over_buttons.add_child(_make_button(labels[i], func(): _on_panel_button(index)))
+		var button := _over_button(str(labels[i]), i == 0, func(): _on_panel_button(index))
+		_over_buttons.add_child(button)
+		if i == 0:
+			button.grab_focus.call_deferred()
 	_over_panel.visible = true
 	_crosshair.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -317,25 +324,60 @@ func _on_panel_button(index: int) -> void:
 func _build_panel() -> void:
 	_over_panel = ColorRect.new()
 	_over_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_over_panel.color = Color(0.0, 0.0, 0.0, 0.7)
+	_over_panel.color = Color(0.0, 0.01, 0.02, 0.8)
 	_over_panel.visible = false
 	add_child(_over_panel)
 
+	var centre := CenterContainer.new()
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_over_panel.add_child(centre)
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.add_theme_constant_override("separation", 20)
-	_over_panel.add_child(box)
+	box.add_theme_constant_override("separation", 14)
+	box.custom_minimum_size = Vector2(760, 0)
+	centre.add_child(box)
 
+	# The first line of the text is the big title; any other lines sit under it.
+	_over_title = Label.new()
+	_over_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_over_title.add_theme_font_size_override("font_size", 56)
+	_over_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_over_title)
 	_over_label = Label.new()
 	_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_over_label.add_theme_font_size_override("font_size", 30)
+	_over_label.add_theme_font_size_override("font_size", 22)
+	_over_label.modulate = Color(1, 1, 1, 0.75)
+	_over_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_over_label)
-
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 18)
+	box.add_child(gap)
 	_over_buttons = VBoxContainer.new()
-	_over_buttons.add_theme_constant_override("separation", 14)
+	_over_buttons.add_theme_constant_override("separation", 8)
 	box.add_child(_over_buttons)
+
+
+## One choice on the end-of-run panel: the first is a filled bar, the rest plain text.
+func _over_button(text: String, primary: bool, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(300, 46)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override("font_size", 24)
+	var none := StyleBoxEmpty.new()
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.62, 0.64, 0.68, 0.55)
+	fill.content_margin_top = 6.0
+	fill.content_margin_bottom = 6.0
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(1, 1, 1, 0.2)
+	hover.content_margin_top = 6.0
+	hover.content_margin_bottom = 6.0
+	button.add_theme_stylebox_override("normal", fill if primary else none)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.add_theme_stylebox_override("focus", hover)
+	button.pressed.connect(action)
+	return button
 
 
 ## Kept so the base scene can call it; the flight keys are listed in the aircraft readout.

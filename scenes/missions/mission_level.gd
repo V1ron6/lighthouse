@@ -235,7 +235,7 @@ func _carry_on() -> void:
 		_panel_mode = "fell"
 		GameManager.end_mission(false)
 		get_tree().paused = true
-		_hud.show_panel("While you were away the lighthouse fell.\nThe power core was destroyed.", ["Rebuild the lighthouse"])
+		_hud.show_panel("GAME OVER\nWhile you were away the lighthouse fell.\nThe power core was destroyed.", ["Rebuild the lighthouse"])
 	else:
 		_hud.show_banner("The base is on its own. Finish the job.", 3.0)
 

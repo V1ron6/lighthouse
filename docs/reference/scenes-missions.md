@@ -37,9 +37,11 @@ Back to [index](README.md).
 
 ## `scenes/missions/mission_select.gd`
 
-**What it is:** Mission list. Pick a mission, check base status, repair the base.
+**What it is:** Missions, laid out like a quest log: the list of missions on the left, the chosen one in detail in the middle (title bar coloured by risk, description, objective, reward, Start), and the state of the base on the right with the repair button.
 
 **Script:** extends `Control`.
+
+**Constants:** `RISK_COLOURS`
 
 **Used by:**
 
@@ -60,4 +62,5 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
+- `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
 

@@ -1,56 +1,66 @@
 extends Control
-## Mission list. Pick a mission, check base status, repair the base.
+## Missions, laid out like a quest log: the list of missions on the left, the chosen one in
+## detail in the middle (title bar coloured by risk, description, objective, reward, Start),
+## and the state of the base on the right with the repair button.
 
 const MissionData := preload("res://data/mission_data.gd")
-const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
+const MenuKit := preload("res://scenes/ui/menu_kit.gd")
+const RISK_COLOURS := [Color(0.14, 0.42, 0.36), Color(0.55, 0.4, 0.1), Color(0.55, 0.15, 0.2)]
 
-var _status: Label
-var _repair_button: Button
-## Each entry: {"button": Button, "mission": Dictionary}
-var _mission_buttons: Array = []
+var _selected := ""
+var _list: VBoxContainer
+var _count: Label
+var _detail: VBoxContainer
+var _side: VBoxContainer
 
 
 func _ready() -> void:
-	MenuBackdrop.add_to(self)
+	var content := MenuKit.chrome(self, "Missions", _back)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	content.add_child(row)
+
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(480, 0)
+	left.add_theme_constant_override("separation", 8)
+	row.add_child(left)
+	var head := HBoxContainer.new()
+	var title := MenuKit.heading("AVAILABLE MISSIONS", 20)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_count = MenuKit.heading("", 16, Color(1, 1, 1, 0.6))
+	head.add_child(_count)
+	left.add_child(head)
 	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	center.add_child(box)
+	left.add_child(scroll)
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 8)
+	scroll.add_child(_list)
 
-	var title := Label.new()
-	title.text = "MISSIONS"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 36)
-	box.add_child(title)
+	var middle := PanelContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_theme_stylebox_override("panel", MenuKit.style(Color(0, 0, 0, 0.35), Color(1, 1, 1, 0.2)))
+	row.add_child(middle)
+	_detail = VBoxContainer.new()
+	_detail.add_theme_constant_override("separation", 10)
+	middle.add_child(_detail)
 
-	_status = Label.new()
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.add_theme_font_size_override("font_size", 22)
-	box.add_child(_status)
+	var right := PanelContainer.new()
+	right.custom_minimum_size = Vector2(330, 0)
+	right.add_theme_stylebox_override("panel", MenuKit.style(Color(0, 0, 0, 0.35), Color(1, 1, 1, 0.2)))
+	row.add_child(right)
+	_side = VBoxContainer.new()
+	_side.add_theme_constant_override("separation", 10)
+	right.add_child(_side)
 
 	for mission in MissionData.MISSIONS:
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(620, 100)
-		button.pressed.connect(_start_mission.bind(mission["id"]))
-		box.add_child(button)
-		_mission_buttons.append({"button": button, "mission": mission})
-
-	_repair_button = Button.new()
-	_repair_button.custom_minimum_size = Vector2(620, 56)
-	_repair_button.pressed.connect(_repair)
-	box.add_child(_repair_button)
-
-	var back := Button.new()
-	back.text = "Back to menu"
-	back.custom_minimum_size = Vector2(620, 56)
-	back.pressed.connect(func(): SceneLoader.go("res://scenes/interior/lighthouse_interior.tscn"))
-	box.add_child(back)
+		if _selected == "" and GameManager.rank_index >= int(mission["min_rank"]):
+			_selected = str(mission["id"])
+	if _selected == "":
+		_selected = str(MissionData.MISSIONS[0]["id"])
 
 	EventBus.qubits_changed.connect(_refresh)
 	EventBus.points_changed.connect(_refresh)
@@ -60,32 +70,123 @@ func _ready() -> void:
 	_refresh()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if MenuKit.is_back(event):
+		_back()
+
+
+func _back() -> void:
+	SceneLoader.go("res://scenes/interior/lighthouse_interior.tscn")
+
+
 func _refresh(_a: Variant = null, _b: Variant = null) -> void:
-	_status.text = "%s  (%d pts)   |   %d qubits\nBase %d/%d   Core %s" % [
-		GameManager.get_rank_name(), GameManager.points, GameManager.qubits,
-		GameManager.base_health, GameManager.MAX_BASE_HEALTH,
-		GameManager.core_text(),
-	]
-
-	for entry in _mission_buttons:
-		var mission: Dictionary = entry["mission"]
-		var button: Button = entry["button"]
-		var text := "%s  [%s]   (Risk %d/3)\n%s\nReward: %d qubits, %d points" % [
-			mission["name"], String(mission["type"]).to_upper(), mission["risk"], mission["description"],
-			mission["reward_qubits"], mission["reward_points"],
-		]
+	MenuKit.refresh_chip(self)
+	for child in _list.get_children():
+		child.queue_free()
+	var open := 0
+	for mission in MissionData.MISSIONS:
 		var locked: bool = GameManager.rank_index < int(mission["min_rank"])
-		if locked:
-			text += "\nRequires rank: %s" % GameManager.RANK_NAMES[int(mission["min_rank"])]
-		button.text = text
-		button.disabled = locked
+		if not locked:
+			open += 1
+		_list.add_child(_card(mission, locked))
+	_count.text = "%d open / %d" % [open, MissionData.MISSIONS.size()]
+	_build_detail()
+	_build_side()
 
+
+func _card(mission: Dictionary, locked: bool) -> Button:
+	var button := Button.new()
+	var chosen := str(mission["id"]) == _selected
+	button.custom_minimum_size = Vector2(0, 84)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.clip_text = true
+	button.add_theme_font_size_override("font_size", 19)
+	var text := "%s\n%s" % [mission["name"], mission["description"]]
+	if locked:
+		text = "%s\nLocked: needs %s" % [mission["name"], GameManager.RANK_NAMES[int(mission["min_rank"])]]
+		button.modulate = Color(1, 1, 1, 0.55)
+	button.text = text
+	var edge := Color(1, 1, 1, 0.95) if chosen else Color(1, 1, 1, 0.25)
+	button.add_theme_stylebox_override("normal", MenuKit.style(Color(1, 1, 1, 0.1) if chosen else Color(0, 0, 0, 0.4), edge, 2 if chosen else 1))
+	button.add_theme_stylebox_override("hover", MenuKit.style(Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.7)))
+	button.add_theme_stylebox_override("pressed", MenuKit.style(Color(1, 1, 1, 0.14), Color(1, 1, 1, 0.95), 2))
+	var id := str(mission["id"])
+	button.pressed.connect(func():
+		_selected = id
+		_refresh())
+	return button
+
+
+func _objective(mission: Dictionary) -> String:
+	var goal := int(mission["goal"])
+	match str(mission["type"]):
+		"eliminate":
+			return "Eliminate %d hostiles" % goal
+		"hunt":
+			return "Hunt down %d targets" % goal
+		"survive":
+			return "Hold out until the clock reaches %d" % goal
+	return "Complete the goal (%d)" % goal
+
+
+func _build_detail() -> void:
+	for child in _detail.get_children():
+		child.queue_free()
+	var mission := MissionData.get_mission(_selected)
+	if mission.is_empty():
+		return
+	var locked: bool = GameManager.rank_index < int(mission["min_rank"])
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", MenuKit.style(RISK_COLOURS[clampi(int(mission["risk"]) - 1, 0, 2)], Color(0, 0, 0, 0), 0))
+	var bar_box := VBoxContainer.new()
+	bar.add_child(bar_box)
+	bar_box.add_child(MenuKit.heading(str(mission["name"]).to_upper(), 28, Color(1, 1, 1)))
+	bar_box.add_child(MenuKit.heading("%s   Risk %d / 3" % [str(mission["type"]).capitalize(), int(mission["risk"])], 17, Color(1, 1, 1, 0.8)))
+	_detail.add_child(bar)
+	var description := MenuKit.heading(str(mission["description"]), 20, Color(1, 1, 1, 0.9))
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.add_child(description)
+	_detail.add_child(MenuKit.heading("OBJECTIVE", 15, Color(1, 1, 1, 0.55)))
+	var goal := HBoxContainer.new()
+	var box := Panel.new()
+	box.custom_minimum_size = Vector2(18, 18)
+	box.add_theme_stylebox_override("panel", MenuKit.style(Color(0, 0, 0, 0), Color(1, 1, 1, 0.8), 2, 0))
+	goal.add_child(box)
+	goal.add_child(MenuKit.heading("  " + _objective(mission), 20))
+	_detail.add_child(goal)
+	_detail.add_child(MenuKit.heading("REWARD", 15, Color(1, 1, 1, 0.55)))
+	_detail.add_child(MenuKit.heading("%d qubits     %d points" % [int(mission["reward_qubits"]), int(mission["reward_points"])], 20, MenuKit.GOLD))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_detail.add_child(spacer)
+	var start := Button.new()
+	start.text = "Start mission" if not locked else "Locked: needs %s" % GameManager.RANK_NAMES[int(mission["min_rank"])]
+	start.disabled = locked
+	start.custom_minimum_size = Vector2(0, 60)
+	start.add_theme_font_size_override("font_size", 24)
+	start.pressed.connect(_start_mission.bind(_selected))
+	_detail.add_child(start)
+
+
+func _build_side() -> void:
+	for child in _side.get_children():
+		child.queue_free()
+	_side.add_child(MenuKit.heading("THE LIGHTHOUSE", 20))
+	_side.add_child(MenuKit.heading("%s   %d pts" % [GameManager.get_rank_name(), GameManager.points], 17, Color(1, 1, 1, 0.7)))
+	_side.add_child(MenuKit.heading("Base  %d / %d" % [GameManager.base_health, GameManager.MAX_BASE_HEALTH], 17))
+	_side.add_child(MenuKit.bar(float(GameManager.base_health) / float(GameManager.MAX_BASE_HEALTH), Color(0.45, 0.95, 0.45), 290.0))
+	_side.add_child(MenuKit.heading("Power core  %s" % GameManager.core_text(), 17))
+	_side.add_child(MenuKit.bar(float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY), MenuKit.CYAN, 290.0))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_side.add_child(spacer)
 	var cost := GameManager.repair_cost()
-	if cost == 0:
-		_repair_button.text = "Base is fully repaired"
-	else:
-		_repair_button.text = "Repair base and core (%d qubits)" % cost
-	_repair_button.disabled = cost == 0 or GameManager.qubits < cost
+	var repair := Button.new()
+	repair.custom_minimum_size = Vector2(0, 56)
+	repair.text = "Base is fully repaired" if cost == 0 else "Repair base and core (%d qubits)" % cost
+	repair.disabled = cost == 0 or GameManager.qubits < cost
+	repair.pressed.connect(_repair)
+	_side.add_child(repair)
 
 
 func _repair() -> void:

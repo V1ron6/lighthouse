@@ -13,8 +13,6 @@ Back to [index](README.md).
 
 **Script:** extends `Control`.
 
-**Constants:** `TYPE_TITLES`
-
 **Used by:**
 
 - `scenes/ui/armoury.tscn` (path reference (preload/load/scene change))
@@ -32,6 +30,7 @@ Back to [index](README.md).
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -165,11 +164,11 @@ Back to [index](README.md).
 
 ## `scenes/ui/market.gd`
 
-**What it is:** Market: buy and sell everything with a chosen colony, and set up automated trades that run once after every mission. Fallen colonies pay less and charge less.
+**What it is:** Market, laid out like a store: a column of category buttons on the left and a grid of item cards (art, name, type, buy / sell prices, Buy, Sell and the auto-trade switch) beside it. Buy and sell everything with a chosen colony, and set up automated trades that run once after every mission. Fallen colonies pay less and charge less.
 
 **Script:** extends `Control`.
 
-**Constants:** `TYPE_TITLES`, `SECTION_ORDER`
+**Constants:** `TYPE_TITLES`, `TYPE_SHORT`, `TYPE_COLOURS`, `SECTION_ORDER`
 
 **Used by:**
 
@@ -191,6 +190,7 @@ Back to [index](README.md).
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -208,11 +208,28 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
-- `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
 - `scenes/story/story_screen.gd` (path reference (preload/load/scene change))
 - `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
-- `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
+- `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/menu_kit.gd`
+
+**What it is:** Shared frame for the shop-style screens (Missions, Market, Armoury): the animated backdrop, a tab strip at the top centre to hop between the three, your qubits top right, "Esc Back" bottom left, and a content area in the middle. Static helpers, nothing to instantiate.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `style()`, `chrome()`, `refresh_chip()`, `is_back()`, `heading()`, `bar()`
+
+**Constants:** `CYAN`, `GOLD`, `TABS`
+
+**Used by:**
+
+- `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
+- `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 
 

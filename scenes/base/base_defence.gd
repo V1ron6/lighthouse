@@ -745,11 +745,11 @@ func _on_core_destroyed() -> void:
 	get_tree().paused = true
 	if _attack_mode:
 		_panel_mode = "fell"
-		_hud.show_panel("The power core has been destroyed.", ["Rebuild the lighthouse", "Main menu"])
+		_hud.show_panel("GAME OVER\nThe power core has been destroyed.", ["Rebuild the lighthouse", "Main menu"])
 	else:
 		_panel_mode = "gameover"
 		var survived := maxi(0, _waves.wave - 1)
-		_hud.show_panel("The power core has been destroyed.\nWaves survived: %d" % survived, ["Try again", "Back to menu"])
+		_hud.show_panel("GAME OVER\nThe power core has been destroyed.\nWaves survived: %d" % survived, ["Try again", "Back to menu"])
 
 
 func _on_panel_choice(index: int) -> void:
