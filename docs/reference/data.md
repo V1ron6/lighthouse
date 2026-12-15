@@ -25,6 +25,7 @@ Back to [index](README.md).
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
+- `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 - `scenes/ui/room_panel.gd` (path reference (preload/load/scene change))

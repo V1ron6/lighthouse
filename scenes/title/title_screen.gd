@@ -8,6 +8,7 @@ const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
 const LoginPanel := preload("res://scenes/title/login_panel.gd")
+const ColonyData := preload("res://data/colony_data.gd")
 const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 const PICTURE := "res://assets/title/title.png"
 const ACCENT := Color(0.3, 0.88, 1.0)
@@ -160,10 +161,11 @@ func _build_news() -> Control:
 	head.add_theme_font_size_override("font_size", 16)
 	head.modulate = Color(1, 1, 1, 0.6)
 	box.add_child(head)
-	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()
+	var total: int = ColonyData.ids().size()
+	var standing: int = total - GameManager.fallen_colonies.size()
 	for line in [
 		"Rank:  %s" % GameManager.get_rank_name(),
-		"Colonies standing:  %d of %d" % [standing, ColonyData.COLONIES.size()],
+		"Colonies standing:  %d of %d" % [standing, total],
 		"Qubits:  %d" % GameManager.qubits,
 	]:
 		var label := Label.new()

@@ -4,6 +4,7 @@ All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Stage 45
+- Fix: the title screen declares `ColonyData` (it was used without a declaration, a parse error).
 - Missions, Market and Armoury redone with a shared frame (`scenes/ui/menu_kit.gd`): a tab strip at the top centre to hop between the three, your qubits top right, "Esc Back" bottom left (Esc also goes back), a content area between. Placement taken from the references, with the game's own colours.
   - Missions (quest log): the mission list on the left (selected one outlined, locked ones dimmed), the chosen mission in the middle (title bar coloured by risk, description, objective with a tick box, reward, Start), the lighthouse on the right (base and core bars, repair).
   - Market (store): a column of category buttons on the left, a grid of item cards (art, name, owned, buy / sell price, Buy, Sell, auto-trade switch), the colony picker top right.
