@@ -19,7 +19,7 @@ var _tab_buttons := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	color = Color(0.015, 0.015, 0.025, 0.95)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
@@ -32,7 +32,7 @@ func _ready() -> void:
 	add_child(back)
 	var brand := Label.new()
 	brand.text = "LIGHTHOUSE"
-	brand.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	brand.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	brand.offset_left = -120.0
 	brand.offset_right = 120.0
 	brand.offset_top = 38.0
@@ -64,7 +64,7 @@ func _ready() -> void:
 		_tab_buttons[tab] = button
 
 	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.offset_left = 350.0
 	frame.offset_top = 120.0
 	frame.offset_right = -60.0
@@ -80,7 +80,7 @@ func _ready() -> void:
 	scroll.add_child(_content)
 
 	var hints := HBoxContainer.new()
-	hints.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	hints.offset_left = 56.0
 	hints.offset_top = -62.0
 	hints.offset_bottom = -20.0

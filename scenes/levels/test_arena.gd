@@ -125,13 +125,13 @@ func _build_ui() -> void:
 	layer.add_child(_touch)
 
 	_damage_flash = ColorRect.new()
-	_damage_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_damage_flash.color = Color(1.0, 0.1, 0.1, 0.0)
 	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_damage_flash)
 
 	_heat_bar = ProgressBar.new()
-	_heat_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_heat_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_heat_bar.offset_left = -150.0
 	_heat_bar.offset_right = 150.0
 	_heat_bar.offset_top = 24.0
@@ -148,7 +148,7 @@ func _build_ui() -> void:
 
 	var back := Button.new()
 	back.text = "Back"
-	back.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	back.offset_left = -170.0
 	back.offset_right = -20.0
 	back.offset_top = 20.0

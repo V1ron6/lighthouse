@@ -105,6 +105,7 @@ Back to [index](README.md).
 - `scenes/ui/loans.gd` (autoload `GameManager`)
 - `scenes/ui/market.gd` (autoload `GameManager`)
 - `scenes/ui/menu_kit.gd` (autoload `GameManager`)
+- `scenes/ui/pause_menu.gd` (autoload `GameManager`)
 - `scenes/ui/room_panel.gd` (autoload `GameManager`)
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
 - `scripts/dialogue_engine.gd` (autoload `GameManager`)
@@ -221,6 +222,7 @@ Back to [index](README.md).
 - `scenes/ui/loans.gd` (autoload `SceneLoader`)
 - `scenes/ui/market.gd` (autoload `SceneLoader`)
 - `scenes/ui/menu_kit.gd` (autoload `SceneLoader`)
+- `scenes/ui/pause_menu.gd` (autoload `SceneLoader`)
 
 
 ---

@@ -221,10 +221,6 @@ func _process(delta: float) -> void:
 			goals.append(hint)
 		goals.append(_home_hint())
 		_vehicle_hud.objectives = goals
-	else:
-		for craft in _craft:
-			if not craft.can_board():
-				wave_line += "\n%s under repair: %d s" % [craft.display_name, ceili(craft.repair_left)]
 	_hud.set_status("Base %d/%d   Core %s\n%s" % [
 		GameManager.base_health, GameManager.MAX_BASE_HEALTH,
 		GameManager.core_text(),

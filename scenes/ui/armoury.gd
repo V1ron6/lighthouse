@@ -33,10 +33,15 @@ func _ready() -> void:
 	_art.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(_art)
 
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(372, 0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.add_child(scroll)
 	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(330, 0)
+	right.custom_minimum_size = Vector2(350, 0)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 10)
-	row.add_child(right)
+	scroll.add_child(right)
 	right.add_child(MenuKit.heading("WEAPONS", 18))
 	_weapon_grid = GridContainer.new()
 	_weapon_grid.columns = 3
@@ -49,10 +54,8 @@ func _ready() -> void:
 	_tool_grid.add_theme_constant_override("h_separation", 8)
 	_tool_grid.add_theme_constant_override("v_separation", 8)
 	right.add_child(_tool_grid)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(spacer)
 	_slots = MenuKit.heading("", 15, Color(1, 1, 1, 0.6))
+	_slots.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_slots)
 
 	var equipped := GameManager.equipped_weapons()
@@ -71,7 +74,7 @@ func _back() -> void:
 
 func _rebuild() -> void:
 	MenuKit.refresh_chip(self)
-	_slots.text = "Turret slots %d    Comrade slots %d    Loadout %d / %d" % [GameManager.max_turrets(), GameManager.max_comrades(), GameManager.loadout.size(), GameManager.LOADOUT_SLOTS]
+	_slots.text = "Turret slots %d   Comrade slots %d\nLoadout %d / %d" % [GameManager.max_turrets(), GameManager.max_comrades(), GameManager.loadout.size(), GameManager.LOADOUT_SLOTS]
 	for child in _weapon_grid.get_children():
 		child.queue_free()
 	for child in _tool_grid.get_children():
@@ -115,7 +118,25 @@ func _tile(id: String, side: float) -> Button:
 	return button
 
 
+const NOTES := {
+	"turret": "Auto-firing gun post for the lighthouse grounds. Needs ammo; cheap and reliable.",
+	"heavy_turret": "Twin-barrel mount with heavy rounds. Slow to turn, brutal on armour.",
+	"shield_barrier": "Projects a shield over the walls and soaks up incoming fire.",
+	"beam_amplifier": "Boosts the lamp beam so it burns raiders out of the sky.",
+	"comrade": "A soldier who patrols with you and defends the grounds.",
+	"fighter_jet": "Fast single-seat fighter. Missiles and cannon, thin armour.",
+	"interceptor": "Light, very fast jet built to hunt other aircraft.",
+	"helicopter": "Hovering gunship, good for ground support and landing at colonies.",
+	"gunship": "Heavy armed helicopter with a wide gun arc and lots of armour.",
+	"buggy": "Light, quick ground car for patrols and supply runs.",
+	"armoured_car": "Plated six-wheeler. Carries more, takes more.",
+	"battle_tank": "Tracked heavy cannon. Slow, tough, and loud.",
+}
+
+
 func _blurb(id: String) -> String:
+	if NOTES.has(id):
+		return String(NOTES[id])
 	if WeaponData.MELEE.has(id):
 		return String(WeaponData.MELEE[id].get("blurb", ""))
 	return String(WeaponData.BLURBS.get(id, ""))
@@ -135,11 +156,23 @@ func _stats(id: String) -> Array:
 	var damage := int(st.get("damage", 0)) * pellets
 	var rate := 1.0 / maxf(0.05, float(st.get("interval", 0.3)))
 	var reach := float(st.get("range", 0))
-	return [
+	var heat := float(st.get("heat", 0.0))
+	var spread := float(st.get("spread", 0.0))
+	var rows: Array = [
 		["Damage", str(damage), float(damage) / 120.0],
 		["Fire rate", "%.1f/s" % rate, rate / 12.0],
 		["Range", "%d m" % int(reach), reach / 250.0],
+		["Accuracy", "%d%%" % int(clampf(1.0 - spread * 14.0, 0.0, 1.0) * 100.0), clampf(1.0 - spread * 14.0, 0.0, 1.0)],
+		["Heat/shot", "%d" % int(heat), heat / 60.0],
+		["DPS", "%d" % int(damage * rate), damage * rate / 150.0],
 	]
+	if pellets > 1:
+		rows.append(["Pellets", "x%d" % pellets, pellets / 10.0])
+	if float(st.get("splash", 0.0)) > 0.0:
+		rows.append(["Blast", "%.0f m" % float(st["splash"]), float(st["splash"]) / 8.0])
+	if int(st.get("chain", 0)) > 0:
+		rows.append(["Chains", "+%d targets" % int(st["chain"]), int(st["chain"]) / 5.0])
+	return rows
 
 
 func _build_details() -> void:
@@ -194,7 +227,7 @@ func _build_art() -> void:
 	for child in _art.get_children():
 		child.queue_free()
 	var ring := Panel.new()
-	ring.set_anchors_preset(Control.PRESET_CENTER)
+	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	ring.custom_minimum_size = Vector2(360, 360)
 	ring.offset_left = -180.0
 	ring.offset_right = 180.0
@@ -209,7 +242,7 @@ func _build_art() -> void:
 		picture.texture = texture
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.set_anchors_preset(Control.PRESET_CENTER)
+		picture.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		picture.offset_left = -130.0
 		picture.offset_right = 130.0
 		picture.offset_top = -130.0
@@ -218,7 +251,7 @@ func _build_art() -> void:
 		_art.add_child(picture)
 	else:
 		var initial := MenuKit.heading(ItemData.item_name(_selected).left(1), 150, Color(1, 1, 1, 0.8))
-		initial.set_anchors_preset(Control.PRESET_CENTER)
+		initial.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		initial.offset_left = -60.0
 		initial.offset_top = -100.0
 		_art.add_child(initial)

@@ -48,4 +48,5 @@ Back to [index](README.md).
 **Used by:**
 
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 

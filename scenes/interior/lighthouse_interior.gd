@@ -20,6 +20,7 @@ const Keybinds := preload("res://scripts/keybinds.gd")
 const PlayerScript := preload("res://scenes/interior/interior_player.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
+const PauseMenu := preload("res://scenes/ui/pause_menu.gd")
 const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const DialogueData := preload("res://data/dialogue_data.gd")
 const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
@@ -123,6 +124,7 @@ var _fade: ColorRect
 var _alert: ColorRect
 var _overlay_layer: CanvasLayer
 var _overlay: Control
+var _dim: ColorRect
 var _target: Dictionary = {}  # {"kind": "station"/"npc", "index": int}
 var _touch: Control
 var _fire_was_held := false
@@ -634,8 +636,8 @@ func _define_stations() -> void:
 	_stations.append({"id": "range", "floor": 11, "label": "Range console (drill: 30 qubits)", "icon": "armoury", "action": _train})
 	_stations.append({"id": "reactorctl", "floor": 13, "label": "Reactor controls", "icon": "core", "action": _open_repair})
 	_stations.append({"id": "mess", "floor": 5, "label": "Serving hatch (a hot meal)", "icon": "base", "action": _mess_meal})
-	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (browse)", "icon": "armoury", "action": _armoury_browse})
-	_stations.append({"id": "vault", "floor": 10, "label": "Vault console (inventory)", "icon": "radio", "action": _vault_summary})
+	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (open the Armoury)", "icon": "armoury", "action": _armoury_open})
+	_stations.append({"id": "vault", "floor": 10, "label": "Vault console (inventory)", "icon": "radio", "action": _armoury_open})
 	_stations.append({"id": "tradenet", "floor": SERVER_FLOOR, "label": "Trade network (live market)", "icon": "market", "action": func(): _go("res://scenes/ui/market.tscn")})
 	_stations.append({"id": "settings", "floor": ROOM_FLOOR, "label": "Settings and controls terminal", "icon": "audio", "action": func(): _open_overlay(AudioPanel.new())})
 	_stations.append({"id": "cheats", "floor": ROOM_FLOOR, "label": "Cheats and sandbox console", "icon": "armoury", "action": func(): _open_room("cheats")})
@@ -1962,6 +1964,11 @@ func _armoury_browse() -> void:
 	_armoury_index += 1
 
 
+## The racks and the vault open the real Armoury screen.
+func _armoury_open() -> void:
+	SceneLoader.go("res://scenes/ui/armoury.tscn")
+
+
 ## The vault console: a summary of everything the base owns.
 func _vault_summary() -> void:
 	var lines: Array[String] = []
@@ -2368,12 +2375,12 @@ func _build_ui() -> void:
 	add_child(fade_layer)
 	_alert = ColorRect.new()
 	_alert.color = Color(1.0, 0.05, 0.05, 0.0)
-	_alert.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_alert.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_layer.add_child(_alert)
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade_layer.add_child(_fade)
 
@@ -2493,17 +2500,47 @@ func _refresh_screen() -> void:
 	_screen["occupants"]["text"].text = "OCCUPANTS\n\n%d residents\n+ you, %s\n\nColonies %d of %d\nTurrets  %d\nQubits   %d" % [
 		GameManager.occupant_count(), GameManager.get_rank_name(), standing, ColonyData.COLONIES.size(),
 		GameManager.usable_turrets(), GameManager.qubits]
-	var fleet := "FLEET\n\n"
-	var rows: Array = GameManager.fleet_rows()
-	if rows.is_empty():
-		fleet += "No aircraft yet.\nBuy one at the\narmoury."
+	# Fleet: one line per craft type, rolling like a ticker when the list is longer than the panel.
+	_fleet_lines = []
+	_fleet_total = 0
+	for row in GameManager.fleet_rows():
+		_fleet_total += int(row["count"])
+		_fleet_lines.append("%s x%d  H%d" % [row["name"], row["count"], row["hull"]])
+	_draw_fleet()
+
+
+const FLEET_ROWS := 6
+var _fleet_lines: Array[String] = []
+var _fleet_total := 0
+var _fleet_off := 0
+var _fleet_timer := 0.0
+
+
+func _draw_fleet() -> void:
+	if _screen.is_empty() or not _screen.has("fleet"):
+		return
+	var text := "FLEET\n\n"
+	var n := _fleet_lines.size()
+	if n == 0:
+		text += "No aircraft yet.\nBuy one at the\narmoury."
 	else:
-		var total := 0
-		for row in rows:
-			total += int(row["count"])
-			fleet += "%s x%d\n   hull %d   READY\n" % [row["name"], row["count"], row["hull"]]
-		fleet += "\n%d aircraft in total" % total
-	_screen["fleet"]["text"].text = fleet
+		var shown := mini(n, FLEET_ROWS)
+		for i in shown:
+			text += _fleet_lines[(_fleet_off + i) % n] + "\n"
+		if n > FLEET_ROWS:
+			text += "\n... %d more" % (n - FLEET_ROWS)
+		text += "\n%d aircraft in total" % _fleet_total
+	_screen["fleet"]["text"].text = text
+
+
+func _tick_fleet(delta: float) -> void:
+	if _fleet_lines.size() <= FLEET_ROWS:
+		return
+	_fleet_timer -= delta
+	if _fleet_timer <= 0.0:
+		_fleet_timer = 1.6
+		_fleet_off = (_fleet_off + 1) % _fleet_lines.size()
+		_draw_fleet()
 
 
 func _set_bar(bar: Dictionary, pct: float) -> void:
@@ -2523,6 +2560,7 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
+	_tick_fleet(delta)
 	_sleep_timer -= delta
 	if _sleep_timer <= 0.0:
 		_sleep_timer = 0.5
@@ -2649,7 +2687,13 @@ func _update_target() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _overlay != null:
+	if _overlay != null or _travelling:
+		return
+	var pk := event as InputEventKey
+	if pk != null and pk.pressed and not pk.echo and (int(pk.keycode) == Keybinds.key("pause") or pk.keycode == KEY_ESCAPE):
+		var menu := PauseMenu.new()
+		menu.show_leave = false
+		_open_overlay(menu)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and int(event.keycode) == Keybinds.key("use"):
 		_interact()
@@ -2782,8 +2826,13 @@ func _exit_to_grounds() -> void:
 
 
 func _open_overlay(control: Control) -> void:
+	# Only one menu at a time: a second request while one is open is dropped.
+	if _overlay != null and is_instance_valid(_overlay) and not _overlay.is_queued_for_deletion():
+		control.queue_free()
+		return
 	_overlay = control
 	_player.enabled = false
+	_dim_on()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_overlay_layer.add_child(control)
 	if control.has_signal("closed"):
@@ -2796,8 +2845,22 @@ func _close_overlay() -> void:
 		_overlay.queue_free()
 
 
+func _dim_on() -> void:
+	if _dim != null and is_instance_valid(_dim):
+		return
+	_dim = ColorRect.new()
+	_dim.color = Color(0.0, 0.02, 0.05, 0.5)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay_layer.add_child(_dim)
+	_overlay_layer.move_child(_dim, 0)
+
+
 func _on_overlay_gone() -> void:
 	_overlay = null
+	if _dim != null and is_instance_valid(_dim):
+		_dim.queue_free()
+		_dim = null
 	if not _travelling:
 		_player.enabled = true
 

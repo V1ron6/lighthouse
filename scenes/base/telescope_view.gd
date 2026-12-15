@@ -75,7 +75,7 @@ func _build_overlay() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_scope = ColorRect.new()
-	_scope.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scope.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scope.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shader := Shader.new()
 	shader.code = """

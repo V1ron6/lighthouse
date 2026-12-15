@@ -30,17 +30,17 @@ func _ready() -> void:
 	layer = 128
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = Control.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.visible = false
 	add_child(_root)
 	var back := ColorRect.new()
-	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	back.color = Color(0.01, 0.03, 0.09)
 	_root.add_child(back)
 	# A soft pool of light from above, and thin scan lines.
 	var glow := ColorRect.new()
-	glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shader := Shader.new()
 	shader.code = "shader_type canvas_item;\nvoid fragment() {\n\tfloat beam = exp(-pow((UV.x - 0.5) * 5.0, 2.0)) * (1.0 - UV.y) * 0.22;\n\tfloat lines = 0.04 * step(0.5, fract(UV.y * 180.0));\n\tCOLOR = vec4(0.25, 0.6, 1.0, beam + lines);\n}\n"
@@ -52,7 +52,7 @@ func _ready() -> void:
 	# Top right: the logo.
 	var brand := Label.new()
 	brand.text = "LIGHTHOUSE"
-	brand.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	brand.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	brand.offset_left = -360.0
 	brand.offset_right = -40.0
 	brand.offset_top = 28.0
@@ -61,7 +61,7 @@ func _ready() -> void:
 	brand.modulate = Color(1, 1, 1, 0.9)
 	_root.add_child(brand)
 	_hint = Label.new()
-	_hint.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_hint.offset_left = -520.0
 	_hint.offset_right = -40.0
 	_hint.offset_top = 72.0
@@ -73,7 +73,7 @@ func _ready() -> void:
 
 	# Bottom: the label with diamonds, and a long bar with a glowing end and the percent.
 	_title = Label.new()
-	_title.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_title.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_title.offset_top = -140.0
 	_title.offset_bottom = -104.0
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -81,7 +81,7 @@ func _ready() -> void:
 	_title.modulate = Color(0.75, 0.9, 1.0)
 	_root.add_child(_title)
 	_track = ColorRect.new()
-	_track.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_track.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_track.offset_left = 80.0
 	_track.offset_right = -80.0
 	_track.offset_top = -80.0
@@ -97,7 +97,7 @@ func _ready() -> void:
 	_knob.size = Vector2(10, 10)
 	_track.add_child(_knob)
 	_percent = Label.new()
-	_percent.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_percent.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_percent.offset_left = -200.0
 	_percent.offset_right = -80.0
 	_percent.offset_top = -108.0

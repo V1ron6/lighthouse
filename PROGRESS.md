@@ -180,3 +180,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 44: pause menu restyle. Untested.
 
 - Stage 45: Missions / Market / Armoury frame, loading screen, game-over panel restyled. Untested.
+- Stage 46: anchors fix, HUD tidy, shared pause menu + main menu, menu guard/dim, fleet ticker, armoury floor + scroll, 2D item pictures. Untested.

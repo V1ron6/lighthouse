@@ -23,11 +23,11 @@ func _ready() -> void:
 	# The picture (or the animated night scene) fills the whole screen behind the menu.
 	if ResourceLoader.exists(PICTURE):
 		var shade := ColorRect.new()
-		shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		shade.color = Color(0.02, 0.04, 0.09)
 		add_child(shade)
 		var image := TextureRect.new()
-		image.set_anchors_preset(Control.PRESET_FULL_RECT)
+		image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		image.texture = load(PICTURE)
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -35,7 +35,8 @@ func _ready() -> void:
 	else:
 		MenuBackdrop.add_to(self)
 	add_child(_build_column())
-	add_child(_build_news())
+	if GameManager.player_name != "":
+		add_child(_build_news())  # rank and resources only once someone is logged in
 	add_child(_build_bar())
 	# First launch (nobody logged in yet): the login comes before anything else.
 	if GameManager.player_name == "":
@@ -45,7 +46,7 @@ func _ready() -> void:
 ## The dark column down the left: logo, title and the menu as a plain text list.
 func _build_column() -> Control:
 	var column := PanelContainer.new()
-	column.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	column.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	column.offset_right = 400.0
 	column.offset_bottom = -56.0
 	var style := StyleBoxFlat.new()
@@ -143,7 +144,7 @@ func _menu_item(parent: Node, text: String, description: String, action: Callabl
 ## Framed panel top right (like a news box): where the lighthouse stands.
 func _build_news() -> Control:
 	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	frame.offset_left = -400.0
 	frame.offset_right = -36.0
 	frame.offset_top = 36.0
@@ -178,11 +179,11 @@ func _build_news() -> Control:
 ## Dark strip along the bottom: who is logged in, and the build.
 func _build_bar() -> Control:
 	var bar := ColorRect.new()
-	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bar.offset_top = -56.0
 	bar.color = Color(0.01, 0.02, 0.05, 0.92)
 	var row := HBoxContainer.new()
-	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 40.0
 	row.offset_right = -36.0
 	row.alignment = BoxContainer.ALIGNMENT_END

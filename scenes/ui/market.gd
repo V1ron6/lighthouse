@@ -155,7 +155,7 @@ func _card(id: String, colony: String) -> Control:
 	card.add_child(box)
 
 	var art := PanelContainer.new()
-	art.custom_minimum_size = Vector2(0, 96)
+	art.custom_minimum_size = Vector2(0, 124)
 	art.add_theme_stylebox_override("panel", MenuKit.style(TYPE_COLOURS[type], Color(0, 0, 0, 0), 0))
 	var texture := Icons.get_icon(id)
 	if texture != null:
@@ -163,7 +163,8 @@ func _card(id: String, colony: String) -> Control:
 		icon.texture = texture
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.modulate = Color(1, 1, 1, 0.9)
+		icon.modulate = Color(1, 1, 1, 0.92)
+		icon.custom_minimum_size = Vector2(0, 108)
 		art.add_child(icon)
 	else:
 		var initial := MenuKit.heading(ItemData.item_name(id).left(1), 48, Color(1, 1, 1, 0.8))

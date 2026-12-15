@@ -32,13 +32,13 @@ static func style(fill: Color, border: Color, width: int = 1, radius: int = 3) -
 static func chrome(screen: Control, current: String, back: Callable) -> MarginContainer:
 	MenuBackdrop.add_to(screen)
 	var shade := ColorRect.new()
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.color = Color(0.0, 0.02, 0.05, 0.82)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(shade)
 
 	var tabs := HBoxContainer.new()
-	tabs.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	tabs.offset_left = -240.0
 	tabs.offset_right = 240.0
 	tabs.offset_top = 22.0
@@ -61,7 +61,7 @@ static func chrome(screen: Control, current: String, back: Callable) -> MarginCo
 		tabs.add_child(button)
 
 	var chip := HBoxContainer.new()
-	chip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	chip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	chip.offset_left = -300.0
 	chip.offset_right = -56.0
 	chip.offset_top = 26.0
@@ -82,7 +82,7 @@ static func chrome(screen: Control, current: String, back: Callable) -> MarginCo
 	refresh_chip(screen)
 
 	var hint := HBoxContainer.new()
-	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_left = 56.0
 	hint.offset_top = -52.0
 	hint.offset_bottom = -16.0
@@ -95,7 +95,7 @@ static func chrome(screen: Control, current: String, back: Callable) -> MarginCo
 	hint.add_child(back_button)
 
 	var content := MarginContainer.new()
-	content.set_anchors_preset(Control.PRESET_FULL_RECT)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	content.offset_left = 56.0
 	content.offset_right = -56.0
 	content.offset_top = 84.0

@@ -17,6 +17,7 @@ const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const CrosshairScript := preload("res://scenes/ui/crosshair.gd")
 const Icons := preload("res://scripts/icons.gd")
 const WheelScript := preload("res://scenes/ui/weapon_wheel.gd")
+const PauseMenu := preload("res://scenes/ui/pause_menu.gd")
 const HEALTH_COLOUR := Color(0.45, 0.95, 0.45)
 
 var _subtitle_panel: PanelContainer
@@ -62,7 +63,7 @@ func _ready() -> void:
 	add_child(touch)
 
 	_flash = ColorRect.new()
-	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_flash.color = Color(1.0, 0.1, 0.1, 0.0)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flash)
@@ -71,7 +72,7 @@ func _ready() -> void:
 	add_child(_crosshair)
 
 	_heat_bar = ProgressBar.new()
-	_heat_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_heat_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_heat_bar.offset_left = -150.0
 	_heat_bar.offset_right = 150.0
 	_heat_bar.offset_top = 24.0
@@ -86,15 +87,15 @@ func _ready() -> void:
 	stats.anchor_top = 1.0
 	stats.anchor_bottom = 1.0
 	stats.offset_left = 24.0
-	stats.offset_right = 420.0
-	stats.offset_top = -104.0
-	stats.offset_bottom = -18.0
+	stats.offset_right = 340.0
+	stats.offset_top = -150.0
+	stats.offset_bottom = -70.0
 	stats.add_theme_constant_override("separation", 14)
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stats)
 	_stats = stats
 	_level_label = Label.new()
-	_level_label.add_theme_font_size_override("font_size", 64)
+	_level_label.add_theme_font_size_override("font_size", 46)
 	_level_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_level_label.add_theme_constant_override("outline_size", 8)
 	_level_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -104,7 +105,7 @@ func _ready() -> void:
 	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stats.add_child(column)
 	_name_label = Label.new()
-	_name_label.add_theme_font_size_override("font_size", 22)
+	_name_label.add_theme_font_size_override("font_size", 17)
 	_name_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_name_label.add_theme_constant_override("outline_size", 6)
 	column.add_child(_name_label)
@@ -112,7 +113,7 @@ func _ready() -> void:
 	health_row.add_theme_constant_override("separation", 8)
 	health_row.add_child(_icon_rect("health"))
 	_health_bar = ProgressBar.new()
-	_health_bar.custom_minimum_size = Vector2(250.0, 10.0)
+	_health_bar.custom_minimum_size = Vector2(190.0, 8.0)
 	_health_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_health_bar.max_value = 100.0
 	_health_bar.value = 100.0
@@ -122,8 +123,8 @@ func _ready() -> void:
 	column.add_child(health_row)
 	_rank_label = _stat_row(column, "rank")
 	_qubit_label = _stat_row(column, "qubit")
-	_rank_label.add_theme_font_size_override("font_size", 16)
-	_qubit_label.add_theme_font_size_override("font_size", 16)
+	_rank_label.add_theme_font_size_override("font_size", 13)
+	_qubit_label.add_theme_font_size_override("font_size", 13)
 
 	_status = Label.new()
 	_status.position = Vector2(24.0, 150.0)
@@ -134,7 +135,7 @@ func _ready() -> void:
 	add_child(_status)
 
 	_banner = Label.new()
-	_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_banner.offset_top = 110.0
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.add_theme_font_size_override("font_size", 40)
@@ -143,15 +144,17 @@ func _ready() -> void:
 	add_child(_banner)
 
 	var back := _make_button("Pause", _open_pause)
-	back.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -170.0
-	back.offset_right = -20.0
-	back.offset_top = 20.0
-	back.offset_bottom = 76.0
+	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	back.custom_minimum_size = Vector2(0, 0)
+	back.add_theme_font_size_override("font_size", 14)
+	back.offset_left = -92.0
+	back.offset_right = -16.0
+	back.offset_top = 64.0
+	back.offset_bottom = 94.0
 	add_child(back)
 
 	_weapon_label = Label.new()
-	_weapon_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_weapon_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_weapon_label.offset_left = -150.0
 	_weapon_label.offset_right = 150.0
 	_weapon_label.offset_top = 44.0
@@ -160,7 +163,7 @@ func _ready() -> void:
 	add_child(_weapon_label)
 
 	_weapon_icon = _icon_rect("energy_rifle")
-	_weapon_icon.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_weapon_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_weapon_icon.offset_left = -190.0
 	_weapon_icon.offset_right = -158.0
 	_weapon_icon.offset_top = 46.0
@@ -178,7 +181,7 @@ func _ready() -> void:
 	_feed.offset_left = 24.0
 	_feed.offset_right = 340.0
 	_feed.offset_top = -330.0
-	_feed.offset_bottom = -120.0
+	_feed.offset_bottom = -170.0
 	_feed.alignment = BoxContainer.ALIGNMENT_END
 	_feed.add_theme_constant_override("separation", 6)
 	_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,7 +189,7 @@ func _ready() -> void:
 
 	# The "press E" prompt: plain text, no button (keyboard and mouse only).
 	_prompt = Label.new()
-	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.offset_left = -300.0
 	_prompt.offset_right = 300.0
 	_prompt.offset_top = -150.0
@@ -323,13 +326,13 @@ func _on_panel_button(index: int) -> void:
 
 func _build_panel() -> void:
 	_over_panel = ColorRect.new()
-	_over_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_over_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_over_panel.color = Color(0.0, 0.01, 0.02, 0.8)
 	_over_panel.visible = false
 	add_child(_over_panel)
 
 	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_over_panel.add_child(centre)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -509,7 +512,7 @@ func _on_heat_changed(heat: float, overheated: bool) -> void:
 
 # --- Pause menu ---
 
-var _pause_panel: Control = null
+var _pause_panel = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -521,90 +524,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_pause()
 
 
-## Pause, with Resume, Settings and Leave. Leaving emits back_pressed (the level handles it).
+## Pause, with Resume, Settings, Controls, Leave and Main menu. Leave emits back_pressed.
 func _open_pause() -> void:
 	if _pause_panel != null or get_tree().paused:
 		return
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var dim := ColorRect.new()
-	dim.color = Color(0.0, 0.02, 0.03, 0.72)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_pause_panel = dim
-	add_child(dim)
-	# Dark edges, like a vignette.
-	var edge := ColorRect.new()
-	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
-	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var shader := Shader.new()
-	shader.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec2 p = UV - vec2(0.5);\n\tfloat a = smoothstep(0.25, 0.75, length(p * vec2(1.0, 1.25)));\n\tCOLOR = vec4(0.0, 0.0, 0.0, a * 0.85);\n}\n"
-	var edge_mat := ShaderMaterial.new()
-	edge_mat.shader = shader
-	edge.material = edge_mat
-	dim.add_child(edge)
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.add_child(centre)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	centre.add_child(box)
-	var title := Label.new()
-	title.text = "PAUSE MENU"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 76)
-	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	title.add_theme_constant_override("outline_size", 10)
-	box.add_child(title)
-	var sub := Label.new()
-	sub.text = "Paused"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 36)
-	box.add_child(sub)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 14)
-	box.add_child(gap)
-	for entry in [["Resume", _close_pause], ["Settings", _pause_settings], ["Controls", _pause_controls], ["Leave", _pause_leave]]:
-		var button := Button.new()
-		button.text = entry[0]
-		button.custom_minimum_size = Vector2(250, 48)
-		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		button.add_theme_font_size_override("font_size", 24)
-		button.add_theme_stylebox_override("normal", _pill(Color(0.1, 0.11, 0.12, 0.9), Color(1, 1, 1, 0.06)))
-		button.add_theme_stylebox_override("hover", _pill(Color(0.2, 0.24, 0.27, 0.95), Color(0.3, 0.88, 1.0, 0.9)))
-		button.add_theme_stylebox_override("pressed", _pill(Color(0.16, 0.2, 0.22, 1.0), Color(0.3, 0.88, 1.0, 1.0)))
-		button.add_theme_stylebox_override("focus", _pill(Color(0.2, 0.24, 0.27, 0.95), Color(0.3, 0.88, 1.0, 0.9)))
-		button.pressed.connect(entry[1])
-		box.add_child(button)
-
-
-func _pill(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
-	return style
+	var menu := PauseMenu.new()
+	menu.closed.connect(func(): _pause_panel = null)
+	menu.leave.connect(func():
+		_pause_panel = null
+		back_pressed.emit())
+	_pause_panel = menu
+	add_child(menu)
 
 
 func _close_pause() -> void:
 	if _pause_panel != null:
-		_pause_panel.queue_free()
-		_pause_panel = null
-	get_tree().paused = false
-
-
-func _pause_settings() -> void:
-	var panel = (load("res://scenes/ui/audio_panel.gd") as GDScript).new()
-	_pause_panel.add_child(panel)
-
-
-func _pause_controls() -> void:
-	var panel = (load("res://scenes/ui/controls_panel.gd") as GDScript).new()
-	_pause_panel.add_child(panel)
-
-
-func _pause_leave() -> void:
-	if _pause_panel != null:
-		_pause_panel.queue_free()
-		_pause_panel = null
-	back_pressed.emit()
+		_pause_panel.resume()

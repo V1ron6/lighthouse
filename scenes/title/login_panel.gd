@@ -16,11 +16,11 @@ func setup(can_cancel: bool) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	color = Color(0.0, 0.02, 0.06, 0.88)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	color = Color(0.0, 0.02, 0.06, 0.72)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(520, 0)

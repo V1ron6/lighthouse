@@ -13,6 +13,8 @@ Back to [index](README.md).
 
 **Script:** extends `Control`.
 
+**Constants:** `NOTES`
+
 **Used by:**
 
 - `scenes/ui/armoury.tscn` (path reference (preload/load/scene change))
@@ -50,7 +52,7 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
-- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+- `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -71,7 +73,7 @@ Back to [index](README.md).
 
 - `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/audio_panel.gd` (path reference (preload/load/scene change))
-- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+- `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -250,6 +252,26 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/pause_menu.gd`
+
+**What it is:** Pause menu shared by the HUD and the lighthouse interior. Pauses the tree while open. Emits `closed` when resumed, `leave` for the "Leave" button (only when `show_leave`). "Main menu" saves, unpauses and returns to the title screen.
+
+**Script:** extends `ColorRect`.
+
+**Signals:** `closed`, `leave`
+
+**Public functions:** `resume()`
+
+**Constants:** `TITLE`, `ACCENT`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 
 
 ---

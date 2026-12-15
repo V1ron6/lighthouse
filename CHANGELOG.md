@@ -3,6 +3,18 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 46
+- Fix (root cause of "nothing shows"): `set_anchors_preset(FULL_RECT)` on a Control made in code leaves its size at 0. All 49 uses now call `set_anchors_and_offsets_preset`. That restores the dim and panels behind the settings terminal in the room, the centred login (and its dim), the animated lighthouse backdrop on the title screen, the pause and loading overlays, the telescope scope and more.
+- Title screen: rank, colonies and qubits panel stays hidden until someone is logged in.
+- HUD on foot: stats panel moved up and made smaller, Pause button smaller, "under repair" lines removed from the status text.
+- Pause menu is now one shared script (`scenes/ui/pause_menu.gd`): Resume, Settings, Controls, Leave (levels only), Main menu (saves, then the title screen). It also works inside the lighthouse (P or Esc).
+- Lighthouse menus: only one can be open at a time, and a dark dim sits behind them.
+- Command-centre FLEET screen: one line per craft and a rolling ticker if the list is longer than the panel.
+- Armoury floor: the weapon racks and the vault console open the real Armoury screen.
+- Armoury: the right-hand column scrolls vertically, more stat rows (accuracy, heat per shot, DPS, pellets, blast, chain), descriptions for defences, crew and vehicles.
+- Pictures: 14 new 2D icons (fighter jet, interceptor, gunship, buggy, armoured car, tank, turret, heavy turret, shield barrier, beam amplifier, comrade, ammo, fuel, supplies) so every Market and Armoury item has a picture; Market card art is larger.
+- Nothing has been run in Godot.
+
 ## Stage 45
 - Fix: the title screen declares `ColonyData` (it was used without a declaration, a parse error).
 - Missions, Market and Armoury redone with a shared frame (`scenes/ui/menu_kit.gd`): a tab strip at the top centre to hop between the three, your qubits top right, "Esc Back" bottom left (Esc also goes back), a content area between. Placement taken from the references, with the game's own colours.
