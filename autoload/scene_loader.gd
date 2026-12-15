@@ -23,6 +23,7 @@ var _knob: ColorRect
 var _percent: Label
 var _progress := 0.0
 var _finishing := false
+var _queued := ""
 var _text := "Loading"
 
 
@@ -127,6 +128,9 @@ func _process(delta: float) -> void:
 ## Shows the loading screen, switches to the scene, then fades the screen out.
 func go(path: String) -> void:
 	if _busy:
+		# A scene asked for another one while loading (the intro story does this from the
+		# interior's _ready). Remember it and go there as soon as this load is done.
+		_queued = path
 		return
 	_busy = true
 	_text = _label_for(path)
@@ -143,6 +147,12 @@ func go(path: String) -> void:
 		await get_tree().process_frame
 	_finishing = true
 	await get_tree().create_timer(0.35).timeout
+	if _queued != "":
+		var next := _queued
+		_queued = ""
+		_busy = false
+		go(next)  # keep the loading screen up, no flicker in between
+		return
 	var fade := create_tween()
 	fade.tween_property(_root, "modulate:a", 0.0, 0.3)
 	await fade.finished

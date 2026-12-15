@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Armoury: the right-hand column scrolls vertically, more stat rows (accuracy, heat per shot, DPS, pellets, blast, chain), descriptions for defences, crew and vehicles.
 - Pictures: 14 new 2D icons (fighter jet, interceptor, gunship, buggy, armoured car, tank, turret, heavy turret, shield barrier, beam amplifier, comrade, ammo, fuel, supplies) so every Market and Armoury item has a picture; Market card art is larger.
 - Missions are now tracked as completed (saved per user). Completed ones are marked [DONE] in the list. A replay pays 25% of the qubits and no rank points, so one easy mission can't be farmed for rank. Older saves start with none marked.
+- Fix: starting a new game (or loading one whose intro hadn't been seen) showed a blank grey screen. The interior asks for the intro story while the loading screen was still busy, and the loader dropped that request. It now queues it and carries on to the story.
 - Nothing has been run in Godot.
 
 ## Stage 45
