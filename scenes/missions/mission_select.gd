@@ -105,6 +105,9 @@ func _card(mission: Dictionary, locked: bool) -> Button:
 	if locked:
 		text = "%s\nLocked: needs %s" % [mission["name"], GameManager.RANK_NAMES[int(mission["min_rank"])]]
 		button.modulate = Color(1, 1, 1, 0.55)
+	if GameManager.is_mission_done(str(mission["id"])):
+		text = "[DONE] " + text
+		button.modulate = Color(0.75, 1.0, 0.8, 0.85)
 	button.text = text
 	var edge := Color(1, 1, 1, 0.95) if chosen else Color(1, 1, 1, 0.25)
 	button.add_theme_stylebox_override("normal", MenuKit.style(Color(1, 1, 1, 0.1) if chosen else Color(0, 0, 0, 0.4), edge, 2 if chosen else 1))
@@ -156,6 +159,8 @@ func _build_detail() -> void:
 	_detail.add_child(goal)
 	_detail.add_child(MenuKit.heading("REWARD", 15, Color(1, 1, 1, 0.55)))
 	_detail.add_child(MenuKit.heading("%d qubits     %d points" % [int(mission["reward_qubits"]), int(mission["reward_points"])], 20, MenuKit.GOLD))
+	if GameManager.is_mission_done(_selected):
+		_detail.add_child(MenuKit.heading("COMPLETED. Replays pay %d%% qubits and no rank points." % int(GameManager.REPEAT_QUBIT_SHARE * 100.0), 16, Color(0.6, 1.0, 0.7)))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_child(spacer)

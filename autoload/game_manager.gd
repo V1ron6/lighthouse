@@ -105,6 +105,9 @@ var raw_prices: Dictionary = {}
 var trade_orders: Dictionary = {}
 var last_trade_log: Array[String] = []
 var missions_completed: int = 0
+## Ids of missions already won. A replay pays a quarter of the qubits and no rank points.
+var completed_missions: Array[String] = []
+const REPEAT_QUBIT_SHARE := 0.25
 ## Fallen colony id -> missions won since it fell.
 var colony_progress: Dictionary = {}
 ## Loans (see scripts/loan_system.gd).
@@ -180,6 +183,7 @@ func new_game() -> void:
 	trade_orders = {}
 	last_trade_log.clear()
 	missions_completed = 0
+	completed_missions.clear()
 	colony_progress = {}
 	loans.clear()
 	loan_requests.clear()
@@ -618,9 +622,14 @@ func mark_colony_retaken(colony_id: String) -> void:
 	EventBus.colony_retaken.emit(colony_id)
 
 
-func _on_mission_completed(_id: String, success: bool) -> void:
+func is_mission_done(mission_id: String) -> bool:
+	return mission_id in completed_missions
+
+
+func _on_mission_completed(id: String, success: bool) -> void:
 	run_trade_cycle()
-	if success:
+	if success and id != "" and id not in completed_missions:
+		completed_missions.append(id)
 		missions_completed += 1
 		broadcast("mission_%d" % missions_completed)
 	load(LOAN_SCRIPT).tick()
@@ -809,6 +818,7 @@ func save_game() -> void:
 		"raw_prices": raw_prices,
 		"trade_orders": trade_orders,
 		"missions_completed": missions_completed,
+		"completed_missions": completed_missions,
 		"colony_progress": colony_progress,
 		"radio_heard": radio_heard,
 		"radio_log": radio_log,
@@ -869,6 +879,11 @@ func load_game() -> bool:
 		for colony in saved_fallen:
 			fallen_colonies.append(str(colony))
 	missions_completed = int(data.get("missions_completed", 0))
+	completed_missions.clear()
+	var saved_done: Variant = data.get("completed_missions", [])
+	if typeof(saved_done) == TYPE_ARRAY:
+		for done_id in saved_done:
+			completed_missions.append(str(done_id))
 	ending = str(data.get("ending", ""))
 	colony_progress = {}
 	var saved_progress: Variant = data.get("colony_progress", {})

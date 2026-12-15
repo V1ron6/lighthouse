@@ -265,6 +265,7 @@ func _on_enemy_killed(enemy_type: String) -> void:
 
 func _complete() -> void:
 	_ended = true
+	var repeat := GameManager.is_mission_done(str(_mission["id"]))
 	GameManager.end_mission(true)
 	var qubits := int(_mission["reward_qubits"])
 	if GameManager.has_research("trade"):
@@ -275,11 +276,17 @@ func _complete() -> void:
 		qubits = int(float(qubits) * 1.1)
 	if bool(GameManager.npc_flags.get("lab_humane", false)):
 		points = int(float(points) * 1.1)
+	if repeat:
+		# Already won once: a quarter of the qubits and no rank points, so replays can't farm ranks.
+		qubits = int(float(qubits) * GameManager.REPEAT_QUBIT_SHARE)
+		points = 0
 	GameManager.add_qubits(qubits)
 	GameManager.add_points(points)
 	GameManager.save_game()
 
 	var text := "MISSION COMPLETE\n+%d qubits   +%d points" % [qubits, points]
+	if repeat:
+		text += "\n(replay: reduced reward)"
 	if not _summary.is_empty():
 		text += "\n\nWhile you were away: %d attackers got through, the base lost %d health and the core lost %d. You lost %d rank points." % [
 			int(_summary["leaked"]), int(_summary["base_damage"]), int(_summary["core_damage"]), int(_summary["points_lost"])]
