@@ -3014,6 +3014,7 @@ func _show_ranks() -> void:
 	panel.add_child(box)
 	var title := Label.new()
 	title.text = "RANKS   |   %d points" % GameManager.points
+	title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3))
 	title.add_theme_font_size_override("font_size", 28)
 	box.add_child(title)
 	for i in GameManager.RANK_NAMES.size():

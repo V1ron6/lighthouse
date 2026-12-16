@@ -53,6 +53,7 @@ func _ready() -> void:
 	add_child(column)
 	_name_label = Label.new()
 	_name_label.add_theme_font_size_override("font_size", 40)
+	_name_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3))
 	column.add_child(_name_label)
 	_text_label = Label.new()
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -97,7 +98,7 @@ func _ready() -> void:
 
 func _line(from_edge: float, top: bool) -> void:
 	var line := ColorRect.new()
-	line.color = Color(1, 1, 1, 0.35)
+	line.color = Color(0.3, 0.88, 1.0, 0.55)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if top:
 		line.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -144,15 +145,15 @@ func _show(node_id: String) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, 44)
 		button.add_theme_font_size_override("font_size", 19)
-		var lime := Color(0.72, 0.95, 0.12)
-		button.add_theme_stylebox_override("normal", _bar_style(Color(0.1, 0.16, 0.04, 0.88), lime))
+		var lime := Color(0.3, 0.88, 1.0)
+		button.add_theme_stylebox_override("normal", _bar_style(Color(0.03, 0.09, 0.15, 0.9), lime))
 		button.add_theme_stylebox_override("hover", _bar_style(lime, lime))
-		button.add_theme_stylebox_override("pressed", _bar_style(Color(0.85, 1.0, 0.3), lime))
-		button.add_theme_stylebox_override("focus", _bar_style(Color(0.1, 0.16, 0.04, 0.88), lime))
-		button.add_theme_color_override("font_color", Color(0.96, 0.98, 0.9))
-		button.add_theme_color_override("font_hover_color", Color(0.05, 0.08, 0.0))
-		button.add_theme_color_override("font_pressed_color", Color(0.05, 0.08, 0.0))
-		button.add_theme_color_override("font_focus_color", Color(0.96, 0.98, 0.9))
+		button.add_theme_stylebox_override("pressed", _bar_style(Color(0.55, 0.95, 1.0), lime))
+		button.add_theme_stylebox_override("focus", _bar_style(Color(0.03, 0.09, 0.15, 0.9), lime))
+		button.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
+		button.add_theme_color_override("font_hover_color", Color(0.02, 0.06, 0.1))
+		button.add_theme_color_override("font_pressed_color", Color(0.02, 0.06, 0.1))
+		button.add_theme_color_override("font_focus_color", Color(0.9, 0.96, 1.0))
 		var plus := Label.new()
 		plus.text = "+"
 		plus.add_theme_font_size_override("font_size", 22)

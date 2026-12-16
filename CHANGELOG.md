@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Character screen (`scenes/ui/character_panel.gd`), opened from the desk machine in your room (floor 16, the desk with your name above it): weapons grid on the left (owned, equipped and selected borders), item details with stat bars and Equip / Unequip, a gold silhouette in the centre, and on the right your name, rank, level, points to the next rank, lighthouse and core health, missions won, colonies standing, turret and comrade slots. Esc closes.
 - Minimap keeps its design and gains a blue grid, faint broken outer rings, compass ticks, a pulsing glow around your marker and four zoom dots (current range lit, M still cycles).
 - Interior stations can now have a fixed angle and a "desk" style (no console box) so the desk itself is the interaction point.
+- One look for every menu: global theme (`ui_theme.gd`) now uses the same square corners, navy fills and cyan edges as the shop screens, so every popup (ranks, cheats, saves, radio, colonies and the rest) matches. Settings and the pause menu moved to the same navy/cyan, and the dialogue's lime accent is now cyan with gold speaker name. Popup titles are gold.
 - Nothing has been run in Godot.
 
 ## Stage 47

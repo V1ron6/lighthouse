@@ -28,6 +28,7 @@ func _ready() -> void:
 	add_child(box)
 	var title := Label.new()
 	title.text = "CHEATS AND SANDBOX" if kind == "cheats" else "SAVE, LOAD AND MISSIONS"
+	title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3))
 	title.add_theme_font_size_override("font_size", 26)
 	box.add_child(title)
 	_note = Label.new()

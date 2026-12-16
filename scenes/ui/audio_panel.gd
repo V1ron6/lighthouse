@@ -10,7 +10,7 @@ const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
 const AircraftScript := preload("res://scenes/vehicles/aircraft.gd")
 
 const TABS: Array[String] = ["Graphics", "Audio", "Controls", "Gameplay", "Interface"]
-const LINE := Color(1, 1, 1, 0.3)
+const LINE := Color(0.3, 0.88, 1.0, 0.45)
 
 var _content: VBoxContainer
 var _tab := "Graphics"
@@ -20,7 +20,7 @@ var _tab_buttons := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	color = Color(0.015, 0.015, 0.025, 0.95)
+	color = Color(0.01, 0.03, 0.06, 0.95)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	var back := Button.new()
@@ -54,10 +54,10 @@ func _ready() -> void:
 		button.button_group = group
 		button.custom_minimum_size = Vector2(250, 54)
 		button.add_theme_font_size_override("font_size", 22)
-		button.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.25), Color(1, 1, 1, 0.22), 1))
-		button.add_theme_stylebox_override("hover", _box(Color(1, 1, 1, 0.07), Color(1, 1, 1, 0.5), 1))
-		button.add_theme_stylebox_override("pressed", _box(Color(0.1, 0.1, 0.12, 0.95), Color(1, 1, 1, 0.95), 2))
-		button.add_theme_stylebox_override("hover_pressed", _box(Color(0.1, 0.1, 0.12, 0.95), Color(1, 1, 1, 0.95), 2))
+		button.add_theme_stylebox_override("normal", _box(Color(0.03, 0.09, 0.15, 0.7), Color(0.3, 0.88, 1.0, 0.3), 1))
+		button.add_theme_stylebox_override("hover", _box(Color(0.06, 0.18, 0.28, 0.9), Color(0.3, 0.88, 1.0, 0.8), 1))
+		button.add_theme_stylebox_override("pressed", _box(Color(0.1, 0.28, 0.4, 0.95), Color(0.3, 0.88, 1.0, 1.0), 2))
+		button.add_theme_stylebox_override("hover_pressed", _box(Color(0.1, 0.28, 0.4, 0.95), Color(0.3, 0.88, 1.0, 1.0), 2))
 		button.button_pressed = (tab == _tab)
 		button.pressed.connect(_show_tab.bind(tab))
 		tabs.add_child(button)
@@ -69,7 +69,7 @@ func _ready() -> void:
 	frame.offset_top = 120.0
 	frame.offset_right = -60.0
 	frame.offset_bottom = -84.0
-	frame.add_theme_stylebox_override("panel", _box(Color(0.0, 0.0, 0.0, 0.55), Color(1, 1, 1, 0.12), 1, 14))
+	frame.add_theme_stylebox_override("panel", _box(Color(0.02, 0.06, 0.1, 0.75), Color(0.3, 0.88, 1.0, 0.25), 1, 3))
 	add_child(frame)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -185,7 +185,7 @@ func _heading(text: String) -> void:
 ## One option line: the name on the left, its control on the right.
 func _line(label_text: String, control: Control) -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.3), Color(1, 1, 1, 0.3), 1))
+	panel.add_theme_stylebox_override("panel", _box(Color(0.03, 0.09, 0.15, 0.6), Color(0.3, 0.88, 1.0, 0.3), 1))
 	var row := HBoxContainer.new()
 	panel.add_child(row)
 	var label := Label.new()

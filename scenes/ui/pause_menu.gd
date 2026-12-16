@@ -17,7 +17,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	color = Color(0.0, 0.02, 0.03, 0.72)
+	color = Color(0.0, 0.02, 0.05, 0.72)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var edge := ColorRect.new()
 	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,10 +59,10 @@ func _ready() -> void:
 		button.custom_minimum_size = Vector2(250, 46)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.add_theme_font_size_override("font_size", 22)
-		button.add_theme_stylebox_override("normal", _pill(Color(0.1, 0.11, 0.12, 0.9), Color(1, 1, 1, 0.06)))
-		button.add_theme_stylebox_override("hover", _pill(Color(0.2, 0.24, 0.27, 0.95), Color(ACCENT, 0.9)))
-		button.add_theme_stylebox_override("pressed", _pill(Color(0.16, 0.2, 0.22, 1.0), ACCENT))
-		button.add_theme_stylebox_override("focus", _pill(Color(0.2, 0.24, 0.27, 0.95), Color(ACCENT, 0.9)))
+		button.add_theme_stylebox_override("normal", _pill(Color(0.03, 0.09, 0.15, 0.9), Color(ACCENT, 0.35)))
+		button.add_theme_stylebox_override("hover", _pill(Color(0.06, 0.18, 0.28, 0.95), Color(ACCENT, 0.9)))
+		button.add_theme_stylebox_override("pressed", _pill(Color(0.1, 0.28, 0.4, 1.0), ACCENT))
+		button.add_theme_stylebox_override("focus", _pill(Color(0.06, 0.18, 0.28, 0.95), Color(ACCENT, 0.9)))
 		button.pressed.connect(entry[1])
 		box.add_child(button)
 
@@ -72,7 +72,7 @@ func _pill(fill: Color, border: Color) -> StyleBoxFlat:
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
+	style.set_corner_radius_all(3)
 	return style
 
 
