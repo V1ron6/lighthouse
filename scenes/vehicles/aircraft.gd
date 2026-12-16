@@ -22,6 +22,9 @@ signal landed(info: Dictionary)
 const Fx := preload("res://scripts/fx.gd")
 
 const GROUND_Y := 0.6
+## Raised surfaces aircraft can land on or take off from (the runway deck): each entry is
+## [Rect2 in world x/z, float height above the ground]. Set by base_defence.gd.
+static var decks: Array = []
 const REPAIR_TIME := 20.0
 const REPAIR_COST_PER_HULL := 6
 const ARENA_RADIUS := 170.0
@@ -213,11 +216,23 @@ func can_board() -> bool:
 	return repair_left <= 0.0 and not patrolling
 
 
+## Height of the surface under the aircraft: the ground, or a deck if it is over one and at
+## or above deck level (flying beneath a deck does not snap you onto it).
+func _floor_y() -> float:
+	var here := Vector2(global_position.x, global_position.z)
+	for entry in decks:
+		var deck_rect: Rect2 = entry[0]
+		var deck_top := GROUND_Y + float(entry[1])
+		if deck_rect.has_point(here) and global_position.y >= deck_top - 2.5:
+			return deck_top
+	return GROUND_Y
+
+
 ## Stopped on the ground near its own pad.
 func can_exit() -> bool:
 	return active and phase == "flying" and not _airborne \
 		and Vector2(vel.x, vel.z).length() < 3.0 \
-		and global_position.y <= GROUND_Y + 0.3 \
+		and global_position.y <= _floor_y() + 0.3 \
 		and _flat_distance(global_position, home_pad) <= EXIT_DISTANCE
 
 
@@ -367,9 +382,10 @@ func _after_move(delta: float) -> void:
 		global_position.y = MAX_ALTITUDE
 		vel.y = minf(vel.y, 0.0)
 
-	if global_position.y <= GROUND_Y:
+	var floor_y := _floor_y()
+	if global_position.y <= floor_y:
 		_ground_contact(delta)
-	elif global_position.y > GROUND_Y + 2.0:
+	elif global_position.y > floor_y + 2.0:
 		_airborne = true
 		_has_flown = true
 
@@ -386,7 +402,7 @@ func _after_move(delta: float) -> void:
 
 
 func _ground_contact(delta: float) -> void:
-	global_position.y = GROUND_Y
+	global_position.y = _floor_y()
 	if _airborne:
 		_airborne = false
 		_evaluate_touchdown()
@@ -448,7 +464,7 @@ func _autoland_step(delta: float) -> void:
 	var flat_from := Vector3(_auto_from.x, 0.0, _auto_from.z)
 	var flat_to := Vector3(target.x, 0.0, target.z)
 	var flat_now := flat_from.lerp(flat_to, e)
-	global_position = Vector3(flat_now.x, lerpf(_auto_from.y, GROUND_Y, pow(e, 1.4)), flat_now.z)
+	global_position = Vector3(flat_now.x, lerpf(_auto_from.y, target.y, pow(e, 1.4)), flat_now.z)
 	var heading := _auto_from_rot.y
 	if _is_plane():
 		var to_pad := flat_to - flat_from

@@ -45,7 +45,7 @@ const FENCE_RADIUS := 132.0
 ## Where the runway leaves the fence (left open as a gate).
 const RUNWAY_GATE := Vector3(126, 0, -79.95)
 ## Jets take off from here, heading down the runway (-Z), and land back on it.
-const RUNWAY_START := Vector3(126, 0, 36)
+const RUNWAY_START := Vector3(126, 16.5, 36)  # y = deck height (GroundsKit.DECK_H x WS.S)
 const TURRET_SPOTS: Array[Vector3] = [
 	Vector3(21, 0, 16.5), Vector3(-21, 0, 16.5), Vector3(21, 0, -16.5), Vector3(-21, 0, -16.5),
 ]
@@ -89,6 +89,10 @@ var _attack_strength := 0
 var _panel_mode := ""
 
 
+func _exit_tree() -> void:
+	AircraftScript.decks = []
+
+
 func _ready() -> void:
 	_peaceful = GameManager.grounds_visit
 	GameManager.grounds_visit = false
@@ -103,6 +107,7 @@ func _ready() -> void:
 	grounds.scale = Vector3.ONE * WS.S
 	add_child(grounds)
 	GroundsKit.build(grounds, _bobbers)
+	AircraftScript.decks = GroundsKit.deck_for_world(WS.S)
 	_fence = FenceScript.new()
 	add_child(_fence)
 	_fence.build(FENCE_CENTRE, FENCE_RADIUS, [RUNWAY_GATE])

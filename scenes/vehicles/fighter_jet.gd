@@ -82,7 +82,7 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 	var local := basis.inverse() * vel
 	var airspeed := maxf(-local.z, 0.0)
 	var aoa := atan2(-local.y, maxf(airspeed, 0.1))
-	var on_ground := global_position.y <= GROUND_Y + 0.05 and not _airborne
+	var on_ground := global_position.y <= _floor_y() + 0.05 and not _airborne
 	var stalled := absf(aoa) > STALL_AOA and airspeed > 4.0 and not on_ground
 
 	var pitch_cmd := float(input["pitch"])

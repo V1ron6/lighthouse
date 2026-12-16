@@ -190,3 +190,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 47 (cont.): Loans screen restyled like the Market, with a Loans tab. Untested.
 - Stage 48: Character screen at the room desk, minimap grid/rings/zoom dots. Untested.
 - Stage 48 (cont.): unified menu palette and corners (theme, dialogue, settings, pause, popups). Untested.
+- Stage 48 (cont.): runway raised on pillars, aircraft floor height per deck. Untested.

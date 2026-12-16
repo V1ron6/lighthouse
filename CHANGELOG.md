@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Minimap keeps its design and gains a blue grid, faint broken outer rings, compass ticks, a pulsing glow around your marker and four zoom dots (current range lit, M still cycles).
 - Interior stations can now have a fixed angle and a "desk" style (no console box) so the desk itself is the interaction point.
 - One look for every menu: global theme (`ui_theme.gd`) now uses the same square corners, navy fills and cyan edges as the shop screens, so every popup (ranks, cheats, saves, radio, colonies and the rest) matches. Settings and the pause menu moved to the same navy/cyan, and the dialogue's lime accent is now cyan with gold speaker name. Popup titles are gold.
+- Runway raised into the sky: the deck now sits on pairs of concrete pillars (caps between them) with truss girders under both edges, 11 units up (16.5 in the world), with an aircraft lift frame at the end of the taxiway. The road and the fence gate pass underneath it, with no pillars in the road's gap, so the car track no longer merges with the runway. Markings and edge lights moved up with it.
+- Aircraft now have a per-position floor (`_floor_y()` and `Aircraft.decks`): jets launch from, land on and auto-land onto the deck, and fly off its end or under it normally. Jets start on the deck (`RUNWAY_START` y is the deck height). The deck is cleared when the grounds scene closes.
 - Nothing has been run in Godot.
 
 ## Stage 47

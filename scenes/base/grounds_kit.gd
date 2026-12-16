@@ -18,6 +18,14 @@ const MOTOR_POOL_STEP := 9.0
 const MOTOR_POOL_Z := -22.0
 const MOTOR_POOL_BAYS := 6
 
+## The runway is a raised deck on pillars (local units, before the grounds scale): the road
+## and the fence gate pass underneath. Deck top height, centre x, half width, z ends.
+const DECK_H := 11.0
+const RUNWAY_CX := 84.0
+const RUNWAY_HALF_W := 9.0
+const RUNWAY_Z0 := 30.0
+const RUNWAY_Z1 := -330.0
+
 const HANGAR_X0 := 2.0
 const HANGAR_X1 := 54.0
 const HANGAR_Z0 := 16.0
@@ -215,15 +223,46 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 	_box(parent, Vector3(46.0, 0.02, 2.0), Vector3(64.0, 0.04, 6.0), tarmac)
 	for k in 10:
 		_box(parent, Vector3(18.0 + k * 6.0, 0.045, 2.0), Vector3(3.0, 0.02, 0.25), _mat(AMBER, 0.8))
-	# Runway: x 75..93, z +30 to -330.
-	var cx := 84.0
-	var z0 := 30.0
-	var z1 := -330.0
+	# Runway deck: x 75..93, z +30 to -330, raised on pillars so the road runs underneath.
+	var cx := RUNWAY_CX
+	var z0 := RUNWAY_Z0
+	var z1 := RUNWAY_Z1
+	var h := DECK_H
 	var length := z0 - z1
 	var cz := (z0 + z1) * 0.5
-	_box(parent, Vector3(cx, 0.025, cz), Vector3(18.0, 0.05, length), tarmac)
-	_box(parent, Vector3(cx - 8.6, 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
-	_box(parent, Vector3(cx + 8.6, 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
+	var concrete := _mat(Color(0.5, 0.53, 0.57), 0.0, 0.6)
+	var steel := _mat(Color(0.32, 0.36, 0.42), 0.0, 0.5)
+	_box(parent, Vector3(cx, h - 0.6, cz), Vector3(RUNWAY_HALF_W * 2.0 + 1.2, 1.2, length), concrete)
+	_box(parent, Vector3(cx, h + 0.025, cz), Vector3(18.0, 0.05, length), tarmac)
+	_box(parent, Vector3(cx - 8.6, h + 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
+	_box(parent, Vector3(cx + 8.6, h + 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
+	# Truss girders under both edges: a chord along the length and a diagonal every bay.
+	var bay := 6.0
+	var diag_len := sqrt(bay * bay + 1.6 * 1.6)
+	var diag_angle := atan2(1.6, bay)
+	for side in [-1.0, 1.0]:
+		var gx: float = cx + float(side) * 9.0
+		_box(parent, Vector3(gx, h - 2.2, cz), Vector3(0.4, 0.4, length), steel)
+		for k in int(length / bay):
+			var gz := z0 - bay * 0.5 - float(k) * bay
+			var lean := diag_angle if k % 2 == 0 else -diag_angle
+			_box(parent, Vector3(gx, h - 1.5, gz), Vector3(0.25, 0.25, diag_len), steel, false, Vector3(lean, 0.0, 0.0))
+	# Piers: two columns and a cap every 36 units, leaving the road's gap (z -68..-92) clear.
+	var pier_z := z0 - 12.0
+	while pier_z > z1 + 6.0:
+		if pier_z < -68.0 and pier_z > -92.0:
+			pier_z -= 36.0
+			continue
+		_box(parent, Vector3(cx, h - 2.4, pier_z), Vector3(17.0, 1.0, 2.6), concrete)
+		for side in [-1.0, 1.0]:
+			_cyl(parent, Vector3(cx + float(side) * 5.5, (h - 2.9) * 0.5, pier_z), 1.15, h - 2.9, concrete, 10, true)
+		pier_z -= 36.0
+	# Aircraft lift at the end of the taxiway: four posts and a platform up to the deck.
+	for ix in [-1.0, 1.0]:
+		for iz in [-1.0, 1.0]:
+			_box(parent, Vector3(cx - 15.0 + float(ix) * 2.0, h * 0.5, z0 - 6.0 + float(iz) * 2.0), Vector3(0.4, h, 0.4), steel)
+	_box(parent, Vector3(cx - 15.0, h - 0.2, z0 - 6.0), Vector3(4.4, 0.3, 4.4), _mat(AMBER, 0.6))
+	_label(parent, "LIFT", Vector3(cx - 15.0, h + 1.6, z0 - 6.0), 2.0, 0.0, -PI * 0.5)
 
 	# Centre dashes and edge lights as multimeshes (one draw call each).
 	var dash_mesh := BoxMesh.new()
@@ -234,7 +273,7 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 	dashes.mesh = dash_mesh
 	dashes.instance_count = 17
 	for k in 17:
-		dashes.set_instance_transform(k, Transform3D(Basis(), Vector3(cx, 0.06, z0 - 14.0 - k * 21.0)))
+		dashes.set_instance_transform(k, Transform3D(Basis(), Vector3(cx, h + 0.06, z0 - 14.0 - k * 21.0)))
 	var dash_instance := MultiMeshInstance3D.new()
 	dash_instance.multimesh = dashes
 	parent.add_child(dash_instance)
@@ -249,16 +288,24 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 	lights.instance_count = count * 2
 	for k in count:
 		var z := z0 - 4.0 - k * 15.0
-		lights.set_instance_transform(k * 2, Transform3D(Basis(), Vector3(cx - 9.4, 0.2, z)))
-		lights.set_instance_transform(k * 2 + 1, Transform3D(Basis(), Vector3(cx + 9.4, 0.2, z)))
+		lights.set_instance_transform(k * 2, Transform3D(Basis(), Vector3(cx - 9.4, h + 0.2, z)))
+		lights.set_instance_transform(k * 2 + 1, Transform3D(Basis(), Vector3(cx + 9.4, h + 0.2, z)))
 	var light_instance := MultiMeshInstance3D.new()
 	light_instance.multimesh = lights
 	parent.add_child(light_instance)
 
 	# Threshold bars and the runway number at the near end.
 	for k in 8:
-		_box(parent, Vector3(cx - 7.0 + k * 2.0, 0.06, z0 - 4.0), Vector3(0.9, 0.02, 6.0), _mat(Color(0.95, 0.95, 0.9), 0.3))
-	_label(parent, "09", Vector3(cx, 0.08, z0 - 14.0), 6.0, 0.0, -PI * 0.5, Color(0.95, 0.95, 0.9))
+		_box(parent, Vector3(cx - 7.0 + k * 2.0, h + 0.06, z0 - 4.0), Vector3(0.9, 0.02, 6.0), _mat(Color(0.95, 0.95, 0.9), 0.3))
+	_label(parent, "09", Vector3(cx, h + 0.08, z0 - 14.0), 6.0, 0.0, -PI * 0.5, Color(0.95, 0.95, 0.9))
+
+
+## The runway deck as [Rect2 in world x/z, height], for aircraft.gd's `decks` (world = local x scale).
+static func deck_for_world(world_scale: float) -> Array:
+	var x0 := (RUNWAY_CX - RUNWAY_HALF_W) * world_scale
+	var z_far := RUNWAY_Z1 * world_scale
+	var rect := Rect2(x0, z_far, RUNWAY_HALF_W * 2.0 * world_scale, (RUNWAY_Z0 - RUNWAY_Z1) * world_scale)
+	return [[rect, DECK_H * world_scale]]
 
 
 static func _control_tower(parent: Node3D, pos: Vector3) -> void:
