@@ -12,6 +12,7 @@ const TABS := [
 	["Missions", "res://scenes/missions/mission_select.tscn"],
 	["Market", "res://scenes/ui/market.tscn"],
 	["Armoury", "res://scenes/ui/armoury.tscn"],
+	["Loans", "res://scenes/ui/loans.tscn"],
 ]
 
 
@@ -39,8 +40,8 @@ static func chrome(screen: Control, current: String, back: Callable) -> MarginCo
 
 	var tabs := HBoxContainer.new()
 	tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	tabs.offset_left = -240.0
-	tabs.offset_right = 240.0
+	tabs.offset_left = -330.0
+	tabs.offset_right = 330.0
 	tabs.offset_top = 22.0
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	tabs.add_theme_constant_override("separation", 10)

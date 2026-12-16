@@ -136,11 +136,11 @@ Back to [index](README.md).
 
 ## `scenes/ui/loans.gd`
 
-**What it is:** Loans desk. Colonies lend to each other (shown in the ledger) and ask the player for loans; the player can also borrow. Repayment is principal plus interest, due in missions.
+**What it is:** Loans desk, in the same frame as the Market: a summary column on the left (your qubits, what you owe, what you are owed, your borrow limit) and cards on the right: requests from colonies, your own loans, borrowing, the ledger between colonies and the news. Repayment is principal plus interest, due in missions.
 
 **Script:** extends `Control`.
 
-**Constants:** `BACK_SCENE`
+**Constants:** `BACK_SCENE`, `RED`, `GREEN`
 
 **Used by:**
 
@@ -158,6 +158,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -210,7 +211,6 @@ Back to [index](README.md).
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/story/story_screen.gd` (path reference (preload/load/scene change))
 - `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
-- `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
 
 
@@ -230,6 +230,7 @@ Back to [index](README.md).
 
 - `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
+- `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 
 

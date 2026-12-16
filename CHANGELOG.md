@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Dialogue restyled: dimmed scene with thin lines top and bottom, big speaker name, your replies as full-width bars at the bottom left (lime accent stripe, `+` on the right, bright lime when hovered), "[Esc] LEAVE" bottom left and your name bottom right. Number keys still pick replies. No portrait yet.
 - Controls screen rebuilt: framed centred panel with scrolling groups (Movement, Combat, Vehicles, Interface, Fixed), two bindings per action (Key A and Key B), key caps that turn gold while waiting, Backspace clears Key B, Reset to defaults, Esc to go back.
 - Keybinds: second slot per action saved in `user://keybinds.cfg` (`[alt]` section), `matches()` / `held()` / `hit()` check both keys, conflicts swap, both keys are written to the InputMap. Pause, map, use, assist, land and launch all follow either key.
+- Loans screen redone in the Market's frame: animated backdrop, tab strip (Loans is now a fourth tab next to Missions, Market and Armoury), qubit chip, a summary column (Qubits, You owe, Owed to you, Borrow limit) and cards with a coloured stripe for requests, your loans (lent in green, owed in red with Repay now), borrowing, the colony ledger and news. Esc goes back to the lighthouse.
 - Nothing has been run in Godot.
 
 ## Stage 46

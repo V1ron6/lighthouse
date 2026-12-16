@@ -1,16 +1,19 @@
 extends Control
-## Loans desk. Colonies lend to each other (shown in the ledger) and ask the player for
-## loans; the player can also borrow. Repayment is principal plus interest, due in missions.
+## Loans desk, in the same frame as the Market: a summary column on the left (your qubits, what
+## you owe, what you are owed, your borrow limit) and cards on the right: requests from colonies,
+## your own loans, borrowing, the ledger between colonies and the news. Repayment is principal plus
+## interest, due in missions.
 
 const LoanSystem := preload("res://scripts/loan_system.gd")
 const ColonyData := preload("res://data/colony_data.gd")
-const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
-const Icons := preload("res://scripts/icons.gd")
+const MenuKit := preload("res://scenes/ui/menu_kit.gd")
 const BACK_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
+const RED := Color(1.0, 0.45, 0.35)
+const GREEN := Color(0.55, 1.0, 0.65)
 
-var _header: Label
 var _message: Label
 var _list: VBoxContainer
+var _tiles := {}  # name -> value Label
 var _colony_pick: OptionButton
 var _amount: HSlider
 var _amount_label: Label
@@ -18,79 +21,91 @@ var _colony_ids: Array[String] = []
 
 
 func _ready() -> void:
-	MenuBackdrop.add_to(self)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
-	add_child(margin)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 10)
-	margin.add_child(root)
+	var content := MenuKit.chrome(self, "Loans", _go_back)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	content.add_child(row)
 
-	_header = Label.new()
-	_header.add_theme_font_size_override("font_size", 26)
-	root.add_child(_header)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(250, 0)
+	left.add_theme_constant_override("separation", 10)
+	row.add_child(left)
+	left.add_child(MenuKit.heading("LOANS", 32, Color(1, 1, 1)))
+	left.add_child(MenuKit.heading("Colonies lend to each other and to you.", 15, Color(1, 1, 1, 0.55)))
+	for tile in ["Qubits", "You owe", "Owed to you", "Borrow limit"]:
+		left.add_child(_stat_tile(tile))
+	_message = MenuKit.heading("", 17, Color(1.0, 0.8, 0.4))
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left.add_child(_message)
 
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	row.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(_list)
 
-	_message = Label.new()
-	_message.modulate = Color(1.0, 0.8, 0.4)
-	root.add_child(_message)
-	var back := Button.new()
-	back.text = "Back"
-	back.icon = Icons.get_icon("back")
-	back.custom_minimum_size = Vector2(0, 64)
-	back.pressed.connect(func(): SceneLoader.go(BACK_SCENE))
-	root.add_child(back)
-
 	EventBus.qubits_changed.connect(func(_q): _refresh())
 	_refresh()
 
 
+func _stat_tile(title: String) -> Control:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", MenuKit.style(Color(0, 0, 0, 0.4), Color(1, 1, 1, 0.2), 1))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	panel.add_child(box)
+	box.add_child(MenuKit.heading(title.to_upper(), 13, Color(1, 1, 1, 0.55)))
+	var value := MenuKit.heading("0", 26, Color(1, 1, 1))
+	box.add_child(value)
+	_tiles[title] = value
+	return panel
+
+
 func _refresh() -> void:
-	_header.text = "LOANS   |   %d qubits   |   You owe %d   |   Owed to you %d   |   Borrow limit %d" % [
-		GameManager.qubits, LoanSystem.total_debt(), LoanSystem.total_lent(), LoanSystem.borrow_limit()]
+	MenuKit.refresh_chip(self)
+	var owe := LoanSystem.total_debt()
+	(_tiles["Qubits"] as Label).text = str(GameManager.qubits)
+	(_tiles["You owe"] as Label).text = str(owe)
+	(_tiles["You owe"] as Label).modulate = RED if owe > 0 else Color(1, 1, 1)
+	(_tiles["Owed to you"] as Label).text = str(LoanSystem.total_lent())
+	(_tiles["Borrow limit"] as Label).text = str(LoanSystem.borrow_limit())
 	for child in _list.get_children():
 		child.queue_free()
 
-	_section("LOAN REQUESTS  (a colony asks you for a loan)")
+	_section("LOAN REQUESTS", "A colony asks you for a loan")
 	if GameManager.loan_requests.is_empty():
 		_note("No requests right now. New ones arrive after each mission.")
 	for request in GameManager.loan_requests:
 		var repay := int(round(float(request["amount"]) * (1.0 + float(request["rate"]))))
-		var text := "%s asks for %d qubits at %d%% interest, repaying %d after %d missions." % [
-			ColonyData.colony_name(request["borrower"]), request["amount"], int(round(float(request["rate"]) * 100.0)), repay, request["term"]]
 		var id := int(request["id"])
-		_row(text, "Lend", func(): _act(LoanSystem.fund_request(id)))
+		_card("%s asks for %d qubits" % [ColonyData.colony_name(request["borrower"]), request["amount"]],
+			"%d%% interest. They repay %d after %d missions." % [int(round(float(request["rate"]) * 100.0)), repay, request["term"]],
+			MenuKit.CYAN, "Lend", func(): _act(LoanSystem.fund_request(id)))
 
-	_section("YOUR LOANS")
+	_section("YOUR LOANS", "What you lent and what you owe")
 	var mine := 0
 	for loan in GameManager.loans:
 		if loan["lender"] == LoanSystem.PLAYER:
 			mine += 1
-			_note("You lent %s %d qubits. They repay %d in %d missions." % [
-				LoanSystem.name_of(loan["borrower"]), loan["principal"], LoanSystem.owed(loan), loan["due"]])
+			_card("Lent to %s: %d qubits" % [LoanSystem.name_of(loan["borrower"]), loan["principal"]],
+				"They repay %d in %d missions." % [LoanSystem.owed(loan), loan["due"]], GREEN)
 		elif loan["borrower"] == LoanSystem.PLAYER:
 			mine += 1
 			var id := int(loan["id"])
-			var late := " (OVERDUE, penalty rate)" if loan["late"] else ""
-			_row("You owe %s %d qubits, due in %d missions%s." % [
-				LoanSystem.name_of(loan["lender"]), LoanSystem.owed(loan), loan["due"], late], "Repay now", func(): _act(LoanSystem.repay(id)))
+			var late := "  OVERDUE, penalty rate." if loan["late"] else ""
+			_card("You owe %s %d qubits" % [LoanSystem.name_of(loan["lender"]), LoanSystem.owed(loan)],
+				"Due in %d missions.%s" % [loan["due"], late], RED, "Repay now", func(): _act(LoanSystem.repay(id)))
 	if mine == 0:
 		_note("You have no loans.")
 
-	_section("BORROW FROM A COLONY  (%d%% interest, due in %d missions)" % [int(round(LoanSystem.BORROW_RATE * 100.0)), LoanSystem.BORROW_TERM])
-	_borrow_row()
+	_section("BORROW", "%d%% interest, due in %d missions" % [int(round(LoanSystem.BORROW_RATE * 100.0)), LoanSystem.BORROW_TERM])
+	_borrow_card()
 
-	_section("COLONY LEDGER  (loans between colonies)")
+	_section("COLONY LEDGER", "Loans between colonies")
 	var shown := 0
 	for loan in GameManager.loans:
 		if loan["lender"] != LoanSystem.PLAYER and loan["borrower"] != LoanSystem.PLAYER:
@@ -101,21 +116,24 @@ func _refresh() -> void:
 	if shown == 0:
 		_note("No loans between colonies at the moment.")
 	if not GameManager.loan_news.is_empty():
-		_section("RECENT NEWS")
+		_section("RECENT NEWS", "")
 		for line in GameManager.loan_news:
 			_note(line)
 
 
-func _borrow_row() -> void:
+func _borrow_card() -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", MenuKit.style(Color(0, 0, 0, 0.4), Color(1, 1, 1, 0.2), 1))
+	_list.add_child(panel)
 	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	_list.add_child(box)
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
 	_colony_pick = OptionButton.new()
 	_colony_ids.clear()
 	for id in LoanSystem.standing_colonies():
 		_colony_pick.add_item(ColonyData.colony_name(id))
 		_colony_ids.append(id)
-	_colony_pick.custom_minimum_size = Vector2(220, 48)
+	_colony_pick.custom_minimum_size = Vector2(200, 44)
 	box.add_child(_colony_pick)
 	var limit := LoanSystem.borrow_limit()
 	_amount = HSlider.new()
@@ -123,17 +141,16 @@ func _borrow_row() -> void:
 	_amount.max_value = maxi(100, limit)
 	_amount.step = 50
 	_amount.value = mini(500, maxi(100, limit))
-	_amount.custom_minimum_size = Vector2(300, 24)
+	_amount.custom_minimum_size = Vector2(240, 24)
+	_amount.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_amount.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	box.add_child(_amount)
-	_amount_label = Label.new()
-	_amount_label.custom_minimum_size = Vector2(300, 0)
+	_amount_label = MenuKit.heading("", 17, Color(1, 1, 1, 0.85))
+	_amount_label.custom_minimum_size = Vector2(210, 0)
 	box.add_child(_amount_label)
 	_amount.value_changed.connect(func(_v): _update_amount_label())
 	_update_amount_label()
-	var button := Button.new()
-	button.text = "Borrow"
-	button.custom_minimum_size = Vector2(140, 48)
+	var button := _button("Borrow")
 	button.disabled = limit < 100 or _colony_ids.is_empty()
 	button.pressed.connect(func():
 		if _colony_pick.selected >= 0:
@@ -153,34 +170,67 @@ func _act(error: String) -> void:
 	_refresh()
 
 
-func _section(text: String) -> void:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 24)
-	label.modulate = Color(0.3, 0.88, 1.0)
-	_list.add_child(label)
-
-
-func _note(text: String) -> void:
-	var label := Label.new()
-	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 19)
-	_list.add_child(label)
-
-
-func _row(text: String, button_text: String, action: Callable) -> void:
+func _section(text: String, sub: String) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	_list.add_child(gap)
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	_list.add_child(box)
-	var label := Label.new()
-	label.text = text
+	box.add_child(MenuKit.heading(text, 22, Color(1, 1, 1)))
+	if sub != "":
+		var note := MenuKit.heading(sub, 15, Color(1, 1, 1, 0.5))
+		note.size_flags_vertical = Control.SIZE_SHRINK_END
+		box.add_child(note)
+
+
+func _note(text: String) -> void:
+	var label := MenuKit.heading(text, 16, Color(1, 1, 1, 0.65))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", 19)
-	box.add_child(label)
+	_list.add_child(label)
+
+
+func _button(text: String) -> Button:
 	var button := Button.new()
-	button.text = button_text
-	button.custom_minimum_size = Vector2(150, 48)
-	button.pressed.connect(action)
-	box.add_child(button)
+	button.text = text
+	button.custom_minimum_size = Vector2(130, 44)
+	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_stylebox_override("normal", MenuKit.style(Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.55), 1))
+	button.add_theme_stylebox_override("hover", MenuKit.style(Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.95), 2))
+	button.add_theme_stylebox_override("pressed", MenuKit.style(Color(1, 1, 1, 0.3), Color(1, 1, 1, 1.0), 2))
+	return button
+
+
+## A loan card: coloured stripe, title and detail, and an optional button on the right.
+func _card(title: String, detail: String, stripe: Color, button_text: String = "", action: Callable = Callable()) -> void:
+	var panel := PanelContainer.new()
+	var style := MenuKit.style(Color(0, 0, 0, 0.4), Color(1, 1, 1, 0.2), 1)
+	style.border_width_left = 6
+	style.border_color = stripe
+	panel.add_theme_stylebox_override("panel", style)
+	_list.add_child(panel)
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 2)
+	box.add_child(text)
+	text.add_child(MenuKit.heading(title, 20, Color(1, 1, 1)))
+	var sub := MenuKit.heading(detail, 15, Color(1, 1, 1, 0.65))
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(sub)
+	if button_text != "":
+		var button := _button(button_text)
+		button.pressed.connect(action)
+		box.add_child(button)
+
+
+func _go_back() -> void:
+	SceneLoader.go(BACK_SCENE)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if MenuKit.is_back(event):
+		get_viewport().set_input_as_handled()
+		_go_back()

@@ -187,3 +187,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - UI polish phase (after that): compound fps and a Low preset, dialogue box, lighthouse HUD, room panels, colony town HUD, story screens, controls screen.
 - Stage 46 (cont.): fixed intro grey screen (SceneLoader queue), text-to-speech on, airlock moved to floor 1 and underground floors made rectangular. Untested.
 - Stage 47: dialogue restyle, controls screen with Key A / Key B. Untested.
+- Stage 47 (cont.): Loans screen restyled like the Market, with a Loans tab. Untested.
