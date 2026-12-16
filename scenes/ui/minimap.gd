@@ -93,6 +93,7 @@ func _draw() -> void:
 	draw_arc(mid, radius - 1.0, 0.0, TAU, 64, Color(0.3, 0.88, 1.0, 0.7), 2.0)
 	draw_line(mid + Vector2(0.0, -radius * 0.5), mid + Vector2(0.0, radius * 0.5), Color(0.3, 0.88, 1.0, 0.1), 1.0)
 	draw_line(mid + Vector2(-radius * 0.5, 0.0), mid + Vector2(radius * 0.5, 0.0), Color(0.3, 0.88, 1.0, 0.1), 1.0)
+	_draw_extras(mid, radius)
 
 	# Fence ring (only the parts inside the map).
 	var ring_pts := PackedVector2Array()
@@ -143,6 +144,10 @@ func _draw() -> void:
 	else:
 		_edge_arrow(mid, radius, home, Color(1.0, 0.85, 0.4), 9.0)
 
+	# Pulsing glow around the craft marker.
+	var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * 3.0)
+	draw_arc(mid, 11.0 + 5.0 * pulse, 0.0, TAU, 28, Color(0.3, 0.88, 1.0, 0.55 - 0.4 * pulse), 2.0)
+	draw_arc(mid, 11.0, 0.0, TAU, 28, Color(0.3, 0.88, 1.0, 0.25), 1.0)
 	# The craft, pointing up, and north on the rim.
 	draw_colored_polygon(PackedVector2Array([mid + Vector2(0, -8), mid + Vector2(6, 7), mid + Vector2(0, 4), mid + Vector2(-6, 7)]), Color(1, 1, 1))
 	var north := Vector2(0.0, -1.0)
@@ -153,6 +158,37 @@ func _draw() -> void:
 	var dist_text := "%d m" % int(dist) if dist < 1000.0 else "%.1f km" % (dist / 1000.0)
 	var range_text := "%d m" % int(span) if span < 1000.0 else "%d km" % int(span / 1000.0)
 	draw_string(font, Vector2(0.0, SIZE + 18.0), "HOME %s   range %s  [M]" % [dist_text, range_text], HORIZONTAL_ALIGNMENT_CENTER, SIZE, 13, Color(1.0, 0.9, 0.6))
+
+
+## Blue grid inside the disc, faint broken rings outside it, compass ticks and zoom dots.
+func _draw_extras(mid: Vector2, radius: float) -> void:
+	var grid := Color(0.3, 0.88, 1.0, 0.07)
+	for k in [-0.75, -0.5, -0.25, 0.25, 0.75]:
+		var off: float = float(k) * radius
+		var half := sqrt(maxf(0.0, radius * radius - off * off))
+		draw_line(mid + Vector2(off, -half), mid + Vector2(off, half), grid, 1.0)
+		draw_line(mid + Vector2(-half, off), mid + Vector2(half, off), grid, 1.0)
+	# Faint outer rings, each broken into arcs with gaps.
+	var ring_col := Color(0.3, 0.88, 1.0, 0.16)
+	for ring in 2:
+		var r := radius + 7.0 + 7.0 * float(ring)
+		var start := 0.6 * float(ring)
+		for seg in 4:
+			var a0 := start + TAU * float(seg) / 4.0
+			draw_arc(mid, r, a0, a0 + TAU / 4.0 * 0.6, 14, ring_col, 1.0)
+	# Compass ticks on the rim.
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		var dir := Vector2(sin(a), -cos(a))
+		var tick := 7.0 if i % 3 == 0 else 3.0
+		draw_line(mid + dir * (radius - 1.0), mid + dir * (radius - 1.0 - tick), Color(0.3, 0.88, 1.0, 0.6), 1.0)
+	# Zoom dots (one per range, the current one lit), bottom right of the disc.
+	for i in RANGES.size():
+		var c := Vector2(SIZE - 4.0 - 10.0 * float(RANGES.size() - 1 - i), SIZE + 8.0)
+		if i == _zoom:
+			draw_circle(c, 3.5, Color(1.0, 0.85, 0.4))
+		else:
+			draw_arc(c, 3.0, 0.0, TAU, 12, Color(0.3, 0.88, 1.0, 0.6), 1.0)
 
 
 ## A small arrow on the rim pointing toward something off the map.

@@ -32,6 +32,7 @@ const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const Icons := preload("res://scripts/icons.gd")
 const RoomPanel := preload("res://scenes/ui/room_panel.gd")
+const CharacterPanel := preload("res://scenes/ui/character_panel.gd")
 
 const ROOM_RADIUS := 10.0
 const ROOM_HEIGHT := 7.0
@@ -718,6 +719,7 @@ func _define_stations() -> void:
 	_stations.append({"id": "armoury", "floor": 10, "label": "Weapon racks (open the Armoury)", "icon": "armoury", "action": _armoury_open})
 	_stations.append({"id": "vault", "floor": 10, "label": "Vault console (inventory)", "icon": "radio", "action": _armoury_open})
 	_stations.append({"id": "tradenet", "floor": SERVER_FLOOR, "label": "Trade network (live market)", "icon": "market", "action": func(): _go("res://scenes/ui/market.tscn")})
+	_stations.append({"id": "character", "floor": ROOM_FLOOR, "label": "Character (your desk machine)", "icon": "rank", "style": "desk", "fixed_angle": 225.0, "action": func(): _open_overlay(CharacterPanel.new())})
 	_stations.append({"id": "settings", "floor": ROOM_FLOOR, "label": "Settings and controls terminal", "icon": "audio", "action": func(): _open_overlay(AudioPanel.new())})
 	_stations.append({"id": "cheats", "floor": ROOM_FLOOR, "label": "Cheats and sandbox console", "icon": "armoury", "action": func(): _open_room("cheats")})
 	_stations.append({"id": "saves", "floor": ROOM_FLOOR, "label": "Save, load and missions", "icon": "missions", "action": func(): _open_room("saves")})
@@ -735,10 +737,20 @@ func _build_stations() -> void:
 		for s in _stations:
 			if int(s["floor"]) == f:
 				here.append(s)
+		var spread := 0
+		for s in here:
+			if not s.has("fixed_angle"):
+				spread += 1
 		var root: Node3D = _roots[f]
+		var slot := 0
 		for k in here.size():
 			var s: Dictionary = here[k]
-			var deg := _floor_station_angle(f, k, here.size())
+			var deg := 0.0
+			if s.has("fixed_angle"):
+				deg = float(s["fixed_angle"])
+			else:
+				deg = _floor_station_angle(f, slot, spread)
+				slot += 1
 			var local := _polar(CONSOLE_RADIUS, deg)
 			s["pos"] = root.position + local
 			s["angle"] = deg
@@ -751,6 +763,8 @@ func _build_stations() -> void:
 					_build_lift(node)
 				"door":
 					_build_door(node, s)
+				"desk":
+					pass
 				_:
 					_build_console(node, s)
 

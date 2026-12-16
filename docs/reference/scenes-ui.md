@@ -57,6 +57,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/character_panel.gd`
+
+**What it is:** Character screen, opened from the desk machine in your room. Weapons grid on the left (tap one for details, Equip / Unequip), the selected weapon's stats beside it, a silhouette in the middle, and on the right your name, rank, progress and what you command.
+
+**Script:** extends `ColorRect`.
+
+**Signals:** `closed`
+
+**Constants:** `GOLD`, `DIM`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/controls_panel.gd`
 
 **What it is:** The controls screen: every key grouped by activity.
@@ -230,6 +247,7 @@ Back to [index](README.md).
 
 - `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
+- `scenes/ui/character_panel.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 

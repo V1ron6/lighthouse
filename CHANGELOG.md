@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 48
+- Character screen (`scenes/ui/character_panel.gd`), opened from the desk machine in your room (floor 16, the desk with your name above it): weapons grid on the left (owned, equipped and selected borders), item details with stat bars and Equip / Unequip, a gold silhouette in the centre, and on the right your name, rank, level, points to the next rank, lighthouse and core health, missions won, colonies standing, turret and comrade slots. Esc closes.
+- Minimap keeps its design and gains a blue grid, faint broken outer rings, compass ticks, a pulsing glow around your marker and four zoom dots (current range lit, M still cycles).
+- Interior stations can now have a fixed angle and a "desk" style (no console box) so the desk itself is the interaction point.
+- Nothing has been run in Godot.
+
 ## Stage 47
 - Dialogue restyled: dimmed scene with thin lines top and bottom, big speaker name, your replies as full-width bars at the bottom left (lime accent stripe, `+` on the right, bright lime when hovered), "[Esc] LEAVE" bottom left and your name bottom right. Number keys still pick replies. No portrait yet.
 - Controls screen rebuilt: framed centred panel with scrolling groups (Movement, Combat, Vehicles, Interface, Fixed), two bindings per action (Key A and Key B), key caps that turn gold while waiting, Backspace clears Key B, Reset to defaults, Esc to go back.

@@ -135,6 +135,7 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
+- `scenes/ui/character_panel.gd` (path reference (preload/load/scene change))
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 - `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))

@@ -100,6 +100,7 @@ Back to [index](README.md).
 - `scenes/title/login_panel.gd` (autoload `GameManager`)
 - `scenes/title/title_screen.gd` (autoload `GameManager`)
 - `scenes/ui/armoury.gd` (autoload `GameManager`)
+- `scenes/ui/character_panel.gd` (autoload `GameManager`)
 - `scenes/ui/dialogue_panel.gd` (autoload `GameManager`)
 - `scenes/ui/game_hud.gd` (autoload `GameManager`)
 - `scenes/ui/loans.gd` (autoload `GameManager`)
