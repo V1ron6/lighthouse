@@ -15,7 +15,8 @@ const AircraftKit := preload("res://scripts/aircraft_kit.gd")
 
 const CATAPULT_ACCEL := 32.0
 const CATAPULT_TIME := 1.25
-const DRAG_K := 0.0046
+## Low enough that the top speed is well past 500 km/h (thrust 24 gives about 510, 32 about 590).
+const DRAG_K := 0.0012
 const BRAKE_DRAG := 0.012
 const INDUCED_K := 0.002
 const LIFT_K := 0.026
@@ -136,6 +137,12 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 		pitch_rate -= aoa * (0.8 if assist else 0.35) * effectiveness
 	if stalled:
 		pitch_rate -= 0.8
+	# Nose pointing high and almost no airflow (a tail slide): the controls do nothing, so the
+	# nose falls through by itself. This is what used to leave you stuck looking at the sky.
+	if _airborne and airspeed < 35.0 and forward.y > 0.5:
+		pitch_rate -= 2.4 * (forward.y - 0.4) * (1.0 - airspeed / 35.0)
+		if forward.y > 0.8:
+			_warning = "STALL"
 	var roll_rate := roll_cmd * ROLL_RATE * effectiveness
 	var yaw_rate := -roll_cmd * 0.7 * effectiveness
 	rotate_object_local(Vector3.RIGHT, pitch_rate * delta)

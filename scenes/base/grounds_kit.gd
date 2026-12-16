@@ -232,7 +232,7 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 	var cz := (z0 + z1) * 0.5
 	var concrete := _mat(Color(0.5, 0.53, 0.57), 0.0, 0.6)
 	var steel := _mat(Color(0.32, 0.36, 0.42), 0.0, 0.5)
-	_box(parent, Vector3(cx, h - 0.6, cz), Vector3(RUNWAY_HALF_W * 2.0 + 1.2, 1.2, length), concrete)
+	_box(parent, Vector3(cx, h - 0.6, cz), Vector3(RUNWAY_HALF_W * 2.0 + 1.2, 1.2, length), concrete, true)
 	_box(parent, Vector3(cx, h + 0.025, cz), Vector3(18.0, 0.05, length), tarmac)
 	_box(parent, Vector3(cx - 8.6, h + 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
 	_box(parent, Vector3(cx + 8.6, h + 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
@@ -257,12 +257,14 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 		for side in [-1.0, 1.0]:
 			_cyl(parent, Vector3(cx + float(side) * 5.5, (h - 2.9) * 0.5, pier_z), 1.15, h - 2.9, concrete, 10, true)
 		pier_z -= 36.0
-	# Aircraft lift at the end of the taxiway: four posts and a platform up to the deck.
-	for ix in [-1.0, 1.0]:
-		for iz in [-1.0, 1.0]:
-			_box(parent, Vector3(cx - 15.0 + float(ix) * 2.0, h * 0.5, z0 - 6.0 + float(iz) * 2.0), Vector3(0.4, h, 0.4), steel)
-	_box(parent, Vector3(cx - 15.0, h - 0.2, z0 - 6.0), Vector3(4.4, 0.3, 4.4), _mat(AMBER, 0.6))
-	_label(parent, "LIFT", Vector3(cx - 15.0, h + 1.6, z0 - 6.0), 2.0, 0.0, -PI * 0.5)
+	# Walkable ramp up the west side of the deck (rising toward -Z), so you can reach the aircraft
+	# parked on it. It meets the deck edge at the top.
+	var ramp_run := 60.0
+	var ramp_angle := atan2(h, ramp_run)
+	var ramp_len := sqrt(ramp_run * ramp_run + h * h)
+	var ramp_z := z0 - 2.0 - ramp_run * 0.5
+	_box(parent, Vector3(cx - RUNWAY_HALF_W - 0.6 - 2.5, h * 0.5 - 0.3, ramp_z), Vector3(5.0, 0.6, ramp_len), concrete, true, Vector3(ramp_angle, 0.0, 0.0))
+	_label(parent, "AIRCRAFT RAMP", Vector3(cx - RUNWAY_HALF_W - 3.1, 0.12, z0 + 2.0), 2.0, 0.0, -PI * 0.5)
 
 	# Centre dashes and edge lights as multimeshes (one draw call each).
 	var dash_mesh := BoxMesh.new()

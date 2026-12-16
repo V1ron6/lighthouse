@@ -191,3 +191,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 48: Character screen at the room desk, minimap grid/rings/zoom dots. Untested.
 - Stage 48 (cont.): unified menu palette and corners (theme, dialogue, settings, pause, popups). Untested.
 - Stage 48 (cont.): runway raised on pillars, aircraft floor height per deck. Untested.
+- Stage 48 (cont.): jet top speed raised, nose-high stuck fix, aircraft parked on the runway deck with a ramp. Untested.

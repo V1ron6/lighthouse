@@ -62,9 +62,9 @@ func _launch_step(delta: float) -> void:
 	if _launch_time > SPIN_UP_TIME:
 		var t := clampf((_launch_time - SPIN_UP_TIME) / RISE_TIME, 0.0, 1.0)
 		var old_y := global_position.y
-		global_position.y = GROUND_Y + RISE_HEIGHT * smoothstep(0.0, 1.0, t)
+		global_position.y = home_pad.y + GROUND_Y + RISE_HEIGHT * smoothstep(0.0, 1.0, t)
 		vel = Vector3(0.0, (global_position.y - old_y) / maxf(delta, 0.0001), 0.0)
-		if global_position.y > GROUND_Y + 2.0:
+		if global_position.y > home_pad.y + GROUND_Y + 2.0:
 			_airborne = true
 			_has_flown = true
 		if t >= 1.0:
@@ -112,7 +112,7 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 			target = CLIMB_RATE
 		elif float(input["throttle"]) < 0.0:
 			# Slow down near the ground so a held "down" still lands softly.
-			target = -minf(DESCENT_RATE, 1.2 + (global_position.y - GROUND_Y) * 0.3)
+			target = -minf(DESCENT_RATE, 1.2 + (global_position.y - _floor_y()) * 0.3)
 		accel_up = clampf(9.8 + (target - vel.y) * 3.0, 0.0, max_accel)
 		throttle = accel_up / max_accel
 	else:
@@ -138,7 +138,7 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 	vel += accel * delta
 	_rotor_speed = lerpf(_rotor_speed, 1.0, minf(1.0, 2.0 * delta))
 
-	if global_position.y <= GROUND_Y + 0.05 and not _airborne:
+	if global_position.y <= _floor_y() + 0.05 and not _airborne:
 		# Sitting on the ground: no thrust, no sliding.
 		if accel_up < 9.8:
 			vel.y = minf(vel.y, 0.0)

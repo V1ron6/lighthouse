@@ -53,6 +53,9 @@ const TURRET_SPOTS: Array[Vector3] = [
 const HANGAR_POS := Vector3(24, 0, 25.5)
 const PAD_POS := Vector3(24, 0, 13.5)
 ## One pad per parked aircraft, in a row. Any number may be owned; this many are shown.
+## The runway deck's height in the world (GroundsKit.DECK_H x WS.S) and the x of the parking row on it.
+const DECK_Y := 16.5
+const DECK_PAD_X := 134.0
 const PAD_X: Array[float] = [24.0, 45.0, 66.0, 87.0, 108.0, 129.0]
 const VEHICLE_ORDER: Array[String] = ["fighter_jet", "interceptor", "helicopter", "gunship"]
 const GROUND_ORDER: Array[String] = ["buggy", "armoured_car", "battle_tank"]
@@ -353,8 +356,8 @@ func _build_hangar() -> void:
 	for i in maxi(index, 1):
 		var pad := MeshInstance3D.new()
 		var pad_mesh := CylinderMesh.new()
-		pad_mesh.top_radius = 9.0
-		pad_mesh.bottom_radius = 9.0
+		pad_mesh.top_radius = 5.5
+		pad_mesh.bottom_radius = 5.5
 		pad_mesh.height = 0.1
 		pad_mesh.material = Fx.glow_material(Color(0.3, 0.88, 1.0).darkened(0.55))
 		pad.mesh = pad_mesh
@@ -469,7 +472,8 @@ func _update_traffic() -> void:
 
 
 func _pad_position(index: int) -> Vector3:
-	return Vector3(PAD_X[index % PAD_X.size()], 0.0, PAD_POS.z)
+	# Aircraft park on the raised runway deck, in a row along its east edge.
+	return Vector3(DECK_PAD_X, DECK_Y, 24.0 - 20.0 * float(index % PAD_X.size()))
 
 
 func _flat_distance(a: Vector3, b: Vector3) -> float:

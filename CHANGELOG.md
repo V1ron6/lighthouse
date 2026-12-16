@@ -10,6 +10,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - One look for every menu: global theme (`ui_theme.gd`) now uses the same square corners, navy fills and cyan edges as the shop screens, so every popup (ranks, cheats, saves, radio, colonies and the rest) matches. Settings and the pause menu moved to the same navy/cyan, and the dialogue's lime accent is now cyan with gold speaker name. Popup titles are gold.
 - Runway raised into the sky: the deck now sits on pairs of concrete pillars (caps between them) with truss girders under both edges, 11 units up (16.5 in the world), with an aircraft lift frame at the end of the taxiway. The road and the fence gate pass underneath it, with no pillars in the road's gap, so the car track no longer merges with the runway. Markings and edge lights moved up with it.
 - Aircraft now have a per-position floor (`_floor_y()` and `Aircraft.decks`): jets launch from, land on and auto-land onto the deck, and fly off its end or under it normally. Jets start on the deck (`RUNWAY_START` y is the deck height). The deck is cleared when the grounds scene closes.
+- Jets are no longer capped near 300 km/h: drag was tuned for that ceiling (thrust 24 gave about 260, thrust 32 about 300). Drag is now 0.0012, so the fighter tops out near 510 km/h and the interceptor near 590. Throttle and the assist behave as before.
+- Fixed being stuck with the nose pointing at the sky: with almost no airflow the stall check never fired and the controls had no authority. Below 35 m/s with the nose high, the nose now drops by itself (and shows STALL), so you tail-slide out and recover.
+- Aircraft now park on the raised deck, in a row along its east edge (pads are smaller), instead of on the ground. Helicopters lift off from the deck. A walkable ramp up the deck's west side (about 10 degrees) takes you up to them; the deck is solid so you can stand on it.
 - Nothing has been run in Godot.
 
 ## Stage 47
