@@ -185,3 +185,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 ## Remaining plan (agreed 2026-12-15)
 - Final stages, before the UI polish phase: missions play inside the real grounds world (base_defence) instead of the separate mission_level arena. Mission rules (eliminate, survive, hunt, boss) run on top of the grounds, rewards, base attacks and the result screen stay, and mission_level is removed.
 - UI polish phase (after that): compound fps and a Low preset, dialogue box, lighthouse HUD, room panels, colony town HUD, story screens, controls screen.
+- Stage 46 (cont.): fixed intro grey screen (SceneLoader queue), text-to-speech on, airlock moved to floor 1 and underground floors made rectangular. Untested.

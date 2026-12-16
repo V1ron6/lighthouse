@@ -15,6 +15,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Pictures: 14 new 2D icons (fighter jet, interceptor, gunship, buggy, armoured car, tank, turret, heavy turret, shield barrier, beam amplifier, comrade, ammo, fuel, supplies) so every Market and Armoury item has a picture; Market card art is larger.
 - Missions are now tracked as completed (saved per user). Completed ones are marked [DONE] in the list. A replay pays 25% of the qubits and no rank points, so one easy mission can't be farmed for rank. Older saves start with none marked.
 - Fix: starting a new game (or loading one whose intro hadn't been seen) showed a blank grey screen. The interior asks for the intro story while the loading screen was still busy, and the loader dropped that request. It now queues it and carries on to the story.
+- Text-to-speech enabled in project settings, so the radio voice works and the log errors stop.
+- Tower order changed: roof, then the Workshop and Airlock as floor 1, then the Command Centre as floor 2 and everything else below. The roof and airlock are above ground; every floor from the third down is underground with square-cornered walls (no windows, light strips instead), keeping the same console and furniture layout. Floor numbers in the elevator, labels and tips follow the new order. Internal floor ids are unchanged, so dialogue and stations still work.
 - Nothing has been run in Godot.
 
 ## Stage 45

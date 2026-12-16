@@ -1,6 +1,6 @@
 extends Node3D
 ## The lighthouse interior: the game's home. Twelve round floors joined by an elevator.
-##   Floor 1 (top)  Command Centre: all the consoles, the big status screen, the crew. You land here.
+##   Floor 1 (top)  Command Centre (ids below are internal; the tower order is in ORDER: roof, airlock, then the rest underground): all the consoles, the big status screen, the crew. You land here.
 ##   Floor 2        Conference Hall: the council table (hold a meeting) and the lighthouse leaders.
 ##   Floor 3        Family quarters: Grandma Rose and Daniel live here. Bunk = rest and save.
 ##   Floor 4        Galley and garden: the cook and the gardener.
@@ -52,6 +52,14 @@ const CORE_FLOOR := 14
 const SERVER_FLOOR := 15
 ## Your own room, the lowest floor.
 const ROOM_FLOOR := 16
+
+## Vertical order, top first. The rooftop and the airlock are above ground; every floor from the
+## third down is underground and has square-cornered walls. The ids in FLOORS never change (the
+## dialogue and stations use them); only where a floor sits in the tower does.
+const ORDER := [0, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+## Half-width of the square underground rooms (the round layout fits inside).
+const RECT_HALF_X := 12.5
+const RECT_HALF_Z := 11.5
 
 const FLOORS := {
 	0: {"name": "Observation Deck", "tint": Color(0.75, 0.9, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.16, 0.18, 0.22)},
@@ -141,7 +149,7 @@ func _ready() -> void:
 	_build_environment()
 	for f in FLOORS:
 		var root := Node3D.new()
-		root.position = Vector3(0, -float(f - 1) * FLOOR_GAP, 0)
+		root.position = Vector3(0, -float(_level(f) - 1) * FLOOR_GAP, 0)
 		root.visible = false
 		add_child(root)
 		_roots[f] = root
@@ -329,6 +337,15 @@ func _omni(parent: Node, pos: Vector3, color: Color, energy: float, range_m: flo
 
 # --- Floor shell (walls, floor, ceiling, windows, lights) ---
 
+## The number shown for a floor: its place in the tower from the top (roof 0, airlock 1, ...).
+func _level(f: int) -> int:
+	return ORDER.find(f)
+
+
+func _is_underground(f: int) -> bool:
+	return _level(f) >= 2
+
+
 func _build_shell(f: int, root: Node3D) -> void:
 	if f == 0:
 		_build_deck(root)
@@ -337,6 +354,9 @@ func _build_shell(f: int, root: Node3D) -> void:
 	var tint: Color = info["tint"]
 	var body := StaticBody3D.new()
 	root.add_child(body)
+	if _is_underground(f):
+		_build_rect_shell(f, root, body, info, tint)
+		return
 	_cyl(root, ROOM_RADIUS, 0.2, Vector3(0, -0.1, 0), _mat(info["floor"], 0.0, 0.3))
 	_cyl(root, 3.7, 0.02, Vector3(0, 0.011, 0), _mat(tint.darkened(0.25), 0.9))
 	_cyl(root, 3.55, 0.02, Vector3(0, 0.02, 0), _mat(Color(info["floor"]).darkened(0.3)))
@@ -394,9 +414,68 @@ func _build_shell(f: int, root: Node3D) -> void:
 	_cyl(root, 6.2, 0.14, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
 	_omni(root, Vector3(4.5, 5.5, 0), tint, 0.9)
 	_omni(root, Vector3(-4.5, 5.5, 0), tint, 0.9)
-	_label(root, "FLOOR %d" % f, Vector3(0, 6.3, -9.6), 56, 0.012, tint)
+	_label(root, "FLOOR %d" % _level(f), Vector3(0, 6.3, -9.6), 56, 0.012, tint)
 	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -9.6), 36, 0.008, Color(1, 1, 1, 0.8))
 
+	if f == 1:
+		_beam = Node3D.new()
+		_beam.position = Vector3(0, ROOM_HEIGHT - 0.6, 0)
+		root.add_child(_beam)
+		var spot := SpotLight3D.new()
+		spot.light_color = AMBER
+		spot.light_energy = 2.0
+		spot.spot_range = 16.0
+		spot.spot_angle = 28.0
+		spot.rotation_degrees = Vector3(-62.0, 0.0, 0.0)
+		_beam.add_child(spot)
+
+
+## Underground floors: a square-cornered room. The consoles and furniture keep their round layout
+## inside it; there are no windows this deep.
+func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, tint: Color) -> void:
+	var hx := RECT_HALF_X
+	var hz := RECT_HALF_Z
+	var wall_mat := _mat(info["wall"], 0.0, 0.2)
+	_box(root, Vector3(hx * 2.0, 0.2, hz * 2.0), Vector3(0, -0.1, 0), _mat(info["floor"], 0.0, 0.3))
+	_box(root, Vector3(hx * 2.0, 0.2, hz * 2.0), Vector3(0, ROOM_HEIGHT + 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
+	_cyl(root, 3.7, 0.02, Vector3(0, 0.011, 0), _mat(tint.darkened(0.25), 0.9))
+	_cyl(root, 3.55, 0.02, Vector3(0, 0.02, 0), _mat(Color(info["floor"]).darkened(0.3)))
+	# Floor collision.
+	var floor_shape := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(hx * 2.0 + 2.0, 0.4, hz * 2.0 + 2.0)
+	floor_shape.shape = floor_box
+	floor_shape.position = Vector3(0, -0.2, 0)
+	body.add_child(floor_shape)
+	# Four walls (mesh and collision). Each entry: size, centre.
+	var walls := [
+		[Vector3(hx * 2.0, ROOM_HEIGHT, 0.3), Vector3(0, ROOM_HEIGHT * 0.5, -hz - 0.15)],
+		[Vector3(hx * 2.0, ROOM_HEIGHT, 0.3), Vector3(0, ROOM_HEIGHT * 0.5, hz + 0.15)],
+		[Vector3(0.3, ROOM_HEIGHT, hz * 2.0), Vector3(-hx - 0.15, ROOM_HEIGHT * 0.5, 0)],
+		[Vector3(0.3, ROOM_HEIGHT, hz * 2.0), Vector3(hx + 0.15, ROOM_HEIGHT * 0.5, 0)],
+	]
+	for w in walls:
+		_box(root, w[0], w[1], wall_mat)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(w[0].x + 0.6, w[0].y, w[0].z + 0.6)
+		shape.shape = box
+		shape.position = w[1]
+		body.add_child(shape)
+	# Light strips along the walls instead of windows.
+	var strip_mat := _mat(tint, 1.1)
+	_box(root, Vector3(hx * 2.0 - 1.0, 0.08, 0.06), Vector3(0, 5.0, -hz + 0.05), strip_mat)
+	_box(root, Vector3(hx * 2.0 - 1.0, 0.08, 0.06), Vector3(0, 5.0, hz - 0.05), strip_mat)
+	_box(root, Vector3(0.06, 0.08, hz * 2.0 - 1.0), Vector3(-hx + 0.05, 5.0, 0), strip_mat)
+	_box(root, Vector3(0.06, 0.08, hz * 2.0 - 1.0), Vector3(hx - 0.05, 5.0, 0), strip_mat)
+	_cyl(root, 6.5, 0.12, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(tint, 1.3))
+	_cyl(root, 6.2, 0.14, Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
+	_omni(root, Vector3(4.5, 5.5, 0), tint, 0.9)
+	_omni(root, Vector3(-4.5, 5.5, 0), tint, 0.9)
+	_omni(root, Vector3(hx - 3.0, 5.5, hz - 3.0), tint, 0.5)
+	_omni(root, Vector3(-hx + 3.0, 5.5, -hz + 3.0), tint, 0.5)
+	_label(root, "FLOOR %d" % _level(f), Vector3(0, 6.3, -hz + 0.2), 56, 0.012, tint)
+	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -hz + 0.2), 36, 0.008, Color(1, 1, 1, 0.8))
 	if f == 1:
 		_beam = Node3D.new()
 		_beam.position = Vector3(0, ROOM_HEIGHT - 0.6, 0)
@@ -787,10 +866,16 @@ func _furnish_command(root: Node3D) -> void:
 			_plant(root, _polar(9.2, deg))
 		var wa := deg_to_rad(deg)
 		if deg not in [75, 105]:
-			var banner := _b(root, Vector3(0.9, 2.0, 0.05), Vector3(cos(wa), 0.0, sin(wa)) * (ROOM_RADIUS - 0.12) + Vector3(0, 5.6, 0), Color(0.08, 0.2, 0.3), 0.3)
-			banner.rotation.y = -wa + PI * 0.5
-			var stripe := _b(root, Vector3(0.12, 1.8, 0.06), Vector3(cos(wa), 0.0, sin(wa)) * (ROOM_RADIUS - 0.16) + Vector3(0, 5.6, 0), ACCENT, 1.2)
-			stripe.rotation.y = -wa + PI * 0.5
+			# The Command Centre is underground, so its walls are square: hang banners on them.
+			var dir := Vector2(cos(wa), sin(wa))
+			var reach := minf(RECT_HALF_X / maxf(absf(dir.x), 0.001), RECT_HALF_Z / maxf(absf(dir.y), 0.001))
+			var on_z_wall := RECT_HALF_Z / maxf(absf(dir.y), 0.001) < RECT_HALF_X / maxf(absf(dir.x), 0.001)
+			var wall_pos := Vector3(dir.x, 0.0, dir.y) * (reach - 0.12) + Vector3(0, 5.6, 0)
+			var banner := _b(root, Vector3(0.9, 2.0, 0.05), wall_pos, Color(0.08, 0.2, 0.3), 0.3)
+			var stripe := _b(root, Vector3(0.12, 1.8, 0.06), Vector3(dir.x, 0.0, dir.y) * (reach - 0.16) + Vector3(0, 5.6, 0), ACCENT, 1.2)
+			if not on_z_wall:
+				banner.rotation.y = PI * 0.5
+				stripe.rotation.y = PI * 0.5
 
 
 func _plant(root: Node3D, pos: Vector3) -> void:
@@ -2305,7 +2390,7 @@ func _build_player() -> void:
 
 func _arrival(f: int, deg: float) -> Vector3:
 	var local := _polar(5.8, deg)
-	return Vector3(local.x, -float(f - 1) * FLOOR_GAP, local.z)
+	return Vector3(local.x, -float(_level(f) - 1) * FLOOR_GAP, local.z)
 
 
 func _look_in(deg: float) -> float:
@@ -2418,13 +2503,13 @@ func _show_floor(f: int, announce: bool = true) -> void:
 	for key in _roots:
 		_roots[key].visible = (key == f)
 	_refresh_crowd()
-	_floor_label.text = ("ROOF  %s" % str(_floor_name(f)).to_upper()) if f == 0 else ("FLOOR %d  %s" % [f, str(_floor_name(f)).to_upper()])
+	_floor_label.text = ("ROOF  %s" % str(_floor_name(f)).to_upper()) if f == 0 else ("FLOOR %d  %s" % [_level(f), str(_floor_name(f)).to_upper()])
 	if _world_env != null:
 		_world_env.environment = _env_deck if f == 0 else _env_in
 		if f == 0:
 			_refresh_deck_sky()
 	if announce:
-		_say(("The roof: %s" % _floor_name(f)) if f == 0 else ("Floor %d: %s" % [f, _floor_name(f)]), 2.5)
+		_say(("The roof: %s" % _floor_name(f)) if f == 0 else ("Floor %d: %s" % [_level(f), _floor_name(f)]), 2.5)
 
 
 func _travel_to(f: int) -> void:
@@ -2466,12 +2551,10 @@ func _open_elevator() -> void:
 	box.add_theme_constant_override("h_separation", 8)
 	box.add_theme_constant_override("v_separation", 6)
 	outer.add_child(box)
-	var floor_numbers: Array = FLOORS.keys()
-	floor_numbers.sort()
-	for f in floor_numbers:
+	for f in ORDER:
 		var button := Button.new()
 		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ("  (your room)" if f == ROOM_FLOOR else "")))
-		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(f), _floor_name(f), tag, "   <  you are here" if f == _floor else ""]
+		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(_level(f)), _floor_name(f), tag, "   <  you are here" if f == _floor else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(440, 46)
 		button.disabled = (f == _floor)
@@ -2725,9 +2808,9 @@ func _welcome_tips() -> void:
 	var lines := [
 		"Welcome aboard, %s. Walk up to a glowing console and press %s to use it." % [GameManager.display_name(), Keybinds.label("use")],
 		"The elevator moves you between floors. Missions, the Market and the Hangar are the consoles to start with.",
-		"The door on floor 7 leads out to the grounds, where your aircraft and vehicles wait.",
+		"The door on floor 1, the airlock, leads out to the grounds, where your aircraft and vehicles wait.",
 		"Colonies trade with you. Buy low, sell high, and keep the lighthouse stocked.",
-		"Floor 16 is your own room: settings, saves, and the sandbox console.",
+		"Floor 16, the lowest, is your own room: settings, saves, and the sandbox console.",
 	]
 	for line in lines:
 		await get_tree().create_timer(0.8).timeout
