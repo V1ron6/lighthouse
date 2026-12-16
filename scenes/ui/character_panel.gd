@@ -217,7 +217,7 @@ func _build_details() -> void:
 	_details.add_child(MenuKit.heading(str(info["type"]).capitalize(), 14, DIM))
 	_details.add_child(MenuKit.heading("RANK REQUIRED", 13, DIM))
 	_details.add_child(MenuKit.heading(GameManager.RANK_NAMES[need], 18, Color(1, 1, 1) if usable else Color(1.0, 0.5, 0.4)))
-	var big := _stats(_selected)[0]
+	var big: Array = _stats(_selected)[0]
 	_details.add_child(MenuKit.heading(str(big[1]), 44, Color(1, 1, 1)))
 	_details.add_child(MenuKit.heading("Damage", 14, DIM))
 	for entry in _stats(_selected):
