@@ -2773,12 +2773,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _overlay != null or _travelling:
 		return
 	var pk := event as InputEventKey
-	if pk != null and pk.pressed and not pk.echo and (int(pk.keycode) == Keybinds.key("pause") or pk.keycode == KEY_ESCAPE):
+	if pk != null and pk.pressed and not pk.echo and (Keybinds.matches(int(pk.keycode), "pause") or pk.keycode == KEY_ESCAPE):
 		var menu := PauseMenu.new()
 		menu.show_leave = false
 		_open_overlay(menu)
 		return
-	if event is InputEventKey and event.pressed and not event.echo and int(event.keycode) == Keybinds.key("use"):
+	if event is InputEventKey and event.pressed and not event.echo and Keybinds.matches(int(event.keycode), "use"):
 		_interact()
 
 

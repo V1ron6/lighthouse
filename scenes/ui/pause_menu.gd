@@ -106,6 +106,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	# Esc or the pause key resumes, unless Settings/Controls is open on top.
 	if key != null and key.pressed and not key.echo and get_child_count() <= 2:
-		if key.keycode == KEY_ESCAPE or int(key.keycode) == Keybinds.key("pause"):
+		if key.keycode == KEY_ESCAPE or Keybinds.matches(int(key.keycode), "pause"):
 			get_viewport().set_input_as_handled()
 			resume()

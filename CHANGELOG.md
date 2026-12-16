@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 47
+- Dialogue restyled: dimmed scene with thin lines top and bottom, big speaker name, your replies as full-width bars at the bottom left (lime accent stripe, `+` on the right, bright lime when hovered), "[Esc] LEAVE" bottom left and your name bottom right. Number keys still pick replies. No portrait yet.
+- Controls screen rebuilt: framed centred panel with scrolling groups (Movement, Combat, Vehicles, Interface, Fixed), two bindings per action (Key A and Key B), key caps that turn gold while waiting, Backspace clears Key B, Reset to defaults, Esc to go back.
+- Keybinds: second slot per action saved in `user://keybinds.cfg` (`[alt]` section), `matches()` / `held()` / `hit()` check both keys, conflicts swap, both keys are written to the InputMap. Pause, map, use, assist, land and launch all follow either key.
+- Nothing has been run in Godot.
+
 ## Stage 46
 - Fix (root cause of "nothing shows"): `set_anchors_preset(FULL_RECT)` on a Control made in code leaves its size at 0. All 49 uses now call `set_anchors_and_offsets_preset`. That restores the dim and panels behind the settings terminal in the room, the centred login (and its dim), the animated lighthouse backdrop on the title screen, the pause and loading overlays, the telescope scope and more.
 - Title screen: rank, colonies and qubits panel stays hidden until someone is logged in.

@@ -61,11 +61,11 @@ Back to [index](README.md).
 
 **What it is:** The controls screen: every key grouped by activity.
 
-**Script:** extends `PanelContainer`.
+**Script:** extends `ColorRect`.
 
 **Signals:** `closed`
 
-**Constants:** `SECTIONS`
+**Constants:** `GOLD`, `CAP`, `GROUPS`, `FIXED`
 
 **Notes:** Opened from the title screen, pause menu and settings. Edit SECTIONS to change the list.
 
@@ -104,8 +104,6 @@ Back to [index](README.md).
 **Signals:** `closed`, `action(action_name: String)`
 
 **Public functions:** `create()`
-
-**Constants:** `ACCENT`
 
 **Used by:**
 

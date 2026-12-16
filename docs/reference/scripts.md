@@ -150,7 +150,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `key()`, `held()`, `hit()`, `label()`, `describe()`, `set_key()`, `reset()`, `save()`, `sync_input_map()`
+**Public functions:** `key()`, `alt()`, `matches()`, `held()`, `hit()`, `label()`, `label_alt()`, `describe()`, `set_key()`, `reset()`, `save()`, `sync_input_map()`
 
 **Constants:** `PATH`, `ACTIONS`, `MAPPED`
 

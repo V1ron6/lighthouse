@@ -1,200 +1,209 @@
-extends PanelContainer
-## The controls screen: every key, grouped by what you are doing. Opens from the title screen,
-## the pause menu and the settings panel.
+extends ColorRect
+## The controls screen: every remappable action with two key slots (Key A and Key B), grouped by
+## what you are doing, plus the fixed controls. Click a key cap, then press the new key
+## (Esc cancels, Backspace clears Key B). Opens from the title, the pause menu and settings.
 
 signal closed
 
 const Keybinds := preload("res://scripts/keybinds.gd")
+const GOLD := Color(1.0, 0.8, 0.3)
+const CAP := Color(0.17, 0.18, 0.2)
 
-const SECTIONS := [
-	["On foot", [
-		["W A S D", "Move"],
-		["Mouse", "Look (click to capture, Esc to release)"],
-		["Left click / Space", "Fire"],
-		["Q", "Next weapon"],
-		["1-4", "Pick weapon slot"],
-		["E", "Use / talk / enter / board"],
-		["Shift / Ctrl", "Sprint (forward) / crouch"],
-		["Right mouse (hold)", "Zoom in (the rail sniper zooms most)"],
-		["Esc", "Pause, or release the mouse"],
-		["F11 / Alt+Enter", "Fullscreen on or off"],
-	]],
-	["Lighthouse interior", [
-		["W A S D", "Walk"],
-		["E", "Use a console, talk to someone, take the lift"],
-		["Mouse", "Look"],
-	]],
-	["Land vehicles", [
-		["W", "Accelerate"],
-		["S", "Brake, then reverse"],
-		["F", "Coast"],
-		["A / D", "Steer (needs speed)"],
-		["Space / click", "Fire the cannon"],
-		["E", "Get out (stop near the base)"],
-	]],
-	["Jets", [
-		["W", "Throttle up (falls back when released)"],
-		["S / B", "Brake"],
-		["R / F", "Throttle up / down"],
-		["A / D", "Turn"],
-		["Up / Down arrows", "Nose down / nose up"],
-		["T / L", "Flight assist / auto-land"],
-		["Space / click", "Fire"],
-		["M", "Minimap zoom (shown while flying or driving)"],
-	]],
-	["Helicopter", [
-		["W", "Climb (let go and it hovers)"],
-		["S / F", "Descend"],
-		["B", "Brake"],
-		["A / D", "Turn"],
-		["Up / Down arrows", "Tilt forward / back"],
-		["T / L", "Flight assist / auto-land"],
-		["Space / click", "Fire"],
-	]],
+const GROUPS := [
+	["MOVEMENT", ["forward", "back", "left", "right", "sprint", "crouch", "use"]],
+	["COMBAT", ["swap_weapon"]],
+	["VEHICLES", ["throttle_up", "throttle_down", "brake", "assist", "land", "launch"]],
+	["INTERFACE", ["map", "pause"]],
 ]
+## Controls that can't be changed: [action, key text].
+const FIXED := [
+	["Look", "Mouse"],
+	["Fire", "Left click / Space"],
+	["Zoom in", "Right mouse"],
+	["Pick weapon slot", "1 - 4"],
+	["Nose down / up (aircraft)", "Up / Down arrows"],
+	["Release the mouse", "Esc"],
+	["Fullscreen", "F11"],
+]
+
+var _waiting_action := ""
+var _waiting_slot := 0
+var _caps := {}  # "action:slot" -> Button
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	custom_minimum_size = Vector2(640, 520)
-	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	grow_vertical = Control.GROW_DIRECTION_BOTH
+	color = Color(0.0, 0.01, 0.02, 0.72)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(centre)
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(760, 560)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.05, 0.06, 0.97)
+	style.border_color = Color(1, 1, 1, 0.25)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(18)
+	frame.add_theme_stylebox_override("panel", style)
+	centre.add_child(frame)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
-	add_child(box)
+	frame.add_child(box)
+
+	# Header: title on the left, the two column names on the right.
+	var head := HBoxContainer.new()
+	box.add_child(head)
 	var title := Label.new()
 	title.text = "CONTROLS"
-	title.add_theme_font_size_override("font_size", 24)
-	box.add_child(title)
+	title.add_theme_font_size_override("font_size", 30)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	for name_text in ["KEY A", "KEY B"]:
+		var column := Label.new()
+		column.text = name_text
+		column.custom_minimum_size = Vector2(130, 0)
+		column.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_theme_font_size_override("font_size", 16)
+		column.modulate = Color(1, 1, 1, 0.8)
+		head.add_child(column)
+	var rule := ColorRect.new()
+	rule.color = Color(1, 1, 1, 0.3)
+	rule.custom_minimum_size = Vector2(0, 1)
+	box.add_child(rule)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0, 410)
+	scroll.custom_minimum_size = Vector2(0, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 4)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	_build_rebind(list)
-	var note := Label.new()
-	note.text = "The lists below follow your current keys."
-	note.modulate = Color(1, 1, 1, 0.6)
-	list.add_child(note)
-	for section in SECTIONS:
-		var head := Label.new()
-		head.text = str(section[0]).to_upper()
-		head.add_theme_font_size_override("font_size", 18)
-		head.modulate = Color(0.45, 0.85, 1.0)
-		list.add_child(head)
-		for entry in section[1]:
-			var row := HBoxContainer.new()
-			var key := Label.new()
-			key.text = _live(str(entry[0]))
-			key.custom_minimum_size = Vector2(200, 0)
-			key.modulate = Color(1.0, 0.85, 0.5)
-			row.add_child(key)
-			var what := Label.new()
-			what.text = str(entry[1])
-			row.add_child(what)
-			list.add_child(row)
-		var gap := Control.new()
-		gap.custom_minimum_size = Vector2(0, 6)
-		list.add_child(gap)
-	var done := Button.new()
-	done.text = "Done"
-	done.custom_minimum_size = Vector2(0, 46)
-	done.pressed.connect(_close)
-	box.add_child(done)
-
-
-var _waiting := ""
-var _buttons := {}
-
-
-func _build_rebind(list: VBoxContainer) -> void:
-	var head := Label.new()
-	head.text = "REBIND KEYS  (click a key, then press the new one; Esc cancels)"
-	head.add_theme_font_size_override("font_size", 18)
-	head.modulate = Color(0.45, 0.85, 1.0)
-	list.add_child(head)
-	for id in Keybinds.ACTIONS:
+	for group in GROUPS:
+		_heading(list, str(group[0]))
+		for id in group[1]:
+			_row(list, str(id))
+	_heading(list, "FIXED")
+	for entry in FIXED:
 		var row := HBoxContainer.new()
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(200, 30)
-		button.pressed.connect(_start_wait.bind(str(id)))
-		row.add_child(button)
-		_buttons[str(id)] = button
 		var what := Label.new()
-		what.text = Keybinds.describe(str(id))
+		what.text = str(entry[0])
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(what)
+		var fixed_key := Label.new()
+		fixed_key.text = str(entry[1])
+		fixed_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		fixed_key.modulate = Color(1, 1, 1, 0.65)
+		row.add_child(fixed_key)
 		list.add_child(row)
+
+	# Footer.
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 12)
+	box.add_child(foot)
 	var reset := Button.new()
-	reset.text = "Reset all keys to default"
+	reset.text = "Reset to defaults"
 	reset.pressed.connect(func():
 		Keybinds.reset()
-		_waiting = ""
+		_waiting_action = ""
 		_refresh())
-	list.add_child(reset)
+	foot.add_child(reset)
+	var hint := Label.new()
+	hint.text = "Click a key, press the new one.  Esc cancels.  Backspace clears Key B."
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.modulate = Color(1, 1, 1, 0.55)
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	foot.add_child(hint)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(110, 0)
+	back.pressed.connect(_close)
+	foot.add_child(back)
 	_refresh()
 
 
+func _heading(list: VBoxContainer, text: String) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	list.add_child(gap)
+	var head := Label.new()
+	head.text = text
+	head.add_theme_font_size_override("font_size", 18)
+	list.add_child(head)
+
+
+func _row(list: VBoxContainer, id: String) -> void:
+	var row := HBoxContainer.new()
+	var what := Label.new()
+	what.text = Keybinds.describe(id)
+	what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(what)
+	for slot in 2:
+		var cap := Button.new()
+		cap.custom_minimum_size = Vector2(130, 30)
+		cap.add_theme_font_size_override("font_size", 15)
+		cap.pressed.connect(_start_wait.bind(id, slot))
+		row.add_child(cap)
+		_caps["%s:%d" % [id, slot]] = cap
+	list.add_child(row)
+
+
+func _cap_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	return style
+
+
 func _refresh() -> void:
-	for id in _buttons:
-		var button: Button = _buttons[id]
-		button.text = "press a key..." if _waiting == id else Keybinds.label(id)
+	for key_name in _caps:
+		var parts: PackedStringArray = str(key_name).split(":")
+		var id := parts[0]
+		var slot := int(parts[1])
+		var cap: Button = _caps[key_name]
+		var waiting := _waiting_action == id and _waiting_slot == slot
+		if waiting:
+			cap.text = "press a key..."
+		else:
+			cap.text = Keybinds.label(id) if slot == 0 else Keybinds.label_alt(id)
+		var fill := GOLD if waiting else CAP
+		var text_colour := Color(0.1, 0.07, 0.0) if waiting else Color(0.95, 0.95, 0.95)
+		cap.add_theme_stylebox_override("normal", _cap_style(fill, Color(1, 1, 1, 0.18)))
+		cap.add_theme_stylebox_override("hover", _cap_style(fill.lightened(0.15), GOLD))
+		cap.add_theme_stylebox_override("pressed", _cap_style(GOLD, GOLD))
+		cap.add_theme_stylebox_override("focus", _cap_style(fill, Color(1, 1, 1, 0.18)))
+		for colour_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			cap.add_theme_color_override(colour_name, text_colour)
 
 
-func _start_wait(id: String) -> void:
-	_waiting = id
+func _start_wait(id: String, slot: int) -> void:
+	_waiting_action = id
+	_waiting_slot = slot
 	_refresh()
 
 
 func _input(event: InputEvent) -> void:
-	if _waiting == "":
-		return
 	var pressed_key := event as InputEventKey
 	if pressed_key == null or not pressed_key.pressed or pressed_key.echo:
 		return
-	get_viewport().set_input_as_handled()
-	if pressed_key.keycode != KEY_ESCAPE:
-		Keybinds.set_key(_waiting, int(pressed_key.keycode))
-	_waiting = ""
-	_refresh()
-
-
-## Swaps the default key names in the written lists for whatever is bound now.
-func _live(text: String) -> String:
-	var L := func(id: String) -> String: return Keybinds.label(id)
-	match text:
-		"W A S D":
-			return "%s %s %s %s" % [L.call("forward"), L.call("left"), L.call("back"), L.call("right")]
-		"A / D":
-			return "%s / %s" % [L.call("left"), L.call("right")]
-		"W":
-			return L.call("forward")
-		"S":
-			return L.call("back")
-		"F":
-			return L.call("throttle_down")
-		"E":
-			return L.call("use")
-		"Q":
-			return L.call("swap_weapon")
-		"M":
-			return L.call("map")
-		"B":
-			return L.call("brake")
-		"S / B":
-			return "%s / %s" % [L.call("back"), L.call("brake")]
-		"R / F":
-			return "%s / %s" % [L.call("throttle_up"), L.call("throttle_down")]
-		"S / F":
-			return "%s / %s" % [L.call("back"), L.call("throttle_down")]
-		"T / L":
-			return "%s / %s" % [L.call("assist"), L.call("land")]
-		"Shift / Ctrl":
-			return "%s / %s" % [L.call("sprint"), L.call("crouch")]
-	return text
+	if _waiting_action != "":
+		get_viewport().set_input_as_handled()
+		if pressed_key.keycode == KEY_ESCAPE:
+			pass
+		elif pressed_key.keycode == KEY_BACKSPACE and _waiting_slot == 1:
+			Keybinds.set_key(_waiting_action, 0, 1)
+		else:
+			Keybinds.set_key(_waiting_action, int(pressed_key.keycode), _waiting_slot)
+		_waiting_action = ""
+		_refresh()
+	elif pressed_key.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_close()
 
 
 func _close() -> void:

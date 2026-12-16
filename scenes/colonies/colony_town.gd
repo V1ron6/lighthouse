@@ -1061,7 +1061,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _overlay != null or _player == null:
 		return
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and int(key.keycode) == Keybinds.key("use"):
+	if key != null and key.pressed and not key.echo and Keybinds.matches(int(key.keycode), "use"):
 		if _talk_target != null:
 			_open_dialogue(_talk_target)
 		elif _near_pad:

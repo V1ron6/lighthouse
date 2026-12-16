@@ -63,7 +63,7 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and not event.echo:
-		if int((event as InputEventKey).keycode) == Keybinds.key("map"):
+		if Keybinds.matches(int((event as InputEventKey).keycode), "map"):
 			_zoom = (_zoom + 1) % RANGES.size()
 
 

@@ -517,7 +517,7 @@ var _pause_panel = null
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and int(key.keycode) == Keybinds.key("pause"):
+	if key != null and key.pressed and not key.echo and Keybinds.matches(int(key.keycode), "pause"):
 		if _pause_panel == null:
 			_open_pause()
 		else:

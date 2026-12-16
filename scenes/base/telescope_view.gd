@@ -127,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_zoom = maxf(_zoom / 1.18, 1.0)
 		_apply_view()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE or int(event.keycode) == Keybinds.key("use"):
+		if event.keycode == KEY_ESCAPE or Keybinds.matches(int(event.keycode), "use"):
 			_leave()
 
 

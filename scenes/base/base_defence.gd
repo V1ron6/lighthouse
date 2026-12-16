@@ -559,14 +559,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	var code := int(key.keycode)
-	if code == Keybinds.key("use"):
+	if Keybinds.matches(code, "use"):
 		if _prompt_shown:
 			_on_action_pressed()
-	elif code == Keybinds.key("assist"):
+	elif Keybinds.matches(code, "assist"):
 		_on_flight_toggle("assist")
-	elif code == Keybinds.key("land"):
+	elif Keybinds.matches(code, "land"):
 		_on_flight_toggle("land")
-	elif code == Keybinds.key("launch"):
+	elif Keybinds.matches(code, "launch"):
 		_on_flight_toggle("launch")
 
 
