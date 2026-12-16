@@ -112,6 +112,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/lift_platform.gd`
+
+**What it is:** A slow open lift: a flat platform with no sides. Step on and it carries you between the ground and the runway deck. It stays where it stops; stepping off and on again sends it the other way. The player is anything in the "player" group.
+
+**Script:** extends `AnimatableBody3D`.
+
+**Public functions:** `setup()`
+
+**Constants:** `SPEED`, `START_DELAY`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/lighthouse_base.gd`
 
 **What it is:** The lighthouse. Enemies attack it. Damage hits the structure (base health) first. Once that is gone, damage goes to the power core. Core at 0 is game over. Built at unit size; the base scene scales the node (2x).

@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Aircraft now have a per-position floor (`_floor_y()` and `Aircraft.decks`): jets launch from, land on and auto-land onto the deck, and fly off its end or under it normally. Jets start on the deck (`RUNWAY_START` y is the deck height). The deck is cleared when the grounds scene closes.
 - Jets are no longer capped near 300 km/h: drag was tuned for that ceiling (thrust 24 gave about 260, thrust 32 about 300). Drag is now 0.0012, so the fighter tops out near 510 km/h and the interceptor near 590. Throttle and the assist behave as before.
 - Fixed being stuck with the nose pointing at the sky: with almost no airflow the stall check never fired and the controls had no authority. Below 35 m/s with the nose high, the nose now drops by itself (and shows STALL), so you tail-slide out and recover.
-- Aircraft now park on the raised deck, in a row along its east edge (pads are smaller), instead of on the ground. Helicopters lift off from the deck. A walkable ramp up the deck's west side (about 10 degrees) takes you up to them; the deck is solid so you can stand on it.
+- Aircraft now park on the raised deck, in a row along its east edge (pads are smaller), instead of on the ground. Helicopters lift off from the deck. The deck is solid, so you can stand on it. An open lift (`scenes/base/lift_platform.gd`: a flat platform with no sides, slow, 3.2 units a second) at the deck's west edge carries you up: step on, it waits a moment, then rises to deck level; step off and on again at the top to come back down.
 - Nothing has been run in Godot.
 
 ## Stage 47

@@ -257,14 +257,10 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 		for side in [-1.0, 1.0]:
 			_cyl(parent, Vector3(cx + float(side) * 5.5, (h - 2.9) * 0.5, pier_z), 1.15, h - 2.9, concrete, 10, true)
 		pier_z -= 36.0
-	# Walkable ramp up the west side of the deck (rising toward -Z), so you can reach the aircraft
-	# parked on it. It meets the deck edge at the top.
-	var ramp_run := 60.0
-	var ramp_angle := atan2(h, ramp_run)
-	var ramp_len := sqrt(ramp_run * ramp_run + h * h)
-	var ramp_z := z0 - 2.0 - ramp_run * 0.5
-	_box(parent, Vector3(cx - RUNWAY_HALF_W - 0.6 - 2.5, h * 0.5 - 0.3, ramp_z), Vector3(5.0, 0.6, ramp_len), concrete, true, Vector3(ramp_angle, 0.0, 0.0))
-	_label(parent, "AIRCRAFT RAMP", Vector3(cx - RUNWAY_HALF_W - 3.1, 0.12, z0 + 2.0), 2.0, 0.0, -PI * 0.5)
+	# The aircraft lift (scenes/base/lift_platform.gd, built by base_defence.gd) stands beside the
+	# deck's west edge; here only its painted landing square on the ground.
+	_box(parent, Vector3(cx - RUNWAY_HALF_W - 0.6 - 2.67, 0.05, z0 - 8.0), Vector3(6.4, 0.02, 6.4), _mat(AMBER, 0.6))
+	_box(parent, Vector3(cx - RUNWAY_HALF_W - 0.6 - 2.67, 0.07, z0 - 8.0), Vector3(5.6, 0.02, 5.6), tarmac)
 
 	# Centre dashes and edge lights as multimeshes (one draw call each).
 	var dash_mesh := BoxMesh.new()
