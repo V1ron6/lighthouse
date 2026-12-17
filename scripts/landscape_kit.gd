@@ -2,7 +2,8 @@ extends Node3D
 ## The far landscape, everything past the colonies' own neighbourhood: a ring of snow-capped
 ## mountains on the horizon, rolling hills, lakes, glowing crystal fields, floating islands and a
 ## ringed planet with a moon hanging in the sky. Each kind is one batched mesh (or a handful of
-## instances), so it costs a few draw calls. Nothing here is solid: it is scenery.
+## instances), so it costs a few draw calls. Mountains, hills, crystals and islands are solid
+## (you stop on them, aircraft crash into them); lakes and the sky bodies are not.
 ##
 ## Placement keeps clear of the colonies and of every trade road, so lorries never drive through
 ## a hill. The mountains, planet and moon ignore fog (they are too far for it) and are tinted by
@@ -11,6 +12,7 @@ extends Node3D
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const AlienNest := preload("res://scenes/base/alien_nest.gd")
 
 const MOUNTAIN_RING := 12000.0
 const SKY_DISTANCE := 3000.0
@@ -31,6 +33,7 @@ func _ready() -> void:
 	_rng.seed = 90210
 	for i in ColonyData.ids().size():
 		_colony_pos.append(FarColonies.position_of(i))
+	_colony_pos.append(AlienNest.POS)
 	_collect_segments()
 	var detail := clampf(Quality.detail(), 0.4, 1.0)
 	_mountains(int(54.0 * detail))
@@ -96,7 +99,7 @@ func _random_spot(min_r: float, max_r: float, colony_margin: float, road_margin:
 	return Vector3.INF
 
 
-func _mesh_node(st: SurfaceTool, material: Material, visible_range: float = 0.0) -> MeshInstance3D:
+func _mesh_node(st: SurfaceTool, material: Material, visible_range: float = 0.0, solid: bool = false) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = st.commit()
 	instance.material_override = material
@@ -104,6 +107,13 @@ func _mesh_node(st: SurfaceTool, material: Material, visible_range: float = 0.0)
 	if visible_range > 0.0:
 		instance.visibility_range_end = visible_range
 	add_child(instance)
+	if solid:
+		# A trimesh body from the same mesh: you stop on it, and aircraft crash into it.
+		instance.create_trimesh_collision()
+		for child in instance.get_children():
+			var body := child as StaticBody3D
+			if body != null:
+				body.collision_layer = 1 | 128
 	return instance
 
 
@@ -176,6 +186,8 @@ func _mountains(count: int) -> void:
 	for i in count:
 		var angle := TAU * (float(i) + _rng.randf_range(-0.3, 0.3)) / float(count)
 		var r := MOUNTAIN_RING + _rng.randf_range(-700.0, 1400.0)
+		if Vector2(cos(angle) * r - AlienNest.POS.x, sin(angle) * r - AlienNest.POS.z).length() < 3200.0:
+			continue  # keep the hive's skyline clear
 		var radius := _rng.randf_range(900.0, 1900.0)
 		var height := _rng.randf_range(550.0, 1700.0)
 		var tone := _rng.randf_range(0.85, 1.0)
@@ -184,7 +196,7 @@ func _mountains(count: int) -> void:
 		_massif(st, Vector3(cos(angle) * r, 0.0, sin(angle) * r), radius, height, base, height > 900.0, _rng.randi_range(6, 9))
 	var material := _vertex_material(false, true)
 	_haze_materials.append(material)
-	_mesh_node(st, material)
+	_mesh_node(st, material, 0.0, true)
 
 
 func _hills(count: int) -> void:
@@ -200,7 +212,7 @@ func _hills(count: int) -> void:
 		var base: Color = palette[_rng.randi() % palette.size()]
 		_massif(st, p, radius, height, base, false, _rng.randi_range(7, 10))
 	var material := _vertex_material(false, false)
-	_mesh_node(st, material, 9000.0)
+	_mesh_node(st, material, 9000.0, true)
 
 
 func _lakes(count: int) -> void:
@@ -260,7 +272,7 @@ func _crystals(count: int) -> void:
 	_glow_material.emission_enabled = true
 	_glow_material.emission = Color(0.4, 0.85, 1.0)
 	_glow_material.emission_energy_multiplier = 0.4
-	_mesh_node(st, _glow_material, 9500.0)
+	_mesh_node(st, _glow_material, 9500.0, true)
 
 
 func _floating_islands(count: int) -> void:
@@ -292,7 +304,7 @@ func _floating_islands(count: int) -> void:
 		_tri(st, keel + Vector3(6, 0, -6), keel + Vector3(6, 0, 6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
 		_tri(st, keel + Vector3(6, 0, 6), keel + Vector3(-6, 0, 6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
 		_tri(st, keel + Vector3(-6, 0, 6), keel + Vector3(-6, 0, -6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
-		var instance := _mesh_node(st, _vertex_material(false, false), 9500.0)
+		var instance := _mesh_node(st, _vertex_material(false, false), 9500.0, true)
 		var height := _rng.randf_range(260.0, 520.0)
 		instance.position = Vector3(p.x, height, p.z)
 		instance.rotation.y = _rng.randf() * TAU

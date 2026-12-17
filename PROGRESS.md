@@ -194,3 +194,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 48 (cont.): jet top speed raised, nose-high stuck fix, aircraft parked on the runway deck with a ramp. Untested.
 - Stage 48 (cont.): ramp replaced by an open lift platform to the runway deck. Untested.
 - Stage 49: colonies pushed out, far landscape kit, HUD plates, story restyle. Untested.
+- Stage 50: solid structures and aircraft collisions, alien hive in the north, raids on colonies and lighthouse until the last mission. Untested.

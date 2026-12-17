@@ -24,6 +24,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_to_group("base")
+	collision_layer |= 128  # aircraft can fly into it
 
 	var shape := CollisionShape3D.new()
 	var cylinder := CylinderShape3D.new()

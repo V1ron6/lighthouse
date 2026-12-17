@@ -22,6 +22,10 @@ signal landed(info: Dictionary)
 const Fx := preload("res://scripts/fx.gd")
 
 const GROUND_Y := 0.6
+## Physics layer 8: scenery and buildings an aircraft can fly into (the lighthouse, towers,
+## pillars, hills, mountains, floating islands, colony buildings). The runway deck is left out
+## so aircraft can land on it.
+const OBSTACLE_LAYER := 128
 ## Raised surfaces aircraft can land on or take off from (the runway deck): each entry is
 ## [Rect2 in world x/z, float height above the ground]. Set by base_defence.gd.
 static var decks: Array = []
@@ -92,6 +96,7 @@ var _side := 1.0
 var _airborne := false
 var _has_flown := false
 var _crash_damage := 0
+var _hit_cooldown := 0.0
 var _warning := ""
 var _last_input := {}
 var _auto_time := 0.0
@@ -214,6 +219,34 @@ func take_off(pad: Vector3) -> void:
 
 func can_board() -> bool:
 	return repair_left <= 0.0 and not patrolling
+
+
+## Flying into something solid: the craft is stopped at the surface, bounces off it and takes
+## damage by speed (at most once every 0.8 s, so scraping along a wall is not instant death).
+func _obstacle_sweep(from: Vector3, delta: float) -> void:
+	_hit_cooldown = maxf(0.0, _hit_cooldown - delta)
+	var travel := global_position - from
+	if travel.length() < 0.001:
+		return
+	var query := PhysicsRayQueryParameters3D.create(from, global_position + travel.normalized() * 3.0, OBSTACLE_LAYER)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var normal: Vector3 = hit["normal"]
+	var point: Vector3 = hit["position"]
+	var speed := vel.length()
+	global_position = point + normal * 3.0
+	vel = vel.bounce(normal) * 0.25
+	if _hit_cooldown > 0.0:
+		return
+	_hit_cooldown = 0.8
+	var damage := int(clampf(speed * 0.9, 20.0, 160.0))
+	hull = maxi(0, hull - damage)
+	_crash_damage += damage
+	landed.emit({"quality": "crash", "damage": damage, "auto_exit": false})
+	if hull == 0:
+		repair_left = REPAIR_TIME
+		shot_down.emit()
 
 
 ## Height of the surface under the aircraft: the ground, or a deck if it is over one and at
@@ -343,7 +376,9 @@ func _fly(delta: float) -> void:
 	var input := _read_input()
 	_last_input = input
 	_flight_step(delta, input)
+	var before := global_position
 	global_position += vel * delta
+	_obstacle_sweep(before, delta)
 	_after_move(delta)
 	if bool(input["fire"]) and _cooldown <= 0.0 and active:
 		_cooldown = float(spec["interval"])

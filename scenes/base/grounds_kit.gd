@@ -117,6 +117,7 @@ static func _box(parent: Node, pos: Vector3, size: Vector3, material: Material, 
 	parent.add_child(instance)
 	if solid:
 		var body := StaticBody3D.new()
+		body.collision_layer = 1 | 128
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = size
@@ -161,6 +162,7 @@ static func _cyl(parent: Node, pos: Vector3, radius: float, height: float, mater
 	parent.add_child(instance)
 	if solid:
 		var body := StaticBody3D.new()
+		body.collision_layer = 1 | 128
 		var shape := CollisionShape3D.new()
 		var cylinder := CylinderShape3D.new()
 		cylinder.radius = radius
@@ -188,7 +190,7 @@ static func _hangar(parent: Node3D) -> void:
 
 	# Gantry sign on two posts, with a glowing trim.
 	for x in [HANGAR_X0 + 4.0, HANGAR_X1 - 4.0]:
-		_box(parent, Vector3(x, 3.0, z + 2.0), Vector3(0.3, 6.0, 0.3), steel)
+		_box(parent, Vector3(x, 3.0, z + 2.0), Vector3(0.3, 6.0, 0.3), steel, true)
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(x, 6.0, z + 0.5)
 		lamp.omni_range = 22.0
@@ -232,7 +234,8 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 	var cz := (z0 + z1) * 0.5
 	var concrete := _mat(Color(0.5, 0.53, 0.57), 0.0, 0.6)
 	var steel := _mat(Color(0.32, 0.36, 0.42), 0.0, 0.5)
-	_box(parent, Vector3(cx, h - 0.6, cz), Vector3(RUNWAY_HALF_W * 2.0 + 1.2, 1.2, length), concrete, true)
+	var slab := _box(parent, Vector3(cx, h - 0.6, cz), Vector3(RUNWAY_HALF_W * 2.0 + 1.2, 1.2, length), concrete, true)
+	(slab.get_child(0) as StaticBody3D).collision_layer = 1  # walkable, but aircraft land on it
 	_box(parent, Vector3(cx, h + 0.025, cz), Vector3(18.0, 0.05, length), tarmac)
 	_box(parent, Vector3(cx - 8.6, h + 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
 	_box(parent, Vector3(cx + 8.6, h + 0.055, cz), Vector3(0.35, 0.02, length), _mat(Color(0.9, 0.92, 0.95), 0.3))
@@ -253,7 +256,7 @@ static func _taxiway_and_runway(parent: Node3D) -> void:
 		if pier_z < -68.0 and pier_z > -92.0:
 			pier_z -= 36.0
 			continue
-		_box(parent, Vector3(cx, h - 2.4, pier_z), Vector3(17.0, 1.0, 2.6), concrete)
+		_box(parent, Vector3(cx, h - 2.4, pier_z), Vector3(17.0, 1.0, 2.6), concrete, true)
 		for side in [-1.0, 1.0]:
 			_cyl(parent, Vector3(cx + float(side) * 5.5, (h - 2.9) * 0.5, pier_z), 1.15, h - 2.9, concrete, 10, true)
 		pier_z -= 36.0
@@ -364,7 +367,7 @@ static func _motor_pool(parent: Node3D) -> void:
 		_label(parent, str(i + 1), Vector3(bay.x, 0.2, MOTOR_POOL_Z + 3.6), 1.6, 0.0, -PI * 0.5, Color(1, 1, 1, 0.7))
 	# A gantry sign over the pool and two light posts.
 	for x in [MOTOR_POOL_X0 - 5.0, MOTOR_POOL_X0 + MOTOR_POOL_STEP * float(MOTOR_POOL_BAYS - 1) + 5.0]:
-		_box(parent, Vector3(x, 3.0, MOTOR_POOL_Z + 6.8), Vector3(0.3, 6.0, 0.3), _mat(STEEL, 0.0, 0.5))
+		_box(parent, Vector3(x, 3.0, MOTOR_POOL_Z + 6.8), Vector3(0.3, 6.0, 0.3), _mat(STEEL, 0.0, 0.5), true)
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(x, 6.0, MOTOR_POOL_Z + 6.0)
 		lamp.omni_range = 18.0

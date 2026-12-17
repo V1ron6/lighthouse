@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 50
+- Structures are solid. Aircraft now crash into things (new `_obstacle_sweep` in `aircraft.gd`, physics layer 8): the lighthouse, control tower, runway pillars and pier caps, gantry posts, colony buildings (the outer shell of a colony is now solid too, it used to be scenery only), and the new far scenery. A hit stops you at the surface, bounces you off and costs hull by speed (20 to 160, at most once per 0.8 s); at zero hull you are shot down as usual. The runway deck is left out so you can still land on it. Mountains, hills, crystal fields, floating islands and the hive are solid for walking and driving as well.
+- Alien hive at the furthest north point of the map (10 km north, `scenes/base/alien_nest.gd`): a dark crater with nine spires, a hive heart with a pulsing core, a slow ring and a magenta pillar of light, with glowing gems. It appears in free roam, and "Alien hive: distance direction" is added to the flight objectives.
+- Raids (`scenes/base/raid_director.gd`), free roam only: the first about 90 s after you step outside, then every 4 to 7 minutes, a swarm of 3 to 8 flyers (more as you complete missions) launches from the hive at either a standing colony (60%) or the lighthouse (40%). You get a banner and a radio entry with the target and ETA. They fly out at 110 m/s, attack for 45 s (70 s at the lighthouse) with the normal flyer AI, then fly home and vanish into the hive. Kill them all and the raid is repelled (points). If a swarm does 1100 damage to a colony it falls, as after a lost mission (at most 5 fallen at once). Colonies already fallen are not raided.
+- The raids stop for good, and the hive goes dark (no glow, no beam), once the last mission ("The Mothership") has been completed.
+- Nothing has been run in Godot.
+
 ## Stage 49
 - Colonies pushed far out: 2.6 to 8.6 km from the lighthouse (was 1.2 to 4.2), still in every direction. Flight area 10.4 km, ground plane 60 km, cameras see 16 km, minimap zooms 250 m / 800 m / 3 km / 12 km. Lorry and plane trips take proportionally longer.
 - New far landscape (`scripts/landscape_kit.gd`, a few draw calls): a ring of snow-capped mountains at 12 km that ignores fog and is tinted by the time of day; rolling hills; lakes; glowing crystal fields that brighten at night; six floating islands drifting up and down with a crystal under each; and a ringed planet with a moon in the sky. Placement keeps clear of every colony and every trade road. Everything is scenery (not solid). Counts drop on lower quality presets.

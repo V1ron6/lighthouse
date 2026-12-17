@@ -23,6 +23,8 @@ const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
+const AlienNest := preload("res://scenes/base/alien_nest.gd")
+const RaidDirector := preload("res://scenes/base/raid_director.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
 const TownScript := preload("res://scenes/colonies/colony_town.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
@@ -178,6 +180,13 @@ func _ready() -> void:
 	EventBus.wave_cleared.connect(_on_wave_cleared)
 	EventBus.core_destroyed.connect(_on_core_destroyed)
 	if _peaceful:
+		# Free roam: the alien hive in the far north, and raids from it until the last mission.
+		add_child(AlienNest.new())
+		var raids := RaidDirector.new()
+		raids.hud = _hud
+		raids.colonies = _colonies
+		raids.enemy_parent = self
+		add_child(raids)
 		_hud.show_banner("The grounds. Walk to the door to go back inside.", 3.5)
 		Music.set_floor(0.1)
 	else:
@@ -234,6 +243,8 @@ func _process(delta: float) -> void:
 		var hint := _colony_hint()
 		if hint != "":
 			goals.append(hint)
+		if _peaceful:
+			goals.append(_hive_hint())
 		goals.append(_home_hint())
 		_vehicle_hud.objectives = goals
 	_hud.set_status("Base %d/%d   Core %s\n%s" % [
@@ -517,6 +528,16 @@ func _colony_hint() -> String:
 	var distance: float = found["distance"]
 	var where := "%d m" % int(distance) if distance < 1000.0 else "%.1f km" % (distance / 1000.0)
 	return "Nearest colony: %s  %s %s%s" % [entry["name"], where, FarColonies.compass(_current.global_position, entry["pos"]), "  (lost)" if entry["fallen"] else ""]
+
+
+## "Alien hive: 10.0 km N" until the last mission is done.
+func _hive_hint() -> String:
+	if AlienNest.defeated():
+		return "Alien hive: silent"
+	var here: Vector3 = _current.global_position
+	var distance := _flat_distance(here, AlienNest.POS)
+	var where := "%d m" % int(distance) if distance < 1000.0 else "%.1f km" % (distance / 1000.0)
+	return "Alien hive: %s %s" % [where, FarColonies.compass(here, AlienNest.POS)]
 
 
 ## "Home: 3.2 km SW   heading NE" for the flight status line, so the lighthouse is never lost.

@@ -22,6 +22,7 @@ Back to [index](README.md).
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `data/colony_people.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
+- `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))

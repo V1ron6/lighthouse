@@ -21,6 +21,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))

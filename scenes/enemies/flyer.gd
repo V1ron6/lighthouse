@@ -38,6 +38,9 @@ const EYE_COLOR := Color(0.6, 1.0, 0.4)
 var health := MAX_HEALTH
 var state: State = State.CIRCLE
 var target: Node3D = null
+## If set, the target when no jet or player is close (instead of the lighthouse): raids use it
+## to attack a colony.
+var fixed_target: Node3D = null
 
 var _angle := randf() * TAU
 var _spin := 1.0 if randf() < 0.5 else -1.0
@@ -165,6 +168,9 @@ func _pick_target() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player != null and player.global_position.distance_to(global_position) <= 45.0:
 		target = player
+		return
+	if fixed_target != null and is_instance_valid(fixed_target):
+		target = fixed_target
 		return
 	var base := get_tree().get_first_node_in_group("base") as Node3D
 	target = base if base != null else player

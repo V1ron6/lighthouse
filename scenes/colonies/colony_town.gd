@@ -179,12 +179,12 @@ func _visual(parent: Node, pos: Vector3, size: Vector3, color: Color, glow: floa
 func _solid(parent: Node, pos: Vector3, size: Vector3, color: Color, glow: float = 0.0) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.position = pos
-	if not exterior:
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = size
-		shape.shape = box
-		body.add_child(shape)
+	body.collision_layer = 1 | 128  # solid on foot, in a vehicle and in the air
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = size

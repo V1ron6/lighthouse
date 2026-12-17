@@ -7,6 +7,25 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/alien_nest.gd`
+
+**What it is:** The alien hive at the furthest north point of the map. Raids launch from here and fly back to it (see raid_director.gd). A jagged crater of dark spires around a tall hive heart with a pulsing magenta core, a slow ring and a pillar of light you can see for kilometres. Once the last mission is complete the hive goes dark: no glow, no beam, no raids. Solid: you stop on it, and aircraft crash into it.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `defeated()`
+
+**Constants:** `POS`, `FINAL_MISSION`, `HEART`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/base_defence.gd`
 
 **What it is:** Defend the lighthouse. Waves of scouts attack the base. The player and the turrets hold them off. If the power core is destroyed, it is game over.
@@ -185,6 +204,36 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/raid_director.gd`
+
+**What it is:** Free-roam raids. From the alien hive in the far north, swarms of flyers launch at a colony or at the lighthouse, attack for a while, then fly back to the hive. They keep coming until the last mission has been completed (then the hive goes dark and the raids stop for good).  Out and home they fly in a straight line at 110 m/s with their own AI switched off; at the target their normal flyer AI takes over (they dive, fire, break off). Kill them and the raid is repelled (a few points). A swarm that spends its time over a colony and has done enough damage to it takes the colony: it falls, as after a lost mission. Colonies already fallen are not raided. Tuning: RAID_GAP, ATTACK_TIME, FALL_DAMAGE and the count formula in _launch().
+
+**Script:** extends `Node`.
+
+**Constants:** `TRANSIT_SPEED`, `CRUISE_ALT`, `FIRST_DELAY`, `GAP_MIN`, `GAP_MAX`, `ARRIVE_DISTANCE`, `COLONY_ATTACK_TIME`, `LIGHTHOUSE_ATTACK_TIME`, `FALL_DAMAGE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/raid_target.gd`
+
+**What it is:** A stand-in target over a colony: raiders shoot at it, and the damage it collects decides whether the colony holds. The raid director reads `damage`.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `take_damage()`
+
+**Used by:**
+
+- `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 
 
 ---

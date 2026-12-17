@@ -175,7 +175,7 @@ Back to [index](README.md).
 
 ## `scripts/landscape_kit.gd`
 
-**What it is:** The far landscape, everything past the colonies' own neighbourhood: a ring of snow-capped mountains on the horizon, rolling hills, lakes, glowing crystal fields, floating islands and a ringed planet with a moon hanging in the sky. Each kind is one batched mesh (or a handful of instances), so it costs a few draw calls. Nothing here is solid: it is scenery.  Placement keeps clear of the colonies and of every trade road, so lorries never drive through a hill. The mountains, planet and moon ignore fog (they are too far for it) and are tinted by the time of day instead.
+**What it is:** The far landscape, everything past the colonies' own neighbourhood: a ring of snow-capped mountains on the horizon, rolling hills, lakes, glowing crystal fields, floating islands and a ringed planet with a moon hanging in the sky. Each kind is one batched mesh (or a handful of instances), so it costs a few draw calls. Mountains, hills, crystals and islands are solid (you stop on them, aircraft crash into them); lakes and the sky bodies are not.  Placement keeps clear of the colonies and of every trade road, so lorries never drive through a hill. The mountains, planet and moon ignore fog (they are too far for it) and are tinted by the time of day instead.
 
 **Script:** extends `Node3D`.
 

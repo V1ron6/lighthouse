@@ -17,7 +17,7 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `toggle()`, `park()`, `take_off()`, `can_board()`, `can_exit()`, `can_autoland()`, `start_autoland()`, `take_damage()`, `start_patrol()`, `stop_patrol()`, `altitude()`, `speed_kmh()`, `status_text()`
 
-**Constants:** `GROUND_Y`, `REPAIR_TIME`, `REPAIR_COST_PER_HULL`, `ARENA_RADIUS`, `MAX_ALTITUDE`, `ASSIST_DOT`, `BOLT_COLOR`, `AUTOLAND_TIME`, `EXIT_DISTANCE`, `LAND_ZONE`, `LAND_ZONE_ALT`, `PAD_RADIUS`, `WEAPON_RANGE`, `MODEL_SCALE`, `ITEM_SCALE`, `SPECS`
+**Constants:** `GROUND_Y`, `OBSTACLE_LAYER`, `REPAIR_TIME`, `REPAIR_COST_PER_HULL`, `ARENA_RADIUS`, `MAX_ALTITUDE`, `ASSIST_DOT`, `BOLT_COLOR`, `AUTOLAND_TIME`, `EXIT_DISTANCE`, `LAND_ZONE`, `LAND_ZONE_ALT`, `PAD_RADIUS`, `WEAPON_RANGE`, `MODEL_SCALE`, `ITEM_SCALE`, `SPECS`
 
 **Notes:** New aircraft types: add an entry to SPECS here and to VEHICLE_ORDER in base_defence.gd, plus an item in data/item_data.gd and a model in scripts/aircraft_kit.gd.
 

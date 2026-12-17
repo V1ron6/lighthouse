@@ -1,0 +1,210 @@
+extends Node
+## Free-roam raids. From the alien hive in the far north, swarms of flyers launch at a colony or
+## at the lighthouse, attack for a while, then fly back to the hive. They keep coming until the
+## last mission has been completed (then the hive goes dark and the raids stop for good).
+##
+## Out and home they fly in a straight line at 110 m/s with their own AI switched off; at the
+## target their normal flyer AI takes over (they dive, fire, break off). Kill them and the raid is
+## repelled (a few points). A swarm that spends its time over a colony and has done enough damage
+## to it takes the colony: it falls, as after a lost mission. Colonies already fallen are not
+## raided. Tuning: RAID_GAP, ATTACK_TIME, FALL_DAMAGE and the count formula in _launch().
+
+const FlyerScript := preload("res://scenes/enemies/flyer.gd")
+const RaidTarget := preload("res://scenes/base/raid_target.gd")
+const AlienNest := preload("res://scenes/base/alien_nest.gd")
+const ColonyData := preload("res://data/colony_data.gd")
+
+const TRANSIT_SPEED := 110.0
+const CRUISE_ALT := 65.0
+const FIRST_DELAY := 90.0
+const GAP_MIN := 240.0
+const GAP_MAX := 420.0
+const ARRIVE_DISTANCE := 160.0
+const COLONY_ATTACK_TIME := 45.0
+const LIGHTHOUSE_ATTACK_TIME := 70.0
+## Damage the swarm must do to a colony's raid target for it to fall.
+const FALL_DAMAGE := 1100
+
+## Set before adding to the tree.
+var hud: Node
+var colonies: Array = []
+var enemy_parent: Node
+
+var _phase := "idle"  # idle, out, attack, home
+var _timer := FIRST_DELAY
+var _raiders: Array[CharacterBody3D] = []
+var _offsets: Array[Vector3] = []
+var _goal := Vector3.ZERO
+var _entry: Dictionary = {}
+var _anchor: Node3D
+var _attack_left := 0.0
+var _count := 0
+var _fell := false
+
+
+func _process(delta: float) -> void:
+	if AlienNest.defeated():
+		if _phase != "idle" or not _raiders.is_empty():
+			_clear()
+		return
+	match _phase:
+		"idle":
+			_timer -= delta
+			if _timer <= 0.0:
+				_launch()
+		"out":
+			_prune()
+			if _raiders.is_empty():
+				_finish(true)
+			elif _fly(delta, _goal):
+				_begin_attack()
+		"attack":
+			_prune()
+			_attack_left -= delta
+			if _raiders.is_empty():
+				_finish(true)
+			elif _entry_damage() >= FALL_DAMAGE and not _fell:
+				_colony_falls()
+			elif _attack_left <= 0.0:
+				_go_home()
+		"home":
+			_prune()
+			if _raiders.is_empty() or _fly(delta, AlienNest.POS + Vector3(0.0, CRUISE_ALT, 0.0)):
+				_finish(false)
+
+
+func _launch() -> void:
+	var standing: Array = []
+	for entry in colonies:
+		if not bool(entry["fallen"]):
+			standing.append(entry)
+	_entry = {}
+	_fell = false
+	var at_colony := not standing.is_empty() and randf() < 0.6
+	_count = clampi(3 + floori(float(GameManager.missions_completed) / 3.0), 3, 8)
+	var target_name := "the lighthouse"
+	if at_colony:
+		_entry = standing.pick_random()
+		var pos: Vector3 = _entry["pos"]
+		_goal = Vector3(pos.x, CRUISE_ALT, pos.z)
+		target_name = str(_entry["name"])
+		_anchor = RaidTarget.new()
+		enemy_parent.add_child(_anchor)
+		_anchor.global_position = pos + Vector3(0.0, ColonyData.platform_top(str(_entry["id"])) + 6.0, 0.0)
+	else:
+		_goal = Vector3(0.0, CRUISE_ALT, 0.0)
+	_raiders.clear()
+	_offsets.clear()
+	for i in _count:
+		var flyer: CharacterBody3D = FlyerScript.new()
+		enemy_parent.add_child(flyer)
+		flyer.set_physics_process(false)
+		var a := TAU * float(i) / float(_count)
+		var offset := Vector3(cos(a) * 24.0, randf_range(-6.0, 6.0), sin(a) * 24.0)
+		flyer.global_position = AlienNest.POS + Vector3(0.0, CRUISE_ALT, 0.0) + offset
+		if _anchor != null:
+			flyer.set("fixed_target", _anchor)
+		_raiders.append(flyer)
+		_offsets.append(offset)
+	_phase = "out"
+	var seconds := int(Vector2(_goal.x - AlienNest.POS.x, _goal.z - AlienNest.POS.z).length() / TRANSIT_SPEED)
+	_say("RAID: %d aliens have left the northern hive for %s (about %d s away)" % [_count, target_name, seconds], 5.0)
+	if at_colony:
+		GameManager.add_radio_entry("Raid on %s" % target_name, "A swarm of %d left the northern hive heading for %s. Fly there and shoot them down before they do real damage." % [_count, target_name])
+	else:
+		GameManager.add_radio_entry("Raid on the lighthouse", "A swarm of %d left the northern hive heading for us. Man the turrets." % _count)
+
+
+## Moves every raider toward goal (plus its own offset). True when the lead raider is there.
+func _fly(delta: float, goal: Vector3) -> bool:
+	var arrived := false
+	for i in _raiders.size():
+		var raider := _raiders[i]
+		var want := goal + _offsets[i % _offsets.size()]
+		var to := want - raider.global_position
+		var step := TRANSIT_SPEED * delta
+		if to.length() > 0.5:
+			raider.global_position += to.normalized() * minf(step, to.length())
+			var flat := Vector3(to.x, 0.0, to.z)
+			if flat.length() > 1.0:
+				raider.look_at(raider.global_position + flat, Vector3.UP)
+		var flat_distance := Vector2(raider.global_position.x - goal.x, raider.global_position.z - goal.z).length()
+		if flat_distance < ARRIVE_DISTANCE:
+			arrived = true
+	return arrived
+
+
+func _begin_attack() -> void:
+	_phase = "attack"
+	_attack_left = COLONY_ATTACK_TIME if not _entry.is_empty() else LIGHTHOUSE_ATTACK_TIME
+	for raider in _raiders:
+		raider.set_physics_process(true)
+	if _entry.is_empty():
+		_say("The swarm is over the lighthouse!", 3.0)
+	else:
+		_say("The swarm is attacking %s!" % str(_entry["name"]), 3.5)
+
+
+func _go_home() -> void:
+	_phase = "home"
+	for raider in _raiders:
+		raider.set("fixed_target", null)
+		raider.set_physics_process(false)
+		raider.global_position.y = maxf(raider.global_position.y, 30.0)
+
+
+func _entry_damage() -> int:
+	if _anchor != null and is_instance_valid(_anchor):
+		return int(_anchor.get("damage"))
+	return 0
+
+
+func _colony_falls() -> void:
+	_fell = true
+	var id := str(_entry["id"])
+	if id not in GameManager.fallen_colonies and GameManager.fallen_colonies.size() < GameManager.MAX_FALLEN:
+		GameManager.mark_colony_fallen(id)
+		_entry["fallen"] = true
+		GameManager.add_radio_entry("Colony lost: %s" % str(_entry["name"]), "%s was overrun by a raid from the northern hive. Win missions to take it back." % str(_entry["name"]))
+		_say("%s has fallen to the raid." % str(_entry["name"]), 5.0)
+	_go_home()
+
+
+func _prune() -> void:
+	var alive: Array[CharacterBody3D] = []
+	var kept: Array[Vector3] = []
+	for i in _raiders.size():
+		var raider := _raiders[i]
+		if is_instance_valid(raider) and raider.is_in_group("enemies"):
+			alive.append(raider)
+			kept.append(_offsets[i])
+	_raiders = alive
+	_offsets = kept
+
+
+func _finish(repelled: bool) -> void:
+	for raider in _raiders:
+		if is_instance_valid(raider):
+			raider.queue_free()
+	_raiders.clear()
+	_offsets.clear()
+	if _anchor != null and is_instance_valid(_anchor):
+		_anchor.queue_free()
+	_anchor = null
+	if repelled and _phase != "home":
+		var reward := 20 + 4 * _count
+		GameManager.add_points(reward)
+		_say("Raid repelled. +%d points" % reward, 4.0)
+	_phase = "idle"
+	_timer = randf_range(GAP_MIN, GAP_MAX)
+
+
+## The last mission is done: whatever is in flight vanishes with the hive's power.
+func _clear() -> void:
+	_finish(false)
+	_phase = "idle"
+
+
+func _say(text: String, seconds: float) -> void:
+	if hud != null and hud.has_method("show_banner"):
+		hud.show_banner(text, seconds)
