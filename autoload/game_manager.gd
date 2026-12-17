@@ -811,6 +811,23 @@ func login(raw: String) -> bool:
 	return true
 
 
+## Removes a user from this computer and deletes their save. The user who is logged in cannot be
+## deleted. Returns true when the user was removed.
+func delete_user(user: String) -> bool:
+	var found := ""
+	for existing in known_users:
+		if str(existing).to_lower() == user.to_lower():
+			found = str(existing)
+	if found == "" or found.to_lower() == player_name.to_lower():
+		return false
+	known_users.erase(found)
+	var path := "user://lighthouse_save_%s.json" % _slug(found)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	_save_profile()
+	return true
+
+
 func save_game() -> void:
 	var data := {
 		"qubits": qubits,

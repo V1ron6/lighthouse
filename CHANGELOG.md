@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 52
+- Users can be deleted. The login screen's "On this computer" list now has a Delete button beside each user; it asks twice, then removes the user and their save file (`GameManager.delete_user`). The user who is logged in shows "In use" and cannot be deleted (switch to someone else first).
+- Nothing has been run in Godot.
+
 ## Stage 51
 - Faster vehicles: buggy 32 to 60, armoured car 24 to 46, battle tank 15 to 30 (m/s top speed); jets have less drag (fighter about 720 km/h, interceptor about 830); helicopters and gunship drag halved (about 215 km/h). The speed dial for cars scales itself. Maximum altitude raised from 140 to 600.
 - Leaving a colony puts you back in the vehicle you arrived in, on the colony pad (cars drive off, helicopters lift off, jets leave already airborne over the rim). The pad prompt reads "Return to your <craft>". Auto-land and leaving the craft still use the lighthouse as home. Colony platforms now count as floors for jets and helicopters. Walking out the lighthouse door still works as before.

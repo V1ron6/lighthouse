@@ -7,6 +7,8 @@ signal done
 var _field: LineEdit
 var _note: Label
 var _can_cancel := false
+var _users_box: VBoxContainer
+var _confirm := ""
 
 
 ## Set `can_cancel` before adding to the tree when someone is already logged in (Switch user).
@@ -62,27 +64,66 @@ func _ready() -> void:
 	go.pressed.connect(_submit)
 	box.add_child(go)
 
-	if not GameManager.known_users.is_empty():
-		var others := Label.new()
-		others.text = "On this computer"
-		others.modulate = Color(0.45, 0.85, 1.0)
-		box.add_child(others)
-		var row := HFlowContainer.new()
-		row.add_theme_constant_override("h_separation", 8)
-		row.add_theme_constant_override("v_separation", 8)
-		box.add_child(row)
-		for user in GameManager.known_users:
-			var pick := Button.new()
-			pick.text = str(user)
-			pick.custom_minimum_size = Vector2(0, 40)
-			pick.pressed.connect(_choose.bind(str(user)))
-			row.add_child(pick)
+	_users_box = VBoxContainer.new()
+	_users_box.add_theme_constant_override("separation", 8)
+	box.add_child(_users_box)
+	_fill_users()
 	if _can_cancel:
 		var cancel := Button.new()
 		cancel.text = "Cancel"
 		cancel.pressed.connect(queue_free)
 		box.add_child(cancel)
 	_field.grab_focus.call_deferred()
+
+
+## The list of users on this computer, each with a delete button (asks twice).
+func _fill_users() -> void:
+	for child in _users_box.get_children():
+		child.queue_free()
+	if GameManager.known_users.is_empty():
+		return
+	var others := Label.new()
+	others.text = "On this computer"
+	others.modulate = Color(0.45, 0.85, 1.0)
+	_users_box.add_child(others)
+	for user in GameManager.known_users:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_users_box.add_child(row)
+		var pick := Button.new()
+		pick.text = str(user)
+		pick.custom_minimum_size = Vector2(0, 40)
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pick.pressed.connect(_choose.bind(str(user)))
+		row.add_child(pick)
+		var current := str(user).to_lower() == GameManager.player_name.to_lower()
+		var del := Button.new()
+		del.custom_minimum_size = Vector2(0, 40)
+		if current:
+			del.text = "In use"
+			del.disabled = true
+		elif _confirm == str(user):
+			del.text = "Delete save too? Press again"
+			del.modulate = Color(1.0, 0.5, 0.45)
+			del.pressed.connect(_delete.bind(str(user)))
+		else:
+			del.text = "Delete"
+			del.pressed.connect(_ask_delete.bind(str(user)))
+		row.add_child(del)
+
+
+func _ask_delete(user: String) -> void:
+	Sfx.play("click")
+	_confirm = user
+	_fill_users()
+
+
+func _delete(user: String) -> void:
+	Sfx.play("click")
+	_confirm = ""
+	if GameManager.delete_user(user):
+		_note.text = "Deleted %s and their save." % user
+	_fill_users()
 
 
 func _choose(user: String) -> void:
