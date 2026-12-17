@@ -74,6 +74,7 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 

@@ -31,6 +31,7 @@ Back to [index](README.md).
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
 - `scenes/ui/room_panel.gd` (path reference (preload/load/scene change))
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))

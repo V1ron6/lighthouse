@@ -166,6 +166,7 @@ Back to [index](README.md).
 - `scenes/ui/audio_panel.gd` (autoload `Quality`)
 - `scripts/animal_kit.gd` (autoload `Quality`)
 - `scripts/bird_kit.gd` (autoload `Quality`)
+- `scripts/landscape_kit.gd` (autoload `Quality`)
 - `scripts/weather_kit.gd` (autoload `Quality`)
 - `scripts/world_env.gd` (autoload `Quality`)
 

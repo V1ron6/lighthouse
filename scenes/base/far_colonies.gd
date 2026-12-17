@@ -1,5 +1,5 @@
 extends RefCounted
-## The ten colonies, far away from the lighthouse in every direction. Each is a small low-poly
+## The ten colonies, far away from the lighthouse in every direction (2.6 to 8.6 km). Each is a small low-poly
 ## town on a raised platform with a tall tower, and (while standing) a pillar of light you can see for kilometres. Fallen colonies are dark
 ## ruins with a dim red beacon. Fly to one and press E to dock and trade.
 ##
@@ -8,7 +8,7 @@ extends RefCounted
 const ColonyData := preload("res://data/colony_data.gd")
 
 ## Distance from the lighthouse in metres, in the order of ColonyData.COLONIES.
-const DISTANCES := [1200.0, 2100.0, 3000.0, 1700.0, 2600.0, 3600.0, 1500.0, 2400.0, 3300.0, 4200.0]
+const DISTANCES := [2600.0, 4400.0, 6200.0, 3600.0, 5400.0, 7400.0, 3200.0, 5000.0, 6800.0, 8600.0]
 const CYAN := Color(0.3, 0.88, 1.0)
 const RUIN_RED := Color(1.0, 0.25, 0.15)
 ## Platform: the same size as the walkable town (scenes/colonies/colony_town.gd).

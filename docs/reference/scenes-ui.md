@@ -245,7 +245,9 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
+- `scenes/story/story_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/character_panel.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))

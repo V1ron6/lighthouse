@@ -173,6 +173,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/landscape_kit.gd`
+
+**What it is:** The far landscape, everything past the colonies' own neighbourhood: a ring of snow-capped mountains on the horizon, rolling hills, lakes, glowing crystal fields, floating islands and a ringed planet with a moon hanging in the sky. Each kind is one batched mesh (or a handful of instances), so it costs a few draw calls. Nothing here is solid: it is scenery.  Placement keeps clear of the colonies and of every trade road, so lorries never drive through a hill. The mountains, planet and moon ignore fog (they are too far for it) and are tinted by the time of day instead.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `MOUNTAIN_RING`, `SKY_DISTANCE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/level_builder.gd`
 
 **What it is:** Helpers for building simple levels in code.
@@ -284,6 +299,7 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
 - `scripts/animal_kit.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 
 

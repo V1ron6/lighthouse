@@ -1,0 +1,386 @@
+extends Node3D
+## The far landscape, everything past the colonies' own neighbourhood: a ring of snow-capped
+## mountains on the horizon, rolling hills, lakes, glowing crystal fields, floating islands and a
+## ringed planet with a moon hanging in the sky. Each kind is one batched mesh (or a handful of
+## instances), so it costs a few draw calls. Nothing here is solid: it is scenery.
+##
+## Placement keeps clear of the colonies and of every trade road, so lorries never drive through
+## a hill. The mountains, planet and moon ignore fog (they are too far for it) and are tinted by
+## the time of day instead.
+
+const TradeSim := preload("res://scripts/trade_sim.gd")
+const FarColonies := preload("res://scenes/base/far_colonies.gd")
+const ColonyData := preload("res://data/colony_data.gd")
+
+const MOUNTAIN_RING := 12000.0
+const SKY_DISTANCE := 3000.0
+
+var _rng := RandomNumberGenerator.new()
+var _colony_pos: Array[Vector3] = []
+var _segments: Array = []
+var _haze_materials: Array[StandardMaterial3D] = []
+var _glow_material: StandardMaterial3D
+var _planet: Node3D
+var _islands: Array[Node3D] = []
+var _island_base: Array[float] = []
+var _t := 0.0
+var _tint_timer := 0.0
+
+
+func _ready() -> void:
+	_rng.seed = 90210
+	for i in ColonyData.ids().size():
+		_colony_pos.append(FarColonies.position_of(i))
+	_collect_segments()
+	var detail := clampf(Quality.detail(), 0.4, 1.0)
+	_mountains(int(54.0 * detail))
+	_hills(int(70.0 * detail))
+	_lakes(8)
+	_crystals(int(22.0 * detail))
+	_floating_islands(6)
+	_sky_bodies()
+	_retint()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_tint_timer -= delta
+	if _tint_timer <= 0.0:
+		_tint_timer = 0.3
+		_retint()
+	for i in _islands.size():
+		_islands[i].position.y = _island_base[i] + sin(_t * 0.25 + float(i) * 1.7) * 9.0
+	if _planet != null:
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			_planet.global_position = cam.global_position
+
+
+# --- Placement helpers ---
+
+func _collect_segments() -> void:
+	var seen := {}
+	for convoy in TradeSim.CONVOYS:
+		var key := str(convoy["a"]) + ">" + str(convoy["b"])
+		if seen.has(key):
+			continue
+		seen[key] = true
+		_segments.append([TradeSim.place_pos(str(convoy["a"])), TradeSim.place_pos(str(convoy["b"]))])
+	for p in _colony_pos:
+		_segments.append([Vector3.ZERO, p])
+
+
+func _clear(p: Vector3, colony_margin: float, road_margin: float) -> bool:
+	var flat := Vector2(p.x, p.z)
+	if flat.length() < 700.0:
+		return false
+	for c in _colony_pos:
+		if flat.distance_to(Vector2(c.x, c.z)) < colony_margin:
+			return false
+	for seg in _segments:
+		var a: Vector3 = seg[0]
+		var b: Vector3 = seg[1]
+		var closest := Geometry2D.get_closest_point_to_segment(flat, Vector2(a.x, a.z), Vector2(b.x, b.z))
+		if flat.distance_to(closest) < road_margin:
+			return false
+	return true
+
+
+func _random_spot(min_r: float, max_r: float, colony_margin: float, road_margin: float) -> Vector3:
+	for attempt in 40:
+		var angle := _rng.randf() * TAU
+		var r := _rng.randf_range(min_r, max_r)
+		var p := Vector3(cos(angle) * r, 0.0, sin(angle) * r)
+		if _clear(p, colony_margin, road_margin):
+			return p
+	return Vector3.INF
+
+
+func _mesh_node(st: SurfaceTool, material: Material, visible_range: float = 0.0) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = st.commit()
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if visible_range > 0.0:
+		instance.visibility_range_end = visible_range
+	add_child(instance)
+	return instance
+
+
+func _vertex_material(unshaded: bool, no_fog: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	if unshaded:
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.disable_fog = no_fog
+	return m
+
+
+# --- Mesh primitives (flat-shaded, front faces point outward) ---
+
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color, outward_from: Vector3) -> void:
+	var n := (b - a).cross(c - a)
+	if n.length() < 0.0001:
+		return
+	n = n.normalized()
+	var middle := (a + b + c) / 3.0
+	var v2 := b
+	var v3 := c
+	if n.dot(middle - outward_from) < 0.0:
+		v2 = c
+		v3 = b
+		n = -n
+	for v in [a, v2, v3]:
+		st.set_color(col)
+		st.set_normal(n)
+		st.add_vertex(v)
+
+
+## A jagged cone: three rings and an apex. `snow` turns the upper third white.
+func _massif(st: SurfaceTool, centre: Vector3, radius: float, height: float, base: Color, snow: bool, sides: int) -> void:
+	var rings := [[-0.05, 1.0], [0.45, 0.66], [0.78, 0.34]]
+	var layers: Array = []
+	for r in rings:
+		var pts: Array[Vector3] = []
+		for k in sides:
+			var a := TAU * (float(k) + _rng.randf_range(-0.28, 0.28)) / float(sides)
+			var rad := radius * float(r[1]) * _rng.randf_range(0.8, 1.2)
+			var y := float(r[0]) * height * _rng.randf_range(0.92, 1.08)
+			pts.append(centre + Vector3(cos(a) * rad, y, sin(a) * rad))
+		layers.append(pts)
+	var apex := centre + Vector3(_rng.randf_range(-0.08, 0.08) * radius, height, _rng.randf_range(-0.08, 0.08) * radius)
+	var out_from := centre + Vector3(0.0, 0.0, 0.0)
+	for li in layers.size() - 1:
+		var lower: Array[Vector3] = layers[li]
+		var upper: Array[Vector3] = layers[li + 1]
+		var shade := base.darkened(0.12 * float(li)) * _rng.randf_range(0.9, 1.1)
+		for k in sides:
+			var k2 := (k + 1) % sides
+			var col := shade
+			if snow and li == 1:
+				col = Color(0.93, 0.96, 1.0)
+			_tri(st, lower[k], lower[k2], upper[k], col, out_from)
+			_tri(st, lower[k2], upper[k2], upper[k], col, out_from)
+	var top: Array[Vector3] = layers[layers.size() - 1]
+	for k in sides:
+		var cap := Color(0.95, 0.97, 1.0) if snow else base.lightened(0.1)
+		_tri(st, top[k], top[(k + 1) % sides], apex, cap, out_from)
+
+
+# --- The pieces ---
+
+func _mountains(count: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count:
+		var angle := TAU * (float(i) + _rng.randf_range(-0.3, 0.3)) / float(count)
+		var r := MOUNTAIN_RING + _rng.randf_range(-700.0, 1400.0)
+		var radius := _rng.randf_range(900.0, 1900.0)
+		var height := _rng.randf_range(550.0, 1700.0)
+		var tone := _rng.randf_range(0.85, 1.0)
+		var base := Color(0.46, 0.5, 0.58) * tone
+		base.a = 1.0
+		_massif(st, Vector3(cos(angle) * r, 0.0, sin(angle) * r), radius, height, base, height > 900.0, _rng.randi_range(6, 9))
+	var material := _vertex_material(false, true)
+	_haze_materials.append(material)
+	_mesh_node(st, material)
+
+
+func _hills(count: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var palette := [Color(0.34, 0.5, 0.28), Color(0.42, 0.52, 0.3), Color(0.5, 0.46, 0.3), Color(0.3, 0.44, 0.3)]
+	for i in count:
+		var p := _random_spot(1300.0, 10200.0, 900.0, 450.0)
+		if p == Vector3.INF:
+			continue
+		var radius := _rng.randf_range(160.0, 420.0)
+		var height := radius * _rng.randf_range(0.18, 0.42)
+		var base: Color = palette[_rng.randi() % palette.size()]
+		_massif(st, p, radius, height, base, false, _rng.randi_range(7, 10))
+	var material := _vertex_material(false, false)
+	_mesh_node(st, material, 9000.0)
+
+
+func _lakes(count: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count:
+		var p := _random_spot(1500.0, 9500.0, 1000.0, 520.0)
+		if p == Vector3.INF:
+			continue
+		var radius := _rng.randf_range(160.0, 480.0)
+		var sides := 14
+		var stretch := _rng.randf_range(0.6, 1.0)
+		var turn := _rng.randf() * TAU
+		var col := Color(0.14, 0.4, 0.62)
+		for k in sides:
+			var a0 := turn + TAU * float(k) / float(sides)
+			var a1 := turn + TAU * float(k + 1) / float(sides)
+			var p0 := p + Vector3(cos(a0) * radius, 0.1, sin(a0) * radius * stretch)
+			var p1 := p + Vector3(cos(a1) * radius, 0.1, sin(a1) * radius * stretch)
+			_tri(st, p + Vector3(0.0, 0.1, 0.0), p1, p0, col, p + Vector3(0.0, -10.0, 0.0))
+	var material := _vertex_material(false, false)
+	material.roughness = 0.15
+	material.metallic = 0.3
+	_mesh_node(st, material, 10000.0)
+
+
+func _crystals(count: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count:
+		var p := _random_spot(1800.0, 9800.0, 1000.0, 400.0)
+		if p == Vector3.INF:
+			continue
+		var spikes := _rng.randi_range(4, 8)
+		var hue := _rng.randf()
+		for s in spikes:
+			var base := p + Vector3(_rng.randf_range(-40.0, 40.0), -3.0, _rng.randf_range(-40.0, 40.0))
+			var height := _rng.randf_range(18.0, 75.0)
+			var radius := height * _rng.randf_range(0.1, 0.2)
+			var lean := Vector3(_rng.randf_range(-0.25, 0.25), 0.0, _rng.randf_range(-0.25, 0.25)) * height
+			var col := Color.from_hsv(lerpf(0.5, 0.78, hue), 0.55, 1.0)
+			var tip := base + Vector3(lean.x, height, lean.z)
+			var ring: Array[Vector3] = []
+			for k in 5:
+				var a := TAU * float(k) / 5.0
+				ring.append(base + Vector3(cos(a) * radius, 0.0, sin(a) * radius))
+			var mid: Array[Vector3] = []
+			for k in 5:
+				var a2 := TAU * float(k) / 5.0
+				mid.append(base + lean * 0.5 + Vector3(cos(a2) * radius * 0.85, height * 0.62, sin(a2) * radius * 0.85))
+			for k in 5:
+				var k2 := (k + 1) % 5
+				_tri(st, ring[k], ring[k2], mid[k], col, base)
+				_tri(st, ring[k2], mid[k2], mid[k], col, base)
+				_tri(st, mid[k], mid[k2], tip, col.lightened(0.25), base)
+	_glow_material = _vertex_material(false, false)
+	_glow_material.emission_enabled = true
+	_glow_material.emission = Color(0.4, 0.85, 1.0)
+	_glow_material.emission_energy_multiplier = 0.4
+	_mesh_node(st, _glow_material, 9500.0)
+
+
+func _floating_islands(count: int) -> void:
+	for i in count:
+		var p := _random_spot(2200.0, 9000.0, 1200.0, 600.0)
+		if p == Vector3.INF:
+			continue
+		var radius := _rng.randf_range(90.0, 220.0)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var sides := 9
+		var top: Array[Vector3] = []
+		var mid: Array[Vector3] = []
+		for k in sides:
+			var a := TAU * (float(k) + _rng.randf_range(-0.25, 0.25)) / float(sides)
+			top.append(Vector3(cos(a) * radius, 0.0, sin(a) * radius))
+			mid.append(Vector3(cos(a) * radius * 0.7, -radius * 0.5, sin(a) * radius * 0.7))
+		var keel := Vector3(0.0, -radius * 1.5, 0.0)
+		var grass := Color(0.36, 0.56, 0.3)
+		var rock := Color(0.4, 0.38, 0.42)
+		for k in sides:
+			var k2 := (k + 1) % sides
+			_tri(st, Vector3.ZERO, top[k2], top[k], grass, Vector3(0.0, -50.0, 0.0))
+			_tri(st, top[k], top[k2], mid[k], rock, Vector3.ZERO)
+			_tri(st, top[k2], mid[k2], mid[k], rock.darkened(0.08), Vector3.ZERO)
+			_tri(st, mid[k], mid[k2], keel, rock.darkened(0.2), Vector3.ZERO)
+		# A glowing crystal hanging from the keel.
+		_tri(st, keel + Vector3(-6, 0, -6), keel + Vector3(6, 0, -6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
+		_tri(st, keel + Vector3(6, 0, -6), keel + Vector3(6, 0, 6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
+		_tri(st, keel + Vector3(6, 0, 6), keel + Vector3(-6, 0, 6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
+		_tri(st, keel + Vector3(-6, 0, 6), keel + Vector3(-6, 0, -6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
+		var instance := _mesh_node(st, _vertex_material(false, false), 9500.0)
+		var height := _rng.randf_range(260.0, 520.0)
+		instance.position = Vector3(p.x, height, p.z)
+		instance.rotation.y = _rng.randf() * TAU
+		_islands.append(instance)
+		_island_base.append(height)
+
+
+## A ringed planet and a small moon in the sky. They are drawn first (no depth test), at a
+## distance the cameras can always reach, and follow the camera so they never get closer.
+func _sky_bodies() -> void:
+	_planet = Node3D.new()
+	add_child(_planet)
+	var dir := Vector3(0.55, 0.42, -0.72).normalized()
+	var planet := _sky_sphere(380.0, Color(0.78, 0.66, 0.9))
+	planet.position = dir * SKY_DISTANCE
+	_planet.add_child(planet)
+	# Ring: a flat annulus, tilted.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var inner := 520.0
+	var outer := 780.0
+	var segs := 36
+	for k in segs:
+		var a0 := TAU * float(k) / float(segs)
+		var a1 := TAU * float(k + 1) / float(segs)
+		var i0 := Vector3(cos(a0) * inner, 0.0, sin(a0) * inner)
+		var i1 := Vector3(cos(a1) * inner, 0.0, sin(a1) * inner)
+		var o0 := Vector3(cos(a0) * outer, 0.0, sin(a0) * outer)
+		var o1 := Vector3(cos(a1) * outer, 0.0, sin(a1) * outer)
+		var col := Color(0.86, 0.8, 0.95) if k % 2 == 0 else Color(0.7, 0.62, 0.82)
+		for tri in [[i0, o0, i1], [i1, o0, o1]]:
+			for v in tri:
+				st.set_color(col)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	var ring := MeshInstance3D.new()
+	ring.mesh = st.commit()
+	var ring_material := _vertex_material(true, true)
+	ring_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ring_material.no_depth_test = true
+	ring_material.render_priority = -99
+	_haze_materials.append(ring_material)
+	ring.material_override = ring_material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = dir * SKY_DISTANCE
+	ring.rotation = Vector3(0.45, 0.3, 0.2)
+	_planet.add_child(ring)
+	var moon := _sky_sphere(70.0, Color(0.85, 0.87, 0.92))
+	moon.position = Vector3(-0.5, 0.5, -0.6).normalized() * SKY_DISTANCE
+	_planet.add_child(moon)
+
+
+func _sky_sphere(radius: float, colour: Color) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 16
+	mesh.rings = 8
+	var material := StandardMaterial3D.new()
+	material.albedo_color = colour
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.disable_fog = true
+	material.no_depth_test = true
+	material.render_priority = -100
+	_sky_colours[material] = colour
+	_sky_materials.append(material)
+	mesh.material = material
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return instance
+
+
+var _sky_materials: Array[StandardMaterial3D] = []
+var _sky_colours := {}
+
+
+## Day and night tint for the fog-free pieces, and the crystals' glow.
+func _retint() -> void:
+	var night := 0.0
+	var world := get_tree().get_first_node_in_group("world_env")
+	if world != null and world.has_method("night_amount"):
+		night = float(world.call("night_amount"))
+	var haze := Color(1.0, 1.0, 1.0).lerp(Color(0.12, 0.14, 0.3), night)
+	for m in _haze_materials:
+		m.albedo_color = haze
+	for m in _sky_materials:
+		var base: Color = _sky_colours.get(m, Color(1, 1, 1))
+		m.albedo_color = base.lerp(base * Color(0.55, 0.6, 0.9), night * 0.6)
+	if _glow_material != null:
+		_glow_material.emission_energy_multiplier = lerpf(0.4, 2.6, night)

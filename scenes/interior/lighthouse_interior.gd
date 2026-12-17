@@ -32,6 +32,7 @@ const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const Icons := preload("res://scripts/icons.gd")
 const RoomPanel := preload("res://scenes/ui/room_panel.gd")
+const MenuKit := preload("res://scenes/ui/menu_kit.gd")
 const CharacterPanel := preload("res://scenes/ui/character_panel.gd")
 
 const ROOM_RADIUS := 10.0
@@ -2412,11 +2413,30 @@ func _look_in(deg: float) -> float:
 	return atan2(local.x, local.z)
 
 
+## The bottom prompt shows only while it has something to say.
+func _set_prompt(text: String) -> void:
+	_prompt.text = text
+	_prompt.visible = text != ""
+
+
+## HUD plate: navy fill, thin cyan edge, and a thicker accent stripe down the left side.
+func _hud_plate(stripe: Color) -> StyleBoxFlat:
+	var box := MenuKit.style(Color(0.03, 0.08, 0.14, 0.88), Color(0.3, 0.88, 1.0, 0.35), 1, 3)
+	box.border_width_left = 4
+	box.border_color = stripe
+	box.content_margin_left = 14.0
+	box.content_margin_right = 16.0
+	box.content_margin_top = 8.0
+	box.content_margin_bottom = 8.0
+	return box
+
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 
 	var stats := PanelContainer.new()
+	stats.add_theme_stylebox_override("panel", _hud_plate(Color(1.0, 0.8, 0.3)))
 	stats.position = Vector2(20, 20)
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(stats)
@@ -2424,7 +2444,7 @@ func _build_ui() -> void:
 	stats.add_child(box)
 	_floor_label = Label.new()
 	_floor_label.add_theme_font_size_override("font_size", 20)
-	_floor_label.modulate = ACCENT
+	_floor_label.modulate = Color(1.0, 0.8, 0.3)
 	box.add_child(_floor_label)
 	_rank_label = Label.new()
 	_rank_label.add_theme_font_size_override("font_size", 22)
@@ -2451,17 +2471,21 @@ func _build_ui() -> void:
 	_prompt.offset_top = -150
 	_prompt.offset_bottom = -100
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt.add_theme_stylebox_override("normal", _hud_plate(Color(0.3, 0.88, 1.0)))
+	_prompt.add_theme_font_size_override("font_size", 24)
+	_prompt.visible = false
 	layer.add_child(_prompt)
 
 	_toast = Label.new()
 	_toast.add_theme_font_size_override("font_size", 24)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_toast.custom_minimum_size = Vector2(800, 0)
+	_toast.custom_minimum_size = Vector2(640, 0)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.offset_top = 24
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast.add_theme_stylebox_override("normal", _hud_plate(Color(1.0, 0.8, 0.3)))
 	_toast.modulate.a = 0.0
 	layer.add_child(_toast)
 
@@ -2745,7 +2769,7 @@ func _process(delta: float) -> void:
 func _update_target() -> void:
 	_target = {}
 	if _overlay != null or _travelling:
-		_prompt.text = ""
+		_set_prompt("")
 		return
 	var best := INF
 	var here := _player.global_position
@@ -2772,7 +2796,7 @@ func _update_target() -> void:
 			best = -1.0
 			_target = {"kind": "npc", "index": i}
 	if _target.is_empty():
-		_prompt.text = ""
+		_set_prompt("")
 		return
 	var label := ""
 	if _target["kind"] == "station":
@@ -2780,7 +2804,7 @@ func _update_target() -> void:
 	else:
 		var npc: Dictionary = _npcs[_target["index"]]
 		label = "Talk to %s" % npc["node"].display_name
-	_prompt.text = ("Tap fire:  %s" % label) if _touch != null else "E   %s" % label
+	_set_prompt(("Tap fire:  %s" % label) if _touch != null else "[E]  %s" % label.to_upper())
 
 
 func _unhandled_input(event: InputEvent) -> void:

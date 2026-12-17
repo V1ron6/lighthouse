@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 49
+- Colonies pushed far out: 2.6 to 8.6 km from the lighthouse (was 1.2 to 4.2), still in every direction. Flight area 10.4 km, ground plane 60 km, cameras see 16 km, minimap zooms 250 m / 800 m / 3 km / 12 km. Lorry and plane trips take proportionally longer.
+- New far landscape (`scripts/landscape_kit.gd`, a few draw calls): a ring of snow-capped mountains at 12 km that ignores fog and is tinted by the time of day; rolling hills; lakes; glowing crystal fields that brighten at night; six floating islands drifting up and down with a crystal under each; and a ringed planet with a moon in the sky. Placement keeps clear of every colony and every trade road. Everything is scenery (not solid). Counts drop on lower quality presets.
+- HUD plates: the lighthouse HUD (floor name, rank, qubits), the bottom prompt and the toast now sit on navy plates with a cyan or gold stripe; the prompt only shows while it has text and reads "[E] ACTION". The story pages have a gold title with a cyan rule, a text plate and square navy buttons. The colony town uses the shared game HUD, so it already matches.
+- Nothing has been run in Godot.
+
 ## Stage 48
 - Character screen (`scenes/ui/character_panel.gd`), opened from the desk machine in your room (floor 16, the desk with your name above it): weapons grid on the left (owned, equipped and selected borders), item details with stat bars and Equip / Unequip, a gold silhouette in the centre, and on the right your name, rank, level, points to the next rank, lighthouse and core health, missions won, colonies standing, turret and comrade slots. Esc closes.
 - Minimap keeps its design and gains a blue grid, faint broken outer rings, compass ticks, a pulsing glow around your marker and four zoom dots (current range lit, M still cycles).

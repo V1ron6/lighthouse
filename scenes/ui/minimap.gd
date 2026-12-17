@@ -7,7 +7,7 @@ extends Control
 const Keybinds := preload("res://scripts/keybinds.gd")
 
 const SIZE := 210.0
-const RANGES: Array[float] = [250.0, 700.0, 2000.0, 6000.0]
+const RANGES: Array[float] = [250.0, 800.0, 3000.0, 12000.0]
 const CYAN := Color(0.3, 0.88, 1.0)
 const RED := Color(1.0, 0.4, 0.35)
 
