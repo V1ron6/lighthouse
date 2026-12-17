@@ -15,8 +15,8 @@ const AircraftKit := preload("res://scripts/aircraft_kit.gd")
 
 const CATAPULT_ACCEL := 32.0
 const CATAPULT_TIME := 1.25
-## Low enough that the top speed is well past 500 km/h (thrust 24 gives about 510, 32 about 590).
-const DRAG_K := 0.0012
+## Low enough that the top speed is well past 500 km/h (thrust 24 gives about 720, 32 about 830).
+const DRAG_K := 0.0006
 const BRAKE_DRAG := 0.012
 const INDUCED_K := 0.002
 const LIFT_K := 0.026

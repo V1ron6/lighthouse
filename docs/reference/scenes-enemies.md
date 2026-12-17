@@ -23,6 +23,7 @@ Back to [index](README.md).
 
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 

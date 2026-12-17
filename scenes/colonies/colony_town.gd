@@ -14,6 +14,7 @@ const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScript := preload("res://scenes/ui/game_hud.gd")
 const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const FlyerScript := preload("res://scenes/enemies/flyer.gd")
 const ColonyPeople := preload("res://data/colony_people.gd")
 const ItemData := preload("res://data/item_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
@@ -147,6 +148,7 @@ func _ready() -> void:
 	add_child(_ui_layer)
 	_hud.show_banner("You arrive. Walk the streets. Press %s to talk or trade." % Keybinds.label("use"), 4.0)
 	Music.set_floor(0.1)
+	_start_raid()
 
 
 # --- Materials and boxes ---
@@ -905,11 +907,20 @@ func _spawn_player() -> void:
 	add_child(_player)
 	_hud.bind_player(_player)
 	_hud.back_pressed.connect(_leave)
+	_player.died.connect(_on_player_died)
 	_holster()
+
+
+func _on_player_died() -> void:
+	_player.global_position = _pad_pos + Vector3(0.0, 1.0, 0.0)
+	_player.reset()
+	_hud.show_banner("You were downed. Back at the pad.", 2.0)
 
 
 ## No weapons in the town: they are disabled and hidden.
 func _holster() -> void:
+	if _raid_active():
+		return
 	for w in _player.weapons:
 		var node := w as Node3D
 		if node == null:
@@ -941,6 +952,78 @@ func _process(delta: float) -> void:
 		_talk_t = 0.1
 		_update_nearby()
 	_update_life(delta)
+	_update_raid(delta)
+
+
+# --- A raid in progress: the swarm follows you down and attacks the town ---
+
+var _raiders: Array = []
+var _raid_left := 0.0
+var _raid_total := 0
+
+
+func _start_raid() -> void:
+	var raid: Dictionary = GameManager.raid
+	if raid.is_empty() or str(raid.get("id", "")) != _id:
+		return
+	var alive := int(raid.get("alive", 0))
+	if alive <= 0:
+		GameManager.raid = {}
+		return
+	_raid_total = int(raid.get("total", alive))
+	_raid_left = maxf(60.0, float(raid.get("left", 0.0)))
+	for i in alive:
+		var flyer: CharacterBody3D = FlyerScript.new()
+		add_child(flyer)
+		var a := TAU * float(i) / float(alive) + randf() * 0.5
+		flyer.global_position = _player.global_position + Vector3(cos(a) * 50.0, 22.0 + randf() * 8.0, sin(a) * 50.0)
+		flyer.died.connect(_on_raider_died)
+		_raiders.append(flyer)
+	_arm()
+	_hud.show_banner("%s is under attack! Shoot the raiders down." % _name, 4.0)
+
+
+func _raid_active() -> bool:
+	return not _raiders.is_empty()
+
+
+func _arm() -> void:
+	for w in _player.weapons:
+		(w as Node).process_mode = Node.PROCESS_MODE_INHERIT
+	_player._select_weapon(_player.weapon_index())
+
+
+func _on_raider_died() -> void:
+	var alive: Array = []
+	for r in _raiders:
+		if is_instance_valid(r) and r.is_in_group("enemies"):
+			alive.append(r)
+	_raiders = alive
+	if not _raiders.is_empty():
+		return
+	var reward := 20 + 4 * _raid_total
+	GameManager.add_points(reward)
+	GameManager.raid = {}
+	_hud.show_banner("Raid repelled! +%d points. The colony is safe." % reward, 4.0)
+
+
+func _update_raid(delta: float) -> void:
+	if _raiders.is_empty():
+		return
+	_raid_left -= delta
+	if _raid_left > 0.0:
+		return
+	# Too slow: the swarm overruns the town.
+	for r in _raiders:
+		if is_instance_valid(r):
+			r.queue_free()
+	_raiders.clear()
+	GameManager.raid = {}
+	if _id not in GameManager.fallen_colonies and GameManager.fallen_colonies.size() < GameManager.MAX_FALLEN:
+		GameManager.mark_colony_fallen(_id)
+		_hud.show_banner("%s has fallen to the raid." % _name, 5.0)
+	else:
+		_hud.show_banner("The swarm withdraws.", 3.0)
 
 
 # --- Small life: strays that wander the streets and birds that circle the tower ---
@@ -1052,7 +1135,8 @@ func _update_nearby() -> void:
 	if _talk_target != null:
 		_hud.show_action("[%s] Talk to %s" % [Keybinds.label("use"), _talk_target.display_name])
 	elif _near_pad:
-		_hud.show_action("[%s] Return to the lighthouse" % Keybinds.label("use"))
+		var back := "your " + str(GameManager.dock["name"]).to_lower() if not GameManager.dock.is_empty() else "the lighthouse"
+		_hud.show_action("[%s] Return to %s" % [Keybinds.label("use"), back])
 	else:
 		_hud.hide_action()
 
@@ -1106,6 +1190,16 @@ func _open_market() -> void:
 func _leave() -> void:
 	get_tree().paused = false
 	GameManager.grounds_visit = true
+	if not GameManager.dock.is_empty():
+		GameManager.dock["pad"] = _pad_pos
+	# Raiders still alive come back up with you.
+	if _raid_active() and not GameManager.raid.is_empty():
+		var alive := 0
+		for r in _raiders:
+			if is_instance_valid(r) and r.is_in_group("enemies"):
+				alive += 1
+		GameManager.raid["alive"] = alive
+		GameManager.raid["left"] = _raid_left
 	GameManager.save_game()
 	SceneLoader.go(BASE_SCENE)
 

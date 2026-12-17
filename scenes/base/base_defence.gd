@@ -27,6 +27,7 @@ const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const RaidDirector := preload("res://scenes/base/raid_director.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
 const TownScript := preload("res://scenes/colonies/colony_town.gd")
+const ColonyData := preload("res://data/colony_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const VegetationKit := preload("res://scripts/vegetation_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
@@ -137,6 +138,10 @@ func _ready() -> void:
 	_build_traffic()
 	_fence.extra_openers = _trucks
 	_colonies = FarColonies.build(self, GameManager.fallen_colonies)
+	# Colony platforms count as floors for jets and helicopters (cars already ride them).
+	for entry in _colonies:
+		var cp: Vector3 = entry["pos"]
+		AircraftScript.decks.append([Rect2(cp.x - 100.0, cp.z - 100.0, 200.0, 200.0), ColonyData.platform_top(str(entry["id"]))])
 	for craft in _craft:
 		craft.arena_radius = FLIGHT_RADIUS
 	_tune_lights()
@@ -189,6 +194,7 @@ func _ready() -> void:
 		add_child(raids)
 		_hud.show_banner("The grounds. Walk to the door to go back inside.", 3.5)
 		Music.set_floor(0.1)
+		_resume_dock()
 	else:
 		_hud.show_banner("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
 
@@ -617,6 +623,7 @@ func _on_action_pressed() -> void:
 	if not _prompt_shown:
 		return
 	if _near_door():
+		GameManager.raid = {}
 		GameManager.save_game()
 		SceneLoader.go(MAIN_SCENE)
 		return
@@ -627,6 +634,8 @@ func _on_action_pressed() -> void:
 				_hud.show_banner("%s is silent. Win missions to retake it." % colony["name"], 3.0)
 			else:
 				TownScript.pending = str(colony["id"])
+				GameManager.dock = {"craft": _craft.find(_current), "colony": str(colony["id"]),
+					"name": _current.display_name, "pad": Vector3.INF}
 				GameManager.save_game()
 				SceneLoader.go("res://scenes/colonies/colony_town.tscn")
 			return
@@ -642,7 +651,30 @@ func _on_action_pressed() -> void:
 
 
 ## The player steps into the aircraft. Aliens stop seeing the player while it is up.
-func _board(craft) -> void:
+## Back from a colony: climb into the craft that flew there, on the colony's pad.
+func _resume_dock() -> void:
+	var dock: Dictionary = GameManager.dock
+	GameManager.dock = {}
+	if dock.is_empty() or dock.get("pad", Vector3.INF) == Vector3.INF:
+		return
+	var index := int(dock["craft"])
+	if index < 0 or index >= _craft.size():
+		return
+	var colony := {}
+	for entry in _colonies:
+		if str(entry["id"]) == str(dock["colony"]):
+			colony = entry
+	if colony.is_empty():
+		return
+	var craft = _craft[index]
+	var cpos: Vector3 = colony["pos"]
+	var offset: Vector3 = dock["pad"]
+	var pad := Vector3(cpos.x + offset.x, ColonyData.platform_top(str(colony["id"])), cpos.z + offset.z)
+	var outward := Vector3(offset.x, 0.0, offset.z).normalized()
+	_board(craft, pad, outward)
+
+
+func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> void:
 	_flying = true
 	_current = craft
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -656,7 +688,22 @@ func _board(craft) -> void:
 		# Jets use the runway: they are on it already when the engines start.
 		pad = RUNWAY_START
 		craft.launch_dir = Vector3(0.0, 0.0, -1.0)
-	craft.take_off(pad)
+	if launch_pad != Vector3.INF:
+		# Leaving a colony: lift off from its pad; home is still the lighthouse.
+		var home := pad
+		craft.return_pad = home
+		craft.take_off(launch_pad)
+		if String(craft.spec["kind"]) == "jet":
+			# No catapult on a colony pad: leave already flying, outward over the rim.
+			craft.global_position = launch_pad + Vector3(0.0, 30.0, 0.0)
+			craft.rotation = Vector3(0.0, atan2(-launch_dir.x, -launch_dir.z), 0.0)
+			craft.vel = launch_dir * 80.0
+			craft.throttle = 0.7
+			craft.phase = "flying"
+			craft._airborne = true
+			craft._has_flown = true
+	else:
+		craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
 	_minimap.dock("bottom")
 	_minimap.set_craft(craft)

@@ -34,7 +34,7 @@ const REPAIR_COST_PER_HULL := 6
 const ARENA_RADIUS := 170.0
 ## How far from the lighthouse the aircraft may fly. The base scene widens this to reach the colonies.
 var arena_radius := ARENA_RADIUS
-const MAX_ALTITUDE := 140.0
+const MAX_ALTITUDE := 600.0
 const ASSIST_DOT := 0.985
 const BOLT_COLOR := Color(1.0, 0.85, 0.35)
 const AUTOLAND_TIME := 5.0
@@ -58,11 +58,11 @@ const SPECS := {
 		"interval": 0.14, "hull_color": Color(0.5, 0.58, 0.5), "accent": Color(0.3, 0.88, 1.0)},
 	"starship": {"kind": "ship", "name": "Starship", "hull": 320, "thrust": 24.0, "cannon": 18,
 		"interval": 0.1, "hull_color": Color(0.6, 0.65, 0.75), "accent": Color(0.3, 0.88, 1.0)},
-	"buggy": {"kind": "car", "name": "Buggy", "hull": 120, "speed": 32.0, "turn": 1.5, "cannon": 8,
+	"buggy": {"kind": "car", "name": "Buggy", "hull": 120, "speed": 60.0, "turn": 1.5, "cannon": 8,
 		"interval": 0.12, "hull_color": Color(0.8, 0.5, 0.2), "accent": Color(0.3, 0.88, 1.0)},
-	"armoured_car": {"kind": "car", "name": "Armoured car", "hull": 320, "speed": 24.0, "turn": 1.2, "cannon": 16,
+	"armoured_car": {"kind": "car", "name": "Armoured car", "hull": 320, "speed": 46.0, "turn": 1.2, "cannon": 16,
 		"interval": 0.1, "hull_color": Color(0.35, 0.45, 0.38), "accent": Color(1.0, 0.7, 0.3)},
-	"battle_tank": {"kind": "car", "name": "Battle tank", "hull": 650, "speed": 15.0, "turn": 0.95, "cannon": 40,
+	"battle_tank": {"kind": "car", "name": "Battle tank", "hull": 650, "speed": 30.0, "turn": 0.95, "cannon": 40,
 		"interval": 0.5, "hull_color": Color(0.3, 0.34, 0.3), "accent": Color(1.0, 0.4, 0.3)},
 	"gunship": {"kind": "heli", "name": "Gunship", "hull": 420, "thrust": 23.0, "cannon": 26,
 		"interval": 0.12, "hull_color": Color(0.32, 0.36, 0.42), "accent": Color(1.0, 0.45, 0.3)},
@@ -298,6 +298,8 @@ func take_damage(amount: int) -> void:
 var patrolling := false
 ## Jets take off along this direction when set (the runway) instead of towards the lighthouse.
 var launch_dir := Vector3.ZERO
+## When set, `home_pad` switches to this as soon as the launch is over.
+var return_pad := Vector3.INF
 var _patrol := {}
 
 
@@ -366,6 +368,10 @@ func _physics_process(delta: float) -> void:
 		"autoland":
 			_autoland_step(delta)
 		_:
+			if return_pad != Vector3.INF:
+				# Launched from somewhere other than home (a colony pad): home is the lighthouse again.
+				home_pad = return_pad
+				return_pad = Vector3.INF
 			_fly(delta)
 	transform = transform.orthonormalized()
 	_animate_parts(delta)

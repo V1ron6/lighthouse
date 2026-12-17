@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 51
+- Faster vehicles: buggy 32 to 60, armoured car 24 to 46, battle tank 15 to 30 (m/s top speed); jets have less drag (fighter about 720 km/h, interceptor about 830); helicopters and gunship drag halved (about 215 km/h). The speed dial for cars scales itself. Maximum altitude raised from 140 to 600.
+- Leaving a colony puts you back in the vehicle you arrived in, on the colony pad (cars drive off, helicopters lift off, jets leave already airborne over the rim). The pad prompt reads "Return to your <craft>". Auto-land and leaving the craft still use the lighthouse as home. Colony platforms now count as floors for jets and helicopters. Walking out the lighthouse door still works as before.
+- Raided colonies are no longer peaceful: if you land while a swarm is attacking, the survivors follow you down and attack the town (weapons come out, 60 s minimum to beat them). Kill them all for the raid reward; run out of time and the colony falls. Leave early and the survivors resume the attack over the colony in the grounds with the damage so far. State lives in `GameManager.raid` and `GameManager.dock` (not saved).
+- Nothing has been run in Godot.
+
 ## Stage 50
 - Structures are solid. Aircraft now crash into things (new `_obstacle_sweep` in `aircraft.gd`, physics layer 8): the lighthouse, control tower, runway pillars and pier caps, gantry posts, colony buildings (the outer shell of a colony is now solid too, it used to be scenery only), and the new far scenery. A hit stops you at the surface, bounces you off and costs hull by speed (20 to 160, at most once per 0.8 s); at zero hull you are shot down as usual. The runway deck is left out so you can still land on it. Mountains, hills, crystal fields, floating islands and the hive are solid for walking and driving as well.
 - Alien hive at the furthest north point of the map (10 km north, `scenes/base/alien_nest.gd`): a dark crater with nine spires, a hive heart with a pulsing core, a slow ring and a magenta pillar of light, with glowing gems. It appears in free roam, and "Alien hive: distance direction" is added to the flight objectives.

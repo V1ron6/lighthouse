@@ -120,6 +120,12 @@ var npc_flags: Dictionary = {}
 var npc_bond: Dictionary = {}
 ## Set by the lighthouse door: the next base scene is a peaceful stroll, not a defence. Not saved.
 var grounds_visit := false
+## The craft the player flew to a colony: {"craft": index, "colony": id, "name": text, "pad": Vector3 offset}.
+## Set when docking; read when leaving the colony so the player is put back in it. Not saved.
+var dock: Dictionary = {}
+## A raid in progress at a colony: {"id", "name", "alive", "damage", "left", "repelled"}. Not saved.
+## The grounds' raid director writes it; the colony town reads it so the fight can follow the player down.
+var raid: Dictionary = {}
 ## Ids of the once-only radio messages already heard.
 var radio_heard: Array[String] = []
 ## Every transmission received: {"title", "text"}.

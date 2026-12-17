@@ -17,7 +17,7 @@ const MAX_TILT := 0.5
 const YAW_RATE := 1.5
 const CLIMB_RATE := 7.0
 const DESCENT_RATE := 5.0
-const HORIZONTAL_DRAG := 0.32
+const HORIZONTAL_DRAG := 0.16
 const VERTICAL_DRAG := 0.6
 const THROTTLE_RATE := 0.5
 

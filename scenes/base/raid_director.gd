@@ -42,6 +42,56 @@ var _count := 0
 var _fell := false
 
 
+func _ready() -> void:
+	_resume()
+
+
+## Back from a colony with a raid still going: put the surviving raiders back over it.
+func _resume() -> void:
+	var raid: Dictionary = GameManager.raid
+	if raid.is_empty():
+		return
+	GameManager.raid = {}
+	if AlienNest.defeated():
+		return
+	for entry in colonies:
+		if str(entry["id"]) == str(raid.get("id", "")) and not bool(entry["fallen"]):
+			_entry = entry
+	var alive := int(raid.get("alive", 0))
+	if _entry.is_empty() or alive <= 0:
+		return
+	_count = int(raid.get("total", alive))
+	var pos: Vector3 = _entry["pos"]
+	_goal = Vector3(pos.x, CRUISE_ALT, pos.z)
+	_anchor = RaidTarget.new()
+	enemy_parent.add_child(_anchor)
+	_anchor.global_position = pos + Vector3(0.0, ColonyData.platform_top(str(_entry["id"])) + 6.0, 0.0)
+	_anchor.set("damage", int(raid.get("damage", 0)))
+	_raiders.clear()
+	_offsets.clear()
+	for i in alive:
+		var flyer: CharacterBody3D = FlyerScript.new()
+		enemy_parent.add_child(flyer)
+		var a := TAU * float(i) / float(alive)
+		var offset := Vector3(cos(a) * 24.0, randf_range(-6.0, 6.0), sin(a) * 24.0)
+		flyer.global_position = _goal + offset
+		flyer.set("fixed_target", _anchor)
+		_raiders.append(flyer)
+		_offsets.append(offset)
+	_phase = "attack"
+	_attack_left = maxf(20.0, float(raid.get("left", 0.0)))
+	_fell = false
+
+
+## Written every frame of an attack so the colony town can pick the fight up.
+func _publish() -> void:
+	if _entry.is_empty():
+		GameManager.raid = {}
+		return
+	GameManager.raid = {"id": str(_entry["id"]), "name": str(_entry["name"]), "alive": _raiders.size(),
+		"total": _count, "damage": _entry_damage(), "left": _attack_left}
+
+
 func _process(delta: float) -> void:
 	if AlienNest.defeated():
 		if _phase != "idle" or not _raiders.is_empty():
@@ -61,6 +111,7 @@ func _process(delta: float) -> void:
 		"attack":
 			_prune()
 			_attack_left -= delta
+			_publish()
 			if _raiders.is_empty():
 				_finish(true)
 			elif _entry_damage() >= FALL_DAMAGE and not _fell:
@@ -147,6 +198,7 @@ func _begin_attack() -> void:
 
 func _go_home() -> void:
 	_phase = "home"
+	GameManager.raid = {}
 	for raider in _raiders:
 		raider.set("fixed_target", null)
 		raider.set_physics_process(false)
@@ -183,6 +235,7 @@ func _prune() -> void:
 
 
 func _finish(repelled: bool) -> void:
+	GameManager.raid = {}
 	for raider in _raiders:
 		if is_instance_valid(raider):
 			raider.queue_free()
