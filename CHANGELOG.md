@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 54
+- The aliens are animals now, not gunmen. No more lasers from scouts, soldiers or flyers (only the Mothership still shoots).
+  - **Soldier** (new model): a hunched pack-stalker with a skull full of fangs and a snapping jaw, bone spikes along the back, ribs showing, clawed feet and a barbed tail. It stalks, then circles you at about 8 m (creeping in when you are further), snarling, and pounces: a fast 0.5 s leap that rakes for 1.5x claw damage on contact (12 per claw swipe). Soldiers tear straight into the lighthouse, gates and comrades. Retreat, flank and the "cunning from Sentinel" thinking are unchanged.
+  - **Scout** (new model): six-legged jackal-insect, six burning eyes, a jaw that never stops chattering, back spines and a barbed tail. It now also leaps the last 5 m at you.
+  - **Heavy** (new model): tall, thin and almost human, about 3 m high, with long legs, an open ribcage with the core glowing between the ribs, arms that hang to the knees and end in claws, a long horned skull. It walks straight in (no circling) and swings from 3.4 m for 26 damage with a slam. The core still flares open for 1.2 s after each swing and takes double damage; armour still halves other hits.
+  - **Flyer** (new model): fanged, snapping maw, hanging hooked talons, jagged wing tips. It dives screeching and rakes with its talons (14 damage, at most once per 0.7 s) instead of firing. Against jets it dives faster (46 m/s). Flyers could not climb above 70 m, which put raiders under the high colonies; the ceiling is now 650 m. Raid damage to a colony is tripled per hit to make up for the slower attacks.
+  - New synthesised sounds: `snarl`, `screech`, `slam`.
+- Nothing has been run in Godot. The models are built from boxes, prisms and blobs; if a part looks misplaced, tell me which alien and where and I will nudge it.
+
 ## Stage 53
 - Fix: landing at a colony during a raid showed nothing. The raid was only shared with the colony town once the swarm had reached the colony, so landing while it was still flying in found no raid: no aliens, and weapons stayed holstered. It is now shared from launch, so the swarm is in the town the moment you land (weapons out) whenever the colony is the target.
 - Nothing has been run in Godot.

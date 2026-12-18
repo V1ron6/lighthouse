@@ -71,6 +71,37 @@ static func make(kind: String, rng: RandomNumberGenerator) -> AudioStreamWAV:
 				phase += TAU * f / RATE
 				out[i] = sin(phase) * exp(-t * 8.0) * 0.55 + sin(phase * 2.01) * exp(-t * 14.0) * 0.2
 			return to_wav(out)
+		"snarl":
+			# A low growl: a rough sawtooth with a fast wobble and a little breath on top.
+			var n := int(0.5 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var phase := 0.0
+			var lp := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				var f := (95.0 * j) * (1.0 + 0.25 * sin(t * 38.0) + 0.3 * t)
+				phase += f / RATE
+				lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.3)
+				var saw := fposmod(phase, 1.0) * 2.0 - 1.0
+				var env := minf(1.0, t * 25.0) * exp(-t * 3.2)
+				out[i] = (saw * 0.45 + lp * 0.3) * env * (0.7 + 0.3 * sin(t * 55.0))
+			return to_wav(out)
+		"screech":
+			# A shrill rising-then-falling shriek for the flyers.
+			var n := int(0.42 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var phase := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				var f := lerpf(1900.0 * j, 900.0, t / 0.42) + sin(t * 70.0) * 120.0
+				phase += TAU * f / RATE
+				var env := minf(1.0, t * 40.0) * exp(-t * 4.5)
+				out[i] = (signf(sin(phase)) * 0.3 + sin(phase * 1.5) * 0.25 + rng.randf_range(-1.0, 1.0) * 0.12) * env
+			return to_wav(out)
+		"slam":
+			return to_wav(_blast(rng, 0.6, 9.0, 0.8, 110.0 * j, 28.0, 6.0, 0.95))
 		"alert":
 			var n := int(0.9 * RATE)
 			var out := PackedFloat32Array()

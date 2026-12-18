@@ -1,13 +1,13 @@
 extends CharacterBody3D
-## Soldier: the first alien that thinks. Bio-mechanical, armed with a ranged bio-bolt.
+## Soldier: a pack-stalker, the first alien that thinks. It behaves like a hunting animal, not a
+## gunman: it has no weapon, only claws, teeth and a pounce.
 ##
 ## Scouts run on instinct. Soldiers run a small decision loop every 0.4s:
-##   intelligence 1 (tactical): holds range and strafes, shoots from a distance,
-##       falls back to heal when badly hurt, then returns.
-##   intelligence 2 (cunning): also flanks when it has allies, shoots while
-##       retreating, and judges the whole fight (allies, threats, recent losses).
-##       It pulls back early when the battle is going badly, and comes back when
-##       it has healed or help has arrived.
+##   intelligence 1 (tactical): stalks, then circles its prey at a distance, snarling, and
+##       pounces from there (a fast leap that rakes on contact). Slinks away to heal when badly hurt.
+##   intelligence 2 (cunning): also flanks when it has allies, pounces while retreating, and
+##       judges the whole fight (allies, threats, recent losses). It pulls back early when the
+##       battle is going badly, and comes back when it has healed or help has arrived.
 ## The player's rank raises intelligence: from Sentinel up, soldiers are cunning.
 ## A soldier retreats at most twice, then fights on.
 
@@ -16,13 +16,17 @@ signal died
 enum State { ADVANCE, ENGAGE, FLANK, RETREAT, REGROUP }
 
 const Fence := preload("res://scenes/base/perimeter_fence.gd")
-const Fx := preload("res://scripts/fx.gd")
 const Kit := preload("res://scripts/character_kit.gd")
 
 const BASE_MAX_HEALTH := 70
 const TURN_SPEED := 8.0
-const PREFERRED_RANGE := 13.0
-const FIRE_RANGE := 18.0
+## How far from its prey a soldier circles, and how far it can pounce from.
+const PREFERRED_RANGE := 8.0
+const POUNCE_RANGE := 11.0
+const POUNCE_TIME := 0.5
+const POUNCE_SPEED := 17.0
+## A claw swipe when already in contact.
+const CLAW_RANGE := 2.3
 const THINK_INTERVAL := 0.4
 const MAX_RETREATS := 2
 const REGEN_PER_SECOND := 6.0
@@ -39,14 +43,18 @@ const CUNNING_RANK := 3
 const FLESH_COLOR := Color(0.62, 0.3, 0.42)
 const METAL_COLOR := Color(0.4, 0.46, 0.56)
 const EYE_COLOR := Color(1.0, 0.35, 0.3)
-const BOLT_COLOR := Color(1.0, 0.35, 0.3)
 
 var intelligence := 1
 ## Tuned by subclasses (the heavy) before the fight starts.
 var max_health := BASE_MAX_HEALTH
 var move_speed := 6.5
-var fire_interval := 1.3
-var shot_damage := 8
+var fire_interval := 1.6  ## seconds between attacks
+var shot_damage := 12     ## damage of a claw; a pounce does half as much again
+## Heavies walk straight in instead of circling and pouncing.
+var circles := true
+var strike_range := CLAW_RANGE
+## Set by heavies: how close it gets before it stops circling.
+var preferred_range := PREFERRED_RANGE
 var enemy_type := "soldier"
 var health := BASE_MAX_HEALTH
 var state: State = State.ADVANCE
@@ -59,6 +67,11 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _think_timer := randf() * THINK_INTERVAL
 var _state_time := 0.0
 var _fire_cooldown := randf() * 1.3
+var _reach := 0.0
+var _pounce_left := 0.0
+var _pounce_dir := Vector3.ZERO
+var _pounce_hit := false
+var _snarl_t := randf_range(2.0, 5.0)
 var _strafe := 1.0 if randf() < 0.5 else -1.0
 var _flank_side := 1.0 if randf() < 0.5 else -1.0
 var _flank_point := Vector3.ZERO
@@ -113,8 +126,13 @@ func _physics_process(delta: float) -> void:
 	var speed := move_speed
 	if state == State.RETREAT:
 		speed *= 1.2
-	if state == State.ENGAGE or state == State.REGROUP:
+	if (state == State.ENGAGE and _circling()) or state == State.REGROUP:
 		speed *= 0.6
+	_snarl_t -= delta
+	if _snarl_t <= 0.0:
+		_snarl_t = randf_range(3.0, 7.0)
+		if state == State.ENGAGE or state == State.ADVANCE:
+			Sfx.play("snarl", -14.0)
 
 	if _wall_normal != Vector3.ZERO and move_direction != Vector3.ZERO:
 		var slid := move_direction.slide(_wall_normal)
@@ -122,19 +140,30 @@ func _physics_process(delta: float) -> void:
 			slid = Vector3(-_wall_normal.z, 0.0, _wall_normal.x) * _strafe
 		move_direction = slid.normalized()
 
-	if state == State.REGROUP:
+	if _pounce_left > 0.0:
+		# Mid-leap: committed to the line it jumped along.
+		_pounce_left -= delta
+		velocity.x = _pounce_dir.x * POUNCE_SPEED
+		velocity.z = _pounce_dir.z * POUNCE_SPEED
+		velocity.y -= _gravity * delta
+		if _pounce_left <= 0.0:
+			_fire_cooldown = maxf(_fire_cooldown, fire_interval)
+	elif state == State.REGROUP:
 		velocity.x = 0.0
 		velocity.z = 0.0
 	else:
 		velocity.x = move_direction.x * speed
 		velocity.z = move_direction.z * speed
-	if is_on_floor():
-		velocity.y = 0.0
-	else:
-		velocity.y -= _gravity * delta
+	if _pounce_left <= 0.0:
+		if is_on_floor():
+			velocity.y = 0.0
+		else:
+			velocity.y -= _gravity * delta
 
 	# Face the target while fighting, face the way it runs when retreating.
 	var face := direction if state != State.RETREAT or move_direction == Vector3.ZERO else move_direction
+	if _pounce_left > 0.0:
+		face = _pounce_dir
 	if face != Vector3.ZERO:
 		rotation.y = lerp_angle(rotation.y, atan2(-face.x, -face.z), TURN_SPEED * delta)
 
@@ -146,7 +175,12 @@ func _physics_process(delta: float) -> void:
 		if normal.length() > 0.01:
 			_wall_normal = normal.normalized()
 
-	_try_fire(distance)
+	_try_attack(distance)
+
+
+## True while the soldier circles its prey (the player) instead of running straight at it.
+func _circling() -> bool:
+	return circles and target == _player and target != null
 
 
 ## Where to move this frame, depending on the current state.
@@ -156,9 +190,14 @@ func _desired_direction(direction: Vector3, distance: float) -> Vector3:
 		State.ADVANCE:
 			return direction
 		State.ENGAGE:
-			if distance < PREFERRED_RANGE - 4.0:
+			if not _circling():
+				# Anything else (the lighthouse, a gate, a comrade) it just tears into.
+				return direction if distance - _reach > strike_range * 0.7 else Vector3.ZERO
+			if distance < PREFERRED_RANGE - 3.0:
 				return -direction
-			return side * _strafe
+			# Circle, creeping in a little when it is further away than it likes.
+			var creep := 0.45 if distance > PREFERRED_RANGE + 1.0 else 0.0
+			return (side * _strafe + direction * creep).normalized()
 		State.FLANK:
 			var to_point := _flank_point - global_position
 			to_point.y = 0.0
@@ -179,6 +218,7 @@ func _think() -> void:
 	var reach := 0.0
 	if target.has_method("get_attack_radius"):
 		reach = target.get_attack_radius()
+	_reach = reach
 	var distance := to_target.length() - reach
 	var sees := _has_line_of_sight()
 	var allies := _count_allies()
@@ -190,7 +230,7 @@ func _think() -> void:
 		State.ADVANCE:
 			if _should_retreat(allies):
 				_enter(State.RETREAT)
-			elif distance <= PREFERRED_RANGE + 2.0 and sees:
+			elif distance <= preferred_range + 2.0 and sees:
 				_enter(State.ENGAGE)
 			elif intelligence >= 2 and not _flanked and allies >= 2 and target == _player and distance > 16.0:
 				_start_flank()
@@ -338,29 +378,49 @@ func _has_line_of_sight() -> bool:
 	return collider == target or (collider is Node and target.is_ancestor_of(collider as Node))
 
 
-# --- Shooting ---
+# --- Attacking: claws up close, a pounce from a few metres ---
 
-func _try_fire(distance: float) -> void:
-	if _fire_cooldown > 0.0 or target == null:
+## `distance` is to the target's centre; `_reach` is the target's own size.
+func _try_attack(distance: float) -> void:
+	if target == null or not target.has_method("take_damage"):
 		return
-	var shooting := state == State.ENGAGE or (intelligence >= 2 and (state == State.FLANK or state == State.RETREAT))
-	if not shooting or distance > FIRE_RANGE or not target.has_method("take_damage"):
+	var edge := distance - _reach
+	# A pounce in flight: rakes the first thing it reaches.
+	if _pounce_left > 0.0:
+		if not _pounce_hit and edge <= CLAW_RANGE + 0.6:
+			_pounce_hit = true
+			_strike(int(shot_damage * 1.5))
+			_pounce_left = 0.12
 		return
-	if not _has_line_of_sight():
+	if _fire_cooldown > 0.0:
 		return
-	_fire_cooldown = fire_interval
-	var from := global_position + Vector3(0.0, 1.4, 0.0)
-	var to := target.global_position + Vector3(0.0, 1.0, 0.0)
-	var accuracy := 0.65 if intelligence == 1 else 0.85
-	if target == _base:
-		accuracy = 1.0
-	if randf() <= accuracy:
-		target.take_damage(shot_damage)
-	else:
-		to += Vector3(randf_range(-1.2, 1.2), randf_range(-0.5, 0.5), randf_range(-1.2, 1.2))
-	Fx.tracer(self, from, to, BOLT_COLOR)
+	if edge <= strike_range:
+		_strike(shot_damage)
+		return
+	var hunting := state == State.ENGAGE or (intelligence >= 2 and (state == State.FLANK or state == State.RETREAT))
+	if circles and hunting and edge <= POUNCE_RANGE and edge > CLAW_RANGE + 1.0 and _has_line_of_sight():
+		_start_pounce()
+
+
+func _start_pounce() -> void:
+	var flat := target.global_position - global_position
+	flat.y = 0.0
+	if flat.length() < 0.1:
+		return
+	_pounce_dir = flat.normalized()
+	_pounce_left = POUNCE_TIME
+	_pounce_hit = false
+	velocity.y = 4.5
+	Sfx.play("snarl", -8.0)
 	Kit.attack(_rig)
-	Sfx.play("alien_bolt", -10.0)
+
+
+## One blow: damage, a lunge of the body, a sound.
+func _strike(damage: int) -> void:
+	_fire_cooldown = fire_interval
+	target.take_damage(damage)
+	Kit.attack(_rig)
+	Sfx.play("hit", -8.0)
 
 
 # --- Damage ---

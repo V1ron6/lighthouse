@@ -6,4 +6,4 @@ var damage := 0
 
 
 func take_damage(amount: int) -> void:
-	damage += amount
+	damage += amount * 3  # talons and claws are slower than bolts were; a colony takes more from each

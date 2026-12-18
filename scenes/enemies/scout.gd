@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Scout: small, fast, weak. Bio-mechanical: mostly flesh with a metal implant
-## and a glowing eye. Chases the player in a weaving line and bites on contact.
+## Scout: small, fast, weak, and vicious. A snapping, six-legged hunting animal: it chases the
+## player in a weaving line, leaps the last few metres and bites on contact.
 ## Goes for the lighthouse, but turns on the player if the player gets close.
 ## With no lighthouse in the level (the test arena) it just hunts the player.
 ## Steering only, no navigation mesh: it slides along walls and cover.
@@ -18,6 +18,10 @@ const ATTACK_INTERVAL := 0.8
 const TURN_SPEED := 10.0
 ## Distance at which a scout switches from the lighthouse to the player.
 const AGGRO_RANGE := 12.0
+## Scouts leap at prey from a few metres: a short, fast, straight dash.
+const LEAP_RANGE := 5.5
+const LEAP_TIME := 0.3
+const LEAP_SPEED := 15.0
 
 const FLESH_COLOR := Color(0.75, 0.35, 0.4)
 const METAL_COLOR := Color(0.45, 0.5, 0.58)
@@ -34,6 +38,9 @@ var _side := 1.0 if randf() < 0.5 else -1.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _attack_cooldown := 0.0
 var _weave_phase := randf() * TAU
+var _leap_left := 0.0
+var _leap_dir := Vector3.ZERO
+var _leap_cd := randf_range(0.5, 2.0)
 var _dead := false
 var _shape: CollisionShape3D
 var _body_material: StandardMaterial3D
@@ -86,7 +93,17 @@ func _physics_process(delta: float) -> void:
 			slid = Vector3(-_wall_normal.z, 0.0, _wall_normal.x) * _side
 		move_direction = slid.normalized()
 
-	if edge_distance > ATTACK_RANGE * 0.8:
+	_leap_cd -= delta
+	if _leap_left <= 0.0 and _leap_cd <= 0.0 and edge_distance > 2.5 and edge_distance <= LEAP_RANGE:
+		_leap_left = LEAP_TIME
+		_leap_dir = direction
+		_leap_cd = randf_range(1.2, 2.5)
+		Sfx.play("snarl", -12.0)
+	if _leap_left > 0.0:
+		_leap_left -= delta
+		velocity.x = _leap_dir.x * LEAP_SPEED
+		velocity.z = _leap_dir.z * LEAP_SPEED
+	elif edge_distance > ATTACK_RANGE * 0.8:
 		velocity.x = move_direction.x * SPEED
 		velocity.z = move_direction.z * SPEED
 	else:
@@ -114,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	if edge_distance <= ATTACK_RANGE and _attack_cooldown <= 0.0 and target.has_method("take_damage"):
 		target.take_damage(ATTACK_DAMAGE)
 		Kit.attack(_rig)
+		Sfx.play("hit", -10.0)
 		_attack_cooldown = ATTACK_INTERVAL
 
 

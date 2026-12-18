@@ -198,3 +198,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 51: faster vehicles and higher ceiling, return to your vehicle when leaving a colony, raid fight inside a raided colony. Untested.
 - Stage 52: delete users from the login screen. Untested.
 - Stage 53: fix raid not following you into a colony while the swarm is still in transit. Untested.
+- Stage 54: new alien models (soldier, scout, heavy, flyer) and animal behaviour (pounce, leap, slam, talon dive); no more lasers except the Mothership. Untested.

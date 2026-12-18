@@ -252,6 +252,7 @@ Back to [index](README.md).
 - `scenes/base/turret.gd` (autoload `Sfx`)
 - `scenes/colonies/colony_town.gd` (autoload `Sfx`)
 - `scenes/enemies/flyer.gd` (autoload `Sfx`)
+- `scenes/enemies/heavy.gd` (autoload `Sfx`)
 - `scenes/enemies/mothership.gd` (autoload `Sfx`)
 - `scenes/enemies/scout.gd` (autoload `Sfx`)
 - `scenes/enemies/soldier.gd` (autoload `Sfx`)

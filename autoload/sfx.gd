@@ -16,7 +16,7 @@ const SOUNDS := {
 	"promote": "res://audio/sfx/promote.wav",
 }
 ## Sounds built in code (scripts/synth.gd), several variants each. Files above are the fallback.
-const SYNTH := ["rifle", "carbine", "scatter", "cannon", "turret", "hit", "die", "alien_bolt", "alert", "radio", "click", "promote", "explosion"]
+const SYNTH := ["rifle", "carbine", "scatter", "cannon", "turret", "hit", "die", "alien_bolt", "alert", "radio", "click", "promote", "explosion", "snarl", "screech", "slam"]
 const VARIANTS := 4
 const HUM_PATH := "res://audio/sfx/hum.wav"
 const POOL_SIZE := 12

@@ -9,7 +9,7 @@ Back to [index](README.md).
 
 ## `scenes/enemies/flyer.gd`
 
-**What it is:** Flyer: a fast bio-mechanical wing-beast that attacks from the air in strafing passes. Decision loop every 0.4s: CIRCLE     orbit above the target at height, waiting for its moment DIVE       swoop at the target and fire BREAK_OFF  climb away after a pass RETREAT    below 35% health: flee high and far, heal, come back (at most twice) It hunts the player's jet first when one is airborne, then the player, then the lighthouse.
+**What it is:** Flyer: a fast bio-mechanical wing-beast that attacks from the air in strafing passes. Decision loop every 0.4s: CIRCLE     orbit above the target at height, waiting for its moment DIVE       swoop at the target and fire BREAK_OFF  climb away after a pass RETREAT    below 35% health: flee high and far, heal, come back (at most twice) It hunts the player's jet first when one is airborne, then the player, then the lighthouse. It has no weapon: it dives screeching and rakes its prey with its talons.
 
 **Script:** extends `CharacterBody3D`.
 
@@ -17,7 +17,7 @@ Back to [index](README.md).
 
 **Public functions:** `take_hit()`
 
-**Constants:** `MAX_HEALTH`, `CIRCLE_RADIUS`, `CIRCLE_ALTITUDE`, `START_ALTITUDE`, `CRUISE_SPEED`, `DIVE_SPEED`, `THINK_INTERVAL`, `FIRE_INTERVAL`, `FIRE_RANGE`, `SHOT_DAMAGE`, `MAX_RETREATS`, `MIN_ALTITUDE`, `MAX_ALTITUDE`, `REGEN_PER_SECOND`, `FALL_BACK_HEALTH`, `RECOVER_HEALTH`, `FLESH_COLOR`, `METAL_COLOR`, `EYE_COLOR`
+**Constants:** `MAX_HEALTH`, `CIRCLE_RADIUS`, `CIRCLE_ALTITUDE`, `START_ALTITUDE`, `CRUISE_SPEED`, `DIVE_SPEED`, `THINK_INTERVAL`, `FIRE_INTERVAL`, `STRIKE_RANGE`, `JET_STRIKE_RANGE`, `JET_DIVE_SPEED`, `CLAW_DAMAGE`, `MAX_RETREATS`, `MIN_ALTITUDE`, `MAX_ALTITUDE`, `REGEN_PER_SECOND`, `FALL_BACK_HEALTH`, `RECOVER_HEALTH`, `FLESH_COLOR`, `METAL_COLOR`, `EYE_COLOR`
 
 **Used by:**
 
@@ -32,7 +32,7 @@ Back to [index](README.md).
 
 ## `scenes/enemies/heavy.gd`
 
-**What it is:** Heavy: a slow armoured bio-mechanical brute. Uses the soldier's brain, always cunning (it flanks, judges the fight and retreats when it is going badly).  Armour: shots do half damage. Its weak spot is the organic core in its chest, which it has to open to fire. For a short moment after each shot the core glows and hits do double. Learn the rhythm: shoot it when it shoots.
+**What it is:** Heavy: a tall, thin, almost human brute. Uses the soldier's brain, always cunning (it flanks, judges the fight and retreats when it is going badly), but it does not circle or pounce: it walks straight in and swings its long arms from three metres away.  Armour: shots do half damage. Its weak spot is the organic core between its ribs, which flares open for a short moment after each swing and takes double damage. Learn the rhythm: shoot it right after it hits.
 
 **Script:** extends `res://scenes/enemies/soldier.gd`.
 
@@ -70,7 +70,7 @@ Back to [index](README.md).
 
 ## `scenes/enemies/scout.gd`
 
-**What it is:** Scout: small, fast, weak. Bio-mechanical: mostly flesh with a metal implant and a glowing eye. Chases the player in a weaving line and bites on contact. Goes for the lighthouse, but turns on the player if the player gets close. With no lighthouse in the level (the test arena) it just hunts the player. Steering only, no navigation mesh: it slides along walls and cover.
+**What it is:** Scout: small, fast, weak, and vicious. A snapping, six-legged hunting animal: it chases the player in a weaving line, leaps the last few metres and bites on contact. Goes for the lighthouse, but turns on the player if the player gets close. With no lighthouse in the level (the test arena) it just hunts the player. Steering only, no navigation mesh: it slides along walls and cover.
 
 **Script:** extends `CharacterBody3D`.
 
@@ -78,7 +78,7 @@ Back to [index](README.md).
 
 **Public functions:** `take_hit()`
 
-**Constants:** `MAX_HEALTH`, `SPEED`, `ATTACK_RANGE`, `ATTACK_DAMAGE`, `ATTACK_INTERVAL`, `TURN_SPEED`, `AGGRO_RANGE`, `FLESH_COLOR`, `METAL_COLOR`, `EYE_COLOR`
+**Constants:** `MAX_HEALTH`, `SPEED`, `ATTACK_RANGE`, `ATTACK_DAMAGE`, `ATTACK_INTERVAL`, `TURN_SPEED`, `AGGRO_RANGE`, `LEAP_RANGE`, `LEAP_TIME`, `LEAP_SPEED`, `FLESH_COLOR`, `METAL_COLOR`, `EYE_COLOR`
 
 **Used by:**
 
@@ -91,7 +91,7 @@ Back to [index](README.md).
 
 ## `scenes/enemies/soldier.gd`
 
-**What it is:** Soldier: the first alien that thinks. Bio-mechanical, armed with a ranged bio-bolt.  Scouts run on instinct. Soldiers run a small decision loop every 0.4s: intelligence 1 (tactical): holds range and strafes, shoots from a distance, falls back to heal when badly hurt, then returns. intelligence 2 (cunning): also flanks when it has allies, shoots while retreating, and judges the whole fight (allies, threats, recent losses). It pulls back early when the battle is going badly, and comes back when it has healed or help has arrived. The player's rank raises intelligence: from Sentinel up, soldiers are cunning. A soldier retreats at most twice, then fights on.
+**What it is:** Soldier: a pack-stalker, the first alien that thinks. It behaves like a hunting animal, not a gunman: it has no weapon, only claws, teeth and a pounce.  Scouts run on instinct. Soldiers run a small decision loop every 0.4s: intelligence 1 (tactical): stalks, then circles its prey at a distance, snarling, and pounces from there (a fast leap that rakes on contact). Slinks away to heal when badly hurt. intelligence 2 (cunning): also flanks when it has allies, pounces while retreating, and judges the whole fight (allies, threats, recent losses). It pulls back early when the battle is going badly, and comes back when it has healed or help has arrived. The player's rank raises intelligence: from Sentinel up, soldiers are cunning. A soldier retreats at most twice, then fights on.
 
 **Script:** extends `CharacterBody3D`.
 
@@ -99,7 +99,7 @@ Back to [index](README.md).
 
 **Public functions:** `take_hit()`
 
-**Constants:** `BASE_MAX_HEALTH`, `TURN_SPEED`, `PREFERRED_RANGE`, `FIRE_RANGE`, `THINK_INTERVAL`, `MAX_RETREATS`, `REGEN_PER_SECOND`, `RETREAT_DISTANCE`, `RETREAT_MAX_TIME`, `REGROUP_MAX_TIME`, `FLANK_TIME`, `ALLY_RADIUS`, `TURRET_THREAT_RADIUS`, `LOSS_MEMORY`, `CUNNING_RANK`, `FLESH_COLOR`, `METAL_COLOR`, `EYE_COLOR`, `BOLT_COLOR`
+**Constants:** `BASE_MAX_HEALTH`, `TURN_SPEED`, `PREFERRED_RANGE`, `POUNCE_RANGE`, `POUNCE_TIME`, `POUNCE_SPEED`, `CLAW_RANGE`, `THINK_INTERVAL`, `MAX_RETREATS`, `REGEN_PER_SECOND`, `RETREAT_DISTANCE`, `RETREAT_MAX_TIME`, `REGROUP_MAX_TIME`, `FLANK_TIME`, `ALLY_RADIUS`, `TURRET_THREAT_RADIUS`, `LOSS_MEMORY`, `CUNNING_RANK`, `FLESH_COLOR`, `METAL_COLOR`, `EYE_COLOR`
 
 **Used by:**
 

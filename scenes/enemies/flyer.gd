@@ -6,6 +6,7 @@ extends CharacterBody3D
 ##   BREAK_OFF  climb away after a pass
 ##   RETREAT    below 35% health: flee high and far, heal, come back (at most twice)
 ## It hunts the player's jet first when one is airborne, then the player, then the lighthouse.
+## It has no weapon: it dives screeching and rakes its prey with its talons.
 
 signal died
 
@@ -22,11 +23,13 @@ const CRUISE_SPEED := 14.0
 const DIVE_SPEED := 24.0
 const THINK_INTERVAL := 0.4
 const FIRE_INTERVAL := 0.35
-const FIRE_RANGE := 40.0
-const SHOT_DAMAGE := 10
+const STRIKE_RANGE := 3.4
+const JET_STRIKE_RANGE := 5.5
+const JET_DIVE_SPEED := 46.0
+const CLAW_DAMAGE := 14
 const MAX_RETREATS := 2
 const MIN_ALTITUDE := 2.5
-const MAX_ALTITUDE := 70.0
+const MAX_ALTITUDE := 650.0
 const REGEN_PER_SECOND := 4.0
 const FALL_BACK_HEALTH := 0.35
 const RECOVER_HEALTH := 0.7
@@ -48,6 +51,7 @@ var _state_time := 0.0
 var _circle_time := randf_range(3.0, 5.0)
 var _think_timer := randf() * THINK_INTERVAL
 var _fire_cooldown := 0.0
+var _struck := false
 var _retreats := 0
 var _dead := false
 var _shape: CollisionShape3D
@@ -95,8 +99,8 @@ func _physics_process(delta: float) -> void:
 		State.DIVE:
 			var aim := target_pos + Vector3(0.0, 1.0, 0.0)
 			desired = (aim - global_position).normalized()
-			speed = DIVE_SPEED
-			_fire_at(aim)
+			speed = JET_DIVE_SPEED if target.is_in_group("jet") else DIVE_SPEED
+			_strike_at(aim)
 		State.BREAK_OFF:
 			desired = (_away_from(target_pos) + Vector3.UP * 0.6).normalized()
 			speed = DIVE_SPEED
@@ -140,7 +144,7 @@ func _think() -> void:
 		State.DIVE:
 			if hp < FALL_BACK_HEALTH and _retreats < MAX_RETREATS:
 				_enter(State.RETREAT)
-			elif distance < 6.0 or _state_time > 3.0:
+			elif _struck or distance < 1.5 or _state_time > 3.5:
 				_enter(State.BREAK_OFF)
 		State.BREAK_OFF:
 			if _state_time >= 1.6:
@@ -155,6 +159,9 @@ func _think() -> void:
 func _enter(new_state: State) -> void:
 	state = new_state
 	_state_time = 0.0
+	_struck = false
+	if new_state == State.DIVE:
+		Sfx.play("screech", -12.0)
 	if new_state == State.RETREAT:
 		_retreats += 1
 
@@ -176,24 +183,18 @@ func _pick_target() -> void:
 	target = base if base != null else player
 
 
-func _fire_at(aim: Vector3) -> void:
+## Rakes the target with its talons when the dive brings it close enough.
+func _strike_at(aim: Vector3) -> void:
 	if _fire_cooldown > 0.0 or not target.has_method("take_damage"):
 		return
-	if global_position.distance_to(aim) > FIRE_RANGE:
+	var reach := JET_STRIKE_RANGE if target.is_in_group("jet") else STRIKE_RANGE
+	if global_position.distance_to(aim) > reach:
 		return
-	_fire_cooldown = FIRE_INTERVAL
-	var accuracy := 0.7
-	if target.is_in_group("jet"):
-		accuracy = 0.5
-	elif target.is_in_group("base"):
-		accuracy = 1.0
-	var end := aim
-	if randf() <= accuracy:
-		target.take_damage(SHOT_DAMAGE)
-	else:
-		end += Vector3(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0), randf_range(-1.5, 1.5))
-	Fx.tracer(self, global_position, end, EYE_COLOR)
-	Sfx.play("alien_bolt", -10.0)
+	_fire_cooldown = 0.7
+	_struck = true
+	target.take_damage(CLAW_DAMAGE)
+	Kit.attack(_rig)
+	Sfx.play("hit", -8.0)
 
 
 # --- Damage ---
