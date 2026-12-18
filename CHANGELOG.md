@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 53
+- Fix: landing at a colony during a raid showed nothing. The raid was only shared with the colony town once the swarm had reached the colony, so landing while it was still flying in found no raid: no aliens, and weapons stayed holstered. It is now shared from launch, so the swarm is in the town the moment you land (weapons out) whenever the colony is the target.
+- Nothing has been run in Godot.
+
 ## Stage 52
 - Users can be deleted. The login screen's "On this computer" list now has a Delete button beside each user; it asks twice, then removes the user and their save file (`GameManager.delete_user`). The user who is logged in shows "In use" and cannot be deleted (switch to someone else first).
 - Nothing has been run in Godot.

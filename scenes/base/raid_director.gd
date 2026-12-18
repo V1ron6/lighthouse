@@ -104,6 +104,7 @@ func _process(delta: float) -> void:
 				_launch()
 		"out":
 			_prune()
+			_publish()
 			if _raiders.is_empty():
 				_finish(true)
 			elif _fly(delta, _goal):
@@ -158,6 +159,7 @@ func _launch() -> void:
 		_raiders.append(flyer)
 		_offsets.append(offset)
 	_phase = "out"
+	_attack_left = COLONY_ATTACK_TIME if at_colony else LIGHTHOUSE_ATTACK_TIME
 	var seconds := int(Vector2(_goal.x - AlienNest.POS.x, _goal.z - AlienNest.POS.z).length() / TRANSIT_SPEED)
 	_say("RAID: %d aliens have left the northern hive for %s (about %d s away)" % [_count, target_name, seconds], 5.0)
 	if at_colony:

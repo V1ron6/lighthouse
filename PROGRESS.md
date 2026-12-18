@@ -197,3 +197,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 50: solid structures and aircraft collisions, alien hive in the north, raids on colonies and lighthouse until the last mission. Untested.
 - Stage 51: faster vehicles and higher ceiling, return to your vehicle when leaving a colony, raid fight inside a raided colony. Untested.
 - Stage 52: delete users from the login screen. Untested.
+- Stage 53: fix raid not following you into a colony while the swarm is still in transit. Untested.
