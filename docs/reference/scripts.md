@@ -122,6 +122,23 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/ground_kit.gd`
+
+**What it is:** The plains: a flat green ground with the lake and river beds dug into it (see water_kit.gd). Built as a grid of big cells. A cell with no water is one flat rectangle (long runs of them are merged into one); a cell with water is split four ways again and again, down to about 23 m, and those smallest squares take their corner heights from the bed. Every piece has its own collision, so you can walk down a bank and into the water.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`
+
+**Constants:** `RANGE`, `ROOT`, `LEVELS`, `LAND`, `BED`, `VISIBLE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/icons.gd`
 
 **What it is:** The game's own icon set (assets/icons/*.svg, white strokes so they can be tinted).
@@ -345,18 +362,19 @@ Back to [index](README.md).
 
 ## `scripts/water_kit.gd`
 
-**What it is:** Lakes and rivers of the landscape: where the water is, and what it does to whoever is in it. landscape_kit.gd registers the shapes while it builds the meshes; the player, the cars and the vegetation ask here. The plains are flat, so the water is a surface slightly above them: in it you wade slowly with the water at your chest, a car is bogged down to a crawl. Rivers are missing where a road crosses them (the road is a causeway there).
+**What it is:** Lakes and rivers: where the water is, how deep the bed is, and what the water does to whoever is in it. landscape_kit.gd registers the shapes while it builds the water meshes; ground_kit.gd digs the beds into the ground from the same shapes; the player, the cars and the vegetation ask here. Rivers are missing where a road crosses them (the road is a causeway over a ford).  The land is at y = 0 and the water surface a little below it, so water only shows where the bed has been dug lower than SURFACE. A river's bed is a parabola across its width; a lake's is a bowl that deepens toward the middle.
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `clear()`, `add_lake()`, `add_river()`, `in_water()`, `car_factor()`
+**Public functions:** `clear()`, `add_lake()`, `add_river()`, `depth_at()`, `water_depth()`, `in_water()`, `car_factor()`, `touches()`
 
-**Constants:** `SURFACE`, `CAR_SPEED`
+**Constants:** `SURFACE`, `MAX_FORD`, `SWIM_DEPTH`
 
 **Used by:**
 
 - `scenes/player/player.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scripts/ground_kit.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 

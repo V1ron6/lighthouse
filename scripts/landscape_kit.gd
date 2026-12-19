@@ -235,31 +235,38 @@ func _lakes(count: int) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var y := WaterKit.SURFACE
 	for i in count:
-		var p := _random_spot(1800.0, 21000.0, 1000.0, 520.0)
+		var p := _random_spot(2000.0, 21000.0, 1500.0, 520.0)
 		if p == Vector3.INF:
 			continue
+		if Vector2(p.x - AlienNest.POS.x, p.z - AlienNest.POS.z).length() < 2800.0:
+			continue
 		var radius := _rng.randf_range(160.0, 480.0)
-		var sides := 20
+		var sides := 24
 		var stretch := _rng.randf_range(0.6, 1.0)
-		WaterKit.add_lake(p.x, p.z, radius, radius * stretch)
+		# Bigger lakes are deeper: about 5 m to 12 m in the middle.
+		WaterKit.add_lake(p.x, p.z, radius, radius * stretch, clampf(radius * 0.025, 5.0, 12.0))
 		for k in sides:
 			var a0 := TAU * float(k) / float(sides)
 			var a1 := TAU * float(k + 1) / float(sides)
-			var p0 := p + Vector3(cos(a0) * radius, y, sin(a0) * radius * stretch)
-			var p1 := p + Vector3(cos(a1) * radius, y, sin(a1) * radius * stretch)
+			# The water surface reaches a little past the shore; the land hides the excess.
+			var p0 := p + Vector3(cos(a0) * radius * 1.05, y, sin(a0) * radius * stretch * 1.05)
+			var p1 := p + Vector3(cos(a1) * radius * 1.05, y, sin(a1) * radius * stretch * 1.05)
 			_tri(st, p + Vector3(0.0, y, 0.0), p1, p0, Color.WHITE, p + Vector3(0.0, -10.0, 0.0))
 	_mesh_node(st, _water_material(), 20000.0)
 
 
-## Is this spot fit for river water: far from colonies, their mounds and the lighthouse?
+## Is this spot fit for a river: far from colonies, their mounds, the hive and the lighthouse?
 func _river_ok(p: Vector3) -> bool:
-	if not _clear(p, 650.0, 0.0):
+	if not _clear(p, 1200.0, 0.0):
+		return false
+	if Vector2(p.x - AlienNest.POS.x, p.z - AlienNest.POS.z).length() < 2800.0:
 		return false
 	return TradeSim.terrain_height(p.x, p.z) < 0.5
 
 
 ## Rivers wander from a lake (or the far plains) toward the middle of the world, widening as they
-## go. Where a road crosses one the water stops: the road is a causeway over a ford.
+## go (about 50 to 140 m across, 3 to 8 m deep). Where a road crosses one the river stops and the
+## ground stays whole: the road is a causeway over a ford.
 func _rivers(count: int) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -272,12 +279,12 @@ func _rivers(count: int) -> void:
 			var around := _rng.randf() * TAU
 			start = Vector3(float(lake["x"]) + cos(around) * float(lake["rx"]) * 0.8, 0.0, float(lake["z"]) + sin(around) * float(lake["rz"]) * 0.8)
 		else:
-			start = _random_spot(9000.0, 22000.0, 900.0, 0.0)
+			start = _random_spot(9000.0, 22000.0, 1500.0, 0.0)
 		if start == Vector3.INF:
 			continue
 		var heading := atan2(-start.z, -start.x) + _rng.randf_range(-0.7, 0.7)
 		var phase := _rng.randf() * TAU
-		var half_start := _rng.randf_range(16.0, 26.0)
+		var half_start := _rng.randf_range(24.0, 34.0)
 		var half_end := half_start * _rng.randf_range(1.4, 2.0)
 		var steps := 80
 		var step_len := 170.0
@@ -289,17 +296,41 @@ func _rivers(count: int) -> void:
 			if q.length() > 24000.0:
 				break
 			var half := lerpf(half_start, half_end, float(k) / float(steps))
-			var on_road := not _clear(p, 0.0, 28.0) or not _clear(q, 0.0, 28.0)
-			if _river_ok(p) and _river_ok(q) and not on_road:
-				segs.append([Vector2(p.x, p.z), Vector2(q.x, q.z), half])
-				var side := Vector3(-sin(heading), 0.0, cos(heading)) * half
+			if _river_piece_ok(p, q, half):
+				var depth := clampf(half * 0.14, 3.0, 8.0)
+				segs.append([Vector2(p.x, p.z), Vector2(q.x, q.z), half, depth])
+				var wide := half * 1.15
+				var side := Vector3(-sin(heading), 0.0, cos(heading)) * wide
 				var a := Vector3(p.x, y, p.z)
 				var b := Vector3(q.x, y, q.z)
-				_tri(st, a + side, a - side, b - side, Color.WHITE, a + Vector3(0.0, -10.0, 0.0))
-				_tri(st, a + side, b - side, b + side, Color.WHITE, a + Vector3(0.0, -10.0, 0.0))
+				var below := a + Vector3(0.0, -10.0, 0.0)
+				_tri(st, a + side, a - side, b - side, Color.WHITE, below)
+				_tri(st, a + side, b - side, b + side, Color.WHITE, below)
+				# Round the ends and joints with a small fan.
+				for f in 8:
+					var f0 := TAU * float(f) / 8.0
+					var f1 := TAU * float(f + 1) / 8.0
+					_tri(st, b, b + Vector3(cos(f1), 0.0, sin(f1)) * wide, b + Vector3(cos(f0), 0.0, sin(f0)) * wide, Color.WHITE, below)
+				if segs.size() == 1:
+					for f in 8:
+						var f0 := TAU * float(f) / 8.0
+						var f1 := TAU * float(f + 1) / 8.0
+						_tri(st, a, a + Vector3(cos(f1), 0.0, sin(f1)) * wide, a + Vector3(cos(f0), 0.0, sin(f0)) * wide, Color.WHITE, below)
 			p = q
 		WaterKit.add_river(segs)
 	_mesh_node(st, _water_material(), 20000.0)
+
+
+## A river piece p to q (half-width `half`) is only dug if every few metres along it is clear of
+## colonies, the hive and roads (with the width and a margin to spare).
+func _river_piece_ok(p: Vector3, q: Vector3, half: float) -> bool:
+	for k in 9:
+		var at := p.lerp(q, float(k) / 8.0)
+		if not _river_ok(at):
+			return false
+		if not _clear(at, 0.0, half + 30.0):
+			return false
+	return true
 
 
 func _crystals(count: int) -> void:

@@ -45,7 +45,9 @@ var _shake := 0.0
 var _bob := 0.0
 var _eye := EYE_HEIGHT
 var _zoom := 0.0  ## 0 hip .. 1 aiming down (right mouse)
-var _wet := 0.0   ## 0 on land .. 1 in water (eased)
+var _wet := 0.0   ## 0 on land .. 1 swimming (eased)
+var _swimming := false
+var _wading := 0.0  ## 0 dry .. 1 water up to your chest
 var _water_tint: ColorRect = null
 var _swim_clock := 0.0
 
@@ -156,12 +158,22 @@ func _physics_process(delta: float) -> void:
 	input = input.limit_length(1.0)
 
 	var direction := transform.basis * Vector3(input.x, 0.0, input.y)
-	var in_water := WaterKit.in_water(global_position.x, global_position.z)
-	_wet = move_toward(_wet, 1.0 if in_water else 0.0, delta * 3.0)
-	var speed := SPEED * _speed_multiplier() * lerpf(1.0, 0.45, _wet)
+	var depth := WaterKit.water_depth(global_position.x, global_position.z)
+	# Up to your chest you wade (slower the deeper it gets); deeper than that you swim.
+	if _swimming:
+		_swimming = depth > WaterKit.SWIM_DEPTH - 0.25
+	else:
+		_swimming = depth > WaterKit.SWIM_DEPTH
+	_wet = move_toward(_wet, 1.0 if _swimming else 0.0, delta * 3.0)
+	_wading = clampf(depth / WaterKit.SWIM_DEPTH, 0.0, 1.0)
+	var speed := SPEED * _speed_multiplier() * lerpf(1.0 - 0.4 * _wading, 0.4, _wet)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
-	if is_on_floor():
+	if _swimming:
+		# Float with your eyes just above the surface.
+		var float_y := WaterKit.SURFACE - 1.45
+		velocity.y = clampf((float_y - global_position.y) * 4.0, -3.0, 3.0)
+	elif is_on_floor():
 		velocity.y = 0.0
 	else:
 		velocity.y -= _gravity * delta
@@ -208,7 +220,7 @@ func _update_feel(delta: float, input: Vector2) -> void:
 	if _wet > 0.0:
 		bob_y += sin(_swim_clock * 1.7) * 0.045 * _wet
 		bob_x += cos(_swim_clock * 1.1) * 0.03 * _wet
-	head.position = Vector3(bob_x, _eye + bob_y - 0.8 * _wet, 0.0)
+	head.position = Vector3(bob_x, _eye + bob_y, 0.0)
 	_update_water_tint()
 	_shake = move_toward(_shake, 0.0, delta * 3.5)
 	camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.03
@@ -243,7 +255,7 @@ func weapon_id_now() -> String:
 func _speed_multiplier() -> float:
 	if Keybinds.held("crouch"):
 		return CROUCH_MULT
-	if Keybinds.held("sprint") and Input.is_action_pressed("move_forward") and _wet < 0.5:
+	if Keybinds.held("sprint") and Input.is_action_pressed("move_forward") and _wading < 0.2:
 		return SPRINT_MULT
 	return 1.0
 

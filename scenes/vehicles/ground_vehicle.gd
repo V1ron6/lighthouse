@@ -25,6 +25,7 @@ var _wheel_radius := 0.5
 var _lean := 0.0
 var _turret: Node3D
 var _inside_fence := true
+var _last_dry := Vector2.INF
 var _route := {}
 
 
@@ -207,7 +208,7 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 	var top := float(spec["speed"])
 	var forward := -global_transform.basis.z
 	var speed := vel.dot(forward)
-	# In water the car is bogged down: it can only crawl, and slows quickly when it drives in.
+	# In a ford the car is bogged down: the deeper the water, the slower it can go.
 	var wet := WaterKit.car_factor(global_position.x, global_position.z)
 	if wet < 1.0:
 		var crawl := top * wet
@@ -240,7 +241,7 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 
 func _after_move(delta: float) -> void:
 	# Ride the road: raised asphalt, the depot apron, colony ramps and platforms.
-	var ground := TradeSim.surface_height(global_position.x, global_position.z)
+	var ground := TradeSim.surface_height(global_position.x, global_position.z) - WaterKit.depth_at(global_position.x, global_position.z)
 	global_position.y = lerpf(global_position.y, GROUND_Y + ground, minf(1.0, 12.0 * delta))
 	vel.y = 0.0
 	# Walk round the lighthouse, the tower and the hangar.
@@ -281,6 +282,15 @@ func _after_move(delta: float) -> void:
 			_inside_fence = r < fence.radius
 	global_position.x = p.x
 	global_position.z = p.y
+	# Deep water stops a car at the bank.
+	if WaterKit.water_depth(p.x, p.y) > WaterKit.MAX_FORD:
+		if _last_dry != Vector2.INF:
+			global_position.x = _last_dry.x
+			global_position.z = _last_dry.y
+			vel = Vector3.ZERO
+			_warning = "DEEP WATER - CAN'T CROSS"
+	else:
+		_last_dry = p
 	if p.length() > arena_radius:
 		_warning = "LEAVING AREA"
 		var back := -p.normalized()

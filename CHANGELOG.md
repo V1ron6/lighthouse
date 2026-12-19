@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 62
+- **Real depth.** The plains are now built by `scripts/ground_kit.gd` (a grid of cells, merged where flat, split down to about 23 m where there is water) with the river and lake beds dug in: rivers 3 to 8 m deep with a rounded bed and sloping banks, lakes 5 to 12 m deep, deepest in the middle. The water surface sits just under the land, so water shows only where the bed is lower. Rivers are 50 to 140 m across, still broken where a road crosses (a ford). Every dug cell has its own collision, so you walk down the bank into the water.
+- **On foot:** wading slows you the deeper it gets (up to 60%), no sprinting; deeper than 1.3 m you swim, floating with your eyes at the surface, at 40% speed, with the view drifting and the screen tinted blue.
+- **Cars** slow as the water deepens (down to a crawl at 0.9 m) and are stopped at the bank in anything deeper ("DEEP WATER - CAN'T CROSS"); in a ford the car sits lower with the bed.
+- Lakes keep 1.5 km from colonies and 2.8 km from the hive; rivers keep 1.2 km from colonies. Trees and rocks skip the dug ground. The old flat ground box is now only a dark floor 14 m below.
+- The plains now also have collision out to 48 km (before, only 750 m round the lighthouse had any), so walking on foot at far mission sites no longer drops you through.
+- Not done: aircraft, aliens and animals ignore water; no splash sound. Nothing has been run in Godot.
+
 ## Stage 61
 - **Rivers.** Seven rivers wander in from the far plains and from the lakes toward the middle of the world, widening as they go (about 30 to 100 m across). They stop short of colonies, mounds and the lighthouse, and are broken where a road crosses (the road is a causeway over a ford). Lakes and rivers use the animated water shader (drifting ripples, foam, clear edges) and sit 0.4 m above the plains.
 - **Water behaves like water** (`scripts/water_kit.gd` holds the shapes and answers "is this water?"). On foot you wade at under half speed, cannot sprint, your eyes sink to the surface, the view drifts with the waves and the screen turns blue. Cars are bogged down to 28% of their top speed and slow quickly when they drive in. Trees, bushes and rocks no longer grow in water.

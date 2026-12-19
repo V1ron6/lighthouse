@@ -16,6 +16,7 @@ const LiftScript := preload("res://scenes/base/lift_platform.gd")
 const JetScript := preload("res://scenes/vehicles/fighter_jet.gd")
 const HeliScript := preload("res://scenes/vehicles/helicopter.gd")
 const GroundScript := preload("res://scenes/vehicles/ground_vehicle.gd")
+const GroundKit := preload("res://scripts/ground_kit.gd")
 const GuardScript := preload("res://scenes/base/patrol_guard.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
@@ -330,8 +331,12 @@ func _build_ground() -> void:
 	mesh.mesh = box_mesh
 	# The huge ground lives on its own visual layer so point lights skip it (see _tune_lights).
 	mesh.layers = GROUND_LAYER
+	# The plains themselves (with the river and lake beds dug in) are built by GroundKit; this
+	# old box now only supplies the dark floor far below them, in the same green.
+	mesh.position = Vector3(0.0, -14.0, 0.0)
 	ground.add_child(mesh)
 	add_child(ground)
+	GroundKit.build(self, GROUND_LAYER)
 
 	# Invisible walls so nobody walks off the map.
 	var edge := 285.0

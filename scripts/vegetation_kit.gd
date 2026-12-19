@@ -109,7 +109,7 @@ static func build(parent: Node3D, fence_centre: Vector3, fence_radius: float, ke
 				continue
 			if not _clear_at(x, z, fence_centre, fence_radius + 10.0, keep_clear):
 				continue
-			if TradeSim.terrain_height(x, z) > 0.4 or WaterKit.in_water(x, z):
+			if TradeSim.terrain_height(x, z) > 0.4 or WaterKit.depth_at(x, z) > 0.0:
 				continue
 			_place(chunks, "meadow", kind, Vector3(x, 0.0, z), rng)
 
