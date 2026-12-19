@@ -8,6 +8,7 @@ extends "res://scenes/vehicles/aircraft.gd"
 ## and can drive all the way out to the colonies (press E near one to dock).
 
 const TradeSim := preload("res://scripts/trade_sim.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 
 const ACCEL_FACTOR := 0.4   ## of top speed per second
 const BRAKE_RATE := 26.0
@@ -206,6 +207,12 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 	var top := float(spec["speed"])
 	var forward := -global_transform.basis.z
 	var speed := vel.dot(forward)
+	# In water the car is bogged down: it can only crawl, and slows quickly when it drives in.
+	var wet := WaterKit.car_factor(global_position.x, global_position.z)
+	if wet < 1.0:
+		var crawl := top * wet
+		speed = move_toward(speed, clampf(speed, -crawl, crawl), 40.0 * delta)
+		top = crawl
 	var gas := float(input["throttle"])
 	if bool(input["brake"]):
 		if speed > 0.5:

@@ -8,6 +8,7 @@ extends RefCounted
 ## roads and the colony platforms. Built once by base_defence.gd.
 
 const TradeSim := preload("res://scripts/trade_sim.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 
 const CELL := 200.0
@@ -108,7 +109,7 @@ static func build(parent: Node3D, fence_centre: Vector3, fence_radius: float, ke
 				continue
 			if not _clear_at(x, z, fence_centre, fence_radius + 10.0, keep_clear):
 				continue
-			if TradeSim.terrain_height(x, z) > 0.4:
+			if TradeSim.terrain_height(x, z) > 0.4 or WaterKit.in_water(x, z):
 				continue
 			_place(chunks, "meadow", kind, Vector3(x, 0.0, z), rng)
 

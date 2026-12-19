@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 61
+- **Rivers.** Seven rivers wander in from the far plains and from the lakes toward the middle of the world, widening as they go (about 30 to 100 m across). They stop short of colonies, mounds and the lighthouse, and are broken where a road crosses (the road is a causeway over a ford). Lakes and rivers use the animated water shader (drifting ripples, foam, clear edges) and sit 0.4 m above the plains.
+- **Water behaves like water** (`scripts/water_kit.gd` holds the shapes and answers "is this water?"). On foot you wade at under half speed, cannot sprint, your eyes sink to the surface, the view drifts with the waves and the screen turns blue. Cars are bogged down to 28% of their top speed and slow quickly when they drive in. Trees, bushes and rocks no longer grow in water.
+- Not done: aircraft and aliens ignore water, and there is no splash sound yet. Nothing has been run in Godot.
+
 ## Stage 60
 - **Colonies seen from outside are twice as big** (`ColonyData.EXT_SCALE = 2`): platform radius 260 m, towers up to about 150 m, the whole shell, the mound it stands on, the far-away version, the pillar of light and its lamp. Streets and people inside the town you walk in are unchanged. Docking range 520 m and ceiling 180 m, jet and helicopter landing deck doubled, return pad and launch point follow the new size, trade trucks and planes keep their true size on the bigger shell, the shell builds from 2 km.
 - **Control tower** is about three times taller (roughly 70 m) and wider, with a bigger cab. Sizes are written out so collision stays square.

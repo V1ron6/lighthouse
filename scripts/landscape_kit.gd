@@ -14,6 +14,7 @@ const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const MissionSite := preload("res://scripts/mission_site.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 
 const MOUNTAIN_RING := 27000.0
 const SKY_DISTANCE := 3000.0
@@ -42,7 +43,9 @@ func _ready() -> void:
 	var detail := clampf(Quality.detail(), 0.4, 1.0)
 	_mountains(int(90.0 * detail))
 	_hills(int(110.0 * detail))
+	WaterKit.clear()
 	_lakes(12)
+	_rivers(7)
 	_crystals(int(34.0 * detail))
 	_floating_islands(6)
 	_sky_bodies()
@@ -219,28 +222,84 @@ func _hills(count: int) -> void:
 	_mesh_node(st, material, 18000.0, true)
 
 
+func _water_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = FarColonies.WATER_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
+
 func _lakes(count: int) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var y := WaterKit.SURFACE
 	for i in count:
 		var p := _random_spot(1800.0, 21000.0, 1000.0, 520.0)
 		if p == Vector3.INF:
 			continue
 		var radius := _rng.randf_range(160.0, 480.0)
-		var sides := 14
+		var sides := 20
 		var stretch := _rng.randf_range(0.6, 1.0)
-		var turn := _rng.randf() * TAU
-		var col := Color(0.14, 0.4, 0.62)
+		WaterKit.add_lake(p.x, p.z, radius, radius * stretch)
 		for k in sides:
-			var a0 := turn + TAU * float(k) / float(sides)
-			var a1 := turn + TAU * float(k + 1) / float(sides)
-			var p0 := p + Vector3(cos(a0) * radius, 0.1, sin(a0) * radius * stretch)
-			var p1 := p + Vector3(cos(a1) * radius, 0.1, sin(a1) * radius * stretch)
-			_tri(st, p + Vector3(0.0, 0.1, 0.0), p1, p0, col, p + Vector3(0.0, -10.0, 0.0))
-	var material := _vertex_material(false, false)
-	material.roughness = 0.15
-	material.metallic = 0.3
-	_mesh_node(st, material, 20000.0)
+			var a0 := TAU * float(k) / float(sides)
+			var a1 := TAU * float(k + 1) / float(sides)
+			var p0 := p + Vector3(cos(a0) * radius, y, sin(a0) * radius * stretch)
+			var p1 := p + Vector3(cos(a1) * radius, y, sin(a1) * radius * stretch)
+			_tri(st, p + Vector3(0.0, y, 0.0), p1, p0, Color.WHITE, p + Vector3(0.0, -10.0, 0.0))
+	_mesh_node(st, _water_material(), 20000.0)
+
+
+## Is this spot fit for river water: far from colonies, their mounds and the lighthouse?
+func _river_ok(p: Vector3) -> bool:
+	if not _clear(p, 650.0, 0.0):
+		return false
+	return TradeSim.terrain_height(p.x, p.z) < 0.5
+
+
+## Rivers wander from a lake (or the far plains) toward the middle of the world, widening as they
+## go. Where a road crosses one the water stops: the road is a causeway over a ford.
+func _rivers(count: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var y := WaterKit.SURFACE
+	for i in count:
+		var start := Vector3.INF
+		var lake_count := WaterKit.lakes.size()
+		if lake_count > 0 and i < lake_count:
+			var lake: Dictionary = WaterKit.lakes[(i * 2) % lake_count]
+			var around := _rng.randf() * TAU
+			start = Vector3(float(lake["x"]) + cos(around) * float(lake["rx"]) * 0.8, 0.0, float(lake["z"]) + sin(around) * float(lake["rz"]) * 0.8)
+		else:
+			start = _random_spot(9000.0, 22000.0, 900.0, 0.0)
+		if start == Vector3.INF:
+			continue
+		var heading := atan2(-start.z, -start.x) + _rng.randf_range(-0.7, 0.7)
+		var phase := _rng.randf() * TAU
+		var half_start := _rng.randf_range(16.0, 26.0)
+		var half_end := half_start * _rng.randf_range(1.4, 2.0)
+		var steps := 80
+		var step_len := 170.0
+		var p := start
+		var segs: Array = []
+		for k in steps:
+			heading += sin(float(k) * 0.3 + phase) * 0.1
+			var q := p + Vector3(cos(heading), 0.0, sin(heading)) * step_len
+			if q.length() > 24000.0:
+				break
+			var half := lerpf(half_start, half_end, float(k) / float(steps))
+			var on_road := not _clear(p, 0.0, 28.0) or not _clear(q, 0.0, 28.0)
+			if _river_ok(p) and _river_ok(q) and not on_road:
+				segs.append([Vector2(p.x, p.z), Vector2(q.x, q.z), half])
+				var side := Vector3(-sin(heading), 0.0, cos(heading)) * half
+				var a := Vector3(p.x, y, p.z)
+				var b := Vector3(q.x, y, q.z)
+				_tri(st, a + side, a - side, b - side, Color.WHITE, a + Vector3(0.0, -10.0, 0.0))
+				_tri(st, a + side, b - side, b + side, Color.WHITE, a + Vector3(0.0, -10.0, 0.0))
+			p = q
+		WaterKit.add_river(segs)
+	_mesh_node(st, _water_material(), 20000.0)
 
 
 func _crystals(count: int) -> void:

@@ -343,6 +343,26 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/water_kit.gd`
+
+**What it is:** Lakes and rivers of the landscape: where the water is, and what it does to whoever is in it. landscape_kit.gd registers the shapes while it builds the meshes; the player, the cars and the vegetation ask here. The plains are flat, so the water is a surface slightly above them: in it you wade slowly with the water at your chest, a car is bogged down to a crawl. Rivers are missing where a road crosses them (the road is a causeway there).
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `clear()`, `add_lake()`, `add_river()`, `in_water()`, `car_factor()`
+
+**Constants:** `SURFACE`, `CAR_SPEED`
+
+**Used by:**
+
+- `scenes/player/player.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+- `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/weather_kit.gd`
 
 **What it is:** Drifting clouds and the odd rain shower over the lighthouse grounds and the wide world.  Clouds: one MultiMesh of flat blobs laid out as a repeating pattern, 5 x 5 tiles of TILE metres, that follows the camera and drifts with the wind, so the sky never runs out. Rain: a particle box that follows the camera; the world fog thickens while it falls. Built by base_defence.gd.

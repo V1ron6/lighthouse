@@ -205,3 +205,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 58: colonies repainted in the lighthouse palette (town shell and far view). Untested.
 - Stage 59: world roughly twice as wide (colonies scattered 4.9 to 16.3 km, hive at 22 km and 2.2x larger), world constants widened to match. Untested.
 - Stage 60: colony exteriors x2 (EXT_SCALE), docking and decks to match, control tower about 3x taller. Untested.
+- Stage 61: rivers, water shader on lakes, wading/swim feel for the player, cars bogged in water (WaterKit). Untested.

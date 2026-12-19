@@ -14,6 +14,7 @@ signal weapon_heat_changed(heat: float, overheated: bool)
 const RifleScript := preload("res://scenes/weapons/energy_rifle.gd")
 const MacheteScript := preload("res://scenes/weapons/machete.gd")
 const WeaponData := preload("res://data/weapon_data.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 
 const SPEED := 6.0
 const EYE_HEIGHT := 1.6
@@ -44,6 +45,9 @@ var _shake := 0.0
 var _bob := 0.0
 var _eye := EYE_HEIGHT
 var _zoom := 0.0  ## 0 hip .. 1 aiming down (right mouse)
+var _wet := 0.0   ## 0 on land .. 1 in water (eased)
+var _water_tint: ColorRect = null
+var _swim_clock := 0.0
 
 
 func _ready() -> void:
@@ -152,7 +156,9 @@ func _physics_process(delta: float) -> void:
 	input = input.limit_length(1.0)
 
 	var direction := transform.basis * Vector3(input.x, 0.0, input.y)
-	var speed := SPEED * _speed_multiplier()
+	var in_water := WaterKit.in_water(global_position.x, global_position.z)
+	_wet = move_toward(_wet, 1.0 if in_water else 0.0, delta * 3.0)
+	var speed := SPEED * _speed_multiplier() * lerpf(1.0, 0.45, _wet)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	if is_on_floor():
@@ -197,7 +203,13 @@ func _update_feel(delta: float, input: Vector2) -> void:
 		_bob += delta * rate
 	var bob_y := sin(_bob) * (0.045 if sprinting else 0.025) if moving else 0.0
 	var bob_x := cos(_bob * 0.5) * 0.02 if moving else 0.0
-	head.position = Vector3(bob_x, _eye + bob_y, 0.0)
+	# In the water the eyes sink to the surface, the view drifts with the waves, and the screen turns blue.
+	_swim_clock += delta
+	if _wet > 0.0:
+		bob_y += sin(_swim_clock * 1.7) * 0.045 * _wet
+		bob_x += cos(_swim_clock * 1.1) * 0.03 * _wet
+	head.position = Vector3(bob_x, _eye + bob_y - 0.8 * _wet, 0.0)
+	_update_water_tint()
 	_shake = move_toward(_shake, 0.0, delta * 3.5)
 	camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.03
 	camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.03
@@ -205,6 +217,21 @@ func _update_feel(delta: float, input: Vector2) -> void:
 	_zoom = move_toward(_zoom, 1.0 if aiming else 0.0, delta * 6.0)
 	var zoom_fov := 28.0 if weapon_id_now() == "rail_sniper" else 52.0
 	camera.fov = lerpf(BASE_FOV + (6.0 if sprinting else 0.0), zoom_fov, _zoom)
+
+
+func _update_water_tint() -> void:
+	if _water_tint == null:
+		if _wet <= 0.0:
+			return
+		var layer := CanvasLayer.new()
+		layer.layer = 2
+		add_child(layer)
+		_water_tint = ColorRect.new()
+		_water_tint.color = Color(0.08, 0.32, 0.48, 0.28)
+		_water_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_water_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(_water_tint)
+	_water_tint.modulate.a = _wet
 
 
 func weapon_id_now() -> String:
@@ -216,7 +243,7 @@ func weapon_id_now() -> String:
 func _speed_multiplier() -> float:
 	if Keybinds.held("crouch"):
 		return CROUCH_MULT
-	if Keybinds.held("sprint") and Input.is_action_pressed("move_forward"):
+	if Keybinds.held("sprint") and Input.is_action_pressed("move_forward") and _wet < 0.5:
 		return SPRINT_MULT
 	return 1.0
 
