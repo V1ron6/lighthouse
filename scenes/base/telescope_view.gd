@@ -51,7 +51,7 @@ func _ready() -> void:
 	_camera = Camera3D.new()
 	_camera.position = EYE
 	_camera.fov = FOV_WIDE
-	_camera.far = 16000.0
+	_camera.far = 34000.0
 	_camera.current = true
 	add_child(_camera)
 	_build_overlay()
@@ -62,7 +62,7 @@ func _ready() -> void:
 func _build_ground() -> void:
 	var mesh := MeshInstance3D.new()
 	var plane := BoxMesh.new()
-	plane.size = Vector3(60000.0, 1.0, 60000.0)
+	plane.size = Vector3(90000.0, 1.0, 90000.0)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.2, 0.36, 0.2)
 	plane.material = mat

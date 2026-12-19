@@ -37,19 +37,19 @@ const AVOID_RADIUS := 300.0
 
 ## kind: tanker / transport / hauler.  a, b: colony id or DEPOT_ID.  out: goods A->B, back: B->A.
 const CONVOYS := [
-	{"name": "Tanker T-1", "kind": "tanker", "a": "lighthouse", "b": "kestrel_hold", "out": "ammo", "back": "fuel", "amount": 40, "speed": 36.0, "offset": 0.0},
-	{"name": "Cargo C-2", "kind": "transport", "a": "lighthouse", "b": "ashgrove", "out": "supplies", "back": "ammo", "amount": 30, "speed": 44.0, "offset": 21.0},
-	{"name": "Tanker T-3", "kind": "tanker", "a": "ashgrove", "b": "northreach", "out": "fuel", "back": "supplies", "amount": 55, "speed": 34.0, "offset": 8.0},
-	{"name": "Hauler H-4", "kind": "hauler", "a": "helix_point", "b": "dunmore", "out": "ammo", "back": "supplies", "amount": 24, "speed": 40.0, "offset": 33.0},
-	{"name": "Cargo C-5", "kind": "transport", "a": "sable_bay", "b": "ironvale", "out": "supplies", "back": "fuel", "amount": 36, "speed": 46.0, "offset": 15.0},
-	{"name": "Tanker T-6", "kind": "tanker", "a": "kestrel_hold", "b": "lumen_reach", "out": "fuel", "back": "ammo", "amount": 60, "speed": 35.0, "offset": 47.0},
-	{"name": "Hauler H-7", "kind": "hauler", "a": "tidewater", "b": "vantage", "out": "ammo", "back": "supplies", "amount": 28, "speed": 42.0, "offset": 5.0},
-	{"name": "Cargo C-8", "kind": "transport", "a": "northreach", "b": "kestrel_hold", "out": "supplies", "back": "fuel", "amount": 32, "speed": 45.0, "offset": 29.0},
-	{"name": "Air A-11", "kind": "plane", "a": "helix_point", "b": "kestrel_hold", "out": "ammo", "back": "fuel", "amount": 90, "speed": 70.0, "offset": 9.0},
-	{"name": "Air A-12", "kind": "plane", "a": "sable_bay", "b": "vantage", "out": "supplies", "back": "ammo", "amount": 80, "speed": 74.0, "offset": 31.0},
-	{"name": "Air A-13", "kind": "plane", "a": "ironvale", "b": "ashgrove", "out": "fuel", "back": "supplies", "amount": 100, "speed": 68.0, "offset": 18.0},
-	{"name": "Tanker T-9", "kind": "tanker", "a": "lighthouse", "b": "dunmore", "out": "fuel", "back": "supplies", "amount": 50, "speed": 37.0, "offset": 38.0},
-	{"name": "Hauler H-10", "kind": "hauler", "a": "lumen_reach", "b": "tidewater", "out": "supplies", "back": "ammo", "amount": 26, "speed": 41.0, "offset": 12.0},
+	{"name": "Tanker T-1", "kind": "tanker", "a": "lighthouse", "b": "kestrel_hold", "out": "ammo", "back": "fuel", "amount": 40, "speed": 68.4, "offset": 0.0},
+	{"name": "Cargo C-2", "kind": "transport", "a": "lighthouse", "b": "ashgrove", "out": "supplies", "back": "ammo", "amount": 30, "speed": 83.6, "offset": 21.0},
+	{"name": "Tanker T-3", "kind": "tanker", "a": "ashgrove", "b": "northreach", "out": "fuel", "back": "supplies", "amount": 55, "speed": 64.6, "offset": 8.0},
+	{"name": "Hauler H-4", "kind": "hauler", "a": "helix_point", "b": "dunmore", "out": "ammo", "back": "supplies", "amount": 24, "speed": 76.0, "offset": 33.0},
+	{"name": "Cargo C-5", "kind": "transport", "a": "sable_bay", "b": "ironvale", "out": "supplies", "back": "fuel", "amount": 36, "speed": 87.4, "offset": 15.0},
+	{"name": "Tanker T-6", "kind": "tanker", "a": "kestrel_hold", "b": "lumen_reach", "out": "fuel", "back": "ammo", "amount": 60, "speed": 66.5, "offset": 47.0},
+	{"name": "Hauler H-7", "kind": "hauler", "a": "tidewater", "b": "vantage", "out": "ammo", "back": "supplies", "amount": 28, "speed": 79.8, "offset": 5.0},
+	{"name": "Cargo C-8", "kind": "transport", "a": "northreach", "b": "kestrel_hold", "out": "supplies", "back": "fuel", "amount": 32, "speed": 85.5, "offset": 29.0},
+	{"name": "Air A-11", "kind": "plane", "a": "helix_point", "b": "kestrel_hold", "out": "ammo", "back": "fuel", "amount": 90, "speed": 133.0, "offset": 9.0},
+	{"name": "Air A-12", "kind": "plane", "a": "sable_bay", "b": "vantage", "out": "supplies", "back": "ammo", "amount": 80, "speed": 140.6, "offset": 31.0},
+	{"name": "Air A-13", "kind": "plane", "a": "ironvale", "b": "ashgrove", "out": "fuel", "back": "supplies", "amount": 100, "speed": 129.2, "offset": 18.0},
+	{"name": "Tanker T-9", "kind": "tanker", "a": "lighthouse", "b": "dunmore", "out": "fuel", "back": "supplies", "amount": 50, "speed": 70.3, "offset": 38.0},
+	{"name": "Hauler H-10", "kind": "hauler", "a": "lumen_reach", "b": "tidewater", "out": "supplies", "back": "ammo", "amount": 26, "speed": 77.9, "offset": 12.0},
 ]
 
 static var _route_cache: Dictionary = {}

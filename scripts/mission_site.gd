@@ -14,7 +14,7 @@ const MIN_FROM_COLONY := 500.0
 
 static func position_of(mission_id: String) -> Vector3:
 	if mission_id == AlienNest.FINAL_MISSION:
-		return AlienNest.POS + Vector3(0.0, 0.0, 420.0)
+		return AlienNest.POS + Vector3(0.0, 0.0, 420.0 * AlienNest.HIVE_SCALE)
 	var index := 0
 	for i in MissionData.MISSIONS.size():
 		if str(MissionData.MISSIONS[i]["id"]) == mission_id:

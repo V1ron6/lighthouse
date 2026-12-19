@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 59
+- **The world is about twice as wide.** Colonies are now 4.9 to 16.3 km from the lighthouse (was 2.6 to 8.6) and sit at scattered bearings instead of evenly round a circle, the closest pair 4.7 km apart. The alien hive moved from 10 km to 22 km north and is drawn 2.2 times larger (a crater nearly 2 km wide, a heart almost 900 m tall, a pillar of light about 4 km high). The mission at the hive is fought south of it, scaled to match. Raiders leave from the crater rim, not inside the heart.
+- The world was widened to match: flight limit 25 km, camera range 34 km, ground and telescope plane 90 km, mountain ring at 27 km (more and bigger mountains, kept clear of the hive), hills, lakes and crystals spread out to 23 km, the minimap has a fifth zoom (30 km). Raiders fly twice as fast (210 m/s) and trade convoys 1.9 times faster so the timings are about as before.
+- Colony size is unchanged for now (see the note in chat).
+- Nothing has been run in Godot.
+
 ## Stage 58
 - Colonies now share the lighthouse's look. Every building, wall, tower, shed and street in a colony is painted in the lighthouse's palette (dark navy steel, lit by cyan and amber) instead of sand, brown and white. Plain colours keep their light and dark but turn steel blue; glowing lights, crystals and the colony ground (the biome sand, snow or rock) are unchanged. Seen from far away, the colonies' buildings and towers are the same steel blue. Fallen colonies stay dark ruins with their red beacon.
 - Nothing has been run in Godot. This was my reading of "look very out modern compared to the lighthouse": the colonies looked plain and old-fashioned next to the sci-fi lighthouse. If you meant the opposite, tell me.

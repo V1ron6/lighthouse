@@ -87,7 +87,7 @@ var _colonies: Array = []
 var _trucks: Array = []
 var _traffic_t := 0.0
 ## How far aircraft may roam from the lighthouse (reaches the farthest colony).
-const FLIGHT_RADIUS := 10400.0
+const FLIGHT_RADIUS := 25000.0
 ## How close (flat metres) and how low an aircraft must be to dock with a colony.
 const DOCK_RANGE := 260.0
 const DOCK_HEIGHT := 90.0
@@ -323,7 +323,7 @@ func _build_ground() -> void:
 	ground.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
-	box_mesh.size = Vector3(60000, 1, 60000)
+	box_mesh.size = Vector3(90000, 1, 90000)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.2, 0.36, 0.2)
 	box_mesh.material = material
@@ -806,7 +806,7 @@ func _spawn_player() -> void:
 		_player.rotation.y = PI  # face away from the door
 	_player.touch = _hud.touch
 	add_child(_player)
-	_player.camera.far = 16000.0
+	_player.camera.far = 34000.0
 	_hud.bind_player(_player)
 	_minimap.dock("top")
 	_minimap.set_craft(_player)

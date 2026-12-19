@@ -14,7 +14,7 @@ const RaidTarget := preload("res://scenes/base/raid_target.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 
-const TRANSIT_SPEED := 110.0
+const TRANSIT_SPEED := 210.0
 const CRUISE_ALT := 65.0
 const FIRST_DELAY := 90.0
 const GAP_MIN := 240.0
@@ -155,7 +155,7 @@ func _launch() -> void:
 		enemy_parent.add_child(flyer)
 		flyer.set_physics_process(false)
 		var a := TAU * float(i) / float(_count)
-		var offset := Vector3(cos(a) * 24.0, randf_range(-6.0, 6.0), sin(a) * 24.0)
+		var offset := Vector3(cos(a) * 320.0, randf_range(-6.0, 6.0), sin(a) * 320.0)
 		flyer.global_position = AlienNest.POS + Vector3(0.0, CRUISE_ALT, 0.0) + offset
 		if _anchor != null:
 			flyer.set("fixed_target", _anchor)

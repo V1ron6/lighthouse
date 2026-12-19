@@ -15,7 +15,7 @@ const ColonyData := preload("res://data/colony_data.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const MissionSite := preload("res://scripts/mission_site.gd")
 
-const MOUNTAIN_RING := 12000.0
+const MOUNTAIN_RING := 27000.0
 const SKY_DISTANCE := 3000.0
 
 var _rng := RandomNumberGenerator.new()
@@ -40,10 +40,10 @@ func _ready() -> void:
 	for site in MissionSite.all_positions():
 		_colony_pos.append(site)
 	var detail := clampf(Quality.detail(), 0.4, 1.0)
-	_mountains(int(54.0 * detail))
-	_hills(int(70.0 * detail))
-	_lakes(8)
-	_crystals(int(22.0 * detail))
+	_mountains(int(90.0 * detail))
+	_hills(int(110.0 * detail))
+	_lakes(12)
+	_crystals(int(34.0 * detail))
 	_floating_islands(6)
 	_sky_bodies()
 	_retint()
@@ -190,10 +190,10 @@ func _mountains(count: int) -> void:
 	for i in count:
 		var angle := TAU * (float(i) + _rng.randf_range(-0.3, 0.3)) / float(count)
 		var r := MOUNTAIN_RING + _rng.randf_range(-700.0, 1400.0)
-		if Vector2(cos(angle) * r - AlienNest.POS.x, sin(angle) * r - AlienNest.POS.z).length() < 3200.0:
+		if Vector2(cos(angle) * r - AlienNest.POS.x, sin(angle) * r - AlienNest.POS.z).length() < 6500.0:
 			continue  # keep the hive's skyline clear
-		var radius := _rng.randf_range(900.0, 1900.0)
-		var height := _rng.randf_range(550.0, 1700.0)
+		var radius := _rng.randf_range(1400.0, 3000.0)
+		var height := _rng.randf_range(850.0, 2600.0)
 		var tone := _rng.randf_range(0.85, 1.0)
 		var base := Color(0.46, 0.5, 0.58) * tone
 		base.a = 1.0
@@ -208,7 +208,7 @@ func _hills(count: int) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var palette := [Color(0.34, 0.5, 0.28), Color(0.42, 0.52, 0.3), Color(0.5, 0.46, 0.3), Color(0.3, 0.44, 0.3)]
 	for i in count:
-		var p := _random_spot(1300.0, 10200.0, 900.0, 450.0)
+		var p := _random_spot(1500.0, 23000.0, 900.0, 450.0)
 		if p == Vector3.INF:
 			continue
 		var radius := _rng.randf_range(160.0, 420.0)
@@ -216,14 +216,14 @@ func _hills(count: int) -> void:
 		var base: Color = palette[_rng.randi() % palette.size()]
 		_massif(st, p, radius, height, base, false, _rng.randi_range(7, 10))
 	var material := _vertex_material(false, false)
-	_mesh_node(st, material, 9000.0, true)
+	_mesh_node(st, material, 18000.0, true)
 
 
 func _lakes(count: int) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in count:
-		var p := _random_spot(1500.0, 9500.0, 1000.0, 520.0)
+		var p := _random_spot(1800.0, 21000.0, 1000.0, 520.0)
 		if p == Vector3.INF:
 			continue
 		var radius := _rng.randf_range(160.0, 480.0)
@@ -240,14 +240,14 @@ func _lakes(count: int) -> void:
 	var material := _vertex_material(false, false)
 	material.roughness = 0.15
 	material.metallic = 0.3
-	_mesh_node(st, material, 10000.0)
+	_mesh_node(st, material, 20000.0)
 
 
 func _crystals(count: int) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in count:
-		var p := _random_spot(1800.0, 9800.0, 1000.0, 400.0)
+		var p := _random_spot(2000.0, 22000.0, 1000.0, 400.0)
 		if p == Vector3.INF:
 			continue
 		var spikes := _rng.randi_range(4, 8)
@@ -276,12 +276,12 @@ func _crystals(count: int) -> void:
 	_glow_material.emission_enabled = true
 	_glow_material.emission = Color(0.4, 0.85, 1.0)
 	_glow_material.emission_energy_multiplier = 0.4
-	_mesh_node(st, _glow_material, 9500.0, true)
+	_mesh_node(st, _glow_material, 19000.0, true)
 
 
 func _floating_islands(count: int) -> void:
 	for i in count:
-		var p := _random_spot(2200.0, 9000.0, 1200.0, 600.0)
+		var p := _random_spot(2500.0, 20000.0, 1200.0, 600.0)
 		if p == Vector3.INF:
 			continue
 		var radius := _rng.randf_range(90.0, 220.0)
@@ -308,7 +308,7 @@ func _floating_islands(count: int) -> void:
 		_tri(st, keel + Vector3(6, 0, -6), keel + Vector3(6, 0, 6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
 		_tri(st, keel + Vector3(6, 0, 6), keel + Vector3(-6, 0, 6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
 		_tri(st, keel + Vector3(-6, 0, 6), keel + Vector3(-6, 0, -6), keel + Vector3(0, -radius * 0.45, 0), Color(0.4, 0.9, 1.0), keel + Vector3(0, 30, 0))
-		var instance := _mesh_node(st, _vertex_material(false, false), 9500.0, true)
+		var instance := _mesh_node(st, _vertex_material(false, false), 19000.0, true)
 		var height := _rng.randf_range(260.0, 520.0)
 		instance.position = Vector3(p.x, height, p.z)
 		instance.rotation.y = _rng.randf() * TAU

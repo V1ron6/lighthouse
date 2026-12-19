@@ -5,7 +5,10 @@ extends Node3D
 ## Once the last mission is complete the hive goes dark: no glow, no beam, no raids.
 ## Solid: you stop on it, and aircraft crash into it.
 
-const POS := Vector3(0.0, 0.0, -10000.0)
+const POS := Vector3(0.0, 0.0, -22000.0)
+## The hive is drawn this many times larger than its model: a crater almost 2 km wide and a heart
+## nearly 900 m tall.
+const HIVE_SCALE := 2.2
 const FINAL_MISSION := "the_mothership"
 const HEART := Color(1.0, 0.45, 0.75)
 
@@ -24,6 +27,7 @@ static func defeated() -> bool:
 
 func _ready() -> void:
 	position = POS
+	scale = Vector3.ONE * HIVE_SCALE
 	_dormant = defeated()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6660

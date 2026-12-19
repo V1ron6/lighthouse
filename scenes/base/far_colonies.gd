@@ -8,7 +8,9 @@ extends RefCounted
 const ColonyData := preload("res://data/colony_data.gd")
 
 ## Distance from the lighthouse in metres, in the order of ColonyData.COLONIES.
-const DISTANCES := [2600.0, 4400.0, 6200.0, 3600.0, 5400.0, 7400.0, 3200.0, 5000.0, 6800.0, 8600.0]
+const DISTANCES := [4940.0, 8360.0, 11780.0, 6840.0, 10260.0, 14060.0, 6080.0, 9500.0, 12920.0, 16340.0]
+## Bearing of each colony in degrees (scattered, not evenly spaced). 270 is due north, where the hive is.
+const ANGLES := [20.0, 150.0, 60.0, 210.0, 330.0, 100.0, 265.0, 180.0, 300.0, 235.0]
 const CYAN := Color(0.3, 0.88, 1.0)
 const RUIN_RED := Color(1.0, 0.25, 0.15)
 ## Platform: the same size as the walkable town (scenes/colonies/colony_town.gd).
@@ -36,7 +38,7 @@ static func build(parent: Node3D, fallen_ids: Array) -> Array:
 
 ## Where colony number `i` (in ColonyData order) stands.
 static func position_of(i: int) -> Vector3:
-	var angle := deg_to_rad(20.0 + 36.0 * float(i))
+	var angle := deg_to_rad(float(ANGLES[i % ANGLES.size()]))
 	return Vector3(cos(angle), 0.0, sin(angle)) * float(DISTANCES[i % DISTANCES.size()])
 
 

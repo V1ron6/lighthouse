@@ -203,3 +203,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 56: mission site tells you to leave the vehicle (aliens spawn on foot); cars can be left anywhere and stay put. Untested.
 - Stage 57: ground vehicles can be exited anywhere (override fix). Untested.
 - Stage 58: colonies repainted in the lighthouse palette (town shell and far view). Untested.
+- Stage 59: world roughly twice as wide (colonies scattered 4.9 to 16.3 km, hive at 22 km and 2.2x larger), world constants widened to match. Untested.
