@@ -13,7 +13,6 @@ const ACCEL_FACTOR := 0.4   ## of top speed per second
 const BRAKE_RATE := 26.0
 const COAST_DRAG := 5.0
 const REVERSE_FACTOR := 0.35
-const EXIT_RADIUS := 225.0   ## you can get out within this distance of the lighthouse
 const OBSTACLES := [
 	# [centre x, centre z, radius]: the lighthouse and the control tower
 	[0.0, 0.0, 6.3], [99.0, 30.0, 6.75],
@@ -359,10 +358,9 @@ func _patrol_step(delta: float) -> void:
 			_fire((target.global_position + Vector3(0.0, 0.6, 0.0) - global_position).normalized())
 
 
-## Stopped, and near enough to the lighthouse to walk home.
+## Stopped: you can get out anywhere.
 func can_exit() -> bool:
-	return active and phase == "flying" and Vector2(vel.x, vel.z).length() < 2.5 \
-		and Vector2(global_position.x, global_position.z).length() <= EXIT_RADIUS
+	return active and phase == "flying" and Vector2(vel.x, vel.z).length() < 2.5
 
 
 func can_autoland() -> bool:

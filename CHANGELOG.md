@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 57
+- Fix: you still could not leave the car at the mission. Ground vehicles have their own exit check that only allowed it within a radius of the lighthouse; it now works anywhere once you are stopped (under 2.5 m/s).
+- Nothing has been run in Godot.
+
 ## Stage 56
 - Fix: no aliens at the mission site. Spawning only happened while you were on foot, and you arrive in a vehicle that you could only leave next to its own bay. Now the site tells you "Get out of your vehicle to start the fight" (banner, and the objective line reads "Leave your vehicle to begin").
 - Cars can be left anywhere: stop (under 3 m/s) and press the use key. The car stays exactly where you left it, with its heading; walk up and press the use key to get back in. Jets and helicopters still leave only near their pad. A car left within 14 m of its bay still returns to the bay as before.

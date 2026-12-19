@@ -201,3 +201,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 54: new alien models (soldier, scout, heavy, flyer) and animal behaviour (pounce, leap, slam, talon dive); no more lasers except the Mothership. Untested.
 - Stage 55: missions played at marked sites in the real grounds (beacon, ring, compass hint), mission runner, progress kept across colony trips. Untested.
 - Stage 56: mission site tells you to leave the vehicle (aliens spawn on foot); cars can be left anywhere and stay put. Untested.
+- Stage 57: ground vehicles can be exited anywhere (override fix). Untested.

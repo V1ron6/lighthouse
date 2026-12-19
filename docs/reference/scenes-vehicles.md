@@ -75,7 +75,7 @@ Back to [index](README.md).
 
 **Public functions:** `start_guard_route()`, `can_exit()`, `can_autoland()`, `status_text()`
 
-**Constants:** `ACCEL_FACTOR`, `BRAKE_RATE`, `COAST_DRAG`, `REVERSE_FACTOR`, `EXIT_RADIUS`, `OBSTACLES`, `HANGAR_RECT`
+**Constants:** `ACCEL_FACTOR`, `BRAKE_RATE`, `COAST_DRAG`, `REVERSE_FACTOR`, `OBSTACLES`, `HANGAR_RECT`
 
 **Notes:** Speeds, turn rates and hull values are the SPECS entries in aircraft.gd (speed, turn). Obstacles are the OBSTACLES list and HANGAR_RECT.
 
