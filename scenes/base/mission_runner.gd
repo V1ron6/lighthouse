@@ -47,6 +47,8 @@ var _ended := false
 var _mode := ""
 var _summary: Dictionary = {}
 var _in_zone := false
+var _on_foot := false
+var _told := false
 var _freed := false
 
 
@@ -139,6 +141,7 @@ func _process(delta: float) -> void:
 	var here: Vector3 = actor_pos.call()
 	var d := _flat_to_site(here)
 	_in_zone = d <= ZONE_R
+	_on_foot = player != null and player.is_in_group("player")
 	var type := String(_mission["type"])
 	var goal := int(_mission["goal"])
 	var risk := int(_mission["risk"])
@@ -160,9 +163,11 @@ func _process(delta: float) -> void:
 
 	if _in_zone:
 		_elapsed += delta
-		var on_foot: bool = player != null and player.is_in_group("player")
+		if not _on_foot and not _told and type != "boss":
+			_told = true
+			hud.show_banner("At the site. Get out of your vehicle to start the fight.", 4.0)
 		_spawn_timer -= delta
-		if _spawn_timer <= 0.0 and type != "boss" and on_foot:
+		if _spawn_timer <= 0.0 and type != "boss" and _on_foot:
 			var alive := get_tree().get_nodes_in_group("mission_enemy").size()
 			var cap := 7
 			if type == "eliminate":
@@ -208,6 +213,8 @@ func status(here: Vector3) -> String:
 				objective += "  [%d/%d, phase %d%s]" % [
 					maxi(_boss.health, 0), _boss.max_health, _boss.phase_number(),
 					", SHIELDED" if _boss.shielded else ""]
+	if not _on_foot and type != "boss":
+		objective = "Leave your vehicle to begin"
 	return "%s\n%s" % [lead, objective]
 
 

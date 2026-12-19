@@ -175,7 +175,8 @@ func _nudge_heading(angle: float) -> void:
 # --- Boarding and parking ---
 
 ## Sit on the pad, engines off. Returns {"cost": int, "paid": bool} for landing damage.
-func park(pad: Vector3) -> Dictionary:
+## `in_place`: a car left wherever it stopped; it keeps its position and heading (and `pad` stays its home).
+func park(pad: Vector3, in_place := false) -> Dictionary:
 	var result := {"cost": 0, "paid": true}
 	active = false
 	phase = "parked"
@@ -192,10 +193,11 @@ func park(pad: Vector3) -> Dictionary:
 		else:
 			hull = max_hull
 	_crash_damage = 0
-	home_pad = pad
-	global_position = pad + Vector3(0.0, GROUND_Y, 0.0)
-	rotation = Vector3.ZERO
-	_model.rotation = Vector3.ZERO
+	if not in_place:
+		home_pad = pad
+		global_position = pad + Vector3(0.0, GROUND_Y, 0.0)
+		rotation = Vector3.ZERO
+		_model.rotation = Vector3.ZERO
 	vel = Vector3.ZERO
 	throttle = 0.0
 	_airborne = false
@@ -261,8 +263,10 @@ func _floor_y() -> float:
 	return GROUND_Y
 
 
-## Stopped on the ground near its own pad.
+## Stopped on the ground: a car, anywhere; a jet or helicopter, near its own pad.
 func can_exit() -> bool:
+	if String(spec["kind"]) == "car":
+		return active and phase == "flying" and not _airborne and Vector2(vel.x, vel.z).length() < 3.0
 	return active and phase == "flying" and not _airborne \
 		and Vector2(vel.x, vel.z).length() < 3.0 \
 		and global_position.y <= _floor_y() + 0.3 \

@@ -714,6 +714,13 @@ func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> voi
 			craft.phase = "flying"
 			craft._airborne = true
 			craft._has_flown = true
+	elif bool(craft.get_meta("parked_away", false)):
+		# Get back into a car you left out in the grounds, where it stands.
+		var yaw: float = craft.rotation.y
+		craft.return_pad = pad
+		craft.take_off(craft.global_position - Vector3(0.0, craft.GROUND_Y, 0.0))
+		craft.rotation.y = yaw
+		craft.set_meta("parked_away", false)
 	else:
 		craft.take_off(pad)
 	_hud.set_aircraft_mode(true)
@@ -762,7 +769,10 @@ func _exit_craft() -> void:
 	var pad: Vector3 = craft.get_meta("hangar_pad", craft.home_pad)
 	var drive_stop: Vector3 = craft.global_position
 	var drive_side: Vector3 = craft.global_transform.basis.x
-	var result: Dictionary = craft.park(pad)
+	# A car left far from its bay stays exactly where it is, so you can get back in.
+	var away: bool = String(craft.spec["kind"]) == "car" and _flat_distance(drive_stop, pad) > 14.0
+	craft.set_meta("parked_away", away)
+	var result: Dictionary = craft.park(pad, away)
 	_flying = false
 	_current = null
 	if String(craft.spec["kind"]) == "car":
