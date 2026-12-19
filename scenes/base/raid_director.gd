@@ -99,6 +99,9 @@ func _process(delta: float) -> void:
 		return
 	match _phase:
 		"idle":
+			# No new raids while a mission is running; it brings its own danger.
+			if GameManager.current_mission_id != "":
+				return
 			_timer -= delta
 			if _timer <= 0.0:
 				_launch()

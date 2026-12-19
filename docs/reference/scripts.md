@@ -198,6 +198,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 
 
@@ -221,6 +222,24 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/mission_site.gd`
+
+**What it is:** Where each mission is played in the grounds. Every mission has a fixed site out in the world, 600 m to 2.5 km from the lighthouse, always clear of the colonies. The last mission (the Mothership) is fought at the alien hive.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `position_of()`, `all_positions()`
+
+**Constants:** `GOLDEN_ANGLE`, `MIN_FROM_COLONY`
+
+**Used by:**
+
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 
 
 ---

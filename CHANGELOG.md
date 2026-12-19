@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 55
+- **Missions are now played in the real grounds.** Pick a mission as before; you appear at the lighthouse door in the free-roam world, and the mission has a marked site out in the world: a gold beacon visible for kilometres, a gold ring (75 m radius) on the ground and some cover. Fly or drive there (the status panel and cockpit objectives show "Site: 1.4 km NE"). Each mission has its own fixed site, 600 m to 2.5 km out, always clear of colonies and kept free of hills and lakes. The last mission (the Mothership) is fought at the alien hive.
+- The mission runs while you are inside the ring: aliens spawn around you (on foot only), kills only count at the site, and "survive" missions only tick inside the ring. Mission aliens always hunt you, wherever the lighthouse is. Move more than 320 m away and they are removed, so a horde never follows you home. The Mothership wakes when you come within 600 m.
+- The base can still be attacked mid-mission, with the same choice (defend the base and lose the mission, or carry on and lose rank points). Raids from the hive pause while a mission is running.
+- Progress survives a trip into a colony or the lighthouse and back (`GameManager.mission_progress`, not saved to disk). Dying fails the mission; finishing pays out as before and the result panel offers "Keep roaming" or "Back to missions".
+- The old arena scene (`mission_level`) is no longer used by the game.
+- New: `scripts/mission_site.gd`, `scenes/base/mission_runner.gd`. Enemies gained a `hunt_only` flag.
+- Nothing has been run in Godot.
+
 ## Stage 54
 - The aliens are animals now, not gunmen. No more lasers from scouts, soldiers or flyers (only the Mothership still shoots).
   - **Soldier** (new model): a hunched pack-stalker with a skull full of fangs and a snapping jaw, bone spikes along the back, ribs showing, clawed feet and a barbed tail. It stalks, then circles you at about 8 m (creeping in when you are further), snarling, and pounces: a fast 0.5 s leap that rakes for 1.5x claw damage on contact (12 per claw swipe). Soldiers tear straight into the lighthouse, gates and comrades. Retreat, flank and the "cunning from Sentinel" thinking are unchanged.

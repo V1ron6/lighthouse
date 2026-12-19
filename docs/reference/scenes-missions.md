@@ -28,9 +28,7 @@ Back to [index](README.md).
 
 **Scene file.** Root node type: `Script`. Script: `scenes/missions/mission_level.gd`.
 
-**Used by:**
-
-- `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
+**Used by:** nothing found in code (opened directly, or by the editor).
 
 
 ---
@@ -59,6 +57,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))

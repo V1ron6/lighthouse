@@ -22,6 +22,7 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+- `scripts/mission_site.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -49,10 +50,12 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
+- `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -92,8 +95,10 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+- `scripts/mission_site.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 
@@ -158,6 +163,23 @@ Back to [index](README.md).
 **Public functions:** `get_attack_radius()`, `take_damage()`
 
 **Constants:** `ATTACK_RADIUS`, `DAMAGE_FACTOR`, `STEEL`, `DARK`, `CYAN`, `AMBER`, `CORE_LOW`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/mission_runner.gd`
+
+**What it is:** A mission played in the real grounds. Each mission has a marked site out in the world (a gold beacon and ring); fly or drive there, and the mission runs while you are inside the ring. Types: eliminate, survive, hunt, boss (see data/mission_data.gd).  The base may still be attacked while you are out. The game pauses and you pick: defend the base (mission lost) or carry on (the base fends for itself and you lose rank points). Progress survives a trip into a colony or the lighthouse and back.
+
+**Script:** extends `Node`.
+
+**Public functions:** `status()`
+
+**Constants:** `SELECT_SCENE`, `BASE_SCENE`, `GOLD`, `ZONE_R`, `SPAWN_DISTANCE`, `FREE_DISTANCE`, `BOSS_WAKE_DISTANCE`
 
 **Used by:**
 

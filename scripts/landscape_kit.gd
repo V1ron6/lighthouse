@@ -13,6 +13,7 @@ const TradeSim := preload("res://scripts/trade_sim.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
+const MissionSite := preload("res://scripts/mission_site.gd")
 
 const MOUNTAIN_RING := 12000.0
 const SKY_DISTANCE := 3000.0
@@ -34,7 +35,10 @@ func _ready() -> void:
 	for i in ColonyData.ids().size():
 		_colony_pos.append(FarColonies.position_of(i))
 	_colony_pos.append(AlienNest.POS)
+	# Mission sites stay clear of hills, lakes and crystals (they are not roads, so after the segments).
 	_collect_segments()
+	for site in MissionSite.all_positions():
+		_colony_pos.append(site)
 	var detail := clampf(Quality.detail(), 0.4, 1.0)
 	_mountains(int(54.0 * detail))
 	_hills(int(70.0 * detail))

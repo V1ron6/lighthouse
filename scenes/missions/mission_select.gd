@@ -200,5 +200,7 @@ func _repair() -> void:
 
 
 func _start_mission(mission_id: String) -> void:
+	# Missions are played out in the grounds, at the mission's marked site.
 	GameManager.start_mission(mission_id)
-	SceneLoader.go("res://scenes/missions/mission_level.tscn")
+	GameManager.grounds_visit = true
+	SceneLoader.go("res://scenes/base/base_defence.tscn")

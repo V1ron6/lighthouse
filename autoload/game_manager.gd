@@ -89,6 +89,8 @@ var base_health: int = MAX_BASE_HEALTH
 var core_integrity: int = MAX_CORE_INTEGRITY
 var mission_state: MissionState = MissionState.NONE
 var current_mission_id: String = ""
+## Progress of the running mission while you visit a colony or the lighthouse and come back. Not saved.
+var mission_progress: Dictionary = {}
 var inventory: Dictionary = {}
 const LOADOUT_SLOTS := 4
 var loadout: Array = ["energy_rifle", "machete"]
@@ -439,6 +441,7 @@ func repair_all() -> bool:
 
 func start_mission(mission_id: String) -> void:
 	current_mission_id = mission_id
+	mission_progress = {}
 	mission_state = MissionState.ACTIVE
 	EventBus.mission_started.emit(mission_id)
 

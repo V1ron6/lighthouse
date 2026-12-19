@@ -37,6 +37,7 @@ const RoadKit := preload("res://scenes/base/road_kit.gd")
 const TruckScript := preload("res://scenes/vehicles/convoy_truck.gd")
 
 const MAIN_SCENE := "res://scenes/interior/lighthouse_interior.tscn"
+const MissionRunner := preload("res://scenes/base/mission_runner.gd")
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
 const WS := preload("res://scripts/world_scale.gd")
 const PLAYER_START := Vector3(0, 1, 24)
@@ -79,6 +80,7 @@ var _flying := false
 var _prompt_shown := false
 ## True when the player walked out of the lighthouse for a stroll: no waves, free roaming.
 var _peaceful := false
+var _runner: Node = null
 var _bobbers: Array = []
 var _fence = null
 var _colonies: Array = []
@@ -195,6 +197,14 @@ func _ready() -> void:
 		_hud.show_banner("The grounds. Walk to the door to go back inside.", 3.5)
 		Music.set_floor(0.1)
 		_resume_dock()
+		if GameManager.current_mission_id != "":
+			# A mission is running: it is played at its marked site out in the grounds.
+			_runner = MissionRunner.new()
+			_runner.hud = _hud
+			_runner.enemy_parent = self
+			_runner.player = _player
+			_runner.actor_pos = _actor_position
+			add_child(_runner)
 	else:
 		_hud.show_banner("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
 
@@ -237,6 +247,8 @@ func _process(delta: float) -> void:
 	var wave_line := ""
 	if _peaceful:
 		wave_line = "Free roam"
+		if _runner != null and is_instance_valid(_runner):
+			wave_line = _runner.status(_actor_position())
 	elif _attack_mode:
 		wave_line = "Attackers left: %d" % _waves.enemies_left()
 	elif _waves.is_active():
@@ -790,6 +802,13 @@ func _spawn_player() -> void:
 	_minimap.set_craft(_player)
 	_hud.set_status_top(204.0)
 	_player.died.connect(_on_player_died)
+
+
+## Where you are: in the craft you fly, otherwise on foot.
+func _actor_position() -> Vector3:
+	if _flying and _current != null:
+		return _current.global_position
+	return _player.global_position
 
 
 func _on_player_died() -> void:

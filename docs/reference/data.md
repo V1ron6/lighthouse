@@ -35,6 +35,7 @@ Back to [index](README.md).
 - `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
+- `scripts/mission_site.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 
@@ -143,8 +144,10 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
+- `scripts/mission_site.gd` (path reference (preload/load/scene change))
 
 
 ---

@@ -29,6 +29,8 @@ const EYE_COLOR := Color(1.0, 0.65, 0.2)
 
 var health := MAX_HEALTH
 var target: Node3D = null
+## Mission aliens always hunt the player, wherever the lighthouse is.
+var hunt_only := false
 
 var _player: Node3D = null
 var _base: Node3D = null
@@ -145,7 +147,7 @@ func _pick_target() -> void:
 	if _player != null and not _player.is_in_group("player"):
 		_player = null
 
-	if _base == null:
+	if _base == null or hunt_only:
 		target = _player
 		return
 	if _player != null:

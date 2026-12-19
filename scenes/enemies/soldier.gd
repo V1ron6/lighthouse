@@ -59,6 +59,8 @@ var enemy_type := "soldier"
 var health := BASE_MAX_HEALTH
 var state: State = State.ADVANCE
 var target: Node3D = null
+## Mission aliens always hunt the player, wherever the lighthouse is.
+var hunt_only := false
 
 var _player: Node3D = null
 var _base: Node3D = null
@@ -335,7 +337,7 @@ func _pick_target() -> void:
 	# The player leaves the "player" group while flying the jet.
 	if _player != null and not _player.is_in_group("player"):
 		_player = null
-	if _base == null:
+	if _base == null or hunt_only:
 		target = _player
 		return
 	if _player != null:

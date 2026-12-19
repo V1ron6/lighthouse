@@ -44,6 +44,8 @@ var target: Node3D = null
 ## If set, the target when no jet or player is close (instead of the lighthouse): raids use it
 ## to attack a colony.
 var fixed_target: Node3D = null
+## Mission aliens always hunt the jet or the player, wherever the lighthouse is.
+var hunt_only := false
 
 var _angle := randf() * TAU
 var _spin := 1.0 if randf() < 0.5 else -1.0
@@ -169,6 +171,9 @@ func _enter(new_state: State) -> void:
 ## The jet if one is up, otherwise the player if near, otherwise the lighthouse.
 func _pick_target() -> void:
 	var jet := get_tree().get_first_node_in_group("jet") as Node3D
+	if hunt_only:
+		target = jet if jet != null else get_tree().get_first_node_in_group("player") as Node3D
+		return
 	if jet != null and jet.global_position.distance_to(global_position) <= 90.0:
 		target = jet
 		return

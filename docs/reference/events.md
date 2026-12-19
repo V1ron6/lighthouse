@@ -63,14 +63,14 @@ Back to [index](README.md).
 
 choice is "defend" or "continue"
 
-- **Emitted by:** `autoload/game_manager.gd`, `scenes/missions/mission_level.gd`
+- **Emitted by:** `autoload/game_manager.gd`, `scenes/base/mission_runner.gd`, `scenes/missions/mission_level.gd`
 - **Listened to by:** nothing yet
 
 
 ## `enemy_killed(enemy_type: String)`
 
 - **Emitted by:** `scenes/enemies/flyer.gd`, `scenes/enemies/mothership.gd`, `scenes/enemies/scout.gd`, `scenes/enemies/soldier.gd`
-- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/enemies/soldier.gd`, `scenes/levels/test_arena.gd`, `scenes/missions/mission_level.gd`, `scenes/ui/crosshair.gd`
+- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/mission_runner.gd`, `scenes/enemies/soldier.gd`, `scenes/levels/test_arena.gd`, `scenes/missions/mission_level.gd`, `scenes/ui/crosshair.gd`
 
 
 ## `hit_landed`
