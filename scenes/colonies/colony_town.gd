@@ -841,14 +841,14 @@ func _update_trucks() -> void:
 		if entry.has("plane"):
 			var jet: Node3D = entry["body"]
 			jet.position = Vector3(local.x, local.y - _top, local.z) / _k
-				jet.scale = Vector3.ONE / _k
+			jet.scale = Vector3.ONE / _k
 			jet.rotation = Vector3(float(s["pitch"]), float(s["yaw"]), 0.0)
 			## Planes show only while airborne over the town (parked ones stay off the streets).
 			jet.visible = local.y - _top > 6.0 and Vector2(local.x, local.z).length() < 1500.0
 			continue
 		var body: AnimatableBody3D = entry["body"]
 		body.position = Vector3(local.x, 0.06, local.z) / _k
-			body.scale = Vector3.ONE / _k
+		body.scale = Vector3.ONE / _k
 		body.rotation.y = float(s["yaw"])
 		body.visible = local.length() < TRUCK_SHOW
 
