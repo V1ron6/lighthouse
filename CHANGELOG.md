@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 60
+- **Colonies seen from outside are twice as big** (`ColonyData.EXT_SCALE = 2`): platform radius 260 m, towers up to about 150 m, the whole shell, the mound it stands on, the far-away version, the pillar of light and its lamp. Streets and people inside the town you walk in are unchanged. Docking range 520 m and ceiling 180 m, jet and helicopter landing deck doubled, return pad and launch point follow the new size, trade trucks and planes keep their true size on the bigger shell, the shell builds from 2 km.
+- **Control tower** is about three times taller (roughly 70 m) and wider, with a bigger cab. Sizes are written out so collision stays square.
+- Nothing has been run in Godot.
+
 ## Stage 59
 - **The world is about twice as wide.** Colonies are now 4.9 to 16.3 km from the lighthouse (was 2.6 to 8.6) and sit at scattered bearings instead of evenly round a circle, the closest pair 4.7 km apart. The alien hive moved from 10 km to 22 km north and is drawn 2.2 times larger (a crater nearly 2 km wide, a heart almost 900 m tall, a pillar of light about 4 km high). The mission at the hive is fought south of it, scaled to match. Raiders leave from the crater rim, not inside the heart.
 - The world was widened to match: flight limit 25 km, camera range 34 km, ground and telescope plane 90 km, mountain ring at 27 km (more and bigger mountains, kept clear of the hive), hills, lakes and crystals spread out to 23 km, the minimap has a fifth zoom (30 km). Raiders fly twice as fast (210 m/s) and trade convoys 1.9 times faster so the timings are about as before.

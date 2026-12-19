@@ -60,6 +60,8 @@ var exterior_id := ""
 
 var _id := ""
 var _top := 3.0
+## Outside view: the whole shell is drawn this much bigger (ColonyData.EXT_SCALE); 1 inside.
+var _k := 1.0
 var _smokers := 0
 var _biome := "rocky"
 var _stalls: Array = []
@@ -111,6 +113,9 @@ func _ready() -> void:
 	_prof = ColonyPeople.profile(_id)
 	_biome = str(_prof.get("biome", "rocky"))
 	_top = ColonyData.platform_top(_id)
+	if exterior:
+		_k = ColonyData.EXT_SCALE
+		scale = Vector3.ONE * _k
 	_detail = Quality.detail()
 	_rng.seed = hash(_id) ^ 0x51ED
 	_find_roads()
@@ -835,13 +840,15 @@ func _update_trucks() -> void:
 		var local: Vector3 = (s["pos"] as Vector3) - _centre
 		if entry.has("plane"):
 			var jet: Node3D = entry["body"]
-			jet.position = Vector3(local.x, local.y - _top, local.z)
+			jet.position = Vector3(local.x, local.y - _top, local.z) / _k
+				jet.scale = Vector3.ONE / _k
 			jet.rotation = Vector3(float(s["pitch"]), float(s["yaw"]), 0.0)
 			## Planes show only while airborne over the town (parked ones stay off the streets).
 			jet.visible = local.y - _top > 6.0 and Vector2(local.x, local.z).length() < 1500.0
 			continue
 		var body: AnimatableBody3D = entry["body"]
-		body.position = Vector3(local.x, 0.06, local.z)
+		body.position = Vector3(local.x, 0.06, local.z) / _k
+			body.scale = Vector3.ONE / _k
 		body.rotation.y = float(s["yaw"])
 		body.visible = local.length() < TRUCK_SHOW
 
@@ -1268,22 +1275,22 @@ func _prop_spot(gap: float) -> Vector3:
 func _site_ok(local: Vector3, radius: float) -> bool:
 	if not exterior:
 		return true
-	var wx := _centre.x + local.x
-	var wz := _centre.z + local.z
-	if Vector2(wx, wz).length() < radius + 350.0:
+	var wx := _centre.x + local.x * _k
+	var wz := _centre.z + local.z * _k
+	if Vector2(wx, wz).length() < radius * _k + 350.0:
 		return false
 	if TradeSim.terrain_height(wx, wz) > 0.5:
 		return false
-	return TradeSim.road_distance(wx, wz) >= radius + 30.0
+	return TradeSim.road_distance(wx, wz) >= radius * _k + 30.0
 
 
 func _build_scenery() -> void:
 	var n := int(16.0 * _detail)
 	var far_y := float(BIOMES[_biome]["far_y"])
-	var mr := ColonyData.PLATFORM_R
+	var mr := ColonyData.PLATFORM_R / ColonyData.EXT_SCALE
 	if exterior:
-		far_y = -_top
-		mr = ColonyData.mound_radius(_id)
+		far_y = -_top / _k
+		mr = ColonyData.mound_radius(_id) / _k
 	match _biome:
 		"desert":
 			var dunes: Array[Transform3D] = []

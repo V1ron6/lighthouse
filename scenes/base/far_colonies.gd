@@ -14,13 +14,13 @@ const ANGLES := [20.0, 150.0, 60.0, 210.0, 330.0, 100.0, 265.0, 180.0, 300.0, 23
 const CYAN := Color(0.3, 0.88, 1.0)
 const RUIN_RED := Color(1.0, 0.25, 0.15)
 ## Platform: the same size as the walkable town (scenes/colonies/colony_town.gd).
-const PLATFORM_R := 130.0
+const PLATFORM_R := 130.0 * ColonyData.EXT_SCALE
 const PLATFORM_H := 3.0
 ## Where the ramp up to the platform meets the road level.
 const RAMP_END := 170.0
 ## Closer than NEAR_BUILD the real town shell is built; beyond NEAR_FREE it is removed again.
-const NEAR_BUILD := 1000.0
-const NEAR_FREE := 1350.0
+const NEAR_BUILD := 2000.0
+const NEAR_FREE := 2700.0
 const GROUNDS := {"desert": Color(0.76, 0.63, 0.4), "shore": Color(0.5, 0.38, 0.27), "mountain": Color(0.8, 0.84, 0.9), "rocky": Color(0.42, 0.38, 0.34)}
 
 
@@ -203,6 +203,9 @@ static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool, c
 		# The lighthouse's steel blue, with only a hint of the colony's own colour.
 		tint = Color(0.2, 0.32, 0.5).lerp(prof["tint"] as Color, 0.1)
 	var far_group := Node3D.new()
+	var ek := ColonyData.EXT_SCALE
+	far_group.scale = Vector3.ONE * ek
+	far_group.position = Vector3(0.0, PLATFORM_H * (1.0 - ek), 0.0)
 	root.add_child(far_group)
 
 	# Raised platform (tall enough to avoid flicker against the ground at long range).
@@ -272,7 +275,7 @@ static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool, c
 		var pillar_mesh := CylinderMesh.new()
 		pillar_mesh.top_radius = 1.4
 		pillar_mesh.bottom_radius = 2.2
-		pillar_mesh.height = 700.0
+		pillar_mesh.height = 1400.0
 		pillar_mesh.radial_segments = 8
 		var pillar_mat := StandardMaterial3D.new()
 		pillar_mat.albedo_color = Color(CYAN.r, CYAN.g, CYAN.b, 0.22)
@@ -281,13 +284,13 @@ static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool, c
 		pillar_mat.disable_fog = true
 		pillar_mesh.material = pillar_mat
 		pillar.mesh = pillar_mesh
-		pillar.position = Vector3(0, 350.0, 0)
+		pillar.position = Vector3(0, 700.0, 0)
 		root.add_child(pillar)
 		var light := OmniLight3D.new()
 		light.light_color = CYAN
-		light.omni_range = 90.0
+		light.omni_range = 180.0
 		light.light_energy = 1.2
-		light.position = Vector3(0, 3.0 + tower_height + 6.0, 0)
+		light.position = Vector3(0, (3.0 + tower_height + 6.0) * ek + PLATFORM_H * (1.0 - ek), 0)
 		root.add_child(light)
 	return far_group
 

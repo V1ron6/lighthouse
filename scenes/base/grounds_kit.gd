@@ -313,14 +313,18 @@ static func _control_tower(parent: Node3D, pos: Vector3) -> void:
 	var holder := Node3D.new()
 	holder.position = pos
 	parent.add_child(holder)
-	_box(holder, Vector3(0, 5.0, 0), Vector3(3.2, 10.0, 3.2), _mat(STEEL, 0.0, 0.5), true)
-	_box(holder, Vector3(0, 10.6, 0), Vector3(5.6, 1.8, 5.6), _mat(Color(0.2, 0.55, 0.7, 0.9), 0.8))
-	_box(holder, Vector3(0, 11.8, 0), Vector3(6.2, 0.4, 6.2), _mat(STEEL, 0.0, 0.5))
-	_box(holder, Vector3(0, 13.4, 0), Vector3(0.12, 3.0, 0.12), _mat(Color(0.7, 0.75, 0.8)))
-	_box(holder, Vector3(0, 14.9, 0), Vector3(0.4, 0.4, 0.4), _mat(Color(1.0, 0.2, 0.2), 3.0))
+	## A real tower is 60 to 90 m: built wider and about three times taller (roughly 70 m once the
+	## grounds are scaled). Sizes are written out, not node-scaled, so the collision stays square.
+	var w := 2.2
+	var h := 3.1
+	_box(holder, Vector3(0, 5.0 * h, 0), Vector3(3.2 * w, 10.0 * h, 3.2 * w), _mat(STEEL, 0.0, 0.5), true)
+	_box(holder, Vector3(0, 10.6 * h, 0), Vector3(5.6 * w, 1.8 * h, 5.6 * w), _mat(Color(0.2, 0.55, 0.7, 0.9), 0.8))
+	_box(holder, Vector3(0, 11.8 * h, 0), Vector3(6.2 * w, 0.4 * h, 6.2 * w), _mat(STEEL, 0.0, 0.5))
+	_box(holder, Vector3(0, 13.4 * h, 0), Vector3(0.12 * w, 3.0 * h, 0.12 * w), _mat(Color(0.7, 0.75, 0.8)))
+	_box(holder, Vector3(0, 14.9 * h, 0), Vector3(0.4 * w, 0.4 * w, 0.4 * w), _mat(Color(1.0, 0.2, 0.2), 3.0))
 	for k in 3:
-		_box(holder, Vector3(0, 2.0 + k * 3.0, 1.62), Vector3(1.6, 0.5, 0.05), _mat(CYAN, 1.2))
-	_label(holder, "TOWER", Vector3(0, 12.8, 3.3), 1.6)
+		_box(holder, Vector3(0, (2.0 + k * 3.0) * h, 1.62 * w), Vector3(1.6 * w, 0.5 * h, 0.05), _mat(CYAN, 1.2))
+	_label(holder, "TOWER", Vector3(0, 12.8 * h, 3.3 * w), 1.6 * w)
 
 
 # --- Starport ---

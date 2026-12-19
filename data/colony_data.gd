@@ -33,7 +33,9 @@ static func ids() -> Array[String]:
 ## --- Where each colony stands: on a mound of land (mountain, mesa, dune or low island) ---
 ## ELEVATION is the height of the ground the platform sits on; GRADE is the average steepness of
 ## the slope down to the plains. The roads climb these slopes (scripts/trade_sim.gd).
-const PLATFORM_R := 130.0
+## Colonies seen from outside (and their mounds) are this many times bigger than the walkable town inside.
+const EXT_SCALE := 2.0
+const PLATFORM_R := 130.0 * EXT_SCALE
 const PLATFORM_THICK := 3.0
 const ELEVATION := {
 	"ashgrove": 14.0, "northreach": 70.0, "helix_point": 35.0, "dunmore": 10.0, "sable_bay": 2.0,

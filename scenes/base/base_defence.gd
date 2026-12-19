@@ -89,8 +89,8 @@ var _traffic_t := 0.0
 ## How far aircraft may roam from the lighthouse (reaches the farthest colony).
 const FLIGHT_RADIUS := 25000.0
 ## How close (flat metres) and how low an aircraft must be to dock with a colony.
-const DOCK_RANGE := 260.0
-const DOCK_HEIGHT := 90.0
+const DOCK_RANGE := 520.0
+const DOCK_HEIGHT := 180.0
 var _t := 0.0
 ## True when the player chose to defend the base during a mission.
 var _attack_mode := false
@@ -143,7 +143,7 @@ func _ready() -> void:
 	# Colony platforms count as floors for jets and helicopters (cars already ride them).
 	for entry in _colonies:
 		var cp: Vector3 = entry["pos"]
-		AircraftScript.decks.append([Rect2(cp.x - 100.0, cp.z - 100.0, 200.0, 200.0), ColonyData.platform_top(str(entry["id"]))])
+		AircraftScript.decks.append([Rect2(cp.x - 100.0 * ColonyData.EXT_SCALE, cp.z - 100.0 * ColonyData.EXT_SCALE, 200.0 * ColonyData.EXT_SCALE, 200.0 * ColonyData.EXT_SCALE), ColonyData.platform_top(str(entry["id"]))])
 	for craft in _craft:
 		craft.arena_radius = FLIGHT_RADIUS
 	_tune_lights()
@@ -681,7 +681,7 @@ func _resume_dock() -> void:
 	var craft = _craft[index]
 	var cpos: Vector3 = colony["pos"]
 	var offset: Vector3 = dock["pad"]
-	var pad := Vector3(cpos.x + offset.x, ColonyData.platform_top(str(colony["id"])), cpos.z + offset.z)
+	var pad := Vector3(cpos.x + offset.x * ColonyData.EXT_SCALE, ColonyData.platform_top(str(colony["id"])), cpos.z + offset.z * ColonyData.EXT_SCALE)
 	var outward := Vector3(offset.x, 0.0, offset.z).normalized()
 	_board(craft, pad, outward)
 

@@ -15,7 +15,7 @@ Back to [index](README.md).
 
 **Public functions:** `colony_name()`, `ids()`, `platform_top()`, `mound_radius()`, `mound_profile()`, `mound_height()`
 
-**Constants:** `COLONIES`, `PLATFORM_R`, `PLATFORM_THICK`, `ELEVATION`, `GRADE`
+**Constants:** `COLONIES`, `EXT_SCALE`, `PLATFORM_R`, `PLATFORM_THICK`, `ELEVATION`, `GRADE`
 
 **Used by:**
 
