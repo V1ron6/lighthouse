@@ -198,7 +198,8 @@ static func _town(parent: Node3D, pos: Vector3, seed_value: int, fallen: bool, c
 	if fallen:
 		ground_col = Color(0.1, 0.09, 0.09)
 	else:
-		tint = (prof["tint"] as Color)
+		# The lighthouse's steel blue, with only a hint of the colony's own colour.
+		tint = Color(0.2, 0.32, 0.5).lerp(prof["tint"] as Color, 0.1)
 	var far_group := Node3D.new()
 	root.add_child(far_group)
 

@@ -167,11 +167,23 @@ func _mat(color: Color, glow: float = 0.0) -> StandardMaterial3D:
 	return m
 
 
+## Every colony is built in the lighthouse's own palette: dark navy steel, lit from within by cyan
+## and amber. Plain colours keep their light and dark but become steel blue; glowing ones are left alone.
+const NAVY_DARK := Color(0.06, 0.1, 0.19)
+const STEEL_LIGHT := Color(0.4, 0.55, 0.74)
+
+
+func _paint(color: Color, glow: float) -> Color:
+	if glow > 0.0:
+		return color
+	return NAVY_DARK.lerp(STEEL_LIGHT, clampf(color.get_luminance() * 1.5, 0.0, 1.0))
+
+
 func _visual(parent: Node, pos: Vector3, size: Vector3, color: Color, glow: float = 0.0) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
-	box.material = _mat(color, glow)
+	box.material = _mat(_paint(color, glow), glow)
 	mesh.mesh = box
 	mesh.position = pos
 	parent.add_child(mesh)
@@ -190,7 +202,7 @@ func _solid(parent: Node, pos: Vector3, size: Vector3, color: Color, glow: float
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = size
-	box_mesh.material = _mat(color, glow)
+	box_mesh.material = _mat(_paint(color, glow), glow)
 	mesh.mesh = box_mesh
 	body.add_child(mesh)
 	parent.add_child(body)
@@ -384,7 +396,7 @@ func _strip(angle: float, r0: float, r1: float, width: float, color: Color, y: f
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(r1 - r0, 0.06, width)
-	box.material = _mat(color)
+	box.material = _mat(_paint(color, 0.0))
 	mesh.mesh = box
 	mesh.position = _dir(angle) * ((r0 + r1) * 0.5) + Vector3(0.0, y, 0.0)
 	mesh.rotation.y = -angle
@@ -468,7 +480,7 @@ func _cone(parent: Node, pos: Vector3, radius: float, height: float, color: Colo
 	cone.height = height
 	cone.radial_segments = 8
 	cone.rings = 1
-	cone.material = _mat(color, glow)
+	cone.material = _mat(_paint(color, glow), glow)
 	mesh.mesh = cone
 	mesh.position = pos
 	parent.add_child(mesh)

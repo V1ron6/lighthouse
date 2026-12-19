@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 58
+- Colonies now share the lighthouse's look. Every building, wall, tower, shed and street in a colony is painted in the lighthouse's palette (dark navy steel, lit by cyan and amber) instead of sand, brown and white. Plain colours keep their light and dark but turn steel blue; glowing lights, crystals and the colony ground (the biome sand, snow or rock) are unchanged. Seen from far away, the colonies' buildings and towers are the same steel blue. Fallen colonies stay dark ruins with their red beacon.
+- Nothing has been run in Godot. This was my reading of "look very out modern compared to the lighthouse": the colonies looked plain and old-fashioned next to the sci-fi lighthouse. If you meant the opposite, tell me.
+
 ## Stage 57
 - Fix: you still could not leave the car at the mission. Ground vehicles have their own exit check that only allowed it within a radius of the lighthouse; it now works anywhere once you are stopped (under 2.5 m/s).
 - Nothing has been run in Godot.
