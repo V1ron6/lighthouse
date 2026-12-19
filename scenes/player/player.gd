@@ -47,6 +47,8 @@ var _eye := EYE_HEIGHT
 var _zoom := 0.0  ## 0 hip .. 1 aiming down (right mouse)
 var _wet := 0.0   ## 0 on land .. 1 swimming (eased)
 var _swimming := false
+## Set by levels whose ground is built in code: if you ever fall through, you are put back on top.
+var rescue_floor := false
 var _wading := 0.0  ## 0 dry .. 1 water up to your chest
 var _water_tint: ColorRect = null
 var _swim_clock := 0.0
@@ -158,6 +160,9 @@ func _physics_process(delta: float) -> void:
 	input = input.limit_length(1.0)
 
 	var direction := transform.basis * Vector3(input.x, 0.0, input.y)
+	if rescue_floor and global_position.y < -25.0:
+		global_position.y = 3.0
+		velocity = Vector3.ZERO
 	var depth := WaterKit.water_depth(global_position.x, global_position.z)
 	# Up to your chest you wade (slower the deeper it gets); deeper than that you swim.
 	if _swimming:

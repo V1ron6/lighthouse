@@ -130,7 +130,7 @@ Back to [index](README.md).
 
 **Public functions:** `build()`
 
-**Constants:** `RANGE`, `ROOT`, `LEVELS`, `LAND`, `BED`, `VISIBLE`
+**Constants:** `RANGE`, `ROOT`, `LEVELS`, `GROUND_SHADER`, `VISIBLE`
 
 **Used by:**
 

@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 63
+- **Solid ground everywhere.** The flat plains are now thick collision boxes (one per run of cells, 20 m deep) instead of huge single triangles; the dug cells around water are split so no collision triangle is bigger than about 375 m. As a safety net the player is put back on top of the ground if they ever fall below it in the grounds.
+- **Ground colour.** The plain green is replaced by a shader that makes the colour from world position: lush and meadow greens, dry yellow-green patches, bare earth patches and fine grain that fades out with distance. River and lake beds show brown earth.
+- Nothing has been run in Godot.
+
 ## Stage 62
 - **Real depth.** The plains are now built by `scripts/ground_kit.gd` (a grid of cells, merged where flat, split down to about 23 m where there is water) with the river and lake beds dug in: rivers 3 to 8 m deep with a rounded bed and sloping banks, lakes 5 to 12 m deep, deepest in the middle. The water surface sits just under the land, so water shows only where the bed is lower. Rivers are 50 to 140 m across, still broken where a road crosses (a ford). Every dug cell has its own collision, so you walk down the bank into the water.
 - **On foot:** wading slows you the deeper it gets (up to 60%), no sprinting; deeper than 1.3 m you swim, floating with your eyes at the surface, at 40% speed, with the view drifting and the screen tinted blue.

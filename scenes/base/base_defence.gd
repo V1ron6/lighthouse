@@ -806,6 +806,7 @@ func _exit_craft() -> void:
 
 func _spawn_player() -> void:
 	_player = PlayerScene.instantiate()
+	_player.rescue_floor = true
 	_player.position = DOOR_POS + Vector3(0, 1, 3.75) if _peaceful else PLAYER_START
 	if _peaceful:
 		_player.rotation.y = PI  # face away from the door

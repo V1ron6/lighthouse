@@ -207,3 +207,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 60: colony exteriors x2 (EXT_SCALE), docking and decks to match, control tower about 3x taller. Untested.
 - Stage 61: rivers, water shader on lakes, wading/swim feel for the player, cars bogged in water (WaterKit). Untested.
 - Stage 62: dug river and lake beds (GroundKit), swimming/wading by depth, cars stopped at deep water, plains collision to 48 km. Untested.
+- Stage 63: boxes for flat ground collision (no more sinking), procedural ground colour shader, rescue floor. Untested.
