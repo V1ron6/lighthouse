@@ -7,6 +7,8 @@ extends RefCounted
 ##   runway    x 75..93, z +30 to -330 (aircraft take off toward -Z)
 ##   freight depot  x -62..-22, z 8..42, trade trucks load and unload here
 
+const WS := preload("res://scripts/world_scale.gd")
+const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 const CYAN := Color(0.3, 0.88, 1.0)
 const STEEL := Color(0.13, 0.19, 0.28)
 const TARMAC := Color(0.12, 0.14, 0.17)
@@ -46,7 +48,7 @@ static func build(parent: Node3D, bobbers: Array) -> void:
 	_batches = {}
 	_hangar(parent)
 	_taxiway_and_runway(parent)
-	_control_tower(parent, Vector3(66.0, 0.0, 20.0))
+	_control_tower(parent, TOWER_POS)
 	_starport(parent, bobbers)
 	_motor_pool(parent)
 	_flush_batches()
@@ -309,22 +311,168 @@ static func deck_for_world(world_scale: float) -> Array:
 	return [[rect, DECK_H * world_scale]]
 
 
+## The control tower is built in real metres (a node scales the grounds scale back out), so desks
+## and people are normal size. You walk in through the west door, ride the lift to the control
+## room at the top, and the controllers there are at work.
+const TOWER_POS := Vector3(66.0, 0.0, 20.0)
+const TOWER_H := 46.5  ## height of the control room floor, in metres
+const TOWER_HALF := 5.25
+const CAB_HALF := 9.25
+const TOWER_LIFT_LOBBY := Vector3(3.2, 0.0, 0.0)
+const TOWER_LIFT_CAB := Vector3(6.6, 0.0, 6.6)
+
+## The people in the tower: {"node", "name", "role"}.
+static var tower_people: Array = []
+
+
+static func _glass(color: Color, alpha: float) -> StandardMaterial3D:
+	var m := _mat(color, 0.25)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(color.r, color.g, color.b, alpha)
+	return m
+
+
+static func _tower_person(parent: Node3D, person_name: String, role: String, pos: Vector3, look: Dictionary, color: Color, variant: int, seated: bool, yaw: float = 0.0) -> void:
+	var npc := NpcScript.new()
+	parent.add_child(npc)
+	npc.setup(person_name, 0.0, 0.0, color, variant, look)
+	npc.configure("", 1.0, 0.0, ["work"], false)
+	npc.position = pos
+	if seated:
+		npc.sit(yaw)
+	tower_people.append({"node": npc, "name": person_name, "role": role})
+
+
+static func _tower_desk(parent: Node3D, pos: Vector3, yaw: float, person_name: String, role: String, look: Dictionary, variant: int) -> void:
+	var h := Node3D.new()
+	h.position = pos
+	h.rotation.y = yaw
+	parent.add_child(h)
+	var dark := _mat(Color(0.1, 0.13, 0.18), 0.0, 0.4)
+	_box(h, Vector3(0, 0.45, 0), Vector3(4.0, 0.9, 1.2), dark, true)
+	_box(h, Vector3(0, 0.94, 0), Vector3(4.1, 0.08, 1.3), _mat(Color(0.2, 0.26, 0.34), 0.0, 0.4))
+	for k in 2:
+		var x := -1.0 + 2.0 * float(k)
+		_box(h, Vector3(x, 1.4, -0.3), Vector3(1.2, 0.7, 0.06), _mat(Color(0.03, 0.04, 0.06)))
+		_box(h, Vector3(x, 1.4, -0.26), Vector3(1.08, 0.58, 0.02), _mat(Color(0.3, 0.9, 1.0) if k == 0 else Color(0.5, 1.0, 0.55), 1.4))
+	_box(h, Vector3(0, 1.0, 0.25), Vector3(1.4, 0.04, 0.45), _mat(Color(0.05, 0.05, 0.07)))
+	_box(h, Vector3(0, 0.5, 1.0), Vector3(0.55, 0.08, 0.55), _mat(Color(0.12, 0.14, 0.18)))
+	_box(h, Vector3(0, 0.85, 1.3), Vector3(0.55, 0.6, 0.08), _mat(Color(0.12, 0.14, 0.18)))
+	_tower_person(h, person_name, role, Vector3(0, 0, 1.0), look, Color(0.2, 0.5, 0.58), variant, true, 0.0)
+
+
 static func _control_tower(parent: Node3D, pos: Vector3) -> void:
+	tower_people = []
 	var holder := Node3D.new()
 	holder.position = pos
 	parent.add_child(holder)
-	## A real tower is 60 to 90 m: built wider and about three times taller (roughly 70 m once the
-	## grounds are scaled). Sizes are written out, not node-scaled, so the collision stays square.
-	var w := 2.2
-	var h := 3.1
-	_box(holder, Vector3(0, 5.0 * h, 0), Vector3(3.2 * w, 10.0 * h, 3.2 * w), _mat(STEEL, 0.0, 0.5), true)
-	_box(holder, Vector3(0, 10.6 * h, 0), Vector3(5.6 * w, 1.8 * h, 5.6 * w), _mat(Color(0.2, 0.55, 0.7, 0.9), 0.8))
-	_box(holder, Vector3(0, 11.8 * h, 0), Vector3(6.2 * w, 0.4 * h, 6.2 * w), _mat(STEEL, 0.0, 0.5))
-	_box(holder, Vector3(0, 13.4 * h, 0), Vector3(0.12 * w, 3.0 * h, 0.12 * w), _mat(Color(0.7, 0.75, 0.8)))
-	_box(holder, Vector3(0, 14.9 * h, 0), Vector3(0.4 * w, 0.4 * w, 0.4 * w), _mat(Color(1.0, 0.2, 0.2), 3.0))
-	for k in 3:
-		_box(holder, Vector3(0, (2.0 + k * 3.0) * h, 1.62 * w), Vector3(1.6 * w, 0.5 * h, 0.05), _mat(CYAN, 1.2))
-	_label(holder, "TOWER", Vector3(0, 12.8 * h, 3.3 * w), 1.6 * w)
+	var t := Node3D.new()
+	t.scale = Vector3.ONE / WS.S
+	holder.add_child(t)
+	var steel := _mat(STEEL, 0.0, 0.5)
+	var cyan := _mat(CYAN, 1.4)
+	var hh := TOWER_HALF
+	var wall := 0.5
+	var top := TOWER_H
+	var wh := top - 0.5
+	var inner := hh - wall
+	var door := 1.6
+	# Shaft walls, with a doorway in the west face.
+	_box(t, Vector3(0, wh * 0.5, -(hh - wall * 0.5)), Vector3(hh * 2.0, wh, wall), steel, true)
+	_box(t, Vector3(0, wh * 0.5, hh - wall * 0.5), Vector3(hh * 2.0, wh, wall), steel, true)
+	_box(t, Vector3(hh - wall * 0.5, wh * 0.5, 0), Vector3(wall, wh, inner * 2.0), steel, true)
+	var seg := inner - door
+	for sz in [-1.0, 1.0]:
+		_box(t, Vector3(-(hh - wall * 0.5), wh * 0.5, sz * (door + seg * 0.5)), Vector3(wall, wh, seg), steel, true)
+	_box(t, Vector3(-(hh - wall * 0.5), 3.6 + (wh - 3.6) * 0.5, 0), Vector3(wall, wh - 3.6, door * 2.0), steel, false)
+	for sz in [-1.0, 1.0]:
+		_box(t, Vector3(-hh - 0.03, 1.8, sz * (door + 0.08)), Vector3(0.1, 3.6, 0.15), cyan)
+	_box(t, Vector3(-hh - 0.03, 3.65, 0), Vector3(0.1, 0.15, door * 2.0 + 0.3), cyan)
+	_label(t, "FLIGHT CONTROL", Vector3(-hh - 0.15, 4.7, 0), 2.2, -PI * 0.5)
+	# Light bands up the outside, all four faces.
+	for level in [10.0, 18.0, 26.0, 34.0, 41.0]:
+		_box(t, Vector3(0, level, -hh - 0.03), Vector3(hh * 1.4, 0.5, 0.06), cyan)
+		_box(t, Vector3(0, level, hh + 0.03), Vector3(hh * 1.4, 0.5, 0.06), cyan)
+		_box(t, Vector3(hh + 0.03, level, 0), Vector3(0.06, 0.5, hh * 1.4), cyan)
+		_box(t, Vector3(-hh - 0.03, level, 0), Vector3(0.06, 0.5, hh * 1.4), cyan)
+	# Lobby: ceiling, floor, light, lift pad, reception, benches, a notice.
+	_box(t, Vector3(0, 6.0, 0), Vector3(inner * 2.0, 0.3, inner * 2.0), _mat(Color(0.07, 0.1, 0.15)))
+	_box(t, Vector3(0, 0.03, 0), Vector3(inner * 2.0, 0.04, inner * 2.0), _mat(Color(0.1, 0.13, 0.18), 0.0, 0.3))
+	var lobby_light := OmniLight3D.new()
+	lobby_light.position = Vector3(0, 4.8, 0)
+	lobby_light.omni_range = 14.0
+	lobby_light.light_energy = 1.5
+	lobby_light.light_color = Color(0.8, 0.95, 1.0)
+	t.add_child(lobby_light)
+	_cyl(t, TOWER_LIFT_LOBBY + Vector3(0, 0.05, 0), 1.3, 0.1, _mat(CYAN, 1.6), 20)
+	_label(t, "LIFT TO THE CONTROL ROOM", Vector3(inner - 0.05, 3.2, 0), 0.9, -PI * 0.5)
+	_box(t, Vector3(0.5, 0.5, -3.5), Vector3(3.2, 1.0, 0.9), _mat(Color(0.2, 0.26, 0.34), 0.0, 0.4), true)
+	_box(t, Vector3(0.5, 1.4, -3.75), Vector3(0.9, 0.5, 0.05), _mat(Color(0.3, 0.9, 1.0), 1.3))
+	_box(t, Vector3(0.5, 0.5, -4.35), Vector3(0.5, 0.08, 0.5), _mat(Color(0.12, 0.14, 0.18)))
+	_tower_person(t, "Efia", "desk", Vector3(0.5, 0.0, -4.2), {"female": true, "hair": Color(0.1, 0.1, 0.12), "style": "bun"}, Color(0.25, 0.45, 0.55), 3, true, PI)
+	for bz in [-1.5, 1.5]:
+		_box(t, Vector3(-3.6, 0.25, bz), Vector3(0.7, 0.5, 2.0), _mat(Color(0.3, 0.45, 0.55)), true)
+	_label(t, "FLIGHT CONTROL\nEvery take-off and landing is logged here", Vector3(0, 2.8, inner - 0.05), 0.8, PI)
+
+	# The control room: a floor slab, glass on all four sides, a roof, mast and beacon.
+	var gh := 4.4
+	var cab := CAB_HALF
+	_box(t, Vector3(0, top - 0.25, 0), Vector3(cab * 2.0, 0.5, cab * 2.0), steel, true)
+	_box(t, Vector3(0, top - 0.85, 0), Vector3(cab * 2.0 + 0.8, 0.5, cab * 2.0 + 0.8), steel)
+	var glass := _glass(Color(0.35, 0.75, 0.9), 0.22)
+	var gy := top + gh * 0.5
+	_box(t, Vector3(0, gy, -cab + 0.1), Vector3(cab * 2.0, gh, 0.2), glass, true)
+	_box(t, Vector3(0, gy, cab - 0.1), Vector3(cab * 2.0, gh, 0.2), glass, true)
+	_box(t, Vector3(-cab + 0.1, gy, 0), Vector3(0.2, gh, cab * 2.0), glass, true)
+	_box(t, Vector3(cab - 0.1, gy, 0), Vector3(0.2, gh, cab * 2.0), glass, true)
+	for i in 5:
+		var m := -cab + (cab * 2.0 / 4.0) * float(i)
+		_box(t, Vector3(m, gy, -cab + 0.1), Vector3(0.3, gh, 0.3), steel)
+		_box(t, Vector3(m, gy, cab - 0.1), Vector3(0.3, gh, 0.3), steel)
+		_box(t, Vector3(-cab + 0.1, gy, m), Vector3(0.3, gh, 0.3), steel)
+		_box(t, Vector3(cab - 0.1, gy, m), Vector3(0.3, gh, 0.3), steel)
+	_box(t, Vector3(0, top + gh + 0.25, 0), Vector3(cab * 2.0 + 1.2, 0.5, cab * 2.0 + 1.2), steel)
+	_box(t, Vector3(0, top + gh + 0.55, 0), Vector3(cab * 2.0 + 1.3, 0.1, cab * 2.0 + 1.3), _mat(CYAN, 0.9))
+	_box(t, Vector3(0, top + gh - 0.04, 0), Vector3(12.0, 0.06, 12.0), _mat(Color(0.95, 0.97, 1.0), 0.9))
+	_box(t, Vector3(0, top + gh + 5.0, 0), Vector3(0.25, 9.0, 0.25), _mat(Color(0.7, 0.75, 0.8)))
+	_box(t, Vector3(0, top + gh + 7.0, 0), Vector3(3.0, 0.15, 0.15), _mat(Color(0.7, 0.75, 0.8)))
+	_box(t, Vector3(0, top + gh + 9.7, 0), Vector3(0.6, 0.6, 0.6), _mat(Color(1.0, 0.2, 0.2), 3.0))
+	for lp in [Vector3(0, 3.7, 0), Vector3(-5.5, 3.5, -5.5), Vector3(5.5, 3.5, 5.5)]:
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(lp.x, top + lp.y, lp.z)
+		lamp.omni_range = 20.0
+		lamp.light_energy = 1.0
+		lamp.light_color = Color(0.85, 0.95, 1.0)
+		t.add_child(lamp)
+	_label(t, "FLIGHT CONTROL", Vector3(0, top + 3.7, -cab + 0.3), 1.6)
+	# Lift pad down (corner), with a sign.
+	_cyl(t, TOWER_LIFT_CAB + Vector3(0, top + 0.05, 0), 1.3, 0.1, _mat(CYAN, 1.6), 20)
+	_label(t, "LIFT DOWN", Vector3(TOWER_LIFT_CAB.x, top + 2.6, TOWER_LIFT_CAB.z), 0.9, -PI * 0.75)
+	# Radar table in the middle, with the chief walking round it.
+	_cyl(t, Vector3(0, top + 0.5, 0), 1.4, 1.0, _mat(Color(0.1, 0.12, 0.16), 0.0, 0.5), 20, true)
+	_cyl(t, Vector3(0, top + 1.03, 0), 1.25, 0.05, _mat(CYAN, 1.4), 24)
+	_cyl(t, Vector3(0, top + 1.05, 0), 1.1, 0.06, _mat(Color(0.03, 0.08, 0.1)), 24)
+	_cyl(t, Vector3(0, top + 1.07, 0), 0.95, 0.06, _mat(CYAN, 0.9), 24)
+	_cyl(t, Vector3(0, top + 1.09, 0), 0.8, 0.06, _mat(Color(0.03, 0.08, 0.1)), 24)
+	for blip in [Vector3(0.4, 0, 0.3), Vector3(-0.5, 0, 0.1), Vector3(0.1, 0, -0.55), Vector3(-0.2, 0, 0.6)]:
+		_box(t, Vector3(blip.x, top + 1.16, blip.z), Vector3(0.1, 0.08, 0.1), _mat(AMBER, 2.0))
+	var chief_home := Node3D.new()
+	chief_home.position = Vector3(0, top, 0)
+	t.add_child(chief_home)
+	var chief := NpcScript.new()
+	chief_home.add_child(chief)
+	chief.setup("Chief Nana", 1.2, 2.0, Color(0.25, 0.4, 0.55), 5, {"female": true, "hair": Color(0.1, 0.1, 0.1), "style": "short"})
+	chief.configure("", 1.0, 1.0, ["look", "think", "work"], false)
+	tower_people.append({"node": chief, "name": "Chief Nana", "role": "chief"})
+	# Five controllers at desks along the glass, each looking out.
+	var look_f := {"female": true, "hair": Color(0.08, 0.06, 0.06), "style": "long"}
+	var look_m := {"female": false, "hair": Color(0.1, 0.1, 0.1), "style": "short"}
+	var look_b := {"female": false, "hair": Color(0.15, 0.12, 0.1), "style": "beard"}
+	_tower_desk(t, Vector3(-2.4, top, -8.0), 0.0, "Ama", "ground", look_f, 1)
+	_tower_desk(t, Vector3(2.4, top, -8.0), 0.0, "Kojo", "radar", look_m, 2)
+	_tower_desk(t, Vector3(8.0, top, 0.0), -PI * 0.5, "Efua", "weather", {"female": true, "hair": Color(0.3, 0.15, 0.08), "style": "bun"}, 4)
+	_tower_desk(t, Vector3(-3.0, top, 8.0), PI, "Yaw", "lights", look_b, 6)
+	_tower_desk(t, Vector3(-8.0, top, 0.0), PI * 0.5, "Abena", "comms", {"female": true, "hair": Color(0.1, 0.1, 0.12), "style": "pigtails"}, 7)
 
 
 # --- Starport ---

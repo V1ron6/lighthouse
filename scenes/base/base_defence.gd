@@ -536,6 +536,67 @@ func _nearest_craft(max_distance: float = BOARD_DISTANCE):
 	return best
 
 
+## What the player can do in the control tower right now: ride a lift or talk to someone. {} if nothing.
+func _tower_target() -> Dictionary:
+	if not _peaceful or _flying or _player == null:
+		return {}
+	var p: Vector3 = _player.global_position
+	var rel := p - GroundsKit.TOWER_POS * WS.S
+	if absf(rel.x) > 30.0 or absf(rel.z) > 30.0:
+		return {}
+	var up := rel.y > GroundsKit.TOWER_H - 3.0
+	var lift: Vector3 = GroundsKit.TOWER_LIFT_CAB if up else GroundsKit.TOWER_LIFT_LOBBY
+	if (up or rel.y < 5.0) and Vector2(rel.x - lift.x, rel.z - lift.z).length() < 2.4:
+		return {"kind": "down" if up else "up", "text": "Ride down to the ground" if up else "Ride up to the control room"}
+	var best := -1
+	var best_d := 3.2
+	for i in GroundsKit.tower_people.size():
+		var node: Node3D = GroundsKit.tower_people[i]["node"]
+		var d := Vector2(node.global_position.x - p.x, node.global_position.z - p.z).length()
+		var same_level := absf(node.global_position.y - p.y) < 4.0
+		node.set_hold(same_level and d < best_d + 1.0, p)
+		if same_level and d < best_d:
+			best_d = d
+			best = i
+	if best >= 0:
+		return {"kind": "talk", "index": best, "text": "Talk to %s" % GroundsKit.tower_people[best]["name"]}
+	return {}
+
+
+func _tower_do(target: Dictionary) -> void:
+	var base: Vector3 = GroundsKit.TOWER_POS * WS.S
+	match str(target["kind"]):
+		"up":
+			_player.global_position = base + Vector3(4.0, GroundsKit.TOWER_H + 0.4, 3.5)
+			_player.velocity = Vector3.ZERO
+			_hud.show_banner("Flight control room", 2.0)
+		"down":
+			_player.global_position = base + Vector3(0.8, 0.4, 0.0)
+			_player.velocity = Vector3.ZERO
+		"talk":
+			var person: Dictionary = GroundsKit.tower_people[int(target["index"])]
+			_hud.show_banner("%s: %s" % [person["name"], _tower_line(str(person["role"]))], 5.5)
+
+
+func _tower_line(role: String) -> String:
+	var night := GameManager.is_night()
+	match role:
+		"ground":
+			return "%d aircraft on the field. Runway is clear, you are cleared whenever you are ready." % _craft.size()
+		"radar":
+			return "Radar is quiet. The hive is far to the north, and I am watching it."
+		"weather":
+			return "Dark out. Low cloud, no moon worth mentioning." if night else "Clear sky, light wind. Good flying weather."
+		"lights":
+			return "Runway lights are on for the night." if night else "Runway lights are off. Plenty of daylight."
+		"comms":
+			return "I keep the radio to the colonies open. Some of them talk all day."
+		"chief":
+			return "Nobody lands or leaves without us knowing. That is the whole job."
+		_:
+			return "Welcome to flight control. Take the lift to see the control room."
+
+
 func _near_door() -> bool:
 	return _peaceful and not _flying and _player != null and _flat_distance(_player.global_position, DOOR_POS) <= DOOR_RANGE
 
@@ -604,10 +665,15 @@ func _update_prompt() -> void:
 			text = "Auto-land [%s]" % Keybinds.label("use")
 		_hud.show_flight_bar(2)
 	else:
-		var near = _nearest_craft()
-		if near != null:
-			text = "Board the %s [%s]" % [near.display_name.to_lower(), Keybinds.label("use")]
-		_hud.show_flight_bar(1 if _nearest_craft(BOARD_DISTANCE * 3.0) != null else 0)
+		var tower := _tower_target()
+		if not tower.is_empty():
+			text = "%s [%s]" % [tower["text"], Keybinds.label("use")]
+			_hud.show_flight_bar(0)
+		else:
+			var near = _nearest_craft()
+			if near != null:
+				text = "Board the %s [%s]" % [near.display_name.to_lower(), Keybinds.label("use")]
+			_hud.show_flight_bar(1 if _nearest_craft(BOARD_DISTANCE * 3.0) != null else 0)
 	if text != "":
 		_hud.show_action(text)
 	else:
@@ -662,6 +728,10 @@ func _on_action_pressed() -> void:
 			_current.start_autoland()
 			_hud.hide_action()
 	elif not _flying:
+		var tower := _tower_target()
+		if not tower.is_empty():
+			_tower_do(tower)
+			return
 		var near = _nearest_craft()
 		if near != null:
 			_board(near)

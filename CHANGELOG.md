@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 66
+- **The flight control tower is open and staffed.** Walk in through the door on its west face (sign "FLIGHT CONTROL"); the lobby has a receptionist, benches and a lift pad. Ride the lift up to the glass control room at the top: five controllers (Ama, Kojo, Efua, Yaw, Abena) sit at desks along the windows looking out, and Chief Nana walks round a glowing radar table. Press use on a person to talk (their lines change with night/day and the aircraft on the field); stand on the corner pad to ride back down.
+- The tower is rebuilt hollow in real metres (walls, doorway, glass walls and roof with collision, mast and beacon). Only available on peaceful visits to the grounds. Nothing has been run in Godot.
+
 ## Stage 65
 - **Eight new floors** in the tower (elevator now scrolls, 25 floors): Commons Plaza (fountain, benches, cafe, shopfronts), Worship Centre (nave with pews, dais, choir risers, sunburst and stained glass; open to every belief), Gymnasium and Pool, Cinema and Arcade, Hydroponic Farm, Supply Depot, Security and Brig, Utilities and Cistern. Each has a station (colony news board, quiet moment, Memorial Book listing fallen colonies, projector, arcade, supply manifest that opens the market, etc.) and its own crowd.
 - **Joint rooms (wings).** Every underground floor now has a doorway in its east and/or west wall leading to an annex 14 m deep: Briefing Room, Bunk Dorm, Laundry, Cold Store, Kitchen, Recovery Ward, Pharmacy, Art Room, Reading Room, Firing Lane, Locker Room, Clean Room, Coolant Pump Room, Turbine Hall, Cold Aisle, Wardrobe and Bath, Market Arcade, Barber and Tailor, Prayer Room, Memorial Hall (a lit plaque per standing colony, dark for fallen ones), Swimming Pool, Sauna, Arcade, Seed Vault, Loading Dock, Cell Block, Water Cistern. Door frames glow and a sign hangs over each doorway.
