@@ -209,3 +209,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 62: dug river and lake beds (GroundKit), swimming/wading by depth, cars stopped at deep water, plains collision to 48 km. Untested.
 - Stage 63: boxes for flat ground collision (no more sinking), procedural ground colour shader, rescue floor. Untested.
 - Stage 64: gamepad support replaces touch controls (Gamepad autoload, remappable pad buttons in the controls screen). Untested.
+- Stage 65: eight new lighthouse floors (plaza, worship centre, gym and pool, cinema and arcade, farm, depot, security, utilities) and joint wing rooms on every underground floor. Untested.

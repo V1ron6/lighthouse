@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 65
+- **Eight new floors** in the tower (elevator now scrolls, 25 floors): Commons Plaza (fountain, benches, cafe, shopfronts), Worship Centre (nave with pews, dais, choir risers, sunburst and stained glass; open to every belief), Gymnasium and Pool, Cinema and Arcade, Hydroponic Farm, Supply Depot, Security and Brig, Utilities and Cistern. Each has a station (colony news board, quiet moment, Memorial Book listing fallen colonies, projector, arcade, supply manifest that opens the market, etc.) and its own crowd.
+- **Joint rooms (wings).** Every underground floor now has a doorway in its east and/or west wall leading to an annex 14 m deep: Briefing Room, Bunk Dorm, Laundry, Cold Store, Kitchen, Recovery Ward, Pharmacy, Art Room, Reading Room, Firing Lane, Locker Room, Clean Room, Coolant Pump Room, Turbine Hall, Cold Aisle, Wardrobe and Bath, Market Arcade, Barber and Tailor, Prayer Room, Memorial Hall (a lit plaque per standing colony, dark for fallen ones), Swimming Pool, Sauna, Arcade, Seed Vault, Loading Dock, Cell Block, Water Cistern. Door frames glow and a sign hangs over each doorway.
+- Everything is built in code from boxes and cylinders in `lighthouse_interior.gd` (`WINGS` table, `_build_wings`, `_wing_*`, `_furnish_*`). Nothing has been run in Godot.
+
 ## Stage 64
 - **Gamepad replaces the touch controls** (those are removed; the game is PC only). New `Gamepad` autoload: left stick moves, drives and flies (roll and pitch); right stick looks and, in aircraft, is the throttle (up = more); right trigger fires; left trigger zooms in. Cars: stick up is gas, down is brake and reverse, sideways steers.
 - **Remappable gamepad buttons.** Defaults: A use / board, B crouch, X brake, Y next weapon, L-Stick sprint, LB throttle down, RB throttle up, D-pad Up flight assist, Down auto-land, Left launch assist, Right minimap zoom, Start pause. The controls screen has a new GAMEPAD column (click, press a button; swaps if the button is taken; saved in `keybinds.cfg`; Reset restores them) and lists the stick and trigger controls.

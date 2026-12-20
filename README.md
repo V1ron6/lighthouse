@@ -18,7 +18,7 @@ Missions take you out into the world, but the base can be attacked at any moment
 
 ## Status
 
-In active development (see `PROGRESS.md`). The home screen is a walkable lighthouse interior; missions, base defence, aircraft, market, loans, ranks, audio and story are in. Built for PC first; the touch controls stay in the code and Android returns after the PC release.
+In active development (see `PROGRESS.md`). The home screen is a walkable lighthouse interior; missions, base defence, aircraft, market, loans, ranks, audio and story are in. Built for PC, with keyboard and mouse or a gamepad.
 
 ## Tech
 
@@ -40,11 +40,16 @@ Display options are in **Settings**: window mode (Windowed, Fullscreen, Borderle
 
 ### Controls
 
-| | Desktop | Phone |
+| | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
-| Move | WASD | Left thumb joystick (appears where you touch) |
-| Look | Mouse (click to capture, Esc to release) | Drag on the right side |
-| Fire (hold) | Left click or Space | Fire button, bottom right |
+| Move | WASD | Left stick |
+| Look | Mouse (click to capture, Esc to release) | Right stick |
+| Fire (hold) | Left click or Space | Right trigger |
+| Zoom in | Right mouse | Left trigger |
+| Use / board | E | A |
+| Next weapon | Q | Y |
+
+Every key and gamepad button can be changed on the Controls screen.
 
 ### What to try in the arena
 

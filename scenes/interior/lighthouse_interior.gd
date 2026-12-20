@@ -57,7 +57,7 @@ const ROOM_FLOOR := 16
 ## Vertical order, top first. The rooftop and the airlock are above ground; every floor from the
 ## third down is underground and has square-cornered walls. The ids in FLOORS never change (the
 ## dialogue and stations use them); only where a floor sits in the tower does.
-const ORDER := [0, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+const ORDER := [0, 7, 1, 2, 17, 18, 3, 4, 5, 6, 19, 8, 9, 20, 10, 11, 12, 21, 22, 23, 24, 13, 14, 15, 16]
 ## Half-width of the square underground rooms (the round layout fits inside).
 const RECT_HALF_X := 12.5
 const RECT_HALF_Z := 11.5
@@ -80,6 +80,14 @@ const FLOORS := {
 	15: {"name": "Server Hall", "tint": Color(0.35, 0.8, 1.0), "wall": Color(0.1, 0.15, 0.21), "floor": Color(0.07, 0.1, 0.14)},
 	16: {"name": "Your Room", "tint": Color(0.75, 0.55, 1.0), "wall": Color(0.15, 0.12, 0.22), "floor": Color(0.2, 0.15, 0.12)},
 	10: {"name": "Armoury and Vault", "tint": Color(0.7, 0.85, 1.0), "wall": Color(0.2, 0.22, 0.26), "floor": Color(0.13, 0.14, 0.16)},
+	17: {"name": "Commons Plaza", "tint": Color(0.7, 0.9, 1.0), "wall": Color(0.26, 0.28, 0.34), "floor": Color(0.2, 0.21, 0.26)},
+	18: {"name": "Worship Centre", "tint": Color(1.0, 0.85, 0.6), "wall": Color(0.34, 0.28, 0.24), "floor": Color(0.3, 0.24, 0.2)},
+	19: {"name": "Gymnasium and Pool", "tint": Color(0.5, 0.85, 1.0), "wall": Color(0.2, 0.28, 0.34), "floor": Color(0.15, 0.2, 0.25)},
+	20: {"name": "Cinema and Arcade", "tint": Color(1.0, 0.45, 0.7), "wall": Color(0.2, 0.1, 0.16), "floor": Color(0.14, 0.06, 0.1)},
+	21: {"name": "Hydroponic Farm", "tint": Color(0.8, 0.5, 1.0), "wall": Color(0.16, 0.24, 0.2), "floor": Color(0.12, 0.17, 0.14)},
+	22: {"name": "Supply Depot", "tint": Color(1.0, 0.8, 0.45), "wall": Color(0.26, 0.24, 0.2), "floor": Color(0.17, 0.16, 0.14)},
+	23: {"name": "Security and Brig", "tint": Color(0.5, 1.0, 0.75), "wall": Color(0.16, 0.2, 0.24), "floor": Color(0.1, 0.13, 0.16)},
+	24: {"name": "Utilities and Cistern", "tint": Color(0.4, 0.7, 1.0), "wall": Color(0.15, 0.2, 0.26), "floor": Color(0.1, 0.14, 0.18)},
 }
 
 ## Where the player stands when coming back from a screen: in front of the last station used.
@@ -174,6 +182,14 @@ func _ready() -> void:
 	_furnish_core(_roots[CORE_FLOOR])
 	_furnish_servers(_roots[SERVER_FLOOR])
 	_furnish_room(_roots[ROOM_FLOOR])
+	_furnish_plaza(_roots[17])
+	_furnish_worship(_roots[18])
+	_furnish_gym(_roots[19])
+	_furnish_cinema(_roots[20])
+	_furnish_farm(_roots[21])
+	_furnish_depot(_roots[22])
+	_furnish_security(_roots[23])
+	_furnish_utilities(_roots[24])
 	_build_npcs()
 	_build_crowd()
 	_build_player()
@@ -448,12 +464,10 @@ func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionar
 	floor_shape.shape = floor_box
 	floor_shape.position = Vector3(0, -0.2, 0)
 	body.add_child(floor_shape)
-	# Four walls (mesh and collision). Each entry: size, centre.
+	# North and south walls (mesh and collision). Each entry: size, centre.
 	var walls := [
 		[Vector3(hx * 2.0, ROOM_HEIGHT, 0.3), Vector3(0, ROOM_HEIGHT * 0.5, -hz - 0.15)],
 		[Vector3(hx * 2.0, ROOM_HEIGHT, 0.3), Vector3(0, ROOM_HEIGHT * 0.5, hz + 0.15)],
-		[Vector3(0.3, ROOM_HEIGHT, hz * 2.0), Vector3(-hx - 0.15, ROOM_HEIGHT * 0.5, 0)],
-		[Vector3(0.3, ROOM_HEIGHT, hz * 2.0), Vector3(hx + 0.15, ROOM_HEIGHT * 0.5, 0)],
 	]
 	for w in walls:
 		_box(root, w[0], w[1], wall_mat)
@@ -463,6 +477,10 @@ func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionar
 		shape.shape = box
 		shape.position = w[1]
 		body.add_child(shape)
+	# East and west walls: a doorway where a joint room (wing) sits behind them.
+	var door_sides := _wing_sides(f)
+	_side_wall(root, body, wall_mat, -hx - 0.15, bool(door_sides["W"]), tint)
+	_side_wall(root, body, wall_mat, hx + 0.15, bool(door_sides["E"]), tint)
 	# Light strips along the walls instead of windows.
 	var strip_mat := _mat(tint, 1.1)
 	_box(root, Vector3(hx * 2.0 - 1.0, 0.08, 0.06), Vector3(0, 5.0, -hz + 0.05), strip_mat)
@@ -477,6 +495,7 @@ func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionar
 	_omni(root, Vector3(-hx + 3.0, 5.5, -hz + 3.0), tint, 0.5)
 	_label(root, "FLOOR %d" % _level(f), Vector3(0, 6.3, -hz + 0.2), 56, 0.012, tint)
 	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -hz + 0.2), 36, 0.008, Color(1, 1, 1, 0.8))
+	_build_wings(f, root, body, info, tint)
 	if f == 1:
 		_beam = Node3D.new()
 		_beam.position = Vector3(0, ROOM_HEIGHT - 0.6, 0)
@@ -723,6 +742,17 @@ func _define_stations() -> void:
 	_stations.append({"id": "settings", "floor": ROOM_FLOOR, "label": "Settings and controls terminal", "icon": "audio", "action": func(): _open_overlay(AudioPanel.new())})
 	_stations.append({"id": "cheats", "floor": ROOM_FLOOR, "label": "Cheats and sandbox console", "icon": "armoury", "action": func(): _open_room("cheats")})
 	_stations.append({"id": "saves", "floor": ROOM_FLOOR, "label": "Save, load and missions", "icon": "missions", "action": func(): _open_room("saves")})
+	_stations.append({"id": "plaza", "floor": 17, "label": "Commons board (colony news)", "icon": "radio", "action": _plaza_board})
+	_stations.append({"id": "cafe", "floor": 17, "label": "Cafe counter", "icon": "base", "action": func(): _flavour("shop")})
+	_stations.append({"id": "worship", "floor": 18, "label": "Take a quiet moment", "icon": "base", "action": func(): _flavour("worship")})
+	_stations.append({"id": "memorial", "floor": 18, "label": "Memorial Book", "icon": "colonies", "action": _memorial_book})
+	_stations.append({"id": "gym", "floor": 19, "label": "Weights", "icon": "armoury", "action": func(): _flavour("gym")})
+	_stations.append({"id": "film", "floor": 20, "label": "Projector (tonight's film)", "icon": "radio", "action": func(): _flavour("film")})
+	_stations.append({"id": "arcade", "floor": 20, "label": "Arcade cabinet", "icon": "missions", "action": func(): _flavour("arcade")})
+	_stations.append({"id": "farm", "floor": 21, "label": "Hydroponic controls", "icon": "base", "action": func(): _flavour("farm")})
+	_stations.append({"id": "depot", "floor": 22, "label": "Supply manifest (market)", "icon": "market", "action": func(): _go("res://scenes/ui/market.tscn")})
+	_stations.append({"id": "cams", "floor": 23, "label": "Security board", "icon": "radio", "action": func(): _flavour("cams")})
+	_stations.append({"id": "util", "floor": 24, "label": "Utilities panel", "icon": "core", "action": func(): _flavour("util")})
 	_stations.append({"id": "coreterm", "floor": CORE_FLOOR, "label": "Core terminal", "icon": "core", "action": _open_repair})
 
 
@@ -1715,9 +1745,9 @@ func _animate_servers(t: float) -> void:
 # --- Crowds: ordinary people on every floor ---
 
 ## How many extra people wander each floor (the named crew are not counted).
-const CROWD_PER_FLOOR := {0: 4, 1: 8, 2: 6, 3: 9, 4: 8, 5: 12, 6: 9, 7: 9, 8: 8, 9: 8, 10: 7, 11: 10, 12: 8, 13: 3, 15: 3}
+const CROWD_PER_FLOOR := {0: 4, 1: 8, 2: 6, 3: 9, 4: 8, 5: 12, 6: 9, 7: 9, 8: 8, 9: 8, 10: 7, 11: 10, 12: 8, 13: 3, 15: 3, 17: 11, 18: 7, 19: 8, 20: 8, 21: 5, 22: 4, 23: 3, 24: 3}
 ## Floors that stay busy at night; the rest empty out.
-const CROWD_NIGHT := [0, 1, 6, 13, 15]
+const CROWD_NIGHT := [0, 1, 6, 13, 15, 23, 24]
 const CROWD_NAMES := ["Abe", "Bea", "Cy", "Dana", "Eli", "Fay", "Gil", "Hana", "Ian", "Jo", "Kai", "Lou", "Mo", "Nia", "Ola", "Pax", "Quin", "Rae", "Sam", "Tess", "Uma", "Vic", "Wren", "Yara", "Zed"]
 
 
@@ -1729,8 +1759,12 @@ func _crowd_acts(f: int) -> Array:
 			return ["work", "sweep", "look", "wave"]
 		6, 8, 9:
 			return ["work", "think", "look"]
-		11:
+		11, 19:
 			return ["stretch", "jump", "look", "wave"]
+		18:
+			return ["look", "think", "wave"]
+		21, 22, 24:
+			return ["work", "sweep", "look"]
 		_:
 			return ["wave", "stretch", "look", "think", "work"]
 
@@ -2584,11 +2618,17 @@ func _open_elevator() -> void:
 	title.text = "ELEVATOR"
 	title.add_theme_font_size_override("font_size", 28)
 	outer.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 430)
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
 	var box := GridContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.columns = 2
 	box.add_theme_constant_override("h_separation", 8)
 	box.add_theme_constant_override("v_separation", 6)
-	outer.add_child(box)
+	scroll.add_child(box)
 	for f in ORDER:
 		var button := Button.new()
 		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ("  (your room)" if f == ROOM_FLOOR else "")))
@@ -3097,3 +3137,884 @@ func _open_final() -> void:
 		{"label": "Sever the Core", "key": "sever"},
 		{"label": "Keep the light", "key": "keep"},
 	])
+
+
+# =====================================================================
+# Stage 65: joint wings, and the new floors
+# =====================================================================
+
+const WING_DEPTH := 14.0
+const WING_HALF_Z := 8.0
+const DOOR_HALF := 2.2
+const FACE_FAR := PI * 0.5
+const FACE_DOOR := -PI * 0.5
+const FACE_N := PI
+
+## Joint rooms: every underground floor has one or two annexes behind a doorway in its east (E)
+## or west (W) wall. `kind` picks how the annex is furnished.
+const WINGS := {
+	2: [{"side": "E", "name": "Briefing Room", "kind": "briefing"}],
+	3: [{"side": "E", "name": "Bunk Dorm", "kind": "dorm"}, {"side": "W", "name": "Laundry", "kind": "laundry"}],
+	4: [{"side": "E", "name": "Cold Store", "kind": "storage"}],
+	5: [{"side": "E", "name": "Kitchen", "kind": "kitchen"}],
+	6: [{"side": "E", "name": "Recovery Ward", "kind": "ward"}, {"side": "W", "name": "Pharmacy", "kind": "pharmacy"}],
+	8: [{"side": "E", "name": "Art Room", "kind": "art"}],
+	9: [{"side": "E", "name": "Reading Room", "kind": "reading"}],
+	10: [{"side": "E", "name": "Firing Lane", "kind": "lane"}],
+	11: [{"side": "E", "name": "Locker Room", "kind": "lockers"}],
+	12: [{"side": "E", "name": "Clean Room", "kind": "cleanroom"}],
+	13: [{"side": "E", "name": "Coolant Pump Room", "kind": "pumps"}],
+	14: [{"side": "W", "name": "Turbine Hall", "kind": "pumps"}],
+	15: [{"side": "E", "name": "Cold Aisle", "kind": "racks"}],
+	16: [{"side": "E", "name": "Wardrobe and Bath", "kind": "lounge"}],
+	17: [{"side": "E", "name": "Market Arcade", "kind": "shops"}, {"side": "W", "name": "Barber and Tailor", "kind": "salon"}],
+	18: [{"side": "E", "name": "Prayer Room", "kind": "prayer"}, {"side": "W", "name": "Memorial Hall", "kind": "memorial"}],
+	19: [{"side": "E", "name": "Swimming Pool", "kind": "pool"}, {"side": "W", "name": "Sauna", "kind": "sauna"}],
+	20: [{"side": "E", "name": "Arcade", "kind": "arcade"}],
+	21: [{"side": "E", "name": "Seed Vault", "kind": "seeds"}],
+	22: [{"side": "E", "name": "Cold Room", "kind": "storage"}, {"side": "W", "name": "Loading Dock", "kind": "dock"}],
+	23: [{"side": "E", "name": "Cell Block", "kind": "cells"}],
+	24: [{"side": "E", "name": "Water Cistern", "kind": "cistern"}],
+}
+
+const FLAVOUR := {
+	"film": [
+		"Projector: tonight's film is 'The Long Way Home'. Half the hall is already asleep.",
+		"Projector: a cartoon reel for the kids. Ben asked for it twice.",
+		"Projector: an old pre-war comedy. The laughing is contagious.",
+	],
+	"arcade": [
+		"Arcade: Skyfall Defender, high score held by Maya. It says so in big letters.",
+		"Arcade: the claw machine ate somebody's last coin again.",
+	],
+	"gym": [
+		"Weights: Hale left a note on the rack. 'Sets, not excuses.'",
+		"Weights: you lift something heavy and feel a little better about the day.",
+	],
+	"farm": [
+		"Hydroponics: tomatoes ripening, beans climbing, the lettuce bed is thriving. Hazel approves.",
+		"Hydroponics: the grow lights hum. Something green is always growing here.",
+	],
+	"cams": [
+		"Security board: every corridor is quiet. A cat is on camera 7 again.",
+		"Security board: the grounds fence is clear, and so is the sky.",
+	],
+	"util": [
+		"Utilities panel: water pressure steady, generators idling, backup tanks full.",
+		"Utilities panel: the recycler is running at 98 percent. Daniel is oddly proud of it.",
+	],
+	"worship": [
+		"A quiet moment. The room asks for nothing. People of every belief sit here together.",
+		"You sit in a pew. The coloured light moves slowly across the floor and you let your shoulders drop.",
+		"Somebody is humming softly by the candles. You stay until it ends.",
+	],
+	"shop": [
+		"Cafe: a cup of real tea, a rarity. The cook behind the counter pretends it is nothing.",
+		"Cafe: flatbread with a smear of garden tomato. Better than it has any right to be.",
+	],
+}
+
+var _flavour_index: Dictionary = {}
+
+
+func _flavour(key: String) -> void:
+	var lines: Array = FLAVOUR[key]
+	var i := int(_flavour_index.get(key, 0))
+	_say(str(lines[i % lines.size()]), 5.5)
+	_flavour_index[key] = i + 1
+
+
+func _plaza_board() -> void:
+	var total := ColonyData.COLONIES.size()
+	var standing := total - GameManager.fallen_colonies.size()
+	_say("Commons board: %d of %d colonies still answering the radio. Choir practice Thursday, film night Saturday." % [standing, total], 6.0)
+
+
+func _memorial_book() -> void:
+	var names: Array[String] = []
+	for c in ColonyData.COLONIES:
+		if str(c["id"]) in GameManager.fallen_colonies:
+			names.append(str(c["name"]))
+	if names.is_empty():
+		_say("The Memorial Book lies open on a blank page. No colony has fallen. Keep it that way.", 6.0)
+	else:
+		_say("Memorial Book: %s. We remember them." % ", ".join(names), 7.0)
+
+
+# --- Doorways and wing shells ---
+
+func _wing_sides(f: int) -> Dictionary:
+	var sides := {"E": false, "W": false}
+	var list: Array = WINGS.get(f, [])
+	for wg in list:
+		sides[str(wg["side"])] = true
+	return sides
+
+
+## One of the two side walls, with a doorway cut in the middle when a wing sits behind it.
+func _side_wall(root: Node3D, body: StaticBody3D, wall_mat: Material, x: float, has_door: bool, tint: Color) -> void:
+	var hz := RECT_HALF_Z
+	var segments: Array = []
+	if has_door:
+		var seg := hz - DOOR_HALF
+		segments.append([seg, -(DOOR_HALF + seg * 0.5)])
+		segments.append([seg, DOOR_HALF + seg * 0.5])
+		# Lintel above the door, glowing frame round it.
+		_box(root, Vector3(0.3, ROOM_HEIGHT - 3.6, DOOR_HALF * 2.0), Vector3(x, 3.6 + (ROOM_HEIGHT - 3.6) * 0.5, 0), wall_mat)
+		for sz in [-DOOR_HALF, DOOR_HALF]:
+			_b(root, Vector3(0.4, 3.6, 0.15), Vector3(x, 1.8, sz), tint, 0.9)
+		_b(root, Vector3(0.4, 0.15, DOOR_HALF * 2.0 + 0.3), Vector3(x, 3.65, 0), tint, 0.9)
+	else:
+		segments.append([hz * 2.0, 0.0])
+	for s in segments:
+		var length: float = s[0]
+		var cz: float = s[1]
+		var size := Vector3(0.3, ROOM_HEIGHT, length)
+		var centre := Vector3(x, ROOM_HEIGHT * 0.5, cz)
+		_box(root, size, centre, wall_mat)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(size.x + 0.6, size.y, size.z + 0.6)
+		shape.shape = box
+		shape.position = centre
+		body.add_child(shape)
+
+
+func _wing_collider(body: StaticBody3D, w: Node3D, size: Vector3, local_pos: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = w.position + w.basis * local_pos
+	body.add_child(shape)
+
+
+func _build_wings(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, tint: Color) -> void:
+	var list: Array = WINGS.get(f, [])
+	var wall_mat := _mat(Color(info["wall"]).lightened(0.04), 0.0, 0.2)
+	var depth := WING_DEPTH
+	var whz := WING_HALF_Z
+	for wg in list:
+		var east := str(wg["side"]) == "E"
+		var sign_x := 1.0 if east else -1.0
+		var w := Node3D.new()
+		w.position = Vector3((RECT_HALF_X + depth * 0.5) * sign_x, 0, 0)
+		w.rotation.y = 0.0 if east else PI
+		root.add_child(w)
+		# Floor, ceiling, walls (local space: the door is at -x, the far wall at +x).
+		_box(w, Vector3(depth, 0.2, whz * 2.0), Vector3(0, -0.1, 0), _mat(Color(info["floor"]).lightened(0.06), 0.0, 0.3))
+		_box(w, Vector3(depth, 0.2, whz * 2.0), Vector3(0, ROOM_HEIGHT + 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
+		_wing_collider(body, w, Vector3(depth + 1.0, 0.4, whz * 2.0 + 1.0), Vector3(0, -0.2, 0))
+		var far := Vector3(depth * 0.5 + 0.15, ROOM_HEIGHT * 0.5, 0)
+		_box(w, Vector3(0.3, ROOM_HEIGHT, whz * 2.0 + 0.6), far, wall_mat)
+		_wing_collider(body, w, Vector3(0.9, ROOM_HEIGHT, whz * 2.0 + 1.2), far)
+		for sz in [-1.0, 1.0]:
+			var side := Vector3(0, ROOM_HEIGHT * 0.5, sz * (whz + 0.15))
+			_box(w, Vector3(depth, ROOM_HEIGHT, 0.3), side, wall_mat)
+			_wing_collider(body, w, Vector3(depth + 0.6, ROOM_HEIGHT, 0.9), side)
+		# Light strip along the ceiling and two lamps.
+		_box(w, Vector3(depth - 1.5, 0.08, 0.2), Vector3(0, ROOM_HEIGHT - 0.1, 0), _mat(tint, 1.2))
+		_omni(w, Vector3(-2.5, 5.5, 0), tint, 0.8, 11.0)
+		_omni(w, Vector3(3.5, 5.5, 0), tint, 0.8, 11.0)
+		# Signs: over the door in the hall, and on the far wall inside.
+		var hall_sign := _label(root, str(wg["name"]).to_upper(), Vector3((RECT_HALF_X - 0.3) * sign_x, 4.5, 0), 44, 0.008, tint)
+		hall_sign.rotation.y = FACE_DOOR if east else -FACE_DOOR
+		var inner := _label(w, str(wg["name"]).to_upper(), Vector3(depth * 0.5 - 0.2, 5.5, 0), 56, 0.01, Color(1, 1, 1, 0.85))
+		inner.rotation.y = FACE_DOOR
+		_furnish_wing(str(wg["kind"]), w)
+
+
+# --- Furnishing helpers (everything is built from boxes and cylinders) ---
+
+func _holder(parent: Node3D, pos: Vector3, yaw: float = 0.0) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	n.rotation.y = yaw
+	parent.add_child(n)
+	return n
+
+
+func _table_at(parent: Node3D, pos: Vector3, size: Vector3, color: Color, yaw: float = 0.0) -> void:
+	var h := _holder(parent, pos, yaw)
+	_b(h, Vector3(size.x, 0.08, size.z), Vector3(0, size.y, 0), color, 0.0, true)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_b(h, Vector3(0.08, size.y, 0.08), Vector3(sx * (size.x * 0.5 - 0.1), size.y * 0.5, sz * (size.z * 0.5 - 0.1)), color.darkened(0.3))
+
+
+func _chair_at(parent: Node3D, pos: Vector3, yaw: float, color: Color) -> void:
+	var h := _holder(parent, pos, yaw)
+	_b(h, Vector3(0.55, 0.08, 0.55), Vector3(0, 0.5, 0), color, 0.0, true)
+	_b(h, Vector3(0.55, 0.6, 0.08), Vector3(0, 0.85, -0.25), color.darkened(0.2))
+	_b(h, Vector3(0.08, 0.5, 0.08), Vector3(0, 0.25, 0), color.darkened(0.4))
+
+
+func _shelf_at(parent: Node3D, pos: Vector3, yaw: float, length: float, tiers: int, hue: float) -> void:
+	var h := _holder(parent, pos, yaw)
+	var height := float(tiers) * 0.55 + 0.2
+	_b(h, Vector3(length, height, 0.5), Vector3(0, height * 0.5, 0), Color(0.2, 0.16, 0.14), 0.0, true)
+	var count := floori(length / 0.45)
+	for t in tiers:
+		for k in count:
+			_b(h, Vector3(0.3, 0.4, 0.1), Vector3(-length * 0.5 + 0.3 + 0.45 * float(k), 0.4 + 0.55 * float(t), 0.28), Color.from_hsv(fmod(hue + 0.11 * float(k + t), 1.0), 0.5, 0.8), 0.25)
+
+
+func _bed_at(parent: Node3D, pos: Vector3, yaw: float, sheet: Color) -> void:
+	var h := _holder(parent, pos, yaw)
+	_b(h, Vector3(1.0, 0.4, 2.0), Vector3(0, 0.3, 0), Color(0.75, 0.78, 0.8), 0.0, true)
+	_b(h, Vector3(0.9, 0.15, 1.4), Vector3(0, 0.55, 0.2), sheet)
+	_b(h, Vector3(0.6, 0.12, 0.4), Vector3(0, 0.55, -0.7), Color(0.95, 0.95, 1.0))
+
+
+func _lockers_at(parent: Node3D, pos: Vector3, yaw: float, count: int, color: Color, glow: float = 0.0) -> void:
+	var h := _holder(parent, pos, yaw)
+	var width := 0.6 * float(count)
+	_b(h, Vector3(width, 2.0, 0.5), Vector3(0, 1.0, 0), color.darkened(0.3), 0.0, true)
+	for k in count:
+		var x := -width * 0.5 + 0.3 + 0.6 * float(k)
+		_b(h, Vector3(0.52, 1.9, 0.04), Vector3(x, 1.0, 0.27), color.lightened(0.08 if k % 2 == 0 else 0.0), glow)
+		_b(h, Vector3(0.05, 0.25, 0.05), Vector3(x + 0.18, 1.0, 0.31), Color(0.8, 0.8, 0.85))
+
+
+func _crates_at(parent: Node3D, pos: Vector3, yaw: float, rows: int) -> void:
+	var h := _holder(parent, pos, yaw)
+	for r in rows:
+		_b(h, Vector3(1.1, 0.8, 1.1), Vector3(0, 0.4 + 0.8 * float(r), 0), Color(0.5, 0.38, 0.24).darkened(0.08 * float(r)), 0.0, r == 0)
+		_b(h, Vector3(1.14, 0.08, 1.14), Vector3(0, 0.8 + 0.8 * float(r), 0), Color(0.3, 0.22, 0.14))
+
+
+# --- Wing furniture ---
+
+func _furnish_wing(kind: String, w: Node3D) -> void:
+	match kind:
+		"briefing":
+			_wing_briefing(w)
+		"dorm":
+			_wing_dorm(w)
+		"laundry":
+			_wing_laundry(w)
+		"storage":
+			_wing_storage(w)
+		"kitchen":
+			_wing_kitchen(w)
+		"ward":
+			_wing_ward(w)
+		"pharmacy":
+			_wing_pharmacy(w)
+		"art":
+			_wing_art(w)
+		"reading":
+			_wing_reading(w)
+		"lane":
+			_wing_lane(w)
+		"lockers":
+			_wing_lockers(w)
+		"cleanroom":
+			_wing_cleanroom(w)
+		"pumps":
+			_wing_pumps(w)
+		"racks":
+			_wing_racks(w)
+		"lounge":
+			_wing_lounge(w)
+		"shops":
+			_wing_shops(w)
+		"salon":
+			_wing_salon(w)
+		"prayer":
+			_wing_prayer(w)
+		"memorial":
+			_wing_memorial(w)
+		"pool":
+			_wing_pool(w)
+		"sauna":
+			_wing_sauna(w)
+		"arcade":
+			_wing_arcade(w)
+		"seeds":
+			_wing_seeds(w)
+		"dock":
+			_wing_dock(w)
+		"cells":
+			_wing_cells(w)
+		"cistern":
+			_wing_cistern(w)
+
+
+func _wing_briefing(w: Node3D) -> void:
+	_b(w, Vector3(0.1, 3.0, 7.0), Vector3(6.8, 3.0, 0), Color(0.04, 0.2, 0.3), 1.0)
+	var title := _label(w, "NEXT SORTIE  06:00\nWeather: clear\nThreat: moderate", Vector3(6.7, 3.0, 0), 40, 0.008, Color(0.6, 1.0, 1.0))
+	title.rotation.y = FACE_DOOR
+	for row in 3:
+		for col in 4:
+			_chair_at(w, Vector3(-1.0 + 2.2 * float(row), 0, -4.5 + 3.0 * float(col)), FACE_FAR, Color(0.25, 0.32, 0.45))
+	_b(w, Vector3(0.8, 1.1, 0.6), Vector3(5.0, 0.55, 0), Color(0.4, 0.3, 0.22), 0.0, true)
+	_shelf_at(w, Vector3(0, 0, -7.5), 0.0, 5.0, 2, 0.55)
+
+
+func _wing_dorm(w: Node3D) -> void:
+	for k in 4:
+		var x := -3.5 + 3.0 * float(k)
+		_bed_at(w, Vector3(x, 0, -6.6), 0.0, Color(0.3, 0.4, 0.6))
+		_bed_at(w, Vector3(x, 1.2, -6.6), 0.0, Color(0.45, 0.3, 0.3))
+		_bed_at(w, Vector3(x, 0, 6.6), FACE_N, Color(0.3, 0.5, 0.4))
+		_bed_at(w, Vector3(x, 1.2, 6.6), FACE_N, Color(0.5, 0.45, 0.25))
+	_lockers_at(w, Vector3(6.6, 0, 0), FACE_DOOR, 6, Color(0.3, 0.35, 0.4))
+
+
+func _wing_laundry(w: Node3D) -> void:
+	for k in 5:
+		var z := -5.6 + 2.8 * float(k)
+		var h := _holder(w, Vector3(6.4, 0, z), FACE_DOOR)
+		_b(h, Vector3(1.4, 1.6, 1.2), Vector3(0, 0.8, 0), Color(0.85, 0.87, 0.9), 0.0, true)
+		_c(h, 0.4, 0.06, Vector3(0, 0.95, 0.6), Color(0.3, 0.6, 0.9), 0.7, false, 14).rotation_degrees = Vector3(90, 0, 0)
+	_table_at(w, Vector3(0, 0, 0), Vector3(3.4, 0.95, 1.2), Color(0.6, 0.6, 0.65))
+	for k in 3:
+		_b(w, Vector3(0.9, 0.3, 0.6), Vector3(-1.0 + 1.0 * float(k), 1.1, 0), Color.from_hsv(0.1 + 0.3 * float(k), 0.4, 0.9))
+	for k in 3:
+		_b(w, Vector3(4.0, 0.03, 0.03), Vector3(-2.0, 3.3 + 0.0 * float(k), -5.0 + 2.2 * float(k)), Color(0.8, 0.8, 0.85))
+
+
+func _wing_storage(w: Node3D) -> void:
+	_b(w, Vector3(0.1, 0.1, WING_HALF_Z * 2.0 - 1.0), Vector3(-6.9, 4.6, 0), Color(0.5, 0.8, 1.0), 1.4)
+	for k in 4:
+		_shelf_at(w, Vector3(-2.0 + 2.8 * float(k), 0, -7.5), 0.0, 2.4, 3, 0.55)
+		_shelf_at(w, Vector3(-2.0 + 2.8 * float(k), 0, 7.5), FACE_N, 2.4, 3, 0.1)
+	_crates_at(w, Vector3(0, 0, -2.0), 0.3, 3)
+	_crates_at(w, Vector3(0.2, 0, 2.2), 0.0, 2)
+	_crates_at(w, Vector3(2.2, 0, 2.2), 0.4, 1)
+
+
+func _wing_kitchen(w: Node3D) -> void:
+	for k in 4:
+		var h := _holder(w, Vector3(6.4, 0, -5.0 + 3.3 * float(k)), FACE_DOOR)
+		_b(h, Vector3(2.4, 1.0, 1.0), Vector3(0, 0.5, 0), Color(0.7, 0.72, 0.76), 0.0, true)
+		_c(h, 0.35, 0.3, Vector3(-0.5, 1.15, 0), Color(0.3, 0.3, 0.33), 0.0, false, 12)
+		_c(h, 0.35, 0.3, Vector3(0.5, 1.15, 0), Color(1.0, 0.45, 0.2), 0.6, false, 12)
+	_table_at(w, Vector3(-1.0, 0, -1.8), Vector3(4.0, 0.95, 1.2), Color(0.75, 0.75, 0.8))
+	_table_at(w, Vector3(-1.0, 0, 1.8), Vector3(4.0, 0.95, 1.2), Color(0.75, 0.75, 0.8))
+	for k in 5:
+		_c(w, 0.18, 0.25, Vector3(-2.5 + 1.2 * float(k), 1.2, 1.8), Color(0.8, 0.6, 0.3), 0.0, false, 10)
+		_c(w, 0.02, 1.0, Vector3(-2.5 + 1.2 * float(k), 5.8, -1.8), Color(0.3, 0.3, 0.32), 0.0, false, 6)
+		_c(w, 0.25, 0.3, Vector3(-2.5 + 1.2 * float(k), 5.2, -1.8), Color(0.6, 0.62, 0.68), 0.0, false, 10)
+	_shelf_at(w, Vector3(0, 0, -7.5), 0.0, 6.0, 3, 0.08)
+
+
+func _wing_ward(w: Node3D) -> void:
+	for k in 3:
+		var z := -5.4 + 5.4 * float(k)
+		_bed_at(w, Vector3(5.8, 0, z), FACE_DOOR, Color(0.55, 0.8, 0.9))
+		_b(w, Vector3(0.1, 2.2, 2.2), Vector3(5.8, 1.1, z + 1.4), Color(0.6, 0.85, 0.9), 0.3)
+		_b(w, Vector3(0.4, 0.3, 0.1), Vector3(6.6, 1.5, z), Color(0.1, 0.8, 0.5), 1.5)
+		_bed_at(w, Vector3(-1.0, 0, z), FACE_N, Color(0.8, 0.85, 0.95))
+		_b(w, Vector3(0.1, 2.2, 2.2), Vector3(-1.0, 1.1, z + 1.4), Color(0.6, 0.85, 0.9), 0.3)
+	_plant(w, Vector3(-5.0, 0, 6.5))
+
+
+func _wing_pharmacy(w: Node3D) -> void:
+	_b(w, Vector3(0.7, 1.1, 8.0), Vector3(-1.0, 0.55, 0), Color(0.85, 0.9, 0.92), 0.0, true)
+	for k in 4:
+		_shelf_at(w, Vector3(6.6, 0, -5.5 + 3.6 * float(k)), FACE_DOOR, 3.0, 4, 0.5 + 0.1 * float(k))
+	_b(w, Vector3(0.1, 0.5, 3.0), Vector3(-1.0, 1.7, 0), Color(0.3, 1.0, 0.7), 1.3)
+	var dispensary := _label(w, "DISPENSARY", Vector3(-1.0, 2.3, 0), 36, 0.008, Color(0.5, 1.0, 0.8))
+	dispensary.rotation.y = FACE_DOOR
+
+
+func _wing_art(w: Node3D) -> void:
+	for k in 4:
+		var h := _holder(w, Vector3(-1.0 + 2.4 * float(k), 0, -2.6 + 1.5 * float(k % 2)), 0.5 * float(k))
+		_b(h, Vector3(0.7, 1.4, 0.05), Vector3(0, 1.4, 0), Color(0.93, 0.93, 0.9))
+		_b(h, Vector3(0.5, 0.4, 0.06), Vector3(0.0, 1.6, 0.03), Color.from_hsv(0.15 * float(k), 0.8, 0.9), 0.3)
+		_b(h, Vector3(0.06, 1.4, 0.06), Vector3(-0.3, 0.7, -0.2), Color(0.4, 0.3, 0.2))
+		_b(h, Vector3(0.06, 1.4, 0.06), Vector3(0.3, 0.7, -0.2), Color(0.4, 0.3, 0.2))
+	_table_at(w, Vector3(3.0, 0, 5.0), Vector3(4.0, 0.9, 1.2), Color(0.6, 0.45, 0.3))
+	for k in 6:
+		_b(w, Vector3(0.9, 1.1, 0.05), Vector3(-5.5 + 2.0 * float(k) * 0.9, 3.0, -7.8), Color.from_hsv(0.12 * float(k), 0.6, 0.85), 0.2)
+	_crates_at(w, Vector3(6.0, 0, -6.5), 0.0, 1)
+
+
+func _wing_reading(w: Node3D) -> void:
+	for k in 3:
+		_shelf_at(w, Vector3(-2.0 + 3.6 * float(k), 0, -7.5), 0.0, 3.2, 4, 0.7)
+		_shelf_at(w, Vector3(-2.0 + 3.6 * float(k), 0, 7.5), FACE_N, 3.2, 4, 0.3)
+	for k in 2:
+		var z := -2.2 + 4.4 * float(k)
+		_table_at(w, Vector3(1.0, 0, z), Vector3(3.0, 0.85, 1.4), Color(0.4, 0.28, 0.2))
+		_c(w, 0.12, 0.3, Vector3(1.0, 1.1, z), Color(1.0, 0.85, 0.5), 1.8, false, 8)
+		_chair_at(w, Vector3(1.0, 0, z - 1.2), 0.0, Color(0.4, 0.2, 0.3))
+		_chair_at(w, Vector3(1.0, 0, z + 1.2), PI, Color(0.4, 0.2, 0.3))
+	_sofa(w, Vector3(6.0, 0, 0), 0.6)
+
+
+func _wing_lane(w: Node3D) -> void:
+	for k in 4:
+		var z := -4.8 + 3.2 * float(k)
+		_b(w, Vector3(1.4, 1.1, 0.1), Vector3(-3.0, 0.55, z - 1.5), Color(0.2, 0.22, 0.26), 0.0, true)
+		_b(w, Vector3(1.4, 0.1, 0.8), Vector3(-3.0, 1.1, z - 1.1), Color(0.3, 0.32, 0.36))
+		_b(w, Vector3(0.1, 1.5, 0.9), Vector3(6.8, 1.6, z), Color(0.9, 0.9, 0.85), 0.2)
+		for r in 3:
+			var ring := _c(w, 0.42 - 0.13 * float(r), 0.04, Vector3(6.7, 1.6, z), Color(0.9, 0.15, 0.15) if r % 2 == 0 else Color(0.95, 0.95, 0.9), 0.0, false, 14)
+			ring.rotation_degrees = Vector3(0, 0, 90)
+		_b(w, Vector3(10.0, 0.03, 0.08), Vector3(1.0, 0.03, z - 0.75), Color(1.0, 0.8, 0.2), 0.8)
+	_b(w, Vector3(0.1, 0.4, 14.0), Vector3(-6.6, 4.5, 0), Color(1.0, 0.3, 0.2), 1.0)
+
+
+func _wing_lockers(w: Node3D) -> void:
+	_lockers_at(w, Vector3(0, 0, -7.5), 0.0, 10, Color(0.25, 0.4, 0.6))
+	_lockers_at(w, Vector3(0, 0, 7.5), FACE_N, 10, Color(0.6, 0.3, 0.25))
+	for k in 3:
+		_b(w, Vector3(0.5, 0.5, 6.0), Vector3(-1.0 + 2.4 * float(k), 0.25, 0), Color(0.5, 0.36, 0.22), 0.0, true)
+	_b(w, Vector3(0.1, 1.2, 2.0), Vector3(6.8, 2.5, 0), Color(0.8, 0.85, 0.9), 0.3)
+
+
+func _wing_cleanroom(w: Node3D) -> void:
+	_b(w, Vector3(10.0, 0.03, 0.3), Vector3(0, 0.025, 0), Color(0.3, 0.8, 1.0), 1.0)
+	for k in 3:
+		var z := -5.2 + 5.2 * float(k)
+		var h := _holder(w, Vector3(3.5, 0, z), 0.0)
+		_b(h, Vector3(3.2, 0.9, 1.8), Vector3(0, 0.45, 0), Color(0.88, 0.9, 0.93), 0.0, true)
+		_b(h, Vector3(2.6, 1.8, 0.05), Vector3(0, 1.8, -0.8), Color(0.5, 0.85, 0.95), 0.4)
+		_b(h, Vector3(0.18, 1.0, 0.18), Vector3(0.4, 1.4, 0), Color(0.7, 0.72, 0.76))
+		_b(h, Vector3(0.9, 0.14, 0.14), Vector3(0.0, 1.9, 0), Color(0.7, 0.72, 0.76))
+		_b(h, Vector3(0.5, 0.4, 0.3), Vector3(-0.8, 1.1, 0.2), Color(0.3, 1.0, 0.8), 1.3)
+	_b(w, Vector3(1.4, 2.2, 0.1), Vector3(-5.0, 1.1, -6.0), Color(0.5, 0.85, 0.95), 0.5)
+
+
+func _wing_pumps(w: Node3D) -> void:
+	for k in 3:
+		var z := -4.8 + 4.8 * float(k)
+		_c(w, 1.0, 4.5, Vector3(2.0, 2.25, z), Color(0.35, 0.38, 0.42), 0.0, true, 18)
+		_c(w, 1.05, 0.2, Vector3(2.0, 3.3, z), Color(1.0, 0.6, 0.2), 1.0, false, 18)
+		_b(w, Vector3(9.0, 0.35, 0.35), Vector3(2.0, 1.0, z + 1.6), Color(0.55, 0.3, 0.2))
+		var wheel := _c(w, 0.35, 0.06, Vector3(-2.0, 1.2, z + 1.6), Color(0.85, 0.2, 0.15), 0.4, false, 10)
+		wheel.rotation_degrees = Vector3(90, 0, 0)
+	_b(w, Vector3(0.4, 6.0, 0.4), Vector3(6.4, 3.0, -5.5), Color(0.5, 0.52, 0.58))
+	_b(w, Vector3(0.4, 6.0, 0.4), Vector3(6.4, 3.0, 5.5), Color(0.5, 0.52, 0.58))
+	_b(w, Vector3(1.6, 0.9, 0.1), Vector3(-5.0, 2.2, -7.8), Color(0.2, 0.9, 0.9), 1.2)
+
+
+func _wing_racks(w: Node3D) -> void:
+	for row in 3:
+		for k in 4:
+			var h := _holder(w, Vector3(-3.5 + 3.4 * float(k), 0, -4.8 + 4.8 * float(row)), 0.0)
+			_b(h, Vector3(1.0, 2.4, 0.9), Vector3(0, 1.2, 0), Color(0.1, 0.12, 0.16), 0.0, true)
+			for lamp in 5:
+				_b(h, Vector3(0.7, 0.05, 0.03), Vector3(0, 0.5 + 0.4 * float(lamp), 0.47), Color.from_hsv(0.5 + 0.08 * float(lamp), 0.8, 1.0), 1.5)
+	_b(w, Vector3(14.0, 0.05, 0.6), Vector3(0, 6.6, 0), Color(0.4, 0.9, 1.0), 1.1)
+
+
+func _wing_lounge(w: Node3D) -> void:
+	_b(w, Vector3(3.4, 2.2, 0.7), Vector3(-1.0, 1.1, -7.4), Color(0.35, 0.25, 0.18), 0.0, true)
+	_b(w, Vector3(3.0, 2.0, 0.05), Vector3(2.5, 1.5, -7.8), Color(0.75, 0.85, 0.95), 0.5)
+	var tub := _holder(w, Vector3(5.0, 0, 5.0), FACE_DOOR)
+	_b(tub, Vector3(3.0, 0.7, 1.4), Vector3(0, 0.35, 0), Color(0.9, 0.92, 0.95), 0.0, true)
+	_b(tub, Vector3(2.7, 0.06, 1.1), Vector3(0, 0.72, 0), Color(0.4, 0.75, 1.0), 0.6)
+	_b(w, Vector3(1.2, 0.9, 0.7), Vector3(0, 0.45, 6.6), Color(0.85, 0.87, 0.9), 0.0, true)
+	_plant(w, Vector3(-4.5, 0, 6.5))
+	_plant(w, Vector3(6.2, 0, -5.5))
+	_b(w, Vector3(5.0, 0.03, 3.0), Vector3(1.0, 0.03, 0), Color(0.45, 0.3, 0.6))
+
+
+func _wing_shops(w: Node3D) -> void:
+	for k in 3:
+		var z := -5.2 + 5.2 * float(k)
+		var h := _holder(w, Vector3(5.2, 0, z), FACE_DOOR)
+		_b(h, Vector3(3.0, 1.0, 1.0), Vector3(0, 0.5, 0), Color(0.45, 0.32, 0.22), 0.0, true)
+		_b(h, Vector3(3.4, 0.15, 1.8), Vector3(0, 3.0, -0.3), Color.from_hsv(0.1 + 0.3 * float(k), 0.7, 0.85))
+		_b(h, Vector3(0.08, 3.0, 0.08), Vector3(-1.6, 1.5, 0.5), Color(0.3, 0.3, 0.3))
+		_b(h, Vector3(0.08, 3.0, 0.08), Vector3(1.6, 1.5, 0.5), Color(0.3, 0.3, 0.3))
+		for g in 4:
+			_b(h, Vector3(0.4, 0.4, 0.4), Vector3(-1.1 + 0.7 * float(g), 1.2, 0.0), Color.from_hsv(0.2 * float(g), 0.6, 0.9), 0.3)
+	var names := ["SPARES", "SEEDS", "GIFTS"]
+	for k in 3:
+		var stall_sign := _label(w, str(names[k]), Vector3(6.6, 3.8, -5.2 + 5.2 * float(k)), 36, 0.008, Color(1.0, 0.9, 0.6))
+		stall_sign.rotation.y = FACE_DOOR
+	for k in 6:
+		_c(w, 0.02, 3.0, Vector3(-4.0 + 1.5 * float(k), 5.0, 0), Color(0.3, 0.3, 0.3), 0.0, false, 6)
+		_c(w, 0.18, 0.25, Vector3(-4.0 + 1.5 * float(k), 3.4, 0), Color(1.0, 0.8, 0.4), 1.5, false, 8)
+
+
+func _wing_salon(w: Node3D) -> void:
+	for k in 3:
+		var z := -4.6 + 4.6 * float(k)
+		var h := _holder(w, Vector3(6.5, 0, z), FACE_DOOR)
+		_b(h, Vector3(1.6, 2.0, 0.06), Vector3(0, 1.6, 0.6), Color(0.7, 0.82, 0.9), 0.4)
+		_b(h, Vector3(1.6, 0.9, 0.3), Vector3(0, 0.45, 0.6), Color(0.4, 0.3, 0.25), 0.0, true)
+		_chair_at(h, Vector3(0, 0, -0.5), PI, Color(0.6, 0.15, 0.2))
+	_b(w, Vector3(3.0, 1.0, 0.8), Vector3(-1.0, 0.5, -7.3), Color(0.35, 0.3, 0.4), 0.0, true)
+	for k in 5:
+		_b(w, Vector3(0.12, 1.6, 0.12), Vector3(-2.2 + 0.9 * float(k), 1.9, -6.9), Color.from_hsv(0.15 * float(k), 0.5, 0.9), 0.2)
+	_table_at(w, Vector3(-1.0, 0, 4.0), Vector3(3.0, 0.95, 1.2), Color(0.5, 0.4, 0.3))
+
+
+func _wing_prayer(w: Node3D) -> void:
+	_b(w, Vector3(0.2, 3.6, 3.0), Vector3(6.8, 2.4, 0), Color(1.0, 0.85, 0.5), 1.4)
+	_b(w, Vector3(8.0, 0.03, 8.0), Vector3(0.5, 0.03, 0), Color(0.25, 0.4, 0.3))
+	for r in 3:
+		for k in 3:
+			_b(w, Vector3(0.7, 0.03, 1.2), Vector3(-1.0 + 2.2 * float(r), 0.05, -2.8 + 2.8 * float(k)), Color.from_hsv(0.55 + 0.1 * float(k), 0.5, 0.6))
+	for z in [-4.5, 4.5]:
+		_c(w, 0.05, 1.2, Vector3(6.2, 0.6, z), Color(0.8, 0.7, 0.4), 0.0, false, 6)
+		_c(w, 0.07, 0.2, Vector3(6.2, 1.3, z), Color(1.0, 0.7, 0.3), 2.0, false, 6)
+	_omni(w, Vector3(5.5, 2.5, 0), Color(1.0, 0.8, 0.5), 0.9, 8.0)
+	for k in 3:
+		_b(w, Vector3(0.5, 0.4, 0.5), Vector3(-3.5, 0.2, -3.0 + 3.0 * float(k)), Color(0.4, 0.3, 0.35), 0.0, true)
+
+
+func _wing_memorial(w: Node3D) -> void:
+	var list := ColonyData.COLONIES
+	var n := list.size()
+	for i in n:
+		var z := -6.4 + 12.8 * float(i) / float(maxi(n - 1, 1))
+		var fallen := str(list[i]["id"]) in GameManager.fallen_colonies
+		var colour := Color(0.3, 0.04, 0.04) if fallen else Color(0.4, 0.9, 1.0)
+		_b(w, Vector3(0.1, 1.5, 1.1), Vector3(6.8, 2.4, z), colour, 0.0 if fallen else 0.9)
+		var name_label := _label(w, str(list[i]["name"]), Vector3(6.7, 2.4, z), 26, 0.006, Color(0.9, 0.9, 0.95) if not fallen else Color(0.7, 0.4, 0.4))
+		name_label.rotation.y = FACE_DOOR
+	_c(w, 1.0, 0.7, Vector3(1.0, 0.35, 0), Color(0.3, 0.3, 0.35), 0.0, true, 14)
+	_c(w, 0.18, 0.5, Vector3(1.0, 0.95, 0), Color(1.0, 0.65, 0.2), 2.2, false, 8)
+	_omni(w, Vector3(1.0, 2.0, 0), Color(1.0, 0.7, 0.35), 1.0, 9.0)
+	var head := _label(w, "THEY KEPT THE LIGHT", Vector3(6.7, 4.6, 0), 44, 0.008, Color(1.0, 0.85, 0.6))
+	head.rotation.y = FACE_DOOR
+
+
+func _wing_pool(w: Node3D) -> void:
+	var rim := Color(0.8, 0.85, 0.9)
+	_b(w, Vector3(8.0, 0.05, 7.0), Vector3(2.0, 0.1, 0), Color(0.15, 0.55, 0.95), 0.9)
+	_b(w, Vector3(8.6, 0.5, 0.3), Vector3(2.0, 0.25, -3.65), rim, 0.0, true)
+	_b(w, Vector3(8.6, 0.5, 0.3), Vector3(2.0, 0.25, 3.65), rim, 0.0, true)
+	_b(w, Vector3(0.3, 0.5, 7.0), Vector3(-2.15, 0.25, 0), rim, 0.0, true)
+	_b(w, Vector3(0.3, 0.5, 7.0), Vector3(6.15, 0.25, 0), rim, 0.0, true)
+	for z in [-1.2, 1.2]:
+		_b(w, Vector3(8.0, 0.04, 0.04), Vector3(2.0, 0.22, z), Color(0.95, 0.3, 0.3))
+	_b(w, Vector3(0.8, 0.9, 0.8), Vector3(6.6, 0.45, 0), Color(0.6, 0.6, 0.65), 0.0, true)
+	_b(w, Vector3(1.6, 0.08, 0.5), Vector3(6.9, 0.95, 0), Color(0.9, 0.9, 0.95))
+	for z in [-5.8, 5.8]:
+		_b(w, Vector3(0.8, 0.35, 1.8), Vector3(2.0, 0.2, z), Color(0.9, 0.55, 0.2), 0.0, true)
+	_omni(w, Vector3(2.0, 1.5, 0), Color(0.3, 0.7, 1.0), 1.0, 9.0)
+
+
+func _wing_sauna(w: Node3D) -> void:
+	var wood := Color(0.55, 0.36, 0.2)
+	_b(w, Vector3(14.0, 0.1, 0.2), Vector3(0, 0.05, 0), wood.darkened(0.3))
+	for k in 3:
+		_b(w, Vector3(1.0, 0.5 + 0.4 * float(k), 12.0), Vector3(6.2 - 1.0 * float(k), 0.25 + 0.2 * float(k), 0), wood, 0.0, true)
+	_c(w, 0.7, 0.8, Vector3(-3.0, 0.4, -5.2), Color(0.25, 0.25, 0.28), 0.0, true, 10)
+	_c(w, 0.5, 0.2, Vector3(-3.0, 0.9, -5.2), Color(1.0, 0.4, 0.15), 1.8, false, 10)
+	_omni(w, Vector3(-3.0, 1.6, -5.2), Color(1.0, 0.5, 0.2), 1.0, 8.0)
+	_b(w, Vector3(0.6, 0.4, 0.3), Vector3(-3.0, 0.2, 5.5), Color(0.3, 0.5, 0.8), 0.0, true)
+
+
+func _wing_arcade(w: Node3D) -> void:
+	for k in 6:
+		var hue := 0.15 * float(k)
+		var z := -6.5 + 2.6 * float(k)
+		var h := _holder(w, Vector3(6.3, 0, z), FACE_DOOR)
+		_b(h, Vector3(1.0, 2.0, 0.9), Vector3(0, 1.0, 0), Color(0.15, 0.1, 0.25), 0.0, true)
+		_b(h, Vector3(0.8, 0.6, 0.06), Vector3(0, 1.5, 0.46), Color.from_hsv(hue, 0.8, 1.0), 1.6)
+		_b(h, Vector3(0.8, 0.2, 0.4), Vector3(0, 1.0, 0.5), Color.from_hsv(hue + 0.5, 0.7, 0.9), 0.6)
+	var claw := _holder(w, Vector3(-1.0, 0, -7.0), 0.0)
+	_b(claw, Vector3(1.4, 2.2, 1.2), Vector3(0, 1.1, 0), Color(0.8, 0.2, 0.3), 0.0, true)
+	_b(claw, Vector3(1.2, 1.3, 0.05), Vector3(0, 1.3, 0.62), Color(0.7, 0.9, 1.0), 0.5)
+	_b(w, Vector3(3.0, 1.0, 1.0), Vector3(-2.0, 0.5, 6.6), Color(0.4, 0.2, 0.5), 0.0, true)
+	_b(w, Vector3(14.0, 0.05, 0.1), Vector3(0, 6.5, 0), Color(1.0, 0.3, 0.9), 1.6)
+
+
+func _wing_seeds(w: Node3D) -> void:
+	_b(w, Vector3(0.1, 0.1, 14.0), Vector3(-6.9, 4.6, 0), Color(0.6, 1.0, 0.7), 1.4)
+	for k in 4:
+		var h := _holder(w, Vector3(6.7, 0, -6.0 + 4.0 * float(k)), FACE_DOOR)
+		_b(h, Vector3(3.2, 2.6, 0.5), Vector3(0, 1.3, 0), Color(0.25, 0.28, 0.3), 0.0, true)
+		for row in 5:
+			for col in 4:
+				_b(h, Vector3(0.6, 0.35, 0.04), Vector3(-1.1 + 0.73 * float(col), 0.4 + 0.48 * float(row), 0.27), Color(0.55, 0.6, 0.65))
+	_table_at(w, Vector3(0, 0, 0), Vector3(4.0, 0.9, 1.4), Color(0.7, 0.72, 0.75))
+	for k in 5:
+		_c(w, 0.14, 0.3, Vector3(-1.5 + 0.75 * float(k), 1.1, 0), Color(0.5, 0.9, 0.5), 0.6, false, 8)
+
+
+func _wing_dock(w: Node3D) -> void:
+	_b(w, Vector3(0.2, 4.6, 9.0), Vector3(6.8, 2.3, 0), Color(0.7, 0.55, 0.15))
+	for k in 8:
+		_b(w, Vector3(0.22, 4.6, 0.3), Vector3(6.78, 2.3, -4.0 + 1.1 * float(k)), Color(0.18, 0.18, 0.2))
+	for z in [-3.0, 3.0]:
+		_crates_at(w, Vector3(3.0, 0, z), 0.2, 3)
+	var fork := _holder(w, Vector3(-1.0, 0, 4.5), 0.4)
+	_b(fork, Vector3(1.2, 0.8, 2.0), Vector3(0, 0.6, 0), Color(1.0, 0.75, 0.1), 0.0, true)
+	_b(fork, Vector3(0.1, 2.2, 0.1), Vector3(0.4, 1.6, 1.0), Color(0.3, 0.3, 0.3))
+	_b(fork, Vector3(0.8, 0.08, 1.3), Vector3(0, 0.25, 1.9), Color(0.3, 0.3, 0.3))
+	for k in 6:
+		_b(w, Vector3(0.6, 0.02, 1.2), Vector3(-5.0 + 2.2 * float(k), 0.03, 0), Color(1.0, 0.8, 0.1) if k % 2 == 0 else Color(0.1, 0.1, 0.1))
+
+
+func _wing_cells(w: Node3D) -> void:
+	for k in 4:
+		var z := -6.0 + 4.0 * float(k)
+		var h := _holder(w, Vector3(5.0, 0, z), 0.0)
+		_b(h, Vector3(3.6, 0.4, 0.1), Vector3(0, 0.2, 1.8), Color(0.25, 0.25, 0.3))
+		for b in 8:
+			_b(h, Vector3(0.06, 3.4, 0.06), Vector3(-1.6 + 0.46 * float(b), 1.7, 1.8), Color(0.45, 0.47, 0.52))
+		_b(h, Vector3(3.6, 0.1, 0.1), Vector3(0, 3.4, 1.8), Color(0.35, 0.37, 0.42))
+		_b(h, Vector3(1.0, 0.4, 2.0), Vector3(1.0, 0.25, 0.0), Color(0.5, 0.52, 0.56), 0.0, true)
+		_b(h, Vector3(3.6, 3.4, 0.1), Vector3(0, 1.7, -1.8), Color(0.3, 0.32, 0.36), 0.0, true)
+	_table_at(w, Vector3(-4.0, 0, 0), Vector3(2.6, 0.95, 1.2), Color(0.35, 0.35, 0.4))
+	_b(w, Vector3(0.4, 0.4, 0.04), Vector3(-4.0, 1.3, -0.3), Color(0.9, 0.2, 0.2), 1.2)
+
+
+func _wing_cistern(w: Node3D) -> void:
+	for k in 3:
+		var z := -4.8 + 4.8 * float(k)
+		_c(w, 1.7, 5.5, Vector3(3.5, 2.75, z), Color(0.2, 0.45, 0.75), 0.5, true, 20)
+		_c(w, 1.75, 0.2, Vector3(3.5, 2.2, z), Color(0.7, 0.85, 1.0), 1.0, false, 20)
+		_b(w, Vector3(0.3, 5.0, 0.3), Vector3(3.5, 2.5, z + 2.0), Color(0.55, 0.57, 0.62))
+	_b(w, Vector3(12.0, 0.35, 0.35), Vector3(0, 6.2, -5.5), Color(0.5, 0.52, 0.58))
+	_b(w, Vector3(12.0, 0.35, 0.35), Vector3(0, 6.2, 5.5), Color(0.5, 0.52, 0.58))
+	_b(w, Vector3(5.0, 0.03, 12.0), Vector3(-3.0, 0.03, 0), Color(0.2, 0.5, 0.9), 0.6)
+	var wheel := _c(w, 0.4, 0.06, Vector3(-6.0, 1.3, -7.7), Color(0.85, 0.2, 0.15), 0.4, false, 10)
+	wheel.rotation_degrees = Vector3(90, 0, 0)
+	_omni(w, Vector3(0, 4.0, 0), Color(0.3, 0.6, 1.0), 1.0, 10.0)
+
+
+# --- Floor 17: Commons Plaza ---
+
+func _furnish_plaza(root: Node3D) -> void:
+	_c(root, 9.8, 0.02, Vector3(0, 0.02, 0), Color(0.22, 0.23, 0.28), 0.0, false, 40)
+	_c(root, 6.6, 0.025, Vector3(0, 0.03, 0), Color(0.3, 0.3, 0.36), 0.0, false, 40)
+	# An artificial sky panel in the ceiling.
+	_c(root, 6.0, 0.1, Vector3(0, ROOM_HEIGHT - 0.12, 0), Color(0.55, 0.78, 1.0), 1.2, false, 32)
+	# Fountain.
+	_c(root, 2.4, 0.6, Vector3(0, 0.3, 0), Color(0.55, 0.56, 0.62), 0.0, true, 24)
+	_c(root, 2.1, 0.05, Vector3(0, 0.62, 0), Color(0.25, 0.6, 1.0), 1.0, false, 24)
+	_c(root, 0.3, 1.8, Vector3(0, 0.9, 0), Color(0.6, 0.62, 0.68), 0.0, false, 10)
+	_blob(root, 0.4, Vector3(0, 2.0, 0), Color(0.5, 0.85, 1.0))
+	var spray := Node3D.new()
+	spray.position = Vector3(0, 1.3, 0)
+	root.add_child(spray)
+	for k in 6:
+		var a := TAU * float(k) / 6.0
+		_blob(spray, 0.13, Vector3(cos(a) * 1.3, 0.2, sin(a) * 1.3), Color(0.6, 0.9, 1.0))
+	_spinners.append({"node": spray, "speed": 0.8})
+	_omni(root, Vector3(0, 2.5, 0), Color(0.4, 0.75, 1.0), 1.0, 10.0)
+	# Benches and lamp posts.
+	for deg in [75.0, 105.0, 210.0, 330.0]:
+		var pos := _polar(6.0, deg)
+		var bench := _holder(root, pos, _yaw_in(pos))
+		_b(bench, Vector3(2.0, 0.1, 0.55), Vector3(0, 0.5, 0), Color(0.5, 0.36, 0.22), 0.0, true)
+		_b(bench, Vector3(2.0, 0.55, 0.08), Vector3(0, 0.85, -0.25), Color(0.45, 0.32, 0.2))
+		_b(bench, Vector3(0.1, 0.5, 0.5), Vector3(-0.9, 0.25, 0), Color(0.2, 0.2, 0.22))
+		_b(bench, Vector3(0.1, 0.5, 0.5), Vector3(0.9, 0.25, 0), Color(0.2, 0.2, 0.22))
+	for deg in [45.0, 135.0, 225.0, 315.0]:
+		var lp := _polar(7.2, deg)
+		_c(root, 0.06, 3.2, lp + Vector3(0, 1.6, 0), Color(0.25, 0.25, 0.3), 0.0, false, 6)
+		_c(root, 0.22, 0.3, lp + Vector3(0, 3.3, 0), Color(1.0, 0.9, 0.65), 1.6, false, 8)
+	for deg in [60.0, 120.0, 240.0, 300.0]:
+		_plant(root, _polar(8.2, deg))
+	# Cafe kiosk with a striped awning.
+	var kpos := _polar(9.0, 90.0)
+	var kiosk := _holder(root, kpos, _yaw_in(kpos))
+	_b(kiosk, Vector3(4.0, 1.0, 1.0), Vector3(0, 0.5, 0), Color(0.5, 0.35, 0.25), 0.0, true)
+	for k in 6:
+		_b(kiosk, Vector3(0.7, 0.1, 1.6), Vector3(-1.75 + 0.7 * float(k), 3.0, 0.2), Color(0.9, 0.25, 0.25) if k % 2 == 0 else Color(0.95, 0.95, 0.9))
+	_c(kiosk, 0.3, 0.4, Vector3(-1.2, 1.2, 0), Color(0.85, 0.85, 0.9), 0.0, false, 10)
+	_c(kiosk, 0.3, 0.4, Vector3(0.0, 1.2, 0), Color(1.0, 0.7, 0.3), 0.5, false, 10)
+	_label(kiosk, "CAFE", Vector3(0, 3.6, 0.2), 48, 0.01, Color(1.0, 0.85, 0.6))
+	# Two shopfronts on the far corners.
+	var names := ["PARTS AND SPARES", "BOOKS AND GAMES"]
+	var degs := [205.0, 335.0]
+	for k in 2:
+		var spos := _polar(9.6, float(degs[k]))
+		var shop := _holder(root, spos, _yaw_in(spos))
+		_b(shop, Vector3(3.4, 2.6, 0.4), Vector3(0, 1.3, 0), Color(0.22, 0.25, 0.32), 0.0, true)
+		_b(shop, Vector3(2.6, 1.6, 0.05), Vector3(0, 1.3, 0.22), Color(0.9, 0.8, 0.5), 0.7)
+		_label(shop, str(names[k]), Vector3(0, 2.9, 0.25), 32, 0.008, Color(1.0, 0.9, 0.6))
+
+
+# --- Floor 18: Worship Centre ---
+
+func _furnish_worship(root: Node3D) -> void:
+	# Carpet down the aisle and the dais at the far end.
+	_b(root, Vector3(2.0, 0.03, 14.0), Vector3(0, 0.025, 1.5), Color(0.5, 0.08, 0.12))
+	_b(root, Vector3(9.0, 0.4, 3.4), Vector3(0, 0.2, 9.3), Color(0.35, 0.3, 0.26), 0.0, true)
+	_b(root, Vector3(2.4, 1.1, 0.9), Vector3(0, 0.95, 9.8), Color(0.9, 0.9, 0.92), 0.0, true)
+	_b(root, Vector3(0.7, 1.2, 0.5), Vector3(-3.0, 1.0, 8.2), Color(0.4, 0.28, 0.2), 0.0, true)
+	# Choir risers either side of the dais.
+	for sx in [-1.0, 1.0]:
+		_b(root, Vector3(3.0, 0.5, 2.2), Vector3(sx * 6.6, 0.25, 9.6), Color(0.38, 0.3, 0.25), 0.0, true)
+		_b(root, Vector3(3.0, 0.9, 1.0), Vector3(sx * 6.6, 0.45, 10.6), Color(0.34, 0.27, 0.22), 0.0, true)
+	# A sunburst on the wall behind the altar: open to every belief.
+	_b(root, Vector3(0.9, 0.9, 0.1), Vector3(0, 4.8, 11.3), Color(1.0, 0.85, 0.4), 2.2, false, PI * 0.25)
+	for k in 12:
+		var a := TAU * float(k) / 12.0
+		_b(root, Vector3(0.35, 0.35, 0.1), Vector3(cos(a) * 1.6, 4.8 + sin(a) * 1.6, 11.3), Color.from_hsv(float(k) / 12.0, 0.6, 1.0), 1.6, false, PI * 0.25)
+	var motto := _label(root, "ALL ARE WELCOME", Vector3(0, 6.3, 11.3), 52, 0.01, Color(1.0, 0.9, 0.65))
+	motto.rotation.y = FACE_N
+	# Pews: two blocks of six.
+	for sx in [-1.0, 1.0]:
+		for row in 6:
+			var z := -3.2 + 1.45 * float(row)
+			_b(root, Vector3(3.0, 0.45, 0.6), Vector3(sx * 3.4, 0.25, z), Color(0.45, 0.3, 0.2), 0.0, true)
+			_b(root, Vector3(3.0, 0.9, 0.12), Vector3(sx * 3.4, 0.75, z - 0.3), Color(0.4, 0.27, 0.18))
+	# Stained glass in the side walls, each lit from behind.
+	for k in 4:
+		var zz := 4.0 + 2.2 * float(k)
+		_b(root, Vector3(0.08, 3.4, 1.2), Vector3(12.4, 3.3, zz), Color.from_hsv(0.12 * float(k) + 0.02, 0.7, 1.0), 1.1)
+		_b(root, Vector3(0.08, 3.4, 1.2), Vector3(-12.4, 3.3, zz), Color.from_hsv(0.12 * float(k) + 0.55, 0.7, 1.0), 1.1)
+	_omni(root, Vector3(10.0, 3.5, 7.0), Color(0.9, 0.6, 1.0), 0.8, 10.0)
+	_omni(root, Vector3(-10.0, 3.5, 7.0), Color(0.5, 0.8, 1.0), 0.8, 10.0)
+	_omni(root, Vector3(0, 4.5, 8.0), Color(1.0, 0.85, 0.55), 0.9, 10.0)
+	# Candle stands.
+	for pos in [Vector3(-6.0, 0, 6.5), Vector3(6.0, 0, 6.5), Vector3(-1.4, 0, 7.4), Vector3(1.4, 0, 7.4)]:
+		_c(root, 0.05, 1.2, pos + Vector3(0, 0.6, 0), Color(0.8, 0.7, 0.4), 0.0, false, 6)
+		_c(root, 0.07, 0.2, pos + Vector3(0, 1.3, 0), Color(1.0, 0.7, 0.3), 2.0, false, 6)
+	# Hanging lamps over the nave.
+	for k in 3:
+		_c(root, 0.02, 2.0, Vector3(0, 6.0, -2.0 + 3.0 * float(k)), Color(0.3, 0.3, 0.32), 0.0, false, 6)
+		_c(root, 0.3, 0.25, Vector3(0, 4.9, -2.0 + 3.0 * float(k)), Color(1.0, 0.85, 0.55), 1.8, false, 10)
+
+
+# --- Floor 19: Gymnasium and Pool ---
+
+func _furnish_gym(root: Node3D) -> void:
+	_b(root, Vector3(7.0, 0.05, 5.0), Vector3(0, 0.03, 0), Color(0.1, 0.3, 0.5))
+	_c(root, 1.6, 0.02, Vector3(0, 0.07, 0), Color(0.95, 0.9, 0.3), 0.0, false, 24)
+	_b(root, Vector3(20.0, 3.0, 0.05), Vector3(0, 2.2, 11.3), Color(0.6, 0.75, 0.85), 0.3)
+	# Treadmills along the south wall.
+	for k in 5:
+		var h := _holder(root, Vector3(-6.0 + 3.0 * float(k), 0, 9.0), PI)
+		_b(h, Vector3(0.9, 0.25, 2.0), Vector3(0, 0.15, 0), Color(0.15, 0.15, 0.18), 0.0, true)
+		_b(h, Vector3(0.9, 1.2, 0.15), Vector3(0, 1.0, 0.9), Color(0.2, 0.2, 0.24))
+		_b(h, Vector3(0.7, 0.4, 0.05), Vector3(0, 1.5, 0.8), Color(0.3, 1.0, 0.6), 1.3)
+	# Bench presses.
+	for deg in [40.0, 140.0]:
+		var pos := _polar(6.5, deg)
+		var press := _holder(root, pos, _yaw_in(pos))
+		_b(press, Vector3(0.5, 0.45, 1.6), Vector3(0, 0.3, 0), Color(0.15, 0.15, 0.2), 0.0, true)
+		_b(press, Vector3(2.4, 0.06, 0.06), Vector3(0, 1.1, -0.5), Color(0.6, 0.6, 0.65))
+		_b(press, Vector3(0.2, 0.7, 0.7), Vector3(-1.1, 1.1, -0.5), Color(0.1, 0.1, 0.12))
+		_b(press, Vector3(0.2, 0.7, 0.7), Vector3(1.1, 1.1, -0.5), Color(0.1, 0.1, 0.12))
+	# Punching bags on chains.
+	for deg in [215.0, 325.0]:
+		var bp := _polar(6.5, deg)
+		_c(root, 0.02, 2.2, bp + Vector3(0, 5.9, 0), Color(0.5, 0.5, 0.55), 0.0, false, 6)
+		_c(root, 0.35, 1.3, bp + Vector3(0, 3.5, 0), Color(0.75, 0.15, 0.15), 0.0, true, 10)
+	# Weight racks on the side walls.
+	for sx in [-1.0, 1.0]:
+		_b(root, Vector3(0.6, 1.4, 3.0), Vector3(sx * 11.8, 0.7, 6.5), Color(0.2, 0.2, 0.24), 0.0, true)
+		for k in 5:
+			_blob(root, 0.18, Vector3(sx * 11.4, 1.5, 5.4 + 0.5 * float(k)), Color(0.12, 0.12, 0.15))
+	var banner := _label(root, "KEEP FIT, KEEP THE LIGHT", Vector3(0, 5.2, 11.3), 44, 0.01, Color(1.0, 0.6, 0.4))
+	banner.rotation.y = FACE_N
+
+
+# --- Floor 20: Cinema and Arcade ---
+
+func _furnish_cinema(root: Node3D) -> void:
+	_b(root, Vector3(14.0, 5.0, 0.15), Vector3(0, 3.8, 11.3), Color(0.9, 0.92, 1.0), 0.9)
+	for sx in [-1.0, 1.0]:
+		_b(root, Vector3(1.6, 6.0, 0.4), Vector3(sx * 8.0, 3.0, 11.1), Color(0.6, 0.08, 0.15))
+	_b(root, Vector3(24.0, 0.8, 0.1), Vector3(0, 6.6, 11.1), Color(0.5, 0.06, 0.12))
+	_b(root, Vector3(24.0, 0.04, 22.0), Vector3(0, 0.025, 0), Color(0.2, 0.06, 0.1))
+	# Five rows of seats in two blocks, an aisle down the middle.
+	for sx in [-1.0, 1.0]:
+		for row in 5:
+			var z := -2.5 + 1.8 * float(row)
+			_b(root, Vector3(4.8, 0.5, 0.7), Vector3(sx * 4.6, 0.3, z), Color(0.65, 0.1, 0.2), 0.0, true)
+			_b(root, Vector3(4.8, 0.9, 0.15), Vector3(sx * 4.6, 0.8, z - 0.35), Color(0.55, 0.08, 0.17))
+	# Projector window at the back.
+	_b(root, Vector3(1.2, 0.8, 0.1), Vector3(0, 4.6, -11.3), Color(0.9, 0.95, 1.0), 1.6)
+	_omni(root, Vector3(0, 4.0, 9.0), Color(0.7, 0.8, 1.0), 0.7, 12.0)
+	# Popcorn stand.
+	var ppos := _polar(9.2, 200.0)
+	var pop := _holder(root, ppos, _yaw_in(ppos))
+	_b(pop, Vector3(2.6, 1.0, 0.9), Vector3(0, 0.5, 0), Color(0.7, 0.2, 0.2), 0.0, true)
+	_b(pop, Vector3(1.2, 1.4, 0.8), Vector3(0.7, 1.7, 0), Color(0.95, 0.9, 0.7), 0.6)
+	_label(pop, "POPCORN", Vector3(0, 2.6, 0.2), 36, 0.008, Color(1.0, 0.9, 0.5))
+	var title := _label(root, "NOW SHOWING", Vector3(0, 6.9, 11.0), 52, 0.01, Color(1.0, 0.85, 0.5))
+	title.rotation.y = FACE_N
+
+
+# --- Floor 21: Hydroponic Farm ---
+
+func _furnish_farm(root: Node3D) -> void:
+	for sx in [-1.0, 1.0]:
+		for z in [1.5, 6.0]:
+			var rack := _holder(root, Vector3(sx * 5.0, 0, z), 0.0)
+			_b(rack, Vector3(5.0, 0.1, 1.0), Vector3(0, 0.1, 0), Color(0.2, 0.22, 0.25), 0.0, true)
+			for t in 3:
+				var y := 0.9 + 1.3 * float(t)
+				_b(rack, Vector3(5.0, 0.08, 1.0), Vector3(0, y, 0), Color(0.25, 0.27, 0.3))
+				_b(rack, Vector3(5.0, 0.06, 0.8), Vector3(0, y + 0.9, 0), Color(1.0, 0.3, 0.85), 1.7)
+				for k in 7:
+					_blob(rack, 0.2, Vector3(-2.2 + 0.73 * float(k), y + 0.25, 0), Color.from_hsv(0.28 + 0.03 * float(k % 3), 0.7, 0.6))
+			for px in [-2.4, 2.4]:
+				_b(rack, Vector3(0.08, 3.8, 0.08), Vector3(px, 1.9, 0.45), Color(0.3, 0.3, 0.33))
+	_c(root, 1.0, 3.0, Vector3(0, 1.5, 9.5), Color(0.2, 0.5, 0.8), 0.5, true, 16)
+	_b(root, Vector3(20.0, 0.3, 0.3), Vector3(0, 6.3, 3.5), Color(0.45, 0.48, 0.52))
+	_omni(root, Vector3(0, 4.0, 4.0), Color(1.0, 0.4, 0.9), 0.9, 12.0)
+	var banner := _label(root, "FARM: FRESH EVERY DAY", Vector3(0, 5.5, 11.3), 44, 0.01, Color(0.7, 1.0, 0.6))
+	banner.rotation.y = FACE_N
+
+
+# --- Floor 22: Supply Depot ---
+
+func _furnish_depot(root: Node3D) -> void:
+	for sx in [-1.0, 1.0]:
+		for z in [0.0, 3.5, 7.0]:
+			_shelf_at(root, Vector3(sx * 5.0, 0, z), 0.0, 5.0, 4, 0.08 + 0.1 * z)
+	_crates_at(root, Vector3(-9.0, 0, -4.0), 0.3, 3)
+	_crates_at(root, Vector3(9.0, 0, -4.0), -0.2, 3)
+	_crates_at(root, Vector3(-9.0, 0, -6.0), 0.0, 2)
+	var pos := _polar(7.5, 60.0)
+	var fork := _holder(root, pos, _yaw_in(pos))
+	_b(fork, Vector3(1.2, 0.8, 2.0), Vector3(0, 0.6, 0), Color(1.0, 0.75, 0.1), 0.0, true)
+	_b(fork, Vector3(0.1, 2.2, 0.1), Vector3(0.4, 1.6, 1.0), Color(0.3, 0.3, 0.3))
+	for k in 6:
+		_b(root, Vector3(0.12, 0.02, 3.0), Vector3(-2.5 + 1.0 * float(k), 0.03, 4.0), Color(1.0, 0.8, 0.1) if k % 2 == 0 else Color(0.1, 0.1, 0.1))
+	var banner := _label(root, "SUPPLY DEPOT", Vector3(0, 5.2, 11.3), 52, 0.01, Color(1.0, 0.8, 0.4))
+	banner.rotation.y = FACE_N
+
+
+# --- Floor 23: Security and Brig ---
+
+func _furnish_security(root: Node3D) -> void:
+	# A wall of camera feeds.
+	for row in 2:
+		for col in 4:
+			var hue := 0.5 + 0.04 * float(col)
+			_b(root, Vector3(2.4, 1.4, 0.1), Vector3(-5.4 + 3.6 * float(col), 2.0 + 1.6 * float(row), 11.3), Color.from_hsv(hue, 0.7, 0.8), 1.0)
+	var cams := _label(root, "CAMERAS: ALL CLEAR", Vector3(0, 5.9, 11.3), 44, 0.01, Color(0.6, 1.0, 0.8))
+	cams.rotation.y = FACE_N
+	# Duty desk in a horseshoe.
+	for deg in [60.0, 90.0, 120.0]:
+		var pos := _polar(6.0, deg)
+		var desk := _holder(root, pos, _yaw_in(pos))
+		_b(desk, Vector3(2.4, 0.95, 0.9), Vector3(0, 0.48, 0), Color(0.25, 0.27, 0.32), 0.0, true)
+		_b(desk, Vector3(0.9, 0.55, 0.05), Vector3(0, 1.4, -0.2), Color(0.1, 0.5, 0.6), 1.2)
+		_chair_at(desk, Vector3(0, 0, -0.9), PI, Color(0.2, 0.2, 0.25))
+	_lockers_at(root, Vector3(-9.0, 0, 8.5), FACE_N, 6, Color(0.3, 0.33, 0.4))
+	for k in 4:
+		var a := TAU * float(k) / 4.0
+		_blob(root, 0.2, Vector3(cos(a) * 9.0, ROOM_HEIGHT - 0.3, sin(a) * 8.0), Color(0.15, 0.15, 0.18))
+	for k in 6:
+		_b(root, Vector3(0.6, 0.02, 1.2), Vector3(-3.0 + 1.2 * float(k), 0.03, 0.0), Color(1.0, 0.8, 0.1) if k % 2 == 0 else Color(0.1, 0.1, 0.1))
+
+
+# --- Floor 24: Utilities and Cistern ---
+
+func _furnish_utilities(root: Node3D) -> void:
+	for sx in [-1.0, 1.0]:
+		var gen := _holder(root, Vector3(sx * 5.5, 0, 3.0), 0.0)
+		_b(gen, Vector3(3.5, 2.2, 2.2), Vector3(0, 1.1, 0), Color(0.25, 0.3, 0.35), 0.0, true)
+		_b(gen, Vector3(3.0, 0.1, 1.9), Vector3(0, 2.25, 0), Color(1.0, 0.6, 0.2), 0.8)
+		_c(gen, 0.25, 4.0, Vector3(1.0, 4.2, 0.5), Color(0.45, 0.45, 0.5), 0.0, false, 8)
+		_b(gen, Vector3(0.6, 0.4, 0.05), Vector3(-1.0, 1.2, 1.12), Color(0.3, 1.0, 0.4), 1.4)
+	for k in 3:
+		_c(root, 1.1, 3.4, Vector3(-4.0 + 4.0 * float(k), 1.7, 8.8), Color(0.25, 0.5, 0.8), 0.4, true, 16)
+		_b(root, Vector3(0.3, 4.0, 0.3), Vector3(-4.0 + 4.0 * float(k), 5.0, 8.8), Color(0.5, 0.52, 0.58))
+	_b(root, Vector3(20.0, 0.35, 0.35), Vector3(0, 6.3, 6.0), Color(0.5, 0.52, 0.58))
+	_b(root, Vector3(20.0, 0.35, 0.35), Vector3(0, 6.3, -6.0), Color(0.5, 0.52, 0.58))
+	for k in 8:
+		_b(root, Vector3(0.5, 0.5, 0.1), Vector3(-10.0 + 1.1 * float(k), 3.0, -11.3), Color(0.12, 0.14, 0.18))
+		_b(root, Vector3(0.2, 0.2, 0.04), Vector3(-10.0 + 1.1 * float(k), 3.0, -11.2), Color.from_hsv(0.33 if k % 3 != 0 else 0.08, 0.8, 1.0), 1.5)
+	for k in 8:
+		_b(root, Vector3(0.6, 0.02, 1.5), Vector3(-5.0 + 1.4 * float(k), 0.03, -2.0), Color(1.0, 0.8, 0.1) if k % 2 == 0 else Color(0.1, 0.1, 0.1))
