@@ -1765,8 +1765,38 @@ func _crowd_acts(f: int) -> Array:
 			return ["look", "think", "wave"]
 		21, 22, 24:
 			return ["work", "sweep", "look"]
+		17:
+			return ["wave", "look", "think", "stretch"]
 		_:
-			return ["wave", "stretch", "look", "think", "work"]
+			return ["stretch", "look", "think", "work"]
+
+
+## What the people posted at a bench on each floor are doing (shown on a small sign).
+const POST_JOBS := {
+	1: "DISPATCH", 2: "MINUTES", 3: "HOUSEKEEPING", 4: "PREP", 5: "SERVING", 6: "TRIAGE", 7: "REPAIRS",
+	8: "MARKING", 9: "CATALOGUE", 10: "STOCKTAKE", 11: "DRILL LOG", 12: "SAMPLES", 13: "MONITORING",
+	17: "STALL ACCOUNTS", 18: "VESTRY", 19: "BOOKINGS", 20: "TICKETS", 21: "GROW LOG", 22: "INVENTORY",
+	23: "WATCH LOG", 24: "METERS",
+}
+
+
+## A standing workbench against the wall with a lit screen and a sign.
+func _work_post(root: Node3D, deg: float, tint: Color, job: String) -> void:
+	var pos := _polar(8.9, deg)
+	var bench := _holder(root, pos, _yaw_in(pos))
+	_b(bench, Vector3(2.0, 1.0, 0.7), Vector3(0, 0.5, 0), Color(0.16, 0.19, 0.24), 0.0, true)
+	_b(bench, Vector3(2.1, 0.06, 0.8), Vector3(0, 1.02, 0), Color(0.3, 0.34, 0.4))
+	_b(bench, Vector3(1.1, 0.6, 0.05), Vector3(-0.2, 1.5, -0.1), tint.darkened(0.2), 1.2)
+	_b(bench, Vector3(0.5, 0.25, 0.4), Vector3(0.7, 1.17, 0.05), Color(0.5, 0.4, 0.3))
+	_label(bench, job, Vector3(0, 2.3, -0.05), 24, 0.007, Color(1, 1, 1, 0.6))
+
+
+func _post_angle_ok(deg: float, has_wings: bool) -> bool:
+	if absf(wrapf(deg - LIFT_ANGLE, -180.0, 180.0)) < 18.0:
+		return false
+	if has_wings and (absf(wrapf(deg, -180.0, 180.0)) < 16.0 or absf(wrapf(deg - 180.0, -180.0, 180.0)) < 16.0):
+		return false
+	return true
 
 
 func _build_crowd() -> void:
@@ -1775,9 +1805,28 @@ func _build_crowd() -> void:
 	for f in CROWD_PER_FLOOR:
 		var tint: Color = FLOORS[f]["tint"]
 		var count: int = CROWD_PER_FLOOR[f]
+		# Half of them have a job: they stand at a workbench and work instead of strolling.
+		var posts := 0
+		if POST_JOBS.has(f) and f != SERVER_FLOOR:
+			posts = floori(float(count) * 0.5)
 		for k in count:
 			var npc := NpcScript.new()
 			_roots[f].add_child(npc)
+			if k < posts:
+				var deg := 25.0 + 360.0 * float(k) / float(posts)
+				var guard := 0
+				while not _post_angle_ok(fposmod(deg, 360.0), WINGS.has(f)) and guard < 12:
+					deg += 11.0
+					guard += 1
+				deg = fposmod(deg, 360.0)
+				_work_post(_roots[f], deg, tint, str(POST_JOBS[f]))
+				var d := Vector3(cos(deg_to_rad(deg)), 0.0, sin(deg_to_rad(deg)))
+				npc.setup(str(CROWD_NAMES[rng.randi() % CROWD_NAMES.size()]), deg_to_rad(deg), 7.9, Color.from_hsv(rng.randf(), 0.35, 0.6).lerp(tint, 0.2), rng.randi_range(0, 7), _random_look(int(rng.randi() % 100000)))
+				npc.configure("", 1.0, 0.0, ["work"], false)
+				npc.seat_drop = 0.0
+				npc.sit(atan2(-d.x, -d.z))
+				_crowd.append({"node": npc, "floor": f})
+				continue
 			var angle := rng.randf_range(0.0, 360.0)
 			if f != 0 and absf(wrapf(angle - LIFT_ANGLE, -180.0, 180.0)) < 15.0:
 				angle += 40.0
@@ -2385,7 +2434,12 @@ func _build_npcs() -> void:
 		var npc := NpcScript.new()
 		_roots[f].add_child(npc)
 		npc.setup(str(data["name"]), deg_to_rad(float(data["angle"])), float(data["ring"]), data["color"], int(data["variant"]), data.get("look", {}))
-		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])), data.get("acts", []))
+		# Staff do their jobs rather than wave: the wave is dropped unless it is all they have.
+		var acts: Array = data.get("acts", [])
+		var busy: Array = acts.filter(func(a): return str(a) != "wave")
+		if not busy.is_empty():
+			acts = busy
+		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])), acts)
 		_npcs.append({"node": npc, "id": id, "floor": f, "home_floor": f})
 
 

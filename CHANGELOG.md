@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 67
+- **The lighthouse staff have jobs.** Half of the extra people on every working floor now stand at a wall workbench with a lit screen and a small sign (DISPATCH, TRIAGE, SAMPLES, STOCKTAKE, INVENTORY and so on) and keep working; the rest still stroll, but their idle actions are stretch, look, think and work instead of waving. Named crew no longer wave either (unless it is their only action; kids and the plaza keep it). Nothing has been run in Godot.
+
 ## Stage 66
 - **The flight control tower is open and staffed.** Walk in through the door on its west face (sign "FLIGHT CONTROL"); the lobby has a receptionist, benches and a lift pad. Ride the lift up to the glass control room at the top: five controllers (Ama, Kojo, Efua, Yaw, Abena) sit at desks along the windows looking out, and Chief Nana walks round a glowing radar table. Press use on a person to talk (their lines change with night/day and the aircraft on the field); stand on the corner pad to ride back down.
 - The tower is rebuilt hollow in real metres (walls, doorway, glass walls and roof with collision, mast and beacon). Only available on peaceful visits to the grounds. Nothing has been run in Godot.
