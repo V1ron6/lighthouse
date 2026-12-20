@@ -9,7 +9,7 @@ Back to [index](README.md).
 
 ## `scenes/player/player.gd`
 
-**What it is:** First-person player. Desktop: WASD to move, mouse to look (click to capture, Esc to release), left click or Space to fire. Phone:   TouchControls node assigned to `touch` (joystick, look area, fire button).
+**What it is:** First-person player. Desktop: WASD to move, mouse to look (click to capture, Esc to release), left click or Space to fire. Gamepad: the Gamepad autoload is assigned to `touch` (sticks, triggers); buttons act as keys.
 
 **Script:** extends `CharacterBody3D`.
 

@@ -120,6 +120,24 @@ Back to [index](README.md).
 
 ---
 
+## `autoload/gamepad.gd`
+
+**What it is:** Gamepad support (replaces the old on-screen touch controls; the game is PC only).  It has the same shape the touch controls had, so the player, aircraft and cars read it as their `touch`: left stick = move (and fly: roll and pitch, or drive), right stick = look (and the aircraft throttle), right trigger = fire, left trigger = zoom in. Every button is remappable on the controls screen (Keybinds): a press is turned into a press of whatever key that action is bound to, so all the existing key code just works.
+
+**Script:** extends `Node`, **autoload** as `Gamepad`.
+
+**Public functions:** `consume_look()`
+
+**Constants:** `DEADZONE`, `LOOK_SPEED`
+
+**Used by:**
+
+- `project.godot` (project setting (autoload or main scene))
+- `scenes/ui/controls_panel.gd` (autoload `Gamepad`)
+
+
+---
+
 ## `autoload/music.gd`
 
 **What it is:** Dynamic orchestral-style music (autoload: Music), synthesised in code on a background thread. Four layers loop in sync; combat intensity fades them in and out: strings pad (always) -> tremolo strings (alert) -> war drums (fight) -> brass (heavy fight) Intensity rises with kills and attacks and drifts back down on its own.

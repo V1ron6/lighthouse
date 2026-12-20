@@ -132,7 +132,7 @@ Back to [index](README.md).
 
 ## `scenes/ui/game_hud.gd`
 
-**What it is:** Shared in-game HUD: touch controls, rank and qubits, a status line, heat bar, damage flash, banner messages, Back button and a game-over panel. Keeps working while the game is paused.
+**What it is:** Shared in-game HUD: rank and qubits, a status line, heat bar, damage flash, banner messages, Back button and a game-over panel. Keeps working while the game is paused.
 
 **Script:** extends `CanvasLayer`.
 
@@ -308,38 +308,6 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
-
-
----
-
-## `scenes/ui/touch_controls.gd`
-
-**What it is:** On-screen controls for phones. Left side: a floating move joystick. Right side: drag to look; fire button; plus throttle and brake input for aircraft. Exposes `move_vector`, `fire_held`, `throttle_axis`, `brake_held` and `consume_look()`. Handles raw touch events itself.
-
-**Script:** extends `Control`.
-
-**Public functions:** `consume_look()`
-
-**Constants:** `JOY_RADIUS`, `KNOB_RADIUS`, `FIRE_RADIUS`, `SPLIT`
-
-**Used by:**
-
-- `scenes/ui/touch_controls.tscn` (path reference (preload/load/scene change))
-
-
----
-
-## `scenes/ui/touch_controls.tscn`
-
-**What it is:** On-screen touch controls (joystick, look area, fire button). Instanced by `game_hud.gd` and the interior on touch devices.
-
-**Scene file.** Root node type: `Script`. Script: `scenes/ui/touch_controls.gd`.
-
-**Used by:**
-
-- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
-- `scenes/levels/test_arena.gd` (path reference (preload/load/scene change))
-- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 
 
 ---

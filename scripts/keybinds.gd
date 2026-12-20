@@ -23,12 +23,22 @@ const ACTIONS := {
 	"map": [KEY_M, "Minimap zoom"],
 	"pause": [KEY_P, "Pause menu"],
 }
+## Gamepad buttons (Godot joy button numbers) each action starts on. Movement, look, fire (right
+## trigger) and zoom (left trigger) are on the sticks and triggers and are not remappable.
+const PAD_DEFAULTS := {
+	"use": 0, "crouch": 1, "brake": 2, "swap_weapon": 3,
+	"pause": 6, "sprint": 7, "throttle_down": 9, "throttle_up": 10,
+	"assist": 11, "land": 12, "launch": 13, "map": 14,
+}
+const PAD_NAMES := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L-Stick", "R-Stick", "LB", "RB", "D-Pad Up", "D-Pad Down", "D-Pad Left", "D-Pad Right", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad"]
+
 ## Actions that live in Godot's InputMap (the player reads them with is_action_pressed).
 const MAPPED := {"forward": "move_forward", "back": "move_back", "left": "move_left", "right": "move_right", "swap_weapon": "swap_weapon"}
 
 ## Key A is the main binding; Key B is an optional second one (0 = none).
 static var _keys: Dictionary = {}
 static var _alt: Dictionary = {}
+static var _pad: Dictionary = {}
 static var _loaded := false
 
 
@@ -39,9 +49,13 @@ static func _ensure() -> void:
 	for id in ACTIONS:
 		_keys[id] = int(ACTIONS[id][0])
 		_alt[id] = 0
+	for id in PAD_DEFAULTS:
+		_pad[id] = int(PAD_DEFAULTS[id])
 	var config := ConfigFile.new()
 	if config.load(PATH) != OK:
 		return
+	for id in PAD_DEFAULTS:
+		_pad[id] = int(config.get_value("pad", id, PAD_DEFAULTS[id]))
 	for id in ACTIONS:
 		var saved: int = int(config.get_value("keys", id, _keys[id]))
 		if saved > 0:
@@ -87,6 +101,45 @@ static func label_alt(action: String) -> String:
 	return OS.get_keycode_string(second as Key) if second > 0 else "..."
 
 
+## The gamepad button bound to this action, or -1 when it has none.
+static func pad_button(action: String) -> int:
+	_ensure()
+	return int(_pad.get(action, -1))
+
+
+static func has_pad(action: String) -> bool:
+	return PAD_DEFAULTS.has(action)
+
+
+## The action a gamepad button is bound to ("" for none).
+static func pad_action(button: int) -> String:
+	_ensure()
+	for id in _pad:
+		if int(_pad[id]) == button:
+			return str(id)
+	return ""
+
+
+static func pad_label(action: String) -> String:
+	var button := pad_button(action)
+	if button < 0:
+		return "..."
+	return str(PAD_NAMES[button]) if button < PAD_NAMES.size() else "Button %d" % button
+
+
+## Binds a gamepad button to an action; the action that had the button gets this one's old button.
+static func set_pad(action: String, button: int) -> void:
+	_ensure()
+	if not PAD_DEFAULTS.has(action) or button < 0:
+		return
+	var old := int(_pad[action])
+	for other in _pad:
+		if other != action and int(_pad[other]) == button:
+			_pad[other] = old
+	_pad[action] = button
+	save()
+
+
 static func describe(action: String) -> String:
 	return str(ACTIONS[action][1])
 
@@ -124,6 +177,8 @@ static func reset() -> void:
 	for id in ACTIONS:
 		_keys[id] = int(ACTIONS[id][0])
 		_alt[id] = 0
+	for id in PAD_DEFAULTS:
+		_pad[id] = int(PAD_DEFAULTS[id])
 	save()
 	sync_input_map()
 
@@ -133,6 +188,8 @@ static func save() -> void:
 	for id in ACTIONS:
 		config.set_value("keys", id, int(_keys[id]))
 		config.set_value("alt", id, int(_alt[id]))
+	for id in PAD_DEFAULTS:
+		config.set_value("pad", id, int(_pad[id]))
 	config.save(PATH)
 
 

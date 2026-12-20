@@ -167,12 +167,13 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `key()`, `alt()`, `matches()`, `held()`, `hit()`, `label()`, `label_alt()`, `describe()`, `set_key()`, `reset()`, `save()`, `sync_input_map()`
+**Public functions:** `key()`, `alt()`, `matches()`, `held()`, `hit()`, `label()`, `label_alt()`, `pad_button()`, `has_pad()`, `pad_action()`, `pad_label()`, `set_pad()`, `describe()`, `set_key()`, `reset()`, `save()`, `sync_input_map()`
 
-**Constants:** `PATH`, `ACTIONS`, `MAPPED`
+**Constants:** `PATH`, `ACTIONS`, `PAD_DEFAULTS`, `PAD_NAMES`, `MAPPED`
 
 **Used by:**
 
+- `autoload/gamepad.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))

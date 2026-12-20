@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Shared in-game HUD: touch controls, rank and qubits, a status line,
+## Shared in-game HUD: rank and qubits, a status line,
 ## heat bar, damage flash, banner messages, Back button and a game-over panel.
 ## Keeps working while the game is paused.
 
@@ -13,7 +13,6 @@ signal action_pressed
 ## "assist", "land" or "launch": the player pressed a flight toggle.
 signal flight_toggle(which: String)
 
-const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const CrosshairScript := preload("res://scenes/ui/crosshair.gd")
 const Icons := preload("res://scripts/icons.gd")
 const WheelScript := preload("res://scenes/ui/weapon_wheel.gd")
@@ -22,8 +21,8 @@ const HEALTH_COLOUR := Color(0.45, 0.95, 0.45)
 
 var _subtitle_panel: PanelContainer
 var _subtitle_label: Label
-## The touch controls node. Hand this to the player as `touch`.
-var touch: Control
+## The gamepad input. Hand this to the player as `touch`.
+var touch = null
 
 var _flash: ColorRect
 var _heat_bar: ProgressBar
@@ -57,10 +56,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Sfx.start_ambience()
 
-	# PC only: the touch controls node stays (players read it) but never shows.
-	touch = TouchScene.instantiate()
-	touch.visible = false
-	add_child(touch)
+	# PC only: the gamepad (an autoload) takes the place of the old touch controls.
+	touch = Gamepad
 
 	_flash = ColorRect.new()
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

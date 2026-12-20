@@ -1,10 +1,9 @@
 extends Node3D
 ## Test arena: a flat floor, walls, some cover, practice targets, the player,
-## the on-screen touch controls and a timed spawner of scouts.
+## the gamepad and a timed spawner of scouts.
 ## Everything is built in code.
 
 const PlayerScene := preload("res://scenes/player/player.tscn")
-const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const TargetScript := preload("res://scenes/levels/target.gd")
 const ScoutScript := preload("res://scenes/enemies/scout.gd")
 
@@ -15,7 +14,6 @@ const PLAYER_START := Vector3(0, 1, 14)
 var _hud_label: Label
 var _heat_bar: ProgressBar
 var _damage_flash: ColorRect
-var _touch: Control
 var _player = null
 var _kills := 0
 var _last_health := 100
@@ -72,7 +70,7 @@ func _build_targets() -> void:
 func _spawn_player() -> void:
 	_player = PlayerScene.instantiate()
 	_player.position = PLAYER_START
-	_player.touch = _touch
+	_player.touch = Gamepad
 	add_child(_player)
 	_player.health_changed.connect(_on_player_health_changed)
 	_player.died.connect(_on_player_died)
@@ -121,9 +119,6 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 
-	_touch = TouchScene.instantiate()
-	layer.add_child(_touch)
-
 	_damage_flash = ColorRect.new()
 	_damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_damage_flash.color = Color(1.0, 0.1, 0.1, 0.0)
@@ -156,11 +151,10 @@ func _build_ui() -> void:
 	back.pressed.connect(_go_back)
 	layer.add_child(back)
 
-	if not _touch.visible:
-		var hint := Label.new()
-		hint.text = "WASD move   |   mouse look (click to capture, Esc to release)   |   left click or Space to fire   |   the rifle overheats"
-		hint.position = Vector2(24, 660)
-		layer.add_child(hint)
+	var hint := Label.new()
+	hint.text = "WASD or left stick move   |   mouse or right stick look (click to capture, Esc to release)   |   left click, Space or right trigger to fire   |   the rifle overheats"
+	hint.position = Vector2(24, 660)
+	layer.add_child(hint)
 
 	EventBus.qubits_changed.connect(_refresh_hud)
 	EventBus.points_changed.connect(_refresh_hud)

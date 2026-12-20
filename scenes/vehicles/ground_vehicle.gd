@@ -204,6 +204,17 @@ func _begin_launch() -> void:
 var _steer := 0.0
 
 
+## On a gamepad the left stick drives: up is gas, down is brake and reverse, sideways steers.
+func _read_input() -> Dictionary:
+	var input := super._read_input()
+	if touch != null:
+		input["throttle"] = clampf(float(input["throttle"]) + maxf(0.0, -touch.move_vector.y), -1.0, 1.0)
+		if touch.move_vector.y > 0.3:
+			input["brake"] = true
+		input["pitch"] = 0.0
+	return input
+
+
 func _flight_step(delta: float, input: Dictionary) -> void:
 	var top := float(spec["speed"])
 	var forward := -global_transform.basis.z

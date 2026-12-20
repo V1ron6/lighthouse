@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## First-person player.
 ## Desktop: WASD to move, mouse to look (click to capture, Esc to release),
 ##          left click or Space to fire.
-## Phone:   TouchControls node assigned to `touch` (joystick, look area, fire button).
+## Gamepad: the Gamepad autoload is assigned to `touch` (sticks, triggers); buttons act as keys.
 
 const Keybinds := preload("res://scripts/keybinds.gd")
 
@@ -231,6 +231,8 @@ func _update_feel(delta: float, input: Vector2) -> void:
 	camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.03
 	camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.03
 	var aiming := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if touch != null and touch.aim_held:
+		aiming = true
 	_zoom = move_toward(_zoom, 1.0 if aiming else 0.0, delta * 6.0)
 	var zoom_fov := 28.0 if weapon_id_now() == "rail_sniper" else 52.0
 	camera.fov = lerpf(BASE_FOV + (6.0 if sprinting else 0.0), zoom_fov, _zoom)

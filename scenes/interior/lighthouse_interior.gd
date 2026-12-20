@@ -23,7 +23,6 @@ const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 const PauseMenu := preload("res://scenes/ui/pause_menu.gd")
 const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const DialogueData := preload("res://data/dialogue_data.gd")
-const TouchScene := preload("res://scenes/ui/touch_controls.tscn")
 const StoryData := preload("res://data/story_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const ItemData := preload("res://data/item_data.gd")
@@ -2393,6 +2392,7 @@ func _update_sleepers() -> void:
 
 func _build_player() -> void:
 	_player = PlayerScript.new()
+	_player.set("touch", Gamepad)
 	_floor = last_floor if FLOORS.has(last_floor) else 1
 	var deg := LIFT_ANGLE
 	for s in _stations:

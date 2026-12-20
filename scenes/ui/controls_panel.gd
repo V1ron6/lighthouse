@@ -17,9 +17,11 @@ const GROUPS := [
 ]
 ## Controls that can't be changed: [action, key text].
 const FIXED := [
-	["Look", "Mouse"],
-	["Fire", "Left click / Space"],
-	["Zoom in", "Right mouse"],
+	["Look", "Mouse  /  gamepad right stick"],
+	["Fire", "Left click / Space  /  gamepad right trigger"],
+	["Zoom in", "Right mouse  /  gamepad left trigger"],
+	["Move, drive, fly (gamepad)", "Left stick"],
+	["Aircraft throttle (gamepad)", "Right stick up / down"],
 	["Pick weapon slot", "1 - 4"],
 	["Nose down / up (aircraft)", "Up / Down arrows"],
 	["Release the mouse", "Esc"],
@@ -33,13 +35,16 @@ var _caps := {}  # "action:slot" -> Button
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# While this screen is open the pad's buttons are for binding, not for playing.
+	Gamepad.suspended = true
+	tree_exiting.connect(func(): Gamepad.suspended = false)
 	color = Color(0.0, 0.01, 0.02, 0.72)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var centre := CenterContainer.new()
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
 	var frame := PanelContainer.new()
-	frame.custom_minimum_size = Vector2(760, 560)
+	frame.custom_minimum_size = Vector2(840, 560)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.04, 0.05, 0.06, 0.97)
 	style.border_color = Color(1, 1, 1, 0.25)
@@ -59,10 +64,10 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 30)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	for name_text in ["KEY A", "KEY B"]:
+	for name_text in ["KEY A", "KEY B", "GAMEPAD"]:
 		var column := Label.new()
 		column.text = name_text
-		column.custom_minimum_size = Vector2(130, 0)
+		column.custom_minimum_size = Vector2(110, 0)
 		column.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_theme_font_size_override("font_size", 16)
 		column.modulate = Color(1, 1, 1, 0.8)
@@ -111,7 +116,7 @@ func _ready() -> void:
 		_refresh())
 	foot.add_child(reset)
 	var hint := Label.new()
-	hint.text = "Click a key, press the new one.  Esc cancels.  Backspace clears Key B."
+	hint.text = "Click a key, press the new one (a pad button for GAMEPAD).  Esc cancels."
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.modulate = Color(1, 1, 1, 0.55)
 	hint.add_theme_font_size_override("font_size", 14)
@@ -141,9 +146,17 @@ func _row(list: VBoxContainer, id: String) -> void:
 	what.text = Keybinds.describe(id)
 	what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(what)
-	for slot in 2:
+	for slot in 3:
+		if slot == 2 and not Keybinds.has_pad(id):
+			var stick := Label.new()
+			stick.text = "Left stick"
+			stick.custom_minimum_size = Vector2(110, 0)
+			stick.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			stick.modulate = Color(1, 1, 1, 0.5)
+			row.add_child(stick)
+			continue
 		var cap := Button.new()
-		cap.custom_minimum_size = Vector2(130, 30)
+		cap.custom_minimum_size = Vector2(110, 30)
 		cap.add_theme_font_size_override("font_size", 15)
 		cap.pressed.connect(_start_wait.bind(id, slot))
 		row.add_child(cap)
@@ -168,7 +181,9 @@ func _refresh() -> void:
 		var cap: Button = _caps[key_name]
 		var waiting := _waiting_action == id and _waiting_slot == slot
 		if waiting:
-			cap.text = "press a key..."
+			cap.text = "press a button..." if slot == 2 else "press a key..."
+		elif slot == 2:
+			cap.text = Keybinds.pad_label(id)
 		else:
 			cap.text = Keybinds.label(id) if slot == 0 else Keybinds.label_alt(id)
 		var fill := GOLD if waiting else CAP
@@ -188,6 +203,13 @@ func _start_wait(id: String, slot: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var pad_press := event as InputEventJoypadButton
+	if pad_press != null and pad_press.pressed and _waiting_action != "" and _waiting_slot == 2:
+		get_viewport().set_input_as_handled()
+		Keybinds.set_pad(_waiting_action, pad_press.button_index)
+		_waiting_action = ""
+		_refresh()
+		return
 	var pressed_key := event as InputEventKey
 	if pressed_key == null or not pressed_key.pressed or pressed_key.echo:
 		return
@@ -195,6 +217,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if pressed_key.keycode == KEY_ESCAPE:
 			pass
+		elif _waiting_slot == 2:
+			return
 		elif pressed_key.keycode == KEY_BACKSPACE and _waiting_slot == 1:
 			Keybinds.set_key(_waiting_action, 0, 1)
 		else:

@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 64
+- **Gamepad replaces the touch controls** (those are removed; the game is PC only). New `Gamepad` autoload: left stick moves, drives and flies (roll and pitch); right stick looks and, in aircraft, is the throttle (up = more); right trigger fires; left trigger zooms in. Cars: stick up is gas, down is brake and reverse, sideways steers.
+- **Remappable gamepad buttons.** Defaults: A use / board, B crouch, X brake, Y next weapon, L-Stick sprint, LB throttle down, RB throttle up, D-pad Up flight assist, Down auto-land, Left launch assist, Right minimap zoom, Start pause. The controls screen has a new GAMEPAD column (click, press a button; swaps if the button is taken; saved in `keybinds.cfg`; Reset restores them) and lists the stick and trigger controls.
+- A button press is turned into a press of whatever key the action is bound to, so every existing key action works on the pad. In menus (game paused, or no player in the scene) the first press of any pad button gives focus to the first button of the open panel so the d-pad and A work.
+- Not done: in-world panels while playing (market, dialogue, council) are still mouse-driven; they go in the UI polish phase. Nothing has been run in Godot, and I have no pad here to try.
+
 ## Stage 63
 - **Solid ground everywhere.** The flat plains are now thick collision boxes (one per run of cells, 20 m deep) instead of huge single triangles; the dug cells around water are split so no collision triangle is bigger than about 375 m. As a safety net the player is put back on top of the ground if they ever fall below it in the grounds.
 - **Ground colour.** The plain green is replaced by a shader that makes the colour from world position: lush and meadow greens, dry yellow-green patches, bare earth patches and fine grain that fades out with distance. River and lake beds show brown earth.

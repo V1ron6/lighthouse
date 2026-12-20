@@ -86,7 +86,7 @@ Back to [index](README.md).
 
 ## `scenes/levels/test_arena.gd`
 
-**What it is:** Test arena: a flat floor, walls, some cover, practice targets, the player, the on-screen touch controls and a timed spawner of scouts. Everything is built in code.
+**What it is:** Test arena: a flat floor, walls, some cover, practice targets, the player, the gamepad and a timed spawner of scouts. Everything is built in code.
 
 **Script:** extends `Node3D`.
 

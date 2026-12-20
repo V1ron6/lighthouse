@@ -26,6 +26,7 @@ Music="*res://autoload/music.gd"
 RadioVoice="*res://autoload/radio_voice.gd"
 UiTheme="*res://autoload/ui_theme.gd"
 Quality="*res://autoload/quality.gd"
+Gamepad="*res://autoload/gamepad.gd"
 SceneLoader="*res://autoload/scene_loader.gd"
 
 [audio]
