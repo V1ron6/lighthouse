@@ -163,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	if rescue_floor and global_position.y < -25.0:
 		global_position.y = 3.0
 		velocity = Vector3.ZERO
-	var depth := WaterKit.water_depth(global_position.x, global_position.z)
+	var depth := WaterKit.water_depth(global_position.x, global_position.z, global_position.y)
 	# Up to your chest you wade (slower the deeper it gets); deeper than that you swim.
 	if _swimming:
 		_swimming = depth > WaterKit.SWIM_DEPTH - 0.25

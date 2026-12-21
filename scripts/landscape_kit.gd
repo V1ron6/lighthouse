@@ -265,12 +265,15 @@ func _river_ok(p: Vector3) -> bool:
 
 
 ## Rivers wander from a lake (or the far plains) toward the middle of the world, widening as they
-## go (about 50 to 140 m across, 3 to 8 m deep). Where a road crosses one the river stops and the
-## ground stays whole: the road is a causeway over a ford.
+## go (about 50 to 140 m across, 3 to 8 m deep). They meander: the bend changes slowly, so the
+## course is a smooth S-curve rather than a zigzag. They bend away from colonies and the hive
+## (looking ahead and steering round them), and where a road crosses one the road goes over a
+## bridge (see _bridges and WaterKit.bridges).
 func _rivers(count: int) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var y := WaterKit.SURFACE
+	var roads := _road_pieces()
 	for i in count:
 		var start := Vector3.INF
 		var lake_count := WaterKit.lakes.size()
@@ -282,55 +285,219 @@ func _rivers(count: int) -> void:
 			start = _random_spot(9000.0, 22000.0, 1500.0, 0.0)
 		if start == Vector3.INF:
 			continue
-		var heading := atan2(-start.z, -start.x) + _rng.randf_range(-0.7, 0.7)
-		var phase := _rng.randf() * TAU
+		var heading := atan2(-start.z, -start.x) + _rng.randf_range(-0.8, 0.8)
+		var turn := 0.0
+		var phase_a := _rng.randf() * TAU
+		var phase_b := _rng.randf() * TAU
 		var half_start := _rng.randf_range(24.0, 34.0)
 		var half_end := half_start * _rng.randf_range(1.4, 2.0)
-		var steps := 80
-		var step_len := 170.0
+		var steps := 150
+		var step_len := 110.0
 		var p := start
 		var segs: Array = []
 		for k in steps:
-			heading += sin(float(k) * 0.3 + phase) * 0.1
+			var half_base := lerpf(half_start, half_end, float(k) / float(steps))
+			var half := half_base * (1.0 + 0.1 * sin(float(k) * 0.37 + phase_a))
+			# Meander: the bend drifts slowly, with a faint pull toward the middle of the world.
+			var pull := wrapf(atan2(-p.z, -p.x) - heading, -PI, PI)
+			turn = turn * 0.9 + _rng.randf_range(-0.03, 0.03) + sin(float(k) * 0.11 + phase_a) * 0.012 + sin(float(k) * 0.047 + phase_b) * 0.01 + pull * 0.004
+			turn = clampf(turn, -0.12, 0.12)
+			heading += turn
+			# Steer round whatever lies ahead: the smallest turn that clears the way.
+			if not _river_way_ok(p, heading, half, step_len):
+				var found := false
+				var prefer := 1.0 if turn >= 0.0 else -1.0
+				for off in [0.2, 0.4, 0.7, 1.0, 1.4, 1.9]:
+					for sign_k in [prefer, -prefer]:
+						if _river_way_ok(p, heading + float(off) * float(sign_k), half, step_len):
+							heading += clampf(float(off) * float(sign_k), -0.24, 0.24)
+							turn = clampf(float(off) * float(sign_k) * 0.3, -0.12, 0.12)
+							found = true
+							break
+					if found:
+						break
+				if not found:
+					break
 			var q := p + Vector3(cos(heading), 0.0, sin(heading)) * step_len
 			if q.length() > 24000.0:
 				break
-			var half := lerpf(half_start, half_end, float(k) / float(steps))
-			if _river_piece_ok(p, q, half):
-				var depth := clampf(half * 0.14, 3.0, 8.0)
-				segs.append([Vector2(p.x, p.z), Vector2(q.x, q.z), half, depth])
-				var wide := half * 1.15
-				var side := Vector3(-sin(heading), 0.0, cos(heading)) * wide
-				var a := Vector3(p.x, y, p.z)
-				var b := Vector3(q.x, y, q.z)
-				var below := a + Vector3(0.0, -10.0, 0.0)
-				_tri(st, a + side, a - side, b - side, Color.WHITE, below)
-				_tri(st, a + side, b - side, b + side, Color.WHITE, below)
-				# Round the ends and joints with a small fan.
+			if not _river_piece_ok(p, q, half):
+				break
+			var depth := clampf(half * 0.14, 3.0, 8.0)
+			segs.append([Vector2(p.x, p.z), Vector2(q.x, q.z), half, depth])
+			_note_crossings(roads, Vector2(p.x, p.z), Vector2(q.x, q.z), half)
+			var wide := half * 1.15
+			var side := Vector3(-sin(heading), 0.0, cos(heading)) * wide
+			var a := Vector3(p.x, y, p.z)
+			var b := Vector3(q.x, y, q.z)
+			var below := a + Vector3(0.0, -10.0, 0.0)
+			_tri(st, a + side, a - side, b - side, Color.WHITE, below)
+			_tri(st, a + side, b - side, b + side, Color.WHITE, below)
+			# Round the ends and joints with a small fan.
+			for f in 8:
+				var f0 := TAU * float(f) / 8.0
+				var f1 := TAU * float(f + 1) / 8.0
+				_tri(st, b, b + Vector3(cos(f1), 0.0, sin(f1)) * wide, b + Vector3(cos(f0), 0.0, sin(f0)) * wide, Color.WHITE, below)
+			if segs.size() == 1:
 				for f in 8:
 					var f0 := TAU * float(f) / 8.0
 					var f1 := TAU * float(f + 1) / 8.0
-					_tri(st, b, b + Vector3(cos(f1), 0.0, sin(f1)) * wide, b + Vector3(cos(f0), 0.0, sin(f0)) * wide, Color.WHITE, below)
-				if segs.size() == 1:
-					for f in 8:
-						var f0 := TAU * float(f) / 8.0
-						var f1 := TAU * float(f + 1) / 8.0
-						_tri(st, a, a + Vector3(cos(f1), 0.0, sin(f1)) * wide, a + Vector3(cos(f0), 0.0, sin(f0)) * wide, Color.WHITE, below)
+					_tri(st, a, a + Vector3(cos(f1), 0.0, sin(f1)) * wide, a + Vector3(cos(f0), 0.0, sin(f0)) * wide, Color.WHITE, below)
 			p = q
 		WaterKit.add_river(segs)
 	_mesh_node(st, _water_material(), 20000.0)
+	_bridges()
+
+
+## Is the ground ahead (a few steps along `heading`) free of colonies, the hive and the lighthouse?
+func _river_way_ok(p: Vector3, heading: float, half: float, step_len: float) -> bool:
+	var dir := Vector3(cos(heading), 0.0, sin(heading))
+	for reach in [1.0, 2.0, 3.0, 5.0, 8.0]:
+		var at := p + dir * step_len * float(reach)
+		if not _river_ok(at):
+			return false
+		if not _clear(at, 0.0, 0.0):
+			return false
+	return true
 
 
 ## A river piece p to q (half-width `half`) is only dug if every few metres along it is clear of
-## colonies, the hive and roads (with the width and a margin to spare).
+## colonies, the hive and the lighthouse. Roads are fine: they get a bridge.
 func _river_piece_ok(p: Vector3, q: Vector3, half: float) -> bool:
 	for k in 9:
 		var at := p.lerp(q, float(k) / 8.0)
 		if not _river_ok(at):
 			return false
-		if not _clear(at, 0.0, half + 30.0):
+		if not _clear(at, 0.0, 0.0):
 			return false
 	return true
+
+
+## The trade roads as flat segments, the same ones the road strips are built from.
+func _road_pieces() -> Array:
+	var out: Array = []
+	for i in TradeSim.CONVOYS.size():
+		if str(TradeSim.CONVOYS[i]["kind"]) == "plane":
+			continue
+		var pts: Array = TradeSim.route(i)
+		for k in pts.size() - 1:
+			var a: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			if Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) < 1.0:
+				continue
+			out.append([Vector2(a.x, a.z), Vector2(b.x, b.z)])
+	return out
+
+
+## If the river piece p to q crosses a road, put a bridge there (once per spot).
+func _note_crossings(roads: Array, p: Vector2, q: Vector2, half: float) -> void:
+	for road in roads:
+		var ra: Vector2 = road[0]
+		var rb: Vector2 = road[1]
+		var hit: Variant = Geometry2D.segment_intersects_segment(p, q, ra, rb)
+		if hit == null:
+			continue
+		var at: Vector2 = hit
+		if at.length() < 700.0:
+			continue
+		var near := false
+		for br in WaterKit.bridges:
+			if at.distance_to(Vector2(br["c"])) < 160.0:
+				near = true
+				break
+		if near:
+			continue
+		var road_dir := (rb - ra).normalized()
+		var river_dir := (q - p).normalized()
+		var across := clampf(absf(road_dir.cross(river_dir)), 0.3, 1.0)
+		var span := minf((half * 1.15 + 12.0) / across, 240.0)
+		WaterKit.add_bridge(at, road_dir, span, 48.0, 6.5, 3.4, 0.3)
+
+
+## Builds the bridges registered in WaterKit: a deck with ramps down to the road at each end,
+## guard rails, and piers in the water.
+func _bridges() -> void:
+	var deck_mat := StandardMaterial3D.new()
+	deck_mat.vertex_color_use_as_albedo = true
+	deck_mat.roughness = 0.9
+	var pier_mat := StandardMaterial3D.new()
+	pier_mat.albedo_color = Color(0.5, 0.53, 0.58)
+	pier_mat.roughness = 0.8
+	for br in WaterKit.bridges:
+		var centre: Vector2 = br["c"]
+		var dir: Vector2 = br["dir"]
+		var span := float(br["span"])
+		var ramp := float(br["ramp"])
+		var w := float(br["half_w"])
+		var h := float(br["h"])
+		var base := float(br["base"])
+		var thick := 1.0
+		var holder := Node3D.new()
+		holder.position = Vector3(centre.x, 0.0, centre.y)
+		holder.rotation.y = atan2(-dir.y, dir.x)
+		add_child(holder)
+		var profile := [[-span - ramp, base], [-span, h], [span, h], [span + ramp, base]]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var asphalt := Color(0.15, 0.16, 0.19)
+		var concrete := Color(0.5, 0.53, 0.58)
+		for i in profile.size() - 1:
+			var s0 := float(profile[i][0])
+			var y0 := float(profile[i][1])
+			var s1 := float(profile[i + 1][0])
+			var y1 := float(profile[i + 1][1])
+			var mid_s := (s0 + s1) * 0.5
+			var mid_y := (y0 + y1) * 0.5
+			var below := Vector3(mid_s, mid_y - 20.0, 0.0)
+			var above := Vector3(mid_s, mid_y + 20.0, 0.0)
+			var axis := Vector3(mid_s, mid_y, 0.0)
+			# Road surface, underside, and the two sides of the slab.
+			_quad_out(st, Vector3(s0, y0, -w), Vector3(s0, y0, w), Vector3(s1, y1, w), Vector3(s1, y1, -w), asphalt, below)
+			_quad_out(st, Vector3(s0, y0 - thick, -w), Vector3(s0, y0 - thick, w), Vector3(s1, y1 - thick, w), Vector3(s1, y1 - thick, -w), concrete, above)
+			for sg in [-1.0, 1.0]:
+				var zo := float(sg) * w
+				var zi := float(sg) * (w - 0.35)
+				_quad_out(st, Vector3(s0, y0 - thick, zo), Vector3(s0, y0, zo), Vector3(s1, y1, zo), Vector3(s1, y1 - thick, zo), concrete, axis)
+				# Guard rail: inner face, top and outer face.
+				_quad_out(st, Vector3(s0, y0, zi), Vector3(s0, y0 + 1.1, zi), Vector3(s1, y1 + 1.1, zi), Vector3(s1, y1, zi), concrete, axis)
+				_quad_out(st, Vector3(s0, y0 + 1.1, zi), Vector3(s0, y0 + 1.1, zo), Vector3(s1, y1 + 1.1, zo), Vector3(s1, y1 + 1.1, zi), concrete.lightened(0.15), below)
+				_quad_out(st, Vector3(s0, y0, zo), Vector3(s0, y0 + 1.1, zo), Vector3(s1, y1 + 1.1, zo), Vector3(s1, y1, zo), concrete, axis)
+		var inst := MeshInstance3D.new()
+		inst.mesh = st.commit()
+		inst.material_override = deck_mat
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.visibility_range_end = 12000.0
+		holder.add_child(inst)
+		inst.create_trimesh_collision()
+		for child in inst.get_children():
+			var body := child as StaticBody3D
+			if body != null:
+				body.collision_layer = 1 | 128
+		# Piers: walls across the deck standing on the river bed.
+		var pier_count := maxi(2, int(span / 45.0) + 1)
+		for k in pier_count:
+			var at_s := -span * 0.85 + (span * 1.7) * float(k) / float(maxi(pier_count - 1, 1))
+			var pier := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(2.0, h + 9.0 - thick, w * 2.0 - 2.0)
+			pier.mesh = box
+			pier.material_override = pier_mat
+			pier.position = Vector3(at_s, (h - thick - 9.0) * 0.5, 0.0)
+			holder.add_child(pier)
+			var pier_body := StaticBody3D.new()
+			pier_body.collision_layer = 1 | 128
+			var pier_shape := CollisionShape3D.new()
+			var pier_box := BoxShape3D.new()
+			pier_box.size = box.size
+			pier_shape.shape = pier_box
+			pier_body.add_child(pier_shape)
+			pier.add_child(pier_body)
+
+
+## A flat quad whose lit side faces away from `outward_from`.
+static func _quad_out(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color, outward_from: Vector3) -> void:
+	_tri(st, a, b, c, col, outward_from)
+	_tri(st, a, c, d, col, outward_from)
 
 
 func _crystals(count: int) -> void:

@@ -5,6 +5,7 @@ extends RefCounted
 ## Near the lighthouse the road also gets collision, so you can walk on it. Vehicles ride its
 ## height through TradeSim.surface_height (which uses the same numbers).
 
+const WaterKit := preload("res://scripts/water_kit.gd")
 const TOP := 0.3
 const HALF := 5.0
 const OUTER := 6.4
@@ -29,7 +30,7 @@ static func build(parent: Node3D, routes: Array, depot: Vector3) -> void:
 	var seen := {}
 	var collision := StaticBody3D.new()
 	parent.add_child(collision)
-	for pts in routes:
+	for pts in _cut_for_bridges(routes):
 		var road := SurfaceTool.new()
 		road.begin(Mesh.PRIMITIVE_TRIANGLES)
 		road.set_material(road_mat)
@@ -68,6 +69,54 @@ static func build(parent: Node3D, routes: Array, depot: Vector3) -> void:
 			shape.shape = road_only.create_trimesh_shape()
 			collision.add_child(shape)
 	_depot_pad(parent, depot)
+
+
+## The routes with the stretches under a bridge taken out (the bridge deck carries the road there).
+static func _cut_for_bridges(routes: Array) -> Array:
+	if WaterKit.bridges.is_empty():
+		return routes
+	var out: Array = []
+	for pts in routes:
+		var cur: Array = []
+		for k in pts.size() - 1:
+			var a: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			if cur.is_empty():
+				cur.append(a)
+			var seg_len := Vector2(b.x - a.x, b.z - a.z).length()
+			var cuts: Array = []
+			if seg_len > 0.01:
+				for br in WaterKit.bridges:
+					var c: Vector2 = br["c"]
+					var closest := Geometry2D.get_closest_point_to_segment(c, Vector2(a.x, a.z), Vector2(b.x, b.z))
+					if closest.distance_to(c) < 3.0:
+						var tc := Vector2(a.x, a.z).distance_to(closest)
+						var reach := float(br["span"]) + float(br["ramp"])
+						cuts.append([tc - reach, tc + reach])
+			if cuts.is_empty():
+				cur.append(b)
+				continue
+			cuts.sort_custom(func(m, n): return float(m[0]) < float(n[0]))
+			var dir := (b - a) / seg_len
+			var at := 0.0
+			for cut in cuts:
+				var t0 := maxf(float(cut[0]), at)
+				var t1 := minf(float(cut[1]), seg_len)
+				if t0 > at + 1.0:
+					cur.append(a + dir * t0)
+				if cur.size() >= 2:
+					out.append(cur)
+				cur = []
+				at = t1
+				if t1 < seg_len:
+					cur.append(a + dir * t1)
+			if at < seg_len - 0.5:
+				cur.append(b)
+			else:
+				cur = []
+		if cur.size() >= 2:
+			out.append(cur)
+	return out
 
 
 ## The raised, sloped depot apron the trucks load on (a square frustum, with collision).

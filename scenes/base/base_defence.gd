@@ -21,6 +21,7 @@ const GuardScript := preload("res://scenes/base/patrol_guard.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
@@ -510,7 +511,8 @@ func _update_traffic() -> void:
 		var s := TradeSim.state(i, t, GameManager.fallen_colonies)
 		var pos: Vector3 = s["pos"]
 		var plane := str(s["kind"]) == "plane"
-		truck.position = Vector3(pos.x, pos.y + (0.0 if plane else TradeSim.ROAD_Y), pos.z)
+		var deck := WaterKit.deck_height(pos.x, pos.z) if not plane else -1000.0
+		truck.position = Vector3(pos.x, deck if deck > -100.0 else pos.y + (0.0 if plane else TradeSim.ROAD_Y), pos.z)
 		truck.rotation = Vector3(float(s["pitch"]), float(s["yaw"]), 0.0)
 		var dist: float = truck.position.distance_to(eye)
 		truck.visible = dist < (3500.0 if plane else 2000.0)

@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 69
+- **Rivers look natural.** The course is now a smooth meander (the bend drifts slowly instead of zigzagging, with width that varies along the way) built from shorter steps. Rivers look ahead and bend away from colonies, the hive and the lighthouse zone instead of stopping, so they flow around them.
+- **Bridges where a road crosses a river.** Roads are no longer a ford: the river runs on and the road goes over a bridge (deck 3.4 m up, 48 m ramps each end, guard rails, piers standing in the water). The road strip is cut under the bridge. Cars and convoy trucks follow the deck and ramps, drive over without being slowed by the water, and the player walks across it; stand in the river under it and you still swim.
+- Water queries are faster on long rivers (segments are grouped into bounding boxes). Nothing has been run in Godot.
+
 ## Stage 68
 - **Flight tower staff now have the full dialogue screen** (same as the lighthouse crew): the receptionist, Chief Nana and the five controllers each have a greeting and three topics, with bond and "met" tracking. The player is frozen and the mouse freed while you talk.
 - **Tower text fixed.** The lobby lift sign, the lobby notice, the door sign, the control-room sign and the lift-down sign were far too big and ran into each other; they are smaller and split over lines. Nothing has been run in Godot.

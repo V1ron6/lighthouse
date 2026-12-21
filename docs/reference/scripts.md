@@ -367,12 +367,14 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `clear()`, `add_lake()`, `add_river()`, `depth_at()`, `water_depth()`, `in_water()`, `car_factor()`, `touches()`
+**Public functions:** `clear()`, `add_bridge()`, `deck_height()`, `on_span()`, `add_lake()`, `add_river()`, `depth_at()`, `water_depth()`, `in_water()`, `car_factor()`, `touches()`
 
-**Constants:** `SURFACE`, `MAX_FORD`, `SWIM_DEPTH`
+**Constants:** `SURFACE`, `MAX_FORD`, `SWIM_DEPTH`, `CHUNK`
 
 **Used by:**
 
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/road_kit.gd` (path reference (preload/load/scene change))
 - `scenes/player/player.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
 - `scripts/ground_kit.gd` (path reference (preload/load/scene change))
