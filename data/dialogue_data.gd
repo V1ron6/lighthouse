@@ -33,6 +33,75 @@ static func ids() -> Array:
 
 
 static func people() -> Dictionary:
+	var all := _lighthouse_people()
+	all.merge(_tower_people())
+	return all
+
+
+## A person with a greeting and a handful of topics (each one answer and back).
+static func _staff(id: String, person_name: String, role: String, hello: String, again: String, topics: Array) -> Dictionary:
+	var nodes := {}
+	var opts: Array = []
+	for i in topics.size():
+		opts.append(_o(str(topics[i][0]), "t%d" % i))
+		nodes["t%d" % i] = {"text": str(topics[i][1]), "options": [_o("Interesting.", "again", "", "bond:+1"), _o("Back.", "again")]}
+	opts.append(_o("Goodbye."))
+	nodes["hello"] = {"text": hello, "options": opts}
+	nodes["again"] = {"text": again, "options": opts}
+	return {"name": person_name, "role": role, "floor": 0, "ring": 0.0, "angle": 0.0, "arc": 0.0,
+		"color": Color(0.2, 0.5, 0.58), "scale": 1.0, "variant": 1, "acts": [],
+		"start": [["flag:met_%s" % id, "again"], ["", "hello"]], "nodes": nodes}
+
+
+## The flight control tower in the grounds (floor 0: not placed in the lighthouse).
+static func _tower_people() -> Dictionary:
+	return {
+		"tw_desk": _staff("tw_desk", "Efia", "Receptionist, flight control",
+			"Welcome to flight control, {rank}. Sign nothing, touch nothing red, and the lift is on your right.",
+			"Back again, {rank}. Mind the lift, it likes to think about it first.",
+			[["What goes on up there?", "The control room. Every aircraft that leaves or lands gets a controller watching it. Chief Nana runs the floor, and none of them ever sit still."],
+			["Who works here?", "Ama on the ground, Kojo on radar, Efua on weather, Yaw on the lights, Abena on the radio, and the Chief over all of them. I get the visitors."],
+			["Can I go up?", "Of course. Stand on the glowing pad in the corner of the lobby and the lift takes you up. It is a long way, so keep your lunch down."]]),
+		"tw_chief": _staff("tw_chief", "Chief Nana", "Chief flight controller",
+			"{rank}. Nobody leaves or lands without us knowing. That is the whole job, and it is a good one.",
+			"Back again, {rank}. All quiet in my airspace, and I intend to keep it that way.",
+			[["How do you run the floor?", "Five controllers, five views of the sky. I walk the radar table and listen to all of them at once. When it goes wrong, it goes wrong fast, so we rehearse."],
+			["What was the worst night?", "Any night the hive wakes up. Contacts come in from the north all at once, and every one of them has to be tracked. We do not blink."],
+			["Anything I should know?", "Take-off clearance comes from Ama. If she says hold, you hold. The sky is big, but not that big. {standing} colonies depend on the traffic staying sorted."]]),
+		"tw_ground": _staff("tw_ground", "Ama", "Ground controller",
+			"Ground control, Ama. Taxiways, pads and the runway are mine. You are the one with all the aircraft, yes?",
+			"Ground control. Say your request, {rank}.",
+			[["How do you clear a take-off?", "I check the runway, the sky and the pilot. If all three look fine, you go. If any one looks wrong, you wait and complain quietly."],
+			["Any trouble on the field?", "Not today. Walt keeps the machines running and the pilots keep landing them softly. Mostly."],
+			["Tell me about landings.", "Come in low and slow along the runway lights. If you miss, go around. There is no prize for a bad landing, but there is a repair bill."]]),
+		"tw_radar": _staff("tw_radar", "Kojo", "Radar operator",
+			"Radar, Kojo. Everything within twenty-five kilometres shows up on this screen. Even the birds.",
+			"Radar is quiet, {rank}. That is how I like it.",
+			[["What does the radar show?", "Aircraft, colonies, and the hive far to the north. When something new appears, I ring the Chief before I ring anyone else."],
+			["How far can you see?", "Out to the mountain ring. Past that the signal bends. The hive sits at the edge of what I can see, and I look at it more than I should."],
+			["Are the colonies safe?", "{standing} still answer the roll. I watch their lights. When one goes dark, I am the first to know."]]),
+		"tw_weather": _staff("tw_weather", "Efua", "Weather officer",
+			"Weather. Efua. Wind, cloud and visibility, in that order, and I will not sugar the forecast.",
+			"Weather desk. Ask me anything, {rank}, as long as it is about the sky.",
+			[["What is the weather doing?", "Wind is light, cloud is high, and visibility is long. A pilot could ask for nothing better. I will tell you the moment that changes."],
+			["Does the weather matter much?", "To a jet, a lot. A crosswind on a catapult launch is no joke, and fog at night makes the runway lights the only truth you have."],
+			["Why do you watch the night sky?", "The aliens come out of it. I log every cloud that looks wrong. So far, most of them were just clouds."]]),
+		"tw_lights": _staff("tw_lights", "Yaw", "Lighting and beacons",
+			"Lights, Yaw. Runway, taxiway, tower beacon. If it glows and it is outside, it is mine.",
+			"Beacons are green across the board, {rank}.",
+			[["Why does the tower have a red light?", "So nobody flies into it. It is the tallest thing for kilometres. Also, it looks cool. I will deny saying that."],
+			["What about the runway?", "Lit from dusk to dawn, edge to edge. Pilots follow the line of lights home. I check every bulb by hand, once a week."],
+			["Does the light draw the aliens?", "The big light at the lighthouse does. Mine only guides ours. At least that is what I tell myself at night."]]),
+		"tw_comms": _staff("tw_comms", "Abena", "Radio operator",
+			"Comms, Abena. I speak to every aircraft and every colony. Some of them talk back more than I would like.",
+			"Channel is open, {rank}. Speak when you are ready.",
+			[["Who do you talk to?", "Pilots, the colonies, and Tamsin at Command. I keep a log of every call. If it was said on the air, it is written down."],
+			["Anything interesting on the air?", "Mostly static and weather. Some colonies like to send songs at night. I keep the volume low and pretend I do not listen."],
+			["What if a colony calls for help?", "Then Command knows within seconds. That is the point of me. The faster the word travels, the fewer people we lose."]]),
+	}
+
+
+static func _lighthouse_people() -> Dictionary:
 	var bye := _o("Goodbye.")
 	return {
 		# ---------------- Floor 1: Command Centre (crew) ----------------

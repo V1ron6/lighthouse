@@ -336,7 +336,7 @@ static func _tower_person(parent: Node3D, person_name: String, role: String, pos
 	var npc := NpcScript.new()
 	parent.add_child(npc)
 	npc.setup(person_name, 0.0, 0.0, color, variant, look)
-	npc.configure("", 1.0, 0.0, ["work"], false)
+	npc.configure("tw_" + role, 1.0, 0.0, ["work"], false)
 	npc.position = pos
 	if seated:
 		npc.sit(yaw)
@@ -388,7 +388,7 @@ static func _control_tower(parent: Node3D, pos: Vector3) -> void:
 	for sz in [-1.0, 1.0]:
 		_box(t, Vector3(-hh - 0.03, 1.8, sz * (door + 0.08)), Vector3(0.1, 3.6, 0.15), cyan)
 	_box(t, Vector3(-hh - 0.03, 3.65, 0), Vector3(0.1, 0.15, door * 2.0 + 0.3), cyan)
-	_label(t, "FLIGHT CONTROL", Vector3(-hh - 0.15, 4.7, 0), 2.2, -PI * 0.5)
+	_label(t, "FLIGHT CONTROL", Vector3(-hh - 0.15, 4.7, 0), 1.1, -PI * 0.5)
 	# Light bands up the outside, all four faces.
 	for level in [10.0, 18.0, 26.0, 34.0, 41.0]:
 		_box(t, Vector3(0, level, -hh - 0.03), Vector3(hh * 1.4, 0.5, 0.06), cyan)
@@ -405,14 +405,14 @@ static func _control_tower(parent: Node3D, pos: Vector3) -> void:
 	lobby_light.light_color = Color(0.8, 0.95, 1.0)
 	t.add_child(lobby_light)
 	_cyl(t, TOWER_LIFT_LOBBY + Vector3(0, 0.05, 0), 1.3, 0.1, _mat(CYAN, 1.6), 20)
-	_label(t, "LIFT TO THE CONTROL ROOM", Vector3(inner - 0.05, 3.2, 0), 0.9, -PI * 0.5)
+	_label(t, "LIFT TO THE\nCONTROL ROOM", Vector3(inner - 0.05, 3.2, 0), 0.4, -PI * 0.5)
 	_box(t, Vector3(0.5, 0.5, -3.5), Vector3(3.2, 1.0, 0.9), _mat(Color(0.2, 0.26, 0.34), 0.0, 0.4), true)
 	_box(t, Vector3(0.5, 1.4, -3.75), Vector3(0.9, 0.5, 0.05), _mat(Color(0.3, 0.9, 1.0), 1.3))
 	_box(t, Vector3(0.5, 0.5, -4.35), Vector3(0.5, 0.08, 0.5), _mat(Color(0.12, 0.14, 0.18)))
 	_tower_person(t, "Efia", "desk", Vector3(0.5, 0.0, -4.2), {"female": true, "hair": Color(0.1, 0.1, 0.12), "style": "bun"}, Color(0.25, 0.45, 0.55), 3, true, PI)
 	for bz in [-1.5, 1.5]:
 		_box(t, Vector3(-3.6, 0.25, bz), Vector3(0.7, 0.5, 2.0), _mat(Color(0.3, 0.45, 0.55)), true)
-	_label(t, "FLIGHT CONTROL\nEvery take-off and landing is logged here", Vector3(0, 2.8, inner - 0.05), 0.8, PI)
+	_label(t, "FLIGHT CONTROL\nTake-offs and landings\nare logged here", Vector3(0, 2.8, inner - 0.05), 0.4, PI)
 
 	# The control room: a floor slab, glass on all four sides, a roof, mast and beacon.
 	var gh := 4.4
@@ -444,10 +444,10 @@ static func _control_tower(parent: Node3D, pos: Vector3) -> void:
 		lamp.light_energy = 1.0
 		lamp.light_color = Color(0.85, 0.95, 1.0)
 		t.add_child(lamp)
-	_label(t, "FLIGHT CONTROL", Vector3(0, top + 3.7, -cab + 0.3), 1.6)
+	_label(t, "FLIGHT CONTROL", Vector3(0, top + 3.7, -cab + 0.3), 0.9)
 	# Lift pad down (corner), with a sign.
 	_cyl(t, TOWER_LIFT_CAB + Vector3(0, top + 0.05, 0), 1.3, 0.1, _mat(CYAN, 1.6), 20)
-	_label(t, "LIFT DOWN", Vector3(TOWER_LIFT_CAB.x, top + 2.6, TOWER_LIFT_CAB.z), 0.9, -PI * 0.75)
+	_label(t, "LIFT DOWN", Vector3(TOWER_LIFT_CAB.x, top + 2.6, TOWER_LIFT_CAB.z), 0.45, -PI * 0.75)
 	# Radar table in the middle, with the chief walking round it.
 	_cyl(t, Vector3(0, top + 0.5, 0), 1.4, 1.0, _mat(Color(0.1, 0.12, 0.16), 0.0, 0.5), 20, true)
 	_cyl(t, Vector3(0, top + 1.03, 0), 1.25, 0.05, _mat(CYAN, 1.4), 24)
@@ -462,7 +462,7 @@ static func _control_tower(parent: Node3D, pos: Vector3) -> void:
 	var chief := NpcScript.new()
 	chief_home.add_child(chief)
 	chief.setup("Chief Nana", 1.2, 2.0, Color(0.25, 0.4, 0.55), 5, {"female": true, "hair": Color(0.1, 0.1, 0.1), "style": "short"})
-	chief.configure("", 1.0, 1.0, ["look", "think", "work"], false)
+	chief.configure("tw_chief", 1.0, 1.0, ["look", "think", "work"], false)
 	tower_people.append({"node": chief, "name": "Chief Nana", "role": "chief"})
 	# Five controllers at desks along the glass, each looking out.
 	var look_f := {"female": true, "hair": Color(0.08, 0.06, 0.06), "style": "long"}

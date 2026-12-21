@@ -21,6 +21,7 @@ const GuardScript := preload("res://scenes/base/patrol_guard.gd")
 const Fx := preload("res://scripts/fx.gd")
 const WaveScript := preload("res://scenes/base/wave_manager.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
+const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
@@ -79,6 +80,8 @@ var _craft: Array = []
 var _current = null
 var _flying := false
 var _prompt_shown := false
+var _talk_layer: CanvasLayer = null
+var _talk_panel: Control = null
 ## True when the player walked out of the lighthouse for a stroll: no waves, free roaming.
 var _peaceful := false
 var _runner: Node = null
@@ -575,26 +578,30 @@ func _tower_do(target: Dictionary) -> void:
 			_player.velocity = Vector3.ZERO
 		"talk":
 			var person: Dictionary = GroundsKit.tower_people[int(target["index"])]
-			_hud.show_banner("%s: %s" % [person["name"], _tower_line(str(person["role"]))], 5.5)
+			_open_talk(person)
 
 
-func _tower_line(role: String) -> String:
-	var night := GameManager.is_night()
-	match role:
-		"ground":
-			return "%d aircraft on the field. Runway is clear, you are cleared whenever you are ready." % _craft.size()
-		"radar":
-			return "Radar is quiet. The hive is far to the north, and I am watching it."
-		"weather":
-			return "Dark out. Low cloud, no moon worth mentioning." if night else "Clear sky, light wind. Good flying weather."
-		"lights":
-			return "Runway lights are on for the night." if night else "Runway lights are off. Plenty of daylight."
-		"comms":
-			return "I keep the radio to the colonies open. Some of them talk all day."
-		"chief":
-			return "Nobody lands or leaves without us knowing. That is the whole job."
-		_:
-			return "Welcome to flight control. Take the lift to see the control room."
+## The same conversation screen as in the lighthouse, on top of the grounds.
+func _open_talk(person: Dictionary) -> void:
+	Sfx.play("click")
+	person["node"].face(_player.global_position)
+	if _talk_layer == null:
+		_talk_layer = CanvasLayer.new()
+		_talk_layer.layer = 30
+		add_child(_talk_layer)
+	_talk_panel = DialoguePanel.create("tw_" + str(person["role"]))
+	_talk_panel.closed.connect(_close_talk)
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_hud.hide_action()
+	_prompt_shown = false
+	_talk_layer.add_child(_talk_panel)
+
+
+func _close_talk() -> void:
+	_talk_panel = null
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _near_door() -> bool:
@@ -650,6 +657,9 @@ func _colony_near() -> Dictionary:
 
 
 func _update_prompt() -> void:
+	if _talk_panel != null:
+		_prompt_shown = false
+		return
 	if _craft.is_empty() and not _peaceful:
 		return
 	var text := ""
@@ -683,7 +693,7 @@ func _update_prompt() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+	if key == null or not key.pressed or key.echo or _talk_panel != null:
 		return
 	var code := int(key.keycode)
 	if Keybinds.matches(code, "use"):

@@ -268,6 +268,7 @@ Back to [index](README.md).
 
 - `autoload/radio_voice.gd` (autoload `Sfx`)
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/base/base_defence.gd` (autoload `Sfx`)
 - `scenes/base/comrade.gd` (autoload `Sfx`)
 - `scenes/base/perimeter_fence.gd` (autoload `Sfx`)
 - `scenes/base/turret.gd` (autoload `Sfx`)

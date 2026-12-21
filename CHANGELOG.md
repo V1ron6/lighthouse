@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 68
+- **Flight tower staff now have the full dialogue screen** (same as the lighthouse crew): the receptionist, Chief Nana and the five controllers each have a greeting and three topics, with bond and "met" tracking. The player is frozen and the mouse freed while you talk.
+- **Tower text fixed.** The lobby lift sign, the lobby notice, the door sign, the control-room sign and the lift-down sign were far too big and ran into each other; they are smaller and split over lines. Nothing has been run in Godot.
+
 ## Stage 67
 - **The lighthouse staff have jobs.** Half of the extra people on every working floor now stand at a wall workbench with a lit screen and a small sign (DISPATCH, TRIAGE, SAMPLES, STOCKTAKE, INVENTORY and so on) and keep working; the rest still stroll, but their idle actions are stretch, look, think and work instead of waving. Named crew no longer wave either (unless it is their only action; kids and the plaza keep it). Nothing has been run in Godot.
 
