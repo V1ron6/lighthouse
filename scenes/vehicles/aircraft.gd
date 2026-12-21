@@ -29,6 +29,8 @@ const OBSTACLE_LAYER := 128
 ## Raised surfaces aircraft can land on or take off from (the runway deck): each entry is
 ## [Rect2 in world x/z, float height above the ground]. Set by base_defence.gd.
 static var decks: Array = []
+## The landing runway in world units: x (centre line), y (deck top), z0 (threshold), z1 (far end), half_w.
+static var runway: Dictionary = {}
 const REPAIR_TIME := 20.0
 const REPAIR_COST_PER_HULL := 6
 const ARENA_RADIUS := 170.0
@@ -271,6 +273,10 @@ func can_exit() -> bool:
 		and Vector2(vel.x, vel.z).length() < 3.0 \
 		and global_position.y <= _floor_y() + 0.3 \
 		and _flat_distance(global_position, home_pad) <= EXIT_DISTANCE
+
+
+func runway_info() -> Dictionary:
+	return runway
 
 
 func can_autoland() -> bool:

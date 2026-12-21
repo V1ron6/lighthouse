@@ -125,9 +125,9 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `build()`, `deck_for_world()`, `bay_position()`
+**Public functions:** `build()`, `runway_for_world()`, `deck_for_world()`, `heli_pad()`, `bay_position()`
 
-**Constants:** `WS`, `CYAN`, `STEEL`, `TARMAC`, `AMBER`, `MOTOR_POOL_X0`, `MOTOR_POOL_STEP`, `MOTOR_POOL_Z`, `MOTOR_POOL_BAYS`, `DECK_H`, `RUNWAY_CX`, `RUNWAY_HALF_W`, `RUNWAY_Z0`, `RUNWAY_Z1`, `HANGAR_X0`, `HANGAR_X1`, `HANGAR_Z0`, `HANGAR_Z1`, `HANGAR_H`, `DEPOT_BAYS`, `TOWER_POS`, `TOWER_H`, `TOWER_HALF`, `CAB_HALF` ...
+**Constants:** `WS`, `CYAN`, `STEEL`, `TARMAC`, `AMBER`, `MOTOR_POOL_X0`, `MOTOR_POOL_STEP`, `MOTOR_POOL_Z`, `MOTOR_POOL_BAYS`, `DECK_H`, `RUNWAY_CX`, `RUNWAY_HALF_W`, `RUNWAY_Z0`, `RUNWAY_Z1`, `HELI_PADS`, `HANGAR_X0`, `HANGAR_X1`, `HANGAR_Z0`, `HANGAR_Z1`, `HANGAR_H`, `DEPOT_BAYS`, `TOWER_POS`, `TOWER_H`, `TOWER_HALF` ...
 
 **Used by:**
 

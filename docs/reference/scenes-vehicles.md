@@ -15,7 +15,7 @@ Back to [index](README.md).
 
 **Signals:** `shot_down`, `landed(info: Dictionary)`
 
-**Public functions:** `setup()`, `toggle()`, `park()`, `take_off()`, `can_board()`, `can_exit()`, `can_autoland()`, `start_autoland()`, `take_damage()`, `start_patrol()`, `stop_patrol()`, `altitude()`, `speed_kmh()`, `status_text()`
+**Public functions:** `setup()`, `toggle()`, `park()`, `take_off()`, `can_board()`, `can_exit()`, `runway_info()`, `can_autoland()`, `start_autoland()`, `take_damage()`, `start_patrol()`, `stop_patrol()`, `altitude()`, `speed_kmh()`, `status_text()`
 
 **Constants:** `GROUND_Y`, `OBSTACLE_LAYER`, `REPAIR_TIME`, `REPAIR_COST_PER_HULL`, `ARENA_RADIUS`, `MAX_ALTITUDE`, `ASSIST_DOT`, `BOLT_COLOR`, `AUTOLAND_TIME`, `EXIT_DISTANCE`, `LAND_ZONE`, `LAND_ZONE_ALT`, `PAD_RADIUS`, `WEAPON_RANGE`, `MODEL_SCALE`, `ITEM_SCALE`, `SPECS`
 
@@ -58,7 +58,9 @@ Back to [index](README.md).
 
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 
-**Constants:** `CATAPULT_ACCEL`, `CATAPULT_TIME`, `DRAG_K`, `BRAKE_DRAG`, `INDUCED_K`, `LIFT_K`, `AOA_GAIN`, `CL_MAX`, `STALL_AOA`, `PITCH_RATE`, `ROLL_RATE`, `CONTROL_SPEED`, `THROTTLE_RATE`, `THROTTLE_DECAY`
+**Public functions:** `can_autoland()`, `start_autoland()`
+
+**Constants:** `CATAPULT_ACCEL`, `CATAPULT_TIME`, `DRAG_K`, `BRAKE_DRAG`, `INDUCED_K`, `LIFT_K`, `AOA_GAIN`, `CL_MAX`, `STALL_AOA`, `PITCH_RATE`, `ROLL_RATE`, `CONTROL_SPEED`, `THROTTLE_RATE`, `THROTTLE_DECAY`, `APPROACH_SPEED`, `FINAL_SPEED`, `GLIDE`, `TOUCHDOWN_PAST`, `TURN_RATE`, `FLARE_HEIGHT`, `CAPTURE_RANGE`, `FAF_DIST`
 
 **Used by:**
 
@@ -92,7 +94,9 @@ Back to [index](README.md).
 
 **Script:** extends `res://scenes/vehicles/aircraft.gd`.
 
-**Constants:** `SPIN_UP_TIME`, `RISE_TIME`, `RISE_HEIGHT`, `MAX_TILT`, `YAW_RATE`, `CLIMB_RATE`, `DESCENT_RATE`, `HORIZONTAL_DRAG`, `VERTICAL_DRAG`, `THROTTLE_RATE`
+**Public functions:** `can_autoland()`, `start_autoland()`
+
+**Constants:** `SPIN_UP_TIME`, `RISE_TIME`, `RISE_HEIGHT`, `MAX_TILT`, `YAW_RATE`, `CLIMB_RATE`, `DESCENT_RATE`, `HORIZONTAL_DRAG`, `VERTICAL_DRAG`, `THROTTLE_RATE`, `LAND_RANGE`, `TRANSIT_SPEED`
 
 **Used by:**
 

@@ -28,6 +28,11 @@ var _launch_time := 0.0
 var _rotor: Node3D
 var _tail_rotor: Node3D
 var _rotor_speed := 0.0
+## Auto-land: fly over the helipad, hover, then settle straight down onto it.
+const LAND_RANGE := 260.0
+const TRANSIT_SPEED := 22.0
+var _al := ""
+var _al_clock := 0.0
 
 
 func _build_model() -> void:
@@ -150,3 +155,73 @@ func _animate_parts(delta: float) -> void:
 		_rotor.rotation.y += spin * delta
 	if _tail_rotor != null:
 		_tail_rotor.rotation.x += spin * 1.4 * delta
+
+
+# --- Vertical landing on the helipad ---
+
+func can_autoland() -> bool:
+	return active and bool(settings["land"]) and phase == "flying" and _airborne \
+		and _flat_distance(global_position, home_pad) <= LAND_RANGE and altitude() <= 150.0
+
+
+func start_autoland() -> void:
+	super.start_autoland()
+	_al = "transit"
+	_al_clock = 0.0
+
+
+func _autoland_step(delta: float) -> void:
+	_al_clock += delta
+	var pad_top := home_pad.y + GROUND_Y
+	var to_pad := Vector2(home_pad.x - global_position.x, home_pad.z - global_position.z)
+	var dist := to_pad.length()
+	var hv := Vector2(vel.x, vel.z)
+	var vy := 0.0
+	var tilt := 0.0
+	_rotor_speed = lerpf(_rotor_speed, 1.0, minf(1.0, 2.0 * delta))
+	throttle = 0.5
+	if _al == "transit":
+		_warning = "AUTO-LAND: TO HELIPAD"
+		var cruise := maxf(pad_top + 22.0, minf(global_position.y, pad_top + 60.0))
+		vy = clampf((cruise - global_position.y) * 0.8, -5.0, 5.0)
+		var goal := minf(TRANSIT_SPEED, dist * 0.4)
+		hv = hv.move_toward(to_pad.normalized() * goal if dist > 0.01 else Vector2.ZERO, 7.0 * delta)
+		tilt = clampf(hv.length() / TRANSIT_SPEED, 0.0, 1.0) * 0.18
+		if dist > 25.0:
+			_yaw += clampf(angle_difference(_yaw, atan2(-to_pad.x, -to_pad.y)), -0.8 * delta, 0.8 * delta)
+		if dist < 2.5 and hv.length() < 3.0:
+			_al = "descend"
+			_al_clock = 0.0
+	elif _al == "descend":
+		_warning = "AUTO-LAND: DESCENDING"
+		var height := global_position.y - pad_top
+		var hold := (to_pad * 1.2).limit_length(3.0)
+		hv = hv.move_toward(hold, 6.0 * delta)
+		vy = -clampf(height * 0.35 + 0.7, 0.7, 4.5)
+		var home_yaw := atan2(home_pad.x, home_pad.z)
+		_yaw += clampf(angle_difference(_yaw, home_yaw), -0.6 * delta, 0.6 * delta)
+		if height <= 0.05:
+			global_position.y = pad_top
+			_al = "spool"
+			_al_clock = 0.0
+			_airborne = false
+			vel = Vector3.ZERO
+			landed.emit({"quality": "smooth", "damage": 0, "auto_exit": false})
+	elif _al == "spool":
+		_warning = "AUTO-LAND: ROTORS STOPPING"
+		hv = Vector2.ZERO
+		throttle = 0.0
+		_rotor_speed = lerpf(_rotor_speed, 0.0, minf(1.0, 2.5 * delta))
+		global_position.y = pad_top
+		if _al_clock > 1.6:
+			_al = ""
+			phase = "flying"
+			vel = Vector3.ZERO
+			_has_flown = true
+			landed.emit({"quality": "assisted", "damage": 0, "auto_exit": true})
+	_pitch = lerpf(_pitch, -tilt, minf(1.0, 3.0 * delta))
+	_roll = lerpf(_roll, 0.0, minf(1.0, 3.0 * delta))
+	rotation = Vector3(_pitch, _yaw, _roll)
+	if _al != "spool":
+		vel = Vector3(hv.x, vy, hv.y)
+		global_position += vel * delta

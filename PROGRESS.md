@@ -214,3 +214,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 67: lighthouse crowd gets posted workers at job benches, waving removed from staff. Untested.
 - Stage 68: tower staff dialogue screens, tower label sizes fixed. Untested.
 - Stage 69: meandering rivers that steer round colonies, bridges where roads cross. Untested.
+- Stage 70: helipads + vertical heli landing, runway jet landing (glide slope, flare, rollout), detailed ground vehicles, compound props and crew. Untested.

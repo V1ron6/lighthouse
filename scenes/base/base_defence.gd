@@ -106,6 +106,7 @@ var _panel_mode := ""
 
 func _exit_tree() -> void:
 	AircraftScript.decks = []
+	AircraftScript.runway = {}
 
 
 func _ready() -> void:
@@ -123,6 +124,7 @@ func _ready() -> void:
 	add_child(grounds)
 	GroundsKit.build(grounds, _bobbers)
 	AircraftScript.decks = GroundsKit.deck_for_world(WS.S)
+	AircraftScript.runway = GroundsKit.runway_for_world(WS.S)
 	# The open lift up to the runway deck, flush against the deck's west edge.
 	var lift: AnimatableBody3D = LiftScript.new()
 	add_child(lift)
@@ -383,23 +385,28 @@ func _build_comrades() -> void:
 # --- Hangar and jet ---
 
 func _build_hangar() -> void:
-	# One aircraft per owned vehicle, each on its own pad.
-	var index := 0
+	# One aircraft per owned vehicle: jets on the runway deck, helicopters on their own helipads.
+	var jets := 0
+	var helis := 0
 	for id in VEHICLE_ORDER:
 		if not GameManager.can_use(id):
 			continue
+		var is_jet := String(AircraftScript.SPECS[id]["kind"]) == "jet"
 		for n in int(GameManager.inventory.get(id, 0)):
-			if index >= PAD_X.size():
+			if (jets if is_jet else helis) >= PAD_X.size():
 				break
-			var craft = (JetScript if String(AircraftScript.SPECS[id]["kind"]) == "jet" else HeliScript).new()
+			var craft = (JetScript if is_jet else HeliScript).new()
 			craft.setup(id)
 			add_child(craft)
-			craft.park(_pad_position(index))
+			craft.park(_pad_position(jets) if is_jet else _heli_pad_position(helis))
 			craft.shot_down.connect(_on_craft_shot_down.bind(craft))
 			craft.landed.connect(_on_craft_landed.bind(craft))
 			_craft.append(craft)
-			index += 1
-	for i in maxi(index, 1):
+			if is_jet:
+				jets += 1
+			else:
+				helis += 1
+	for i in maxi(jets, 1):
 		var pad := MeshInstance3D.new()
 		var pad_mesh := CylinderMesh.new()
 		pad_mesh.top_radius = 5.5
@@ -521,6 +528,11 @@ func _update_traffic() -> void:
 func _pad_position(index: int) -> Vector3:
 	# Aircraft park on the raised runway deck, in a row along its east edge.
 	return Vector3(DECK_PAD_X, DECK_Y, 24.0 - 20.0 * float(index % PAD_X.size()))
+
+
+## Helicopters stand on their own helipads on the ground, off the runway and taxiway.
+func _heli_pad_position(index: int) -> Vector3:
+	return GroundsKit.heli_pad(index) * WS.S
 
 
 func _flat_distance(a: Vector3, b: Vector3) -> float:

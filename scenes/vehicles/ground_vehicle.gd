@@ -43,8 +43,15 @@ func _build_model() -> void:
 
 # --- Models (all boxes and low-sided cylinders; the ground is at local y = -GROUND_Y) ---
 
+var _mats: Dictionary = {}
+
+
 func _m(color: Color, glow: float = 0.0, metallic: float = 0.3) -> StandardMaterial3D:
+	var key := "%s|%.2f|%.2f" % [color.to_html(true), glow, metallic]
+	if _mats.has(key):
+		return _mats[key]
 	var material := StandardMaterial3D.new()
+	_mats[key] = material
 	material.albedo_color = color
 	material.metallic = metallic
 	material.roughness = 0.6
@@ -134,6 +141,7 @@ func _build_buggy(hull_color: Color, accent: Color) -> void:
 		_wheel(Vector3(sx, -0.25, -1.2), 0.45, 0.4)
 		_wheel(Vector3(sx, -0.25, 1.2), 0.5, 0.45)
 	_lights(-1.8, 0.2, 0.55, accent)
+	_detail_buggy(body, dark, accent)
 
 
 func _build_armoured_car(hull_color: Color, accent: Color) -> void:
@@ -160,6 +168,7 @@ func _build_armoured_car(hull_color: Color, accent: Color) -> void:
 		_wheel(Vector3(sx, -0.1, 0.0), 0.55, 0.5)
 		_wheel(Vector3(sx, -0.1, 1.9), 0.55, 0.5)
 	_lights(-2.8, 0.45, 0.8, accent)
+	_detail_armoured(body, dark, accent)
 
 
 func _build_tank(hull_color: Color, accent: Color) -> void:
@@ -186,6 +195,223 @@ func _build_tank(hull_color: Color, accent: Color) -> void:
 	_gun(_turret, Vector3(0, 0.1, -1.7), 3.4, 0.13, accent)
 	_part(_turret, Vector3(0.5, 0.06, 0.06), Vector3(0, 0.15, -1.5), _m(accent, 1.5))
 	_lights(-3.0, 0.2, 0.7, accent)
+	_detail_tank(body, dark, accent)
+
+
+# --- Extra detail (stage 70): every vehicle carries fittings, markings and stowage ---
+
+## Rows of small bolt heads along an edge.
+func _bolts(parent: Node3D, from: Vector3, to: Vector3, count: int, size: float, material: Material) -> void:
+	for i in count:
+		var t := float(i) / maxf(1.0, float(count - 1))
+		_part(parent, Vector3(size, size, size), from.lerp(to, t), material)
+
+
+func _jerrycan(pos: Vector3, color: Color) -> void:
+	_part(_model, Vector3(0.28, 0.38, 0.16), pos, _m(color, 0.0, 0.2))
+	_part(_model, Vector3(0.1, 0.08, 0.1), pos + Vector3(-0.06, 0.22, 0.0), _m(Color(0.1, 0.1, 0.1)))
+	_part(_model, Vector3(0.18, 0.04, 0.17), pos + Vector3(0.0, 0.1, 0.0), _m(color.darkened(0.3), 0.0, 0.2))
+
+
+func _whip(pos: Vector3, height: float, flag: Color) -> void:
+	_tube(_model, 0.015, height, pos + Vector3(0.0, height * 0.5, 0.0), _m(Color(0.1, 0.1, 0.12)), Vector3.ZERO, 5)
+	_part(_model, Vector3(0.02, 0.14, 0.24), pos + Vector3(0.0, height - 0.1, 0.13), _m(flag, 0.8))
+	_part(_model, Vector3(0.05, 0.05, 0.05), pos + Vector3(0.0, height + 0.02, 0.0), _m(Color(1.0, 0.2, 0.15), 3.0))
+
+
+func _exhaust(pos: Vector3, radius: float, length: float) -> void:
+	_tube(_model, radius, length, pos, _m(Color(0.3, 0.3, 0.34), 0.0, 0.8), Vector3(PI * 0.5, 0, 0), 8)
+	_tube(_model, radius * 0.7, 0.05, pos + Vector3(0.0, 0.0, length * 0.5), _m(Color(0.02, 0.02, 0.02)), Vector3(PI * 0.5, 0, 0), 8)
+
+
+func _detail_buggy(body: Material, dark: Material, accent: Color) -> void:
+	var metal := _m(Color(0.35, 0.37, 0.42), 0.0, 0.8)
+	var rubber := _m(Color(0.06, 0.06, 0.07), 0.0, 0.0)
+	var stripe := _m(accent, 0.7)
+	# Fender arches over each wheel and a bull bar with a winch.
+	for side in [-1.0, 1.0]:
+		_part(_model, Vector3(0.5, 0.08, 1.1), Vector3(side * 0.95, 0.12, -1.2), body, Vector3(0.0, 0.0, side * 0.1))
+		_part(_model, Vector3(0.55, 0.08, 1.2), Vector3(side * 0.98, 0.14, 1.2), body, Vector3(0.0, 0.0, side * 0.1))
+		_part(_model, Vector3(0.06, 0.06, 0.9), Vector3(side * 0.5, -0.3, -1.2), metal, Vector3(0.0, 0.0, 0.0))
+		# Suspension arms and dampers.
+		_part(_model, Vector3(0.5, 0.06, 0.06), Vector3(side * 0.72, -0.25, -1.2), metal, Vector3(0.0, 0.0, side * 0.12))
+		_part(_model, Vector3(0.5, 0.06, 0.06), Vector3(side * 0.72, -0.25, 1.2), metal, Vector3(0.0, 0.0, side * 0.12))
+		_tube(_model, 0.04, 0.5, Vector3(side * 0.78, 0.0, -1.2), _m(Color(0.9, 0.5, 0.1), 0.4), Vector3(0.0, 0.0, side * 0.35), 6)
+		_tube(_model, 0.04, 0.5, Vector3(side * 0.78, 0.0, 1.2), _m(Color(0.9, 0.5, 0.1), 0.4), Vector3(0.0, 0.0, side * 0.35), 6)
+		# Side stripe, door outline and a step bar.
+		_part(_model, Vector3(0.02, 0.1, 2.6), Vector3(side * 0.86, 0.05, 0.1), stripe)
+		_part(_model, Vector3(0.02, 0.3, 0.02), Vector3(side * 0.86, 0.15, -0.5), rubber)
+		_part(_model, Vector3(0.02, 0.3, 0.02), Vector3(side * 0.86, 0.15, 0.7), rubber)
+		_part(_model, Vector3(0.1, 0.05, 1.8), Vector3(side * 0.92, -0.25, 0.1), metal)
+		# Mirror on a stalk.
+		_part(_model, Vector3(0.04, 0.04, 0.2), Vector3(side * 0.82, 0.7, -0.5), metal)
+		_part(_model, Vector3(0.14, 0.1, 0.03), Vector3(side * 0.9, 0.74, -0.62), _m(Color(0.6, 0.8, 0.9), 0.6))
+		# Light bar posts.
+		_part(_model, Vector3(0.05, 0.2, 0.05), Vector3(side * 0.5, 1.15, -0.2), dark)
+	_part(_model, Vector3(1.2, 0.12, 0.14), Vector3(0, 1.28, -0.2), _m(Color(1.0, 0.95, 0.8), 2.4))
+	for k in 4:
+		_part(_model, Vector3(0.06, 0.1, 0.16), Vector3(-0.45 + 0.3 * float(k), 1.28, -0.28), _m(Color(1.0, 0.5, 0.1) if k % 2 == 0 else Color(0.2, 0.7, 1.0), 2.2))
+	_part(_model, Vector3(1.6, 0.08, 0.08), Vector3(0, 0.0, -1.95), metal)
+	_part(_model, Vector3(0.08, 0.5, 0.08), Vector3(-0.5, 0.2, -1.92), metal)
+	_part(_model, Vector3(0.08, 0.5, 0.08), Vector3(0.5, 0.2, -1.92), metal)
+	_part(_model, Vector3(0.4, 0.22, 0.2), Vector3(0, -0.05, -1.88), _m(Color(0.9, 0.5, 0.1), 0.3))
+	_tube(_model, 0.06, 0.34, Vector3(0, -0.05, -1.78), metal, Vector3(0.0, 0.0, PI * 0.5), 8)
+	# Dashboard, steering wheel and a pilot's helmet.
+	_part(_model, Vector3(1.1, 0.2, 0.2), Vector3(0, 0.3, -0.45), dark, Vector3(-0.3, 0.0, 0.0))
+	_tube(_model, 0.17, 0.04, Vector3(0.0, 0.5, -0.3), rubber, Vector3(0.9, 0.0, 0.0), 10)
+	_part(_model, Vector3(0.24, 0.3, 0.22), Vector3(0.0, 0.68, 0.25), _m(Color(0.25, 0.3, 0.4)))
+	_part(_model, Vector3(0.22, 0.2, 0.22), Vector3(0.0, 0.92, 0.25), _m(accent, 0.2, 0.6))
+	_part(_model, Vector3(0.2, 0.08, 0.04), Vector3(0.0, 0.93, 0.13), _m(Color(0.1, 0.2, 0.3), 0.8))
+	# Spare tyre and jerrycans on the tail, twin exhaust, tow hook, plate.
+	_tube(_model, 0.4, 0.22, Vector3(0.0, 0.5, 2.0), rubber, Vector3(PI * 0.5, 0.0, 0.0), 12)
+	_tube(_model, 0.2, 0.24, Vector3(0.0, 0.5, 2.0), metal, Vector3(PI * 0.5, 0.0, 0.0), 8)
+	_jerrycan(Vector3(-0.62, 0.3, 1.8), Color(0.75, 0.2, 0.15))
+	_jerrycan(Vector3(0.62, 0.3, 1.8), Color(0.2, 0.5, 0.25))
+	_exhaust(Vector3(-0.25, -0.15, 1.95), 0.07, 0.3)
+	_exhaust(Vector3(0.25, -0.15, 1.95), 0.07, 0.3)
+	_part(_model, Vector3(0.1, 0.1, 0.2), Vector3(0.0, -0.1, 1.9), metal)
+	_part(_model, Vector3(0.35, 0.12, 0.02), Vector3(0.0, 0.1, 1.82), _m(Color(0.95, 0.95, 0.9), 0.4))
+	_whip(Vector3(-0.78, 0.9, 1.2), 1.6, accent)
+	# Skid plate and a hazard-yellow nose stripe.
+	_part(_model, Vector3(1.3, 0.05, 2.4), Vector3(0, -0.34, 0.0), metal)
+	_part(_model, Vector3(1.5, 0.04, 0.3), Vector3(0, 0.3, -1.45), _m(Color(0.95, 0.75, 0.1), 0.4), Vector3(0.18, 0, 0))
+
+
+func _detail_armoured(_body: Material, dark: Material, accent: Color) -> void:
+	var metal := _m(Color(0.35, 0.37, 0.42), 0.0, 0.8)
+	var plate := _m(Color(0.2, 0.22, 0.27), 0.0, 0.6)
+	var bolt := _m(Color(0.5, 0.52, 0.56), 0.0, 0.8)
+	var glass := _m(Color(0.1, 0.35, 0.45), 1.0)
+	# Add-on armour slabs along the sides with bolt rows and vision slits.
+	for side in [-1.0, 1.0]:
+		for k in 3:
+			var z := -1.6 + 1.9 * float(k)
+			_part(_model, Vector3(0.08, 0.55, 1.6), Vector3(side * 1.22, 0.35, z), plate)
+			_bolts(_model, Vector3(side * 1.27, 0.58, z - 0.65), Vector3(side * 1.27, 0.58, z + 0.65), 4, 0.08, bolt)
+			_bolts(_model, Vector3(side * 1.27, 0.12, z - 0.65), Vector3(side * 1.27, 0.12, z + 0.65), 4, 0.08, bolt)
+		_part(_model, Vector3(0.04, 0.12, 0.6), Vector3(side * 1.06, 1.1, -0.1), glass)
+		_part(_model, Vector3(0.04, 0.12, 0.6), Vector3(side * 1.06, 1.1, 1.2), glass)
+		# Side skirt, mud flaps and a handrail.
+		_part(_model, Vector3(0.08, 0.3, 4.4), Vector3(side * 1.25, -0.3, 0.0), plate)
+		_part(_model, Vector3(0.5, 0.35, 0.04), Vector3(side * 1.2, -0.25, 2.5), _m(Color(0.07, 0.07, 0.08), 0.0, 0.0))
+		_tube(_model, 0.03, 1.6, Vector3(side * 1.0, 1.35, 0.7), metal, Vector3(PI * 0.5, 0, 0), 5)
+		# Wing mirror.
+		_part(_model, Vector3(0.05, 0.05, 0.25), Vector3(side * 1.18, 1.4, -0.6), metal)
+		_part(_model, Vector3(0.18, 0.2, 0.04), Vector3(side * 1.28, 1.42, -0.75), plate)
+	# Front: winch bumper, tow shackles, headlight cages, grille slats.
+	_part(_model, Vector3(2.4, 0.3, 0.35), Vector3(0, -0.15, -2.95), plate)
+	_tube(_model, 0.12, 0.5, Vector3(0, -0.12, -3.1), metal, Vector3(0, 0, PI * 0.5), 8)
+	for side in [-1.0, 1.0]:
+		_part(_model, Vector3(0.1, 0.18, 0.1), Vector3(side * 0.8, -0.1, -3.15), _m(Color(0.9, 0.7, 0.1)))
+		_part(_model, Vector3(0.36, 0.3, 0.06), Vector3(side * 0.8, 0.45, -2.88), plate)
+	for k in 5:
+		_part(_model, Vector3(1.1, 0.03, 0.04), Vector3(0, 0.1 + 0.07 * float(k), -2.52 - 0.12 * float(k) * 0.5), dark)
+	_part(_model, Vector3(0.5, 0.1, 0.05), Vector3(0.0, 0.3, -2.6), _m(accent, 1.2))
+	# Roof: commander cupola with a machine gun, searchlight, antennas, hatches.
+	_tube(_model, 0.35, 0.2, Vector3(0.5, 1.5, 1.7), plate, Vector3.ZERO, 10)
+	_tube(_model, 0.28, 0.08, Vector3(0.5, 1.64, 1.7), _m(Color(0.15, 0.17, 0.2)), Vector3.ZERO, 10)
+	_part(_model, Vector3(0.08, 0.1, 0.7), Vector3(0.5, 1.75, 1.35), metal)
+	_part(_model, Vector3(0.1, 0.12, 0.25), Vector3(0.5, 1.7, 1.78), plate)
+	_part(_model, Vector3(0.5, 0.06, 0.5), Vector3(-0.55, 1.33, 1.6), _m(Color(0.25, 0.28, 0.32)))
+	_bolts(_model, Vector3(-0.75, 1.37, 1.4), Vector3(-0.35, 1.37, 1.8), 3, 0.07, bolt)
+	_part(_model, Vector3(0.3, 0.25, 0.3), Vector3(-0.6, 1.5, -0.1), plate)
+	_part(_model, Vector3(0.2, 0.18, 0.04), Vector3(-0.6, 1.5, -0.27), _m(Color(1.0, 0.95, 0.8), 2.4))
+	_whip(Vector3(0.9, 1.3, 2.0), 1.8, accent)
+	_whip(Vector3(-0.9, 1.3, 2.0), 1.5, Color(0.9, 0.9, 0.9))
+	# Turret: smoke dischargers, sight, mantlet, side stowage.
+	for side in [-1.0, 1.0]:
+		for k in 3:
+			_tube(_turret, 0.05, 0.28, Vector3(side * 0.7, 0.1, -0.2 + 0.18 * float(k)), dark, Vector3(0.0, 0.0, side * -0.5), 6)
+	_part(_turret, Vector3(0.4, 0.25, 0.3), Vector3(0.0, 0.4, 0.2), plate)
+	_part(_turret, Vector3(0.28, 0.12, 0.04), Vector3(0.0, 0.42, 0.04), glass)
+	_part(_turret, Vector3(0.9, 0.4, 0.12), Vector3(0.0, 0.0, -0.75), plate)
+	_part(_turret, Vector3(0.5, 0.3, 0.3), Vector3(0.0, 0.0, 0.85), plate)
+	_tube(_turret, 0.04, 0.9, Vector3(0.0, 0.0, -1.4), metal, Vector3(PI * 0.5, 0, 0), 6)
+	# Tail: spare wheel, stowage lockers, exhaust, plate, tail lamps' guards.
+	_tube(_model, 0.5, 0.3, Vector3(0.0, 0.7, 2.9), _m(Color(0.06, 0.06, 0.07), 0.0, 0.0), Vector3(PI * 0.5, 0, 0), 12)
+	_tube(_model, 0.25, 0.32, Vector3(0.0, 0.7, 2.9), metal, Vector3(PI * 0.5, 0, 0), 8)
+	for side in [-1.0, 1.0]:
+		_part(_model, Vector3(0.7, 0.5, 0.4), Vector3(side * 0.75, 0.2, 2.95), plate)
+		_exhaust(Vector3(side * 1.0, -0.2, 2.9), 0.09, 0.4)
+	_part(_model, Vector3(0.4, 0.14, 0.02), Vector3(0.0, 0.0, 3.2), _m(Color(0.95, 0.95, 0.9), 0.4))
+	_jerrycan(Vector3(-0.9, 1.45, 2.5), Color(0.2, 0.45, 0.3))
+	_jerrycan(Vector3(0.9, 1.45, 2.5), Color(0.2, 0.45, 0.3))
+	# Hull number and unit stripe.
+	_part(_model, Vector3(0.02, 0.2, 1.2), Vector3(1.28, 0.75, 0.5), _m(accent, 0.8))
+	_part(_model, Vector3(0.02, 0.2, 1.2), Vector3(-1.28, 0.75, 0.5), _m(accent, 0.8))
+
+
+func _detail_tank(body: Material, dark: Material, accent: Color) -> void:
+	var metal := _m(Color(0.35, 0.37, 0.42), 0.0, 0.8)
+	var plate := _m(Color(0.2, 0.22, 0.27), 0.0, 0.6)
+	var bolt := _m(Color(0.5, 0.52, 0.56), 0.0, 0.8)
+	var glass := _m(Color(0.1, 0.35, 0.45), 1.0)
+	var rubber := _m(Color(0.06, 0.06, 0.07), 0.0, 0.0)
+	for side in [-1.0, 1.0]:
+		var tx: float = side * 1.45
+		# Track links: ridges across the track, sprocket at the back, idler at the front,
+		# return rollers on top and a fender with a mud flap.
+		for k in 16:
+			var z := -2.7 + 0.36 * float(k)
+			_part(_model, Vector3(0.84, 0.05, 0.12), Vector3(tx, 0.38, z), rubber)
+			_part(_model, Vector3(0.84, 0.05, 0.12), Vector3(tx, -0.45, z), rubber)
+		_tube(_model, 0.5, 0.7, Vector3(tx, -0.05, 2.8), plate, Vector3(0, 0, PI * 0.5), 10)
+		_tube(_model, 0.28, 0.76, Vector3(tx, -0.05, 2.8), metal, Vector3(0, 0, PI * 0.5), 8)
+		_tube(_model, 0.4, 0.7, Vector3(tx, 0.0, -2.9), plate, Vector3(0, 0, PI * 0.5), 10)
+		_tube(_model, 0.22, 0.76, Vector3(tx, 0.0, -2.9), metal, Vector3(0, 0, PI * 0.5), 8)
+		for k in 3:
+			_tube(_model, 0.12, 0.6, Vector3(tx, 0.32, -1.6 + 1.6 * float(k)), metal, Vector3(0, 0, PI * 0.5), 6)
+		_part(_model, Vector3(1.0, 0.06, 5.6), Vector3(side * 1.5, 0.55, 0.0), body)
+		_part(_model, Vector3(1.0, 0.3, 0.05), Vector3(side * 1.5, 0.4, -2.85), rubber)
+		_bolts(_model, Vector3(side * 1.9, 0.6, -2.6), Vector3(side * 1.9, 0.6, 2.6), 9, 0.07, bolt)
+		# Skirt plates over the road wheels, unit stripe, towing cable.
+		_part(_model, Vector3(0.06, 0.45, 1.2), Vector3(side * 1.9, 0.15, -1.9), plate)
+		_part(_model, Vector3(0.06, 0.45, 1.2), Vector3(side * 1.9, 0.15, -0.5), plate)
+		_part(_model, Vector3(0.06, 0.45, 1.2), Vector3(side * 1.9, 0.15, 0.9), plate)
+		_part(_model, Vector3(0.02, 0.08, 1.0), Vector3(side * 1.94, 0.15, 0.9), _m(accent, 0.9))
+		_tube(_model, 0.04, 4.4, Vector3(side * 1.1, 0.74, 0.5), _m(Color(0.3, 0.3, 0.34), 0.0, 0.8), Vector3(PI * 0.5, 0, 0), 5)
+	# Glacis: reactive armour blocks in a grid, driver's hatch and periscopes.
+	for ix in 4:
+		for iz in 2:
+			_part(_model, Vector3(0.38, 0.1, 0.38), Vector3(-0.66 + 0.44 * float(ix), 0.62 - 0.12 * float(iz), -2.1 - 0.4 * float(iz)), plate, Vector3(0.4, 0, 0))
+	_part(_model, Vector3(0.6, 0.14, 0.6), Vector3(0.0, 0.88, -1.7), plate)
+	for k in 3:
+		_part(_model, Vector3(0.14, 0.08, 0.05), Vector3(-0.2 + 0.2 * float(k), 0.92, -2.0), glass)
+	# Engine deck: grille slats, exhaust stacks, tow shackles.
+	for k in 7:
+		_part(_model, Vector3(1.2, 0.04, 0.08), Vector3(0.0, 0.64, 1.7 + 0.2 * float(k)), dark)
+	_part(_model, Vector3(1.4, 0.1, 1.6), Vector3(0.0, 0.58, 2.2), plate)
+	for side in [-1.0, 1.0]:
+		_exhaust(Vector3(side * 0.7, 0.45, 3.05), 0.12, 0.4)
+		_part(_model, Vector3(0.12, 0.2, 0.1), Vector3(side * 0.7, 0.2, -3.05), _m(Color(0.9, 0.7, 0.1)))
+	# Rear stowage rack with fuel drums and a spare track.
+	_part(_model, Vector3(1.8, 0.08, 0.6), Vector3(0.0, 0.62, 3.0), metal)
+	for k in 2:
+		_tube(_model, 0.2, 0.5, Vector3(-0.45 + 0.9 * float(k), 0.95, 3.0), _m(Color(0.2, 0.35, 0.55) if k == 0 else Color(0.75, 0.3, 0.15), 0.0, 0.4), Vector3.ZERO, 10)
+	# Turret: bustle, cupola, loader's gun, smoke dischargers, sights, mantlet, antenna.
+	_part(_turret, Vector3(1.8, 0.7, 0.9), Vector3(0.0, 0.0, 1.55), body)
+	_part(_turret, Vector3(1.6, 0.1, 0.8), Vector3(0.0, 0.4, 1.55), plate)
+	_bolts(_turret, Vector3(-0.7, 0.47, 1.2), Vector3(0.7, 0.47, 1.2), 6, 0.07, bolt)
+	_tube(_turret, 0.38, 0.22, Vector3(-0.55, 0.5, 0.5), plate, Vector3.ZERO, 10)
+	_tube(_turret, 0.3, 0.06, Vector3(-0.55, 0.63, 0.5), _m(Color(0.12, 0.14, 0.18)), Vector3.ZERO, 10)
+	_part(_turret, Vector3(0.07, 0.07, 0.6), Vector3(-0.55, 0.78, 0.2), metal)
+	for side in [-1.0, 1.0]:
+		for k in 4:
+			_tube(_turret, 0.06, 0.3, Vector3(side * 1.05, 0.18, -0.5 + 0.2 * float(k)), dark, Vector3(0.0, 0.0, side * -0.6), 6)
+		_part(_turret, Vector3(0.06, 0.35, 0.9), Vector3(side * 1.03, -0.1, 0.5), plate)
+	_part(_turret, Vector3(0.4, 0.3, 0.4), Vector3(0.6, 0.45, 0.4), plate)
+	_part(_turret, Vector3(0.3, 0.14, 0.04), Vector3(0.6, 0.48, 0.18), glass)
+	_part(_turret, Vector3(1.3, 0.6, 0.2), Vector3(0.0, 0.0, -1.55), plate)
+	_tube(_turret, 0.18, 0.3, Vector3(0.0, 0.1, -2.2), dark, Vector3(PI * 0.5, 0, 0), 8)
+	_tube(_turret, 0.17, 0.5, Vector3(0.0, 0.1, -3.35), metal, Vector3(PI * 0.5, 0, 0), 8)
+	_tube(_turret, 0.22, 0.2, Vector3(0.0, 0.1, -3.55), _m(accent, 1.0), Vector3(PI * 0.5, 0, 0), 8)
+	# Whip antennas on the bustle.
+	_tube(_turret, 0.015, 2.2, Vector3(0.8, 1.3, 1.8), _m(Color(0.1, 0.1, 0.12)), Vector3.ZERO, 5)
+	_part(_turret, Vector3(0.05, 0.05, 0.05), Vector3(0.8, 2.4, 1.8), _m(Color(1.0, 0.2, 0.15), 3.0))
+	# Headlights with guards and a hull number stripe.
+	for side in [-1.0, 1.0]:
+		_part(_model, Vector3(0.3, 0.2, 0.1), Vector3(side * 0.9, 0.5, -3.1), plate)
+		_part(_model, Vector3(0.02, 0.14, 1.4), Vector3(side * 1.12, 0.7, 0.5), _m(accent, 0.9))
 
 
 # --- Driving ---

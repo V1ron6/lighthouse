@@ -30,7 +30,25 @@ const THROTTLE_RATE := 0.6
 ## How fast the throttle falls back on its own when W is not held (per second).
 const THROTTLE_DECAY := 0.3
 
+## Runway landing (auto-land): intercept the extended centre line, fly the glide slope, flare,
+## touch down on the markings, roll out on the brakes.
+const APPROACH_SPEED := 64.0
+const FINAL_SPEED := 52.0
+const GLIDE := 0.0612  # tan(3.5 degrees)
+const TOUCHDOWN_PAST := 70.0  # metres beyond the threshold
+const TURN_RATE := 0.55
+const FLARE_HEIGHT := 11.0
+const CAPTURE_RANGE := 1100.0
+const FAF_DIST := 520.0  # the point where the final approach begins
+
 var _launch_time := 0.0
+var _al := ""
+var _al_yaw := 0.0
+var _al_pitch := 0.0
+var _al_roll := 0.0
+var _al_speed := 60.0
+var _al_vy := 0.0
+var _al_clock := 0.0
 var _afterburner: StandardMaterial3D
 
 
@@ -157,3 +175,126 @@ func _animate_parts(_delta: float) -> void:
 	if _afterburner != null:
 		var glow := 0.6 + throttle * 2.4
 		_afterburner.emission_energy_multiplier = glow
+
+
+# --- Runway landing ---
+
+func can_autoland() -> bool:
+	var rw := runway_info()
+	if rw.is_empty():
+		return super.can_autoland()
+	if not (active and bool(settings["land"]) and phase == "flying" and _airborne):
+		return false
+	var to_threshold := Vector2(global_position.x - float(rw["x"]), global_position.z - float(rw["z0"]))
+	return to_threshold.length() <= CAPTURE_RANGE and altitude() <= 450.0
+
+
+func start_autoland() -> void:
+	super.start_autoland()
+	_al = "intercept"
+	_al_yaw = rotation.y
+	_al_pitch = rotation.x
+	_al_roll = rotation.z
+	_al_speed = clampf(vel.length(), 45.0, APPROACH_SPEED)
+	_al_vy = vel.y
+	_al_clock = 0.0
+
+
+func _autoland_step(delta: float) -> void:
+	var rw := runway_info()
+	if rw.is_empty():
+		super._autoland_step(delta)
+		return
+	_al_clock += delta
+	var p := global_position
+	var deck_top := float(rw["y"]) + GROUND_Y
+	var td_z := float(rw["z0"]) - TOUCHDOWN_PAST
+	var line_x := float(rw["x"])
+	var height := p.y - deck_top
+	var yaw_goal := _al_yaw
+	var speed_goal := APPROACH_SPEED
+	var vy_goal := 0.0
+	var alpha := 0.05
+
+	if _al == "intercept":
+		_warning = "AUTO-LAND: LINING UP"
+		throttle = 0.4
+		var faf := Vector3(line_x, deck_top + FAF_DIST * GLIDE, td_z + FAF_DIST)
+		var dx := faf.x - p.x
+		var dz := faf.z - p.z
+		var dist := Vector2(dx, dz).length()
+		yaw_goal = atan2(-dx, -dz)
+		var alt_goal := faf.y + clampf((dist - 150.0) * 0.12, 0.0, 220.0)
+		vy_goal = clampf((alt_goal - p.y) * 0.5, -10.0, 6.0)
+		var lined_up := p.z > td_z + 220.0 and absf(p.x - line_x) < 140.0 \
+			and absf(angle_difference(_al_yaw, 0.0)) < 0.6
+		if lined_up:
+			_al = "final"
+	elif _al == "final":
+		_warning = "AUTO-LAND: FINAL"
+		throttle = 0.3
+		var run := maxf(p.z - td_z, 0.0)
+		yaw_goal = -clampf((line_x - p.x) * 0.012, -0.35, 0.35) * clampf(run / 150.0, 0.0, 1.0)
+		speed_goal = lerpf(FINAL_SPEED, APPROACH_SPEED, clampf(run / 800.0, 0.0, 1.0))
+		var glide_h := run * GLIDE
+		vy_goal = clampf(-_al_speed * GLIDE + (glide_h - height) * 0.4, -9.0, 5.0)
+		if height < FLARE_HEIGHT:
+			var k := clampf(height / FLARE_HEIGHT, 0.0, 1.0)
+			vy_goal = -lerpf(0.6, 3.0, k)
+			alpha = 0.05 + 0.1 * (1.0 - k)
+			_warning = "AUTO-LAND: FLARE"
+			throttle = 0.12
+		if p.z < td_z - 200.0 or _al_clock > 240.0:
+			_al = "intercept"  # overshot: go around
+			_al_clock = 0.0
+	elif _al == "rollout":
+		_warning = "AUTO-LAND: ROLLOUT"
+		throttle = 0.0
+		var steer_x := -clampf((line_x - p.x) * 0.05, -0.1, 0.1)
+		yaw_goal = steer_x
+		var decel := 4.0 if _al_clock < 1.5 else 9.0
+		_al_speed = maxf(0.0, _al_speed - decel * delta)
+
+	# Heading, bank and speed follow their goals at believable rates.
+	var turn := clampf(angle_difference(_al_yaw, yaw_goal), -TURN_RATE * delta, TURN_RATE * delta)
+	_al_yaw += turn
+	if _al != "rollout":
+		_al_speed = move_toward(_al_speed, speed_goal, 8.0 * delta)
+		_al_vy = move_toward(_al_vy, vy_goal, 6.0 * delta)
+	var path := asin(clampf(_al_vy / maxf(_al_speed, 1.0), -0.5, 0.5))
+	var pitch_goal := path + alpha
+	var roll_goal := clampf(turn / maxf(delta, 0.0001) * 1.1, -0.6, 0.6)
+	if _al == "rollout":
+		pitch_goal = lerpf(0.12, 0.0, clampf(_al_clock / 1.5, 0.0, 1.0))
+		roll_goal = 0.0
+		path = 0.0
+		_al_vy = 0.0
+	_al_pitch = lerpf(_al_pitch, pitch_goal, minf(1.0, 3.0 * delta))
+	_al_roll = lerpf(_al_roll, roll_goal, minf(1.0, 3.0 * delta))
+	rotation = Vector3(_al_pitch, _al_yaw, _al_roll)
+
+	var flat := Vector3(-sin(_al_yaw), 0.0, -cos(_al_yaw))
+	vel = flat * _al_speed * cos(path) + Vector3.UP * _al_vy
+	global_position += vel * delta
+
+	if _al == "final" and global_position.y <= deck_top and _on_runway(rw):
+		global_position.y = deck_top
+		_al = "rollout"
+		_al_clock = 0.0
+		_al_vy = 0.0
+		_airborne = false
+		landed.emit({"quality": "smooth", "damage": 0, "auto_exit": false})
+	elif _al == "rollout":
+		global_position.y = deck_top
+		if _al_speed < 2.5 or global_position.z < float(rw["z1"]) + 25.0:
+			_al = ""
+			phase = "flying"
+			vel = Vector3.ZERO
+			_has_flown = true
+			rotation = Vector3(0.0, _al_yaw, 0.0)
+			landed.emit({"quality": "assisted", "damage": 0, "auto_exit": true})
+
+
+func _on_runway(rw: Dictionary) -> bool:
+	return absf(global_position.x - float(rw["x"])) <= float(rw["half_w"]) + 1.0 \
+		and global_position.z <= float(rw["z0"]) and global_position.z >= float(rw["z1"])
