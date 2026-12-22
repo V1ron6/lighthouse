@@ -218,3 +218,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 71: gusts, storms, lightning, aircraft buffeting, storm grounding, animated windsock and turbine. Untested.
 - Stage 72: radio chatter, duplicate-const fix, mixed-nation staff names. Untested.
 - Stage 73: hive pulse ring, raid pre-warning, launch/arrival radio calls, red alert flash. Untested.
+- Stage 73 voice fix: natural radio voices per speaker, sentence-by-sentence story narration with synced text reveal. Untested.

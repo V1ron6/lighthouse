@@ -18,6 +18,10 @@ var _body: Label
 var _counter: Label
 var _next: Button
 var _choices: VBoxContainer
+var _target := 0  # characters the narration has reached
+var _shown := 0.0
+var _speed := 40.0  # characters per second the text is revealed at
+var _revealing := false
 
 
 func _ready() -> void:
@@ -96,7 +100,46 @@ func _ready() -> void:
 	_next.pressed.connect(_advance)
 	row.add_child(_next)
 
+	RadioVoice.narration_progress.connect(_on_progress)
+	RadioVoice.narration_finished.connect(_on_narration_done)
 	_show_page()
+
+
+func _exit_tree() -> void:
+	RadioVoice.narration_progress.disconnect(_on_progress)
+	RadioVoice.narration_finished.disconnect(_on_narration_done)
+
+
+## The voice started a sentence: let the text run up to its end in the time the voice needs.
+func _on_progress(end: int, seconds: float) -> void:
+	_target = end
+	if seconds > 0.0:
+		_speed = maxf(12.0, float(end - int(_shown)) / seconds)
+
+
+func _on_narration_done() -> void:
+	_target = _body.get_total_character_count()
+
+
+func _process(delta: float) -> void:
+	if not _revealing:
+		return
+	var total := _body.get_total_character_count()
+	if not RadioVoice.has_voice() or AudioMix.volumes["Voice"] <= 0.0:
+		_target = total  # no voice: plain typewriter
+		_speed = 45.0
+	_shown = minf(_shown + _speed * delta, float(_target))
+	_body.visible_characters = int(_shown)
+	if int(_shown) >= total:
+		_body.visible_characters = -1
+		_revealing = false
+
+
+## First press while text is still appearing shows the whole page; the next press turns it.
+func _reveal_all() -> void:
+	RadioVoice.stop()
+	_body.visible_characters = -1
+	_revealing = false
 
 
 ## Square navy bar with a cyan edge; the main action fills cyan on hover.
@@ -131,6 +174,11 @@ func _pack(raw: Array) -> Array:
 
 func _show_page() -> void:
 	_body.text = str(_pages[_index])
+	_shown = 0.0
+	_target = 0
+	_speed = 40.0
+	_body.visible_characters = 0
+	_revealing = true
 	RadioVoice.narrate(_body.text)
 	_counter.text = "%d / %d" % [_index + 1, _pages.size()]
 	var last := _index >= _pages.size() - 1
@@ -150,6 +198,9 @@ func _show_page() -> void:
 
 
 func _advance() -> void:
+	if _revealing:
+		_reveal_all()
+		return
 	if _index >= _pages.size() - 1:
 		_finish()
 		return

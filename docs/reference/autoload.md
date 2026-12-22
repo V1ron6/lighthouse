@@ -21,6 +21,7 @@ Back to [index](README.md).
 
 - `autoload/radio_voice.gd` (autoload `AudioMix`)
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/story/story_screen.gd` (autoload `AudioMix`)
 - `scenes/ui/audio_panel.gd` (autoload `AudioMix`)
 - `scenes/ui/game_hud.gd` (autoload `AudioMix`)
 
@@ -200,15 +201,15 @@ Back to [index](README.md).
 
 ## `autoload/radio_voice.gd`
 
-**What it is:** Radio voice and subtitles (autoload: RadioVoice). Speaks each radio message with the system text-to-speech voice (where one exists) and always sends a subtitle to the HUD. Messages queue so none talk over each other.
+**What it is:** Radio voice and subtitles (autoload: RadioVoice). Radio lines: spoken with the best system voice available, a different voice/pitch per speaker, radio clicks either side, and the queue waits for the speech to really finish. Story narration: read sentence by sentence with natural pauses and reports its progress so the story screen can reveal the text in time with the voice.
 
 **Script:** extends `Node`, **autoload** as `RadioVoice`.
 
-**Signals:** `subtitle(text: String, seconds: float)`, `subtitle_cleared`
+**Signals:** `subtitle(text: String, seconds: float)`, `subtitle_cleared`, `narration_progress(end: int, seconds: float)`, `narration_finished`
 
-**Public functions:** `voices()`, `voice_id()`, `set_voice()`, `narrate()`, `has_voice()`, `stop()`, `say()`
+**Public functions:** `voices()`, `voice_id()`, `set_voice()`, `has_voice()`, `narrate()`, `stop()`, `say()`
 
-**Constants:** `VOICE_PATH`
+**Constants:** `VOICE_PATH`, `GOOD_WORDS`, `BAD_WORDS`
 
 **Used by:**
 

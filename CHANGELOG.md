@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ## Stage 73
 - Hive pulse: the hive core throbs and sends out an expanding pink shock ring (small idle heartbeat every 90-150 s, big ring before a raid). New EventBus signals `hive_pulse`, `raid_launched`, `raid_arrived`.
 - Raid warnings: 25 s before launch the hive spikes and the tower warns; on launch radar gives target, count and ETA; on arrival the tower/comms call it. Lighthouse raids also flash a soft red screen alert until the swarm is dealt with.
+- Voice rework: radio and story speech sound more natural. Picks the best-sounding system voice (neural/natural first), a stable voice and pitch per speaker, brisk radio pace, radio click on open/close, text cleaned for speech (no shouted caps, units spelled out), and the queue waits for the speech to really end instead of a fixed timer.
+- Story screen: narration is read sentence by sentence with pauses; the text is revealed in time with the voice (typewriter when no voice). First Next press shows the whole page, the second turns it.
 
 ## Stage 72
 - Radio chatter (`radio_chatter.gd`): tower crew speak on take-off, landing, raids, colony events, missions, storms, gusts, hive proximity, plus ambient talk.
