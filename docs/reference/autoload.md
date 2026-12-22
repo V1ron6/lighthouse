@@ -46,6 +46,7 @@ Back to [index](README.md).
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `EventBus`)
 - `scenes/base/mission_runner.gd` (autoload `EventBus`)
+- `scenes/base/radio_chatter.gd` (autoload `EventBus`)
 - `scenes/base/wave_manager.gd` (autoload `EventBus`)
 - `scenes/enemies/flyer.gd` (autoload `EventBus`)
 - `scenes/enemies/mothership.gd` (autoload `EventBus`)
@@ -210,6 +211,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/base/radio_chatter.gd` (autoload `RadioVoice`)
 - `scenes/story/story_screen.gd` (autoload `RadioVoice`)
 - `scenes/ui/audio_panel.gd` (autoload `RadioVoice`)
 - `scenes/ui/game_hud.gd` (autoload `RadioVoice`)

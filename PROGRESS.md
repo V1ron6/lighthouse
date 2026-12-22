@@ -216,3 +216,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 69: meandering rivers that steer round colonies, bridges where roads cross. Untested.
 - Stage 70: helipads + vertical heli landing, runway jet landing (glide slope, flare, rollout), detailed ground vehicles, compound props and crew. Untested.
 - Stage 71: gusts, storms, lightning, aircraft buffeting, storm grounding, animated windsock and turbine. Untested.
+- Stage 72: radio chatter, duplicate-const fix, mixed-nation staff names. Untested.

@@ -56,7 +56,7 @@ Back to [index](README.md).
 ## `base_attacked(strength: int)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`
+- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `base_attack_resolved(choice: String)`
@@ -96,13 +96,13 @@ The player (on foot or flying) damaged an enemy. Drives the hit marker.
 ## `mission_started(mission_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `autoload/music.gd`
+- **Listened to by:** `autoload/music.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `mission_completed(mission_id: String, success: bool)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `autoload/game_manager.gd`, `autoload/music.gd`
+- **Listened to by:** `autoload/game_manager.gd`, `autoload/music.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `mission_abandoned(mission_id: String)`
@@ -114,13 +114,13 @@ The player (on foot or flying) damaged an enemy. Drives the hit marker.
 ## `colony_fell(colony_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** nothing yet
+- **Listened to by:** `scenes/base/radio_chatter.gd`
 
 
 ## `colony_retaken(colony_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** nothing yet
+- **Listened to by:** `scenes/base/radio_chatter.gd`
 
 
 ## `radio_message(message_id: String)`

@@ -27,6 +27,7 @@ const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
+const ChatterScript := preload("res://scenes/base/radio_chatter.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const RaidDirector := preload("res://scenes/base/raid_director.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
@@ -34,7 +35,6 @@ const TownScript := preload("res://scenes/colonies/colony_town.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const VegetationKit := preload("res://scripts/vegetation_kit.gd")
-const WeatherKit := preload("res://scripts/weather_kit.gd")
 const BirdKit := preload("res://scripts/bird_kit.gd")
 const AnimalKit := preload("res://scripts/animal_kit.gd")
 const RoadKit := preload("res://scenes/base/road_kit.gd")
@@ -87,6 +87,7 @@ var _talk_panel: Control = null
 ## True when the player walked out of the lighthouse for a stroll: no waves, free roaming.
 var _peaceful := false
 var _runner: Node = null
+var _chatter: Node = null
 var _bobbers: Array = []
 var _fence = null
 var _colonies: Array = []
@@ -313,6 +314,8 @@ func _build_environment() -> void:
 	weather.world = world
 	add_child(weather)
 	add_child(BirdKit.new())
+	_chatter = ChatterScript.new()
+	add_child(_chatter)
 	add_child(LandscapeKit.new())
 	var herds := AnimalKit.new()
 	herds.fence_centre = FENCE_CENTRE
@@ -827,6 +830,8 @@ func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> voi
 		craft.set_meta("parked_away", false)
 	else:
 		craft.take_off(pad)
+	if _chatter != null:
+		_chatter.takeoff(craft)
 	_hud.set_aircraft_mode(true)
 	_minimap.dock("bottom")
 	_minimap.set_craft(craft)
@@ -856,6 +861,8 @@ func _on_craft_landed(info: Dictionary, craft) -> void:
 	if craft != _current:
 		return
 	var quality := String(info["quality"])
+	if _chatter != null:
+		_chatter.landing(quality, craft)
 	if quality == "rough":
 		_hud.show_banner("Rough landing: -%d hull" % int(info["damage"]), 2.5)
 	elif quality == "crash":

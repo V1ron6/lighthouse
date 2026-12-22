@@ -20,6 +20,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/radio_chatter.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
@@ -226,6 +227,23 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/radio_chatter.gd`
+
+**What it is:** Ambient and event-driven radio chatter: the tower crew, radar and comms talk to each other and to the player. Everything goes through RadioVoice.say (subtitles, speech voice or a crackle), so it follows the Voice and subtitles settings. Lines are throttled so it never becomes spam.
+
+**Script:** extends `Node`.
+
+**Public functions:** `takeoff()`, `landing()`
+
+**Constants:** `CREW`, `AMBIENT`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---

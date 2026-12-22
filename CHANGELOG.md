@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 72
+- Radio chatter (`radio_chatter.gd`): tower crew speak on take-off, landing, raids, colony events, missions, storms, gusts, hive proximity, plus ambient talk.
+- Fix: duplicate `const WeatherKit` in base_defence.gd (parse error).
+- Names: tower staff and ground crew now a mix of Ghanaian and world names (Yuki, Priya, Lars, Sofia, Dmitri, Mei, Mateo, Ingrid, Tariq added; Kojo, Abena, Efia, Nana etc. kept). Dialogue, desks and radio updated to match.
+
 ## Stage 71
 
 Weather and wind. Not run in Godot yet.

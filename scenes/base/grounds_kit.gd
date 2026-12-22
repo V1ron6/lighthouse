@@ -647,15 +647,15 @@ static func _crew_all(parent: Node3D) -> void:
 	var man2 := {"female": false, "hair": Color(0.14, 0.1, 0.08), "style": "beard"}
 	var orange := Color(0.9, 0.5, 0.15)
 	_crew(parent, "Kwesi", "Mechanic", Vector3(14.0, 0.0, 20.0), 0.0, 0.0, ["work"], 1.0, orange, 2, man)
-	_crew(parent, "Adwoa", "Mechanic", Vector3(32.0, 0.0, 20.0), 0.0, 0.0, ["work"], 1.0, orange, 4, fem2)
-	_crew(parent, "Fiifi", "Fuel tech", Vector3(45.0, 0.0, 43.5), 0.0, 0.0, ["work", "look"], 1.0, Color(0.85, 0.85, 0.2), 6, man2)
+	_crew(parent, "Sofia", "Mechanic", Vector3(32.0, 0.0, 20.0), 0.0, 0.0, ["work"], 1.0, orange, 4, fem2)
+	_crew(parent, "Dmitri", "Fuel tech", Vector3(45.0, 0.0, 43.5), 0.0, 0.0, ["work", "look"], 1.0, Color(0.85, 0.85, 0.2), 6, man2)
 	_crew(parent, "Akua", "Marshal", Vector3(28.0, 0.0, 56.0), 0.0, 0.0, ["look", "think"], 1.0, Color(0.95, 0.75, 0.1), 1, fem)
 	_crew(parent, "Sgt Mensah", "Guard", Vector3(2.0, 0.0, 12.0), 0.0, 0.0, ["look", "think"], 1.0, Color(0.25, 0.35, 0.5), 5, man)
-	_crew(parent, "Esi", "Walker", Vector3(-24.0, 0.0, -26.0), 4.5, 1.4, ["look", "think"], 1.0, Color(0.5, 0.3, 0.55), 3, fem)
-	_crew(parent, "Kofi", "Walker", Vector3(-24.0, 0.0, -26.0), 7.0, 1.0, ["look", "think"], 1.0, Color(0.2, 0.5, 0.45), 7, man2)
-	_crew(parent, "Maame", "Gardener", Vector3(-30.0, 0.0, -22.0), 0.0, 0.0, ["work"], 1.0, Color(0.3, 0.55, 0.3), 4, fem2)
+	_crew(parent, "Mei", "Walker", Vector3(-24.0, 0.0, -26.0), 4.5, 1.4, ["look", "think"], 1.0, Color(0.5, 0.3, 0.55), 3, fem)
+	_crew(parent, "Mateo", "Walker", Vector3(-24.0, 0.0, -26.0), 7.0, 1.0, ["look", "think"], 1.0, Color(0.2, 0.5, 0.45), 7, man2)
+	_crew(parent, "Ingrid", "Gardener", Vector3(-30.0, 0.0, -22.0), 0.0, 0.0, ["work"], 1.0, Color(0.3, 0.55, 0.3), 4, fem2)
 	_crew(parent, "Yaa", "Child", Vector3(-33.0, 0.0, -20.5), 1.5, 0.8, ["look", "think"], 0.6, Color(0.9, 0.4, 0.5), 1, fem)
-	_crew(parent, "Nii", "Electrician", Vector3(-6.0, 0.0, -54.0), 0.0, 0.0, ["work"], 1.0, Color(0.9, 0.8, 0.2), 6, man)
+	_crew(parent, "Tariq", "Electrician", Vector3(-6.0, 0.0, -54.0), 0.0, 0.0, ["work"], 1.0, Color(0.9, 0.8, 0.2), 6, man)
 	_crew(parent, "Selasi", "Dockhand", Vector3(38.0, 0.0, -49.0), 0.0, 0.0, ["work", "look"], 1.0, Color(0.7, 0.3, 0.2), 2, man2)
 
 
@@ -816,10 +816,10 @@ static func _control_tower(parent: Node3D, pos: Vector3) -> void:
 	var look_f := {"female": true, "hair": Color(0.08, 0.06, 0.06), "style": "long"}
 	var look_m := {"female": false, "hair": Color(0.1, 0.1, 0.1), "style": "short"}
 	var look_b := {"female": false, "hair": Color(0.15, 0.12, 0.1), "style": "beard"}
-	_tower_desk(t, Vector3(-2.4, top, -8.0), 0.0, "Ama", "ground", look_f, 1)
+	_tower_desk(t, Vector3(-2.4, top, -8.0), 0.0, "Yuki", "ground", look_f, 1)
 	_tower_desk(t, Vector3(2.4, top, -8.0), 0.0, "Kojo", "radar", look_m, 2)
-	_tower_desk(t, Vector3(8.0, top, 0.0), -PI * 0.5, "Efua", "weather", {"female": true, "hair": Color(0.3, 0.15, 0.08), "style": "bun"}, 4)
-	_tower_desk(t, Vector3(-3.0, top, 8.0), PI, "Yaw", "lights", look_b, 6)
+	_tower_desk(t, Vector3(8.0, top, 0.0), -PI * 0.5, "Priya", "weather", {"female": true, "hair": Color(0.3, 0.15, 0.08), "style": "bun"}, 4)
+	_tower_desk(t, Vector3(-3.0, top, 8.0), PI, "Lars", "lights", look_b, 6)
 	_tower_desk(t, Vector3(-8.0, top, 0.0), PI * 0.5, "Abena", "comms", {"female": true, "hair": Color(0.1, 0.1, 0.12), "style": "pigtails"}, 7)
 
 
