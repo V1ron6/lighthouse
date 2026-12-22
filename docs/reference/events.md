@@ -59,6 +59,30 @@ Back to [index](README.md).
 - **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/radio_chatter.gd`
 
 
+## `hive_pulse(strength: int)`
+
+The hive throbs. strength 0 = idle heartbeat, 1 = a raid is about to launch.
+
+- **Emitted by:** `scenes/base/alien_nest.gd`, `scenes/base/raid_director.gd`
+- **Listened to by:** `scenes/base/alien_nest.gd`, `scenes/base/radio_chatter.gd`
+
+
+## `raid_launched(target: String, count: int, seconds: int, at_colony: bool)`
+
+A raid left the hive. target is a display name; at_colony false means the lighthouse.
+
+- **Emitted by:** `scenes/base/raid_director.gd`
+- **Listened to by:** `scenes/base/radio_chatter.gd`
+
+
+## `raid_arrived(target: String, at_colony: bool)`
+
+The swarm reached its target.
+
+- **Emitted by:** `scenes/base/raid_director.gd`
+- **Listened to by:** `scenes/base/radio_chatter.gd`
+
+
 ## `base_attack_resolved(choice: String)`
 
 choice is "defend" or "continue"

@@ -16,6 +16,12 @@ signal base_health_changed(current: int, maximum: int)
 signal core_integrity_changed(current: int, maximum: int)
 signal core_destroyed
 signal base_attacked(strength: int)
+## The hive throbs. strength 0 = idle heartbeat, 1 = a raid is about to launch.
+signal hive_pulse(strength: int)
+## A raid left the hive. target is a display name; at_colony false means the lighthouse.
+signal raid_launched(target: String, count: int, seconds: int, at_colony: bool)
+## The swarm reached its target.
+signal raid_arrived(target: String, at_colony: bool)
 ## choice is "defend" or "continue"
 signal base_attack_resolved(choice: String)
 

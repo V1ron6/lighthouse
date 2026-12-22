@@ -40,6 +40,7 @@ var _anchor: Node3D
 var _attack_left := 0.0
 var _count := 0
 var _fell := false
+var _warned := false
 
 
 func _ready() -> void:
@@ -103,6 +104,9 @@ func _process(delta: float) -> void:
 			if GameManager.current_mission_id != "":
 				return
 			_timer -= delta
+			if _timer <= 25.0 and not _warned:
+				_warned = true
+				EventBus.hive_pulse.emit(1)
 			if _timer <= 0.0:
 				_launch()
 		"out":
@@ -162,8 +166,10 @@ func _launch() -> void:
 		_raiders.append(flyer)
 		_offsets.append(offset)
 	_phase = "out"
+	_warned = false
 	_attack_left = COLONY_ATTACK_TIME if at_colony else LIGHTHOUSE_ATTACK_TIME
 	var seconds := int(Vector2(_goal.x - AlienNest.POS.x, _goal.z - AlienNest.POS.z).length() / TRANSIT_SPEED)
+	EventBus.raid_launched.emit(target_name, _count, seconds, at_colony)
 	_say("RAID: %d aliens have left the northern hive for %s (about %d s away)" % [_count, target_name, seconds], 5.0)
 	if at_colony:
 		GameManager.add_radio_entry("Raid on %s" % target_name, "A swarm of %d left the northern hive heading for %s. Fly there and shoot them down before they do real damage." % [_count, target_name])
@@ -195,6 +201,7 @@ func _begin_attack() -> void:
 	_attack_left = COLONY_ATTACK_TIME if not _entry.is_empty() else LIGHTHOUSE_ATTACK_TIME
 	for raider in _raiders:
 		raider.set_physics_process(true)
+	EventBus.raid_arrived.emit("the lighthouse" if _entry.is_empty() else str(_entry["name"]), not _entry.is_empty())
 	if _entry.is_empty():
 		_say("The swarm is over the lighthouse!", 3.0)
 	else:

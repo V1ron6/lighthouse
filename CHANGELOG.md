@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 73
+- Hive pulse: the hive core throbs and sends out an expanding pink shock ring (small idle heartbeat every 90-150 s, big ring before a raid). New EventBus signals `hive_pulse`, `raid_launched`, `raid_arrived`.
+- Raid warnings: 25 s before launch the hive spikes and the tower warns; on launch radar gives target, count and ETA; on arrival the tower/comms call it. Lighthouse raids also flash a soft red screen alert until the swarm is dealt with.
+
 ## Stage 72
 - Radio chatter (`radio_chatter.gd`): tower crew speak on take-off, landing, raids, colony events, missions, storms, gusts, hive proximity, plus ambient talk.
 - Fix: duplicate `const WeatherKit` in base_defence.gd (parse error).

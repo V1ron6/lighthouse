@@ -44,6 +44,9 @@ var _storm_on := false
 var _hive_warned := false
 var _gust_cool := 0.0
 var _recent: Array = []
+var _alert_layer: CanvasLayer
+var _alert_rect: ColorRect
+var _alert_left := 0.0
 
 
 func _ready() -> void:
@@ -52,11 +55,15 @@ func _ready() -> void:
 	EventBus.colony_retaken.connect(_on_retaken)
 	EventBus.mission_started.connect(_on_mission_started)
 	EventBus.mission_completed.connect(_on_mission_done)
+	EventBus.hive_pulse.connect(_on_pulse)
+	EventBus.raid_launched.connect(_on_launched)
+	EventBus.raid_arrived.connect(_on_arrived)
 
 
 func _exit_tree() -> void:
 	for pair in [[EventBus.base_attacked, _on_attacked], [EventBus.colony_fell, _on_fell], [EventBus.colony_retaken, _on_retaken],
-			[EventBus.mission_started, _on_mission_started], [EventBus.mission_completed, _on_mission_done]]:
+			[EventBus.mission_started, _on_mission_started], [EventBus.mission_completed, _on_mission_done],
+			[EventBus.hive_pulse, _on_pulse], [EventBus.raid_launched, _on_launched], [EventBus.raid_arrived, _on_arrived]]:
 		var sig: Signal = pair[0]
 		if sig.is_connected(pair[1]):
 			sig.disconnect(pair[1])
@@ -136,11 +143,55 @@ func _on_mission_done(_id: String, success: bool) -> void:
 		_say("comms", "Mission failed. We pulled back what we could.", true)
 
 
+# --- Hive pulse and raid warnings (Stage 73) ---
+
+func _on_pulse(strength: int) -> void:
+	if strength > 0:
+		_say("radar", "Hive pulse spiking! Another raid is about to launch. All stations, get ready.", true)
+	elif randf() < 0.5:
+		_say("radar", "Hive heartbeat on the scope. Steady, but it is watching us.")
+
+
+func _on_launched(target: String, count: int, seconds: int, at_colony: bool) -> void:
+	if at_colony:
+		_say("radar", "Raid launched! %d fliers heading for %s, about %d seconds out. Get a craft in the air!" % [count, target, seconds], true)
+	else:
+		_say("chief", "Raid alert! %d fliers inbound on the lighthouse, %d seconds. Turret crews, man your guns!" % [count, seconds], true)
+		_alert_left = float(seconds) + 10.0
+
+
+func _on_arrived(target: String, at_colony: bool) -> void:
+	if at_colony:
+		_say("comms", "The swarm has reached %s. They are under attack." % target, true)
+	else:
+		_say("chief", "They are on top of us! Hold the line!", true)
+
+
+func _alert_step(delta: float) -> void:
+	if _alert_left <= 0.0:
+		if _alert_layer != null:
+			_alert_layer.visible = false
+		return
+	_alert_left -= delta
+	if _alert_layer == null:
+		_alert_layer = CanvasLayer.new()
+		_alert_layer.layer = 40
+		_alert_rect = ColorRect.new()
+		_alert_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_alert_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_alert_rect.color = Color(1.0, 0.05, 0.05, 0.0)
+		_alert_layer.add_child(_alert_rect)
+		add_child(_alert_layer)
+	_alert_layer.visible = true
+	_alert_rect.color.a = 0.09 * (0.5 + 0.5 * sin(_t * 6.0))
+
+
 # --- Ambient ---
 
 func _process(delta: float) -> void:
 	_t += delta
 	_gust_cool = maxf(0.0, _gust_cool - delta)
+	_alert_step(delta)
 	_poll -= delta
 	if _poll <= 0.0:
 		_poll = 1.0

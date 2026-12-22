@@ -53,6 +53,11 @@ const GUARD_TICK := 1.2
 var _guards: Array = []
 var _guard_timer := 2.0
 var _swarm_acc := 0.0
+var _pulse_ring: MeshInstance3D
+var _pulse_age := 99.0
+var _pulse_power := 0.0
+var _heartbeat := 60.0
+const PULSE_TIME := 4.0
 
 
 ## True once the last mission has been completed: raids stop for good.
@@ -150,6 +155,8 @@ func _ready() -> void:
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
 	_build_swarm(body.mesh)
+	_build_pulse()
+	EventBus.hive_pulse.connect(_on_pulse)
 	_apply_dormant()
 
 
@@ -168,8 +175,13 @@ func _process(delta: float) -> void:
 		if cam != null and cam.global_position.distance_to(global_position) < SWARM_RANGE:
 			_update_swarm()
 	_guard_step(delta)
+	_heartbeat -= delta
+	if _heartbeat <= 0.0:
+		_heartbeat = randf_range(90.0, 150.0)
+		EventBus.hive_pulse.emit(0)
+	_pulse_step(delta)
 	var pulse := 0.5 + 0.5 * sin(_t * 1.6)
-	_core.scale = Vector3.ONE * (0.92 + 0.12 * pulse)
+	_core.scale = Vector3.ONE * (0.92 + 0.12 * pulse + 0.35 * _pulse_power * maxf(0.0, 1.0 - _pulse_age / 1.2))
 	_ring.rotation.y = _t * 0.25
 	_ring.rotation.x = 0.35 * sin(_t * 0.2)
 
@@ -498,3 +510,48 @@ func _clear_guards(beyond: float, centre: Vector3) -> void:
 		else:
 			keep.append(node)
 	_guards = keep
+
+
+# --- Hive pulse (Stage 73) ---
+
+func _build_pulse() -> void:
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.93
+	torus.outer_radius = 1.0
+	torus.rings = 24
+	torus.ring_segments = 6
+	_pulse_ring = MeshInstance3D.new()
+	_pulse_ring.mesh = torus
+	_pulse_ring.position = Vector3(0.0, 330.0, 0.0)
+	_pulse_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(HEART.r, HEART.g, HEART.b, 0.0)
+	_pulse_ring.material_override = mat
+	_pulse_ring.visible = false
+	add_child(_pulse_ring)
+
+
+func _on_pulse(strength: int) -> void:
+	if _dormant or _pulse_ring == null:
+		return
+	_pulse_power = 1.0 if strength > 0 else 0.4
+	_pulse_age = 0.0
+	_pulse_ring.visible = true
+
+
+func _pulse_step(delta: float) -> void:
+	if _pulse_age >= PULSE_TIME:
+		return
+	_pulse_age += delta
+	var k := clampf(_pulse_age / PULSE_TIME, 0.0, 1.0)
+	if k >= 1.0:
+		_pulse_ring.visible = false
+		_pulse_power = 0.0
+		return
+	var radius := 40.0 + k * (1800.0 if _pulse_power > 0.5 else 900.0)
+	_pulse_ring.scale = Vector3(radius, radius * 0.25, radius)
+	var mat := _pulse_ring.material_override as StandardMaterial3D
+	mat.albedo_color = Color(HEART.r, HEART.g, HEART.b, (1.0 - k) * 0.8 * _pulse_power)
