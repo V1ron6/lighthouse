@@ -22,6 +22,7 @@ signal landed(info: Dictionary)
 const Fx := preload("res://scripts/fx.gd")
 
 const GROUND_Y := 0.6
+const CockpitKit := preload("res://scripts/cockpit_kit.gd")
 ## Physics layer 8: scenery and buildings an aircraft can fly into (the lighthouse, towers,
 ## pillars, hills, mountains, floating islands, colony buildings). The runway deck is left out
 ## so aircraft can land on it.
@@ -74,6 +75,8 @@ const SPECS := {
 
 ## Shared by every aircraft for this session. Assists start on.
 static var settings := {"assist": true, "land": false, "launch": true}
+## True while the player looks out from the cockpit instead of the chase camera (key V).
+static var first_person := false
 
 var item_id := "fighter_jet"
 var spec: Dictionary = SPECS["fighter_jet"]
@@ -107,6 +110,9 @@ var _auto_time := 0.0
 var _auto_from := Vector3.ZERO
 var _auto_from_rot := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
+var _cam_basis := Basis.IDENTITY
+var _cockpit: Node3D
+var _eye := Vector3.ZERO
 var _k := 1.0
 
 
@@ -137,6 +143,12 @@ func _ready() -> void:
 	camera.far = 34000.0
 	camera.top_level = true
 	add_child(camera)
+	_cockpit = CockpitKit.build(String(spec["kind"]), item_id, spec["accent"], spec["hull_color"])
+	_eye = _cockpit.get_meta("eye")
+	_cockpit.scale = Vector3.ONE * _k
+	_cockpit.position.y = GROUND_Y * (_k - 1.0)
+	_cockpit.visible = false
+	add_child(_cockpit)
 
 
 # --- Hooks for subclasses ---
@@ -218,6 +230,7 @@ func take_off(pad: Vector3) -> void:
 	_last_input = {}
 	_begin_launch()
 	_cam_pos = _camera_target()
+	_cam_basis = global_transform.basis.orthonormalized()
 	camera.global_position = _cam_pos
 	camera.make_current()
 	_aim_camera()
@@ -360,7 +373,23 @@ func _patrol_step(delta: float) -> void:
 
 # --- Per-frame ---
 
+func _unhandled_input(event: InputEvent) -> void:
+	if active and Keybinds.hit(event, "view"):
+		first_person = not first_person
+
+
+## Exterior model in chase view, interior in cockpit view.
+func _apply_view() -> void:
+	var inside := first_person and active and not patrolling
+	if _model.visible == inside:
+		_model.visible = not inside
+	if _cockpit.visible != inside:
+		_cockpit.visible = inside
+		camera.near = 0.1 if inside else 0.8
+
+
 func _physics_process(delta: float) -> void:
+	_apply_view()
 	if patrolling:
 		_cooldown -= delta
 		_patrol_step(delta)
@@ -606,9 +635,37 @@ func _aim_camera() -> void:
 
 
 func _update_camera(delta: float) -> void:
+	if _cockpit.visible:
+		_cockpit_camera(delta)
+		return
 	_cam_pos = _cam_pos.lerp(_camera_target(), 1.0 - exp(-7.0 * delta))
 	camera.global_position = _cam_pos
 	_aim_camera()
+
+
+## Head sits at the pilot's eye with a little lag, so the cabin sways against the view.
+func _cockpit_camera(delta: float) -> void:
+	var eye := global_transform * (_cockpit.position + _eye * _k)
+	_cam_basis = _cam_basis.slerp(global_transform.basis.orthonormalized(), 1.0 - exp(-16.0 * delta))
+	camera.global_transform = Transform3D(_cam_basis, eye)
+	_cam_pos = eye
+	var readout := _cockpit.get_meta("readout") as Label3D
+	var is_car := String(spec["kind"]) == "car"
+	var hull_pct := int(100.0 * float(hull) / float(max_hull))
+	if is_car:
+		readout.text = "SPD %d   HULL %d%%" % [int(speed_kmh()), hull_pct]
+	else:
+		readout.text = "SPD %d   ALT %d   HULL %d%%" % [int(speed_kmh()), int(altitude()), hull_pct]
+	var bar := _cockpit.get_meta("bar") as Node3D
+	bar.scale.x = maxf(0.001, clampf(throttle, 0.0, 1.0) * 0.5)
+	var control := _cockpit.get_meta("control") as Node3D
+	var roll := float(Keybinds.held("right")) - float(Keybinds.held("left"))
+	var pitch := float(Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_UP))
+	if String(_cockpit.get_meta("control_kind")) == "wheel":
+		control.rotation.z = lerpf(control.rotation.z, -roll * 0.9, 1.0 - exp(-10.0 * delta))
+	else:
+		control.rotation.z = lerpf(control.rotation.z, -roll * 0.35, 1.0 - exp(-10.0 * delta))
+		control.rotation.x = lerpf(control.rotation.x, pitch * 0.3, 1.0 - exp(-10.0 * delta))
 
 
 # --- Readout ---

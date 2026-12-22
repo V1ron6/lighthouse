@@ -219,3 +219,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 72: radio chatter, duplicate-const fix, mixed-nation staff names. Untested.
 - Stage 73: hive pulse ring, raid pre-warning, launch/arrival radio calls, red alert flash. Untested.
 - Stage 73 voice fix: natural radio voices per speaker, sentence-by-sentence story narration with synced text reveal. Untested.
+- Stage 74: V-key cockpit view with interiors for every aircraft and vehicle. Untested.

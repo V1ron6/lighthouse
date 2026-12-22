@@ -80,6 +80,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/cockpit_kit.gd`
+
+**What it is:** First-person interiors for aircraft and ground vehicles (Stage 74). Everything is simple boxes in the craft's own model units; the aircraft scales the result like its exterior. The returned node carries metadata: eye       Vector3  where the pilot's head is readout   Label3D  speed / altitude / hull text, filled in by the aircraft bar       Node3D   throttle bar (scale.x is set 0..1) control   Node3D   stick or steering wheel that moves with the input control_kind  "stick" or "wheel"
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`
+
+**Used by:**
+
+- `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/dialogue_engine.gd`
 
 **What it is:** Evaluates dialogue conditions, applies effects (flags, bond, qubits, points) and fills {placeholders}. State lives in GameManager.npc_flags and npc_bond.

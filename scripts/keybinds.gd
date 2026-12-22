@@ -21,6 +21,7 @@ const ACTIONS := {
 	"land": [KEY_L, "Auto-land"],
 	"launch": [KEY_G, "Launch assist"],
 	"map": [KEY_M, "Minimap zoom"],
+	"view": [KEY_V, "Cockpit / chase view (vehicles)"],
 	"pause": [KEY_P, "Pause menu"],
 }
 ## Gamepad buttons (Godot joy button numbers) each action starts on. Movement, look, fire (right

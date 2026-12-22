@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 74
+- Cockpit view (key V, remappable, remembered): first-person interiors for the jets, helicopters and ground vehicles (`scripts/cockpit_kit.gd`). Canopy/roll-cage frames, instrument dash with live speed / altitude / hull readout and a throttle bar, a stick or steering wheel that moves with your input, collective in helicopters, a gunner's sight slit in the tank. Head lags slightly behind the craft for a sense of weight. Exterior model hides while inside.
+
 ## Stage 73
 - Hive pulse: the hive core throbs and sends out an expanding pink shock ring (small idle heartbeat every 90-150 s, big ring before a raid). New EventBus signals `hive_pulse`, `raid_launched`, `raid_arrived`.
 - Raid warnings: 25 s before launch the hive spikes and the tower warns; on launch radar gives target, count and ETA; on arrival the tower/comms call it. Lighthouse raids also flash a soft red screen alert until the swarm is dealt with.
