@@ -73,6 +73,8 @@ static func build(parent: Node3D, bobbers: Array) -> void:
 # mesh per material, so hundreds of boxes cost a handful of draw calls. ---
 
 static var _batch_root: Node3D = null
+## Added to every box, cylinder, cone and label while a yard is being built (see _power_yard).
+static var _off := Vector3.ZERO
 static var _batches: Dictionary = {}
 
 
@@ -118,7 +120,8 @@ static func _mat(color: Color, glow: float = 0.0, metallic: float = 0.0) -> Stan
 	return m
 
 
-static func _box(parent: Node, pos: Vector3, size: Vector3, material: Material, solid: bool = false, rot: Vector3 = Vector3.ZERO) -> Node3D:
+static func _box(parent: Node, pos_in: Vector3, size: Vector3, material: Material, solid: bool = false, rot: Vector3 = Vector3.ZERO) -> Node3D:
+	var pos := pos_in + _off
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = material
@@ -142,12 +145,12 @@ static func _box(parent: Node, pos: Vector3, size: Vector3, material: Material, 
 	return instance
 
 
-static func _label(parent: Node, text: String, pos: Vector3, size: float, yaw: float = 0.0, pitch: float = 0.0, color: Color = CYAN) -> Label3D:
+static func _label(parent: Node, text: String, pos_in: Vector3, size: float, yaw: float = 0.0, pitch: float = 0.0, color: Color = CYAN) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 64
 	label.pixel_size = size / 64.0
-	label.position = pos
+	label.position = pos_in + _off
 	label.rotation = Vector3(pitch, yaw, 0.0)
 	label.modulate = color
 	label.outline_size = 8
@@ -160,7 +163,8 @@ static func _label(parent: Node, text: String, pos: Vector3, size: float, yaw: f
 
 # --- Hangar ---
 
-static func _cyl(parent: Node, pos: Vector3, radius: float, height: float, material: Material, sides: int = 8, solid: bool = false, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+static func _cyl(parent: Node, pos_in: Vector3, radius: float, height: float, material: Material, sides: int = 8, solid: bool = false, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var pos := pos_in + _off
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
@@ -342,7 +346,8 @@ static func _yb(parent: Node, org: Vector3, yaw: float, lp: Vector3, size: Vecto
 	_box(parent, org + lp.rotated(Vector3.UP, yaw), size, material, solid, Vector3(0.0, yaw, 0.0))
 
 
-static func _cone(parent: Node, pos: Vector3, radius: float, height: float, material: Material, sides: int = 6) -> void:
+static func _cone(parent: Node, pos_in: Vector3, radius: float, height: float, material: Material, sides: int = 6) -> void:
+	var pos := pos_in + _off
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.0
 	mesh.bottom_radius = radius
@@ -449,21 +454,26 @@ static func _approach_lights(parent: Node3D) -> void:
 
 
 ## A garden west of the lighthouse: lawn, paths, fountain, trees, benches, lamps, play corner.
+## `c` plus an offset with its ground-plane part squeezed to 60% (the garden is a compact version of its design).
+static func _gv(c: Vector3, x: float, y: float, z: float) -> Vector3:
+	return c + Vector3(x * 0.6, y, z * 0.6)
+
+
 static func _garden(parent: Node3D) -> void:
-	var c := Vector3(-37.0, 0.0, -16.0)
+	var c := Vector3(-24.0, 0.0, -26.0)  # between the depot road (x -42) and the lighthouse
 	var lawn := _mat(Color(0.15, 0.33, 0.2))
 	var path := _mat(Color(0.55, 0.56, 0.6), 0.0, 0.3)
-	_box(parent, c + Vector3(0.0, 0.02, 0.0), Vector3(40.0, 0.04, 30.0), lawn)
-	_box(parent, c + Vector3(0.0, 0.05, 0.0), Vector3(40.0, 0.03, 3.0), path)
-	_box(parent, c + Vector3(0.0, 0.05, 0.0), Vector3(3.0, 0.03, 30.0), path)
-	_cyl(parent, c + Vector3(0.0, 0.07, 0.0), 6.0, 0.04, path, 20)
+	_box(parent, _gv(c, 0.0, 0.02, 0.0), Vector3(24.0, 0.04, 18.0), lawn)
+	_box(parent, _gv(c, 0.0, 0.05, 0.0), Vector3(24.0, 0.03, 2.0), path)
+	_box(parent, _gv(c, 0.0, 0.05, 0.0), Vector3(2.0, 0.03, 18.0), path)
+	_cyl(parent, _gv(c, 0.0, 0.07, 0.0), 4.2, 0.04, path, 20)
 	# Fountain.
-	_cyl(parent, c + Vector3(0.0, 0.3, 0.0), 3.4, 0.6, _mat(Color(0.6, 0.62, 0.68), 0.0, 0.3), 16)
-	_cyl(parent, c + Vector3(0.0, 0.5, 0.0), 3.0, 0.5, _mat(Color(0.2, 0.7, 0.95), 1.3), 16)
-	_cyl(parent, c + Vector3(0.0, 1.5, 0.0), 0.3, 2.4, _mat(Color(0.75, 0.9, 1.0), 1.0), 8)
-	_cyl(parent, c + Vector3(0.0, 2.7, 0.0), 1.1, 0.25, _mat(Color(0.6, 0.62, 0.68), 0.0, 0.3), 12)
+	_cyl(parent, _gv(c, 0.0, 0.3, 0.0), 3.4, 0.6, _mat(Color(0.6, 0.62, 0.68), 0.0, 0.3), 16)
+	_cyl(parent, _gv(c, 0.0, 0.5, 0.0), 3.0, 0.5, _mat(Color(0.2, 0.7, 0.95), 1.3), 16)
+	_cyl(parent, _gv(c, 0.0, 1.5, 0.0), 0.3, 2.4, _mat(Color(0.75, 0.9, 1.0), 1.0), 8)
+	_cyl(parent, _gv(c, 0.0, 2.7, 0.0), 1.1, 0.25, _mat(Color(0.6, 0.62, 0.68), 0.0, 0.3), 12)
 	var fl := OmniLight3D.new()
-	fl.position = c + Vector3(0.0, 2.0, 0.0)
+	fl.position = _gv(c, 0.0, 2.0, 0.0)
 	fl.omni_range = 11.0
 	fl.light_energy = 0.8
 	fl.light_color = Color(0.5, 0.85, 1.0)
@@ -472,40 +482,40 @@ static func _garden(parent: Node3D) -> void:
 	var hedge := _mat(Color(0.1, 0.28, 0.16))
 	for side in [-1.0, 1.0]:
 		for part in [-1.0, 1.0]:
-			_box(parent, c + Vector3(float(side) * 20.0, 0.5, float(part) * 8.0), Vector3(0.8, 1.0, 12.0), hedge)
-			_box(parent, c + Vector3(float(part) * 10.0, 0.5, float(side) * 15.0), Vector3(16.0, 1.0, 0.8), hedge)
+			_box(parent, _gv(c, float(side) * 20.0, 0.5, float(part) * 8.0), Vector3(0.8, 1.0, 7.0), hedge)
+			_box(parent, _gv(c, float(part) * 10.0, 0.5, float(side) * 15.0), Vector3(9.0, 1.0, 0.8), hedge)
 	# Benches facing the fountain, lamps along the paths.
 	for k in 4:
 		var a := TAU * float(k) / 4.0 + PI * 0.25
-		var bp := c + Vector3(cos(a) * 7.5, 0.0, sin(a) * 7.5)
+		var bp := _gv(c, cos(a) * 7.5, 0.0, sin(a) * 7.5)
 		_bench(parent, bp, -a - PI * 0.5)
 	for lp in [Vector3(-12.0, 0.0, 2.0), Vector3(12.0, 0.0, 2.0), Vector3(-12.0, 0.0, -2.0), Vector3(12.0, 0.0, -2.0), Vector3(2.0, 0.0, 10.0), Vector3(-2.0, 0.0, -10.0)]:
-		_lamp_post(parent, c + lp)
+		_lamp_post(parent, _gv(c, lp.x, lp.y, lp.z))
 	# Trees (fixed spots so the garden looks the same every visit) and flower beds.
 	var tree_spots := [Vector2(-17, -12), Vector2(-16, 10), Vector2(-9, -12), Vector2(-8, 12), Vector2(8, -12), Vector2(9, 12),
 		Vector2(16, -11), Vector2(17, 11), Vector2(-14, -4), Vector2(14, 5), Vector2(-5, -8), Vector2(6, 8)]
 	for i in tree_spots.size():
 		var t: Vector2 = tree_spots[i]
-		_tree(parent, c + Vector3(t.x, 0.0, t.y), 0.85 + 0.12 * float(i % 4), i)
+		_tree(parent, _gv(c, t.x, 0.0, t.y), 0.85 + 0.12 * float(i % 4), i)
 	var flowers := [Color(0.95, 0.35, 0.4), Color(1.0, 0.8, 0.25), Color(0.75, 0.45, 0.95), Color(1.0, 0.6, 0.2)]
 	for i in 4:
-		var bed := c + Vector3(-7.0 + 14.0 * float(i % 2), 0.0, -6.0 + 12.0 * floorf(i / 2.0))
+		var bed := _gv(c, -7.0 + 14.0 * float(i % 2), 0.0, -6.0 + 12.0 * floorf(i / 2.0))
 		_box(parent, bed + Vector3(0.0, 0.15, 0.0), Vector3(3.6, 0.3, 2.2), _mat(Color(0.3, 0.2, 0.12)))
 		for k in 6:
 			_box(parent, bed + Vector3(-1.4 + 0.56 * float(k), 0.42, -0.5 + 0.9 * float(k % 2)), Vector3(0.32, 0.3, 0.32), _mat(flowers[(i + k) % 4], 0.6))
 	# Memorial obelisk at the north-west corner and a picnic table.
-	var ob := c + Vector3(-16.0, 0.0, -11.0)
+	var ob := _gv(c, -16.0, 0.0, -11.0)
 	_box(parent, ob + Vector3(0.0, 0.3, 0.0), Vector3(2.4, 0.6, 2.4), _mat(Color(0.35, 0.37, 0.42), 0.0, 0.4), true)
 	_box(parent, ob + Vector3(0.0, 2.4, 0.0), Vector3(0.9, 3.6, 0.9), _mat(Color(0.5, 0.52, 0.58), 0.0, 0.4), true)
 	_box(parent, ob + Vector3(0.0, 4.4, 0.0), Vector3(0.5, 0.5, 0.5), _mat(CYAN, 2.2))
 	_label(parent, "THEY HELD THE LIGHT", ob + Vector3(0.0, 1.0, 0.5), 0.5, 0.0, 0.0, Color(0.9, 0.95, 1.0))
-	var pt := c + Vector3(14.0, 0.0, -8.0)
+	var pt := _gv(c, 14.0, 0.0, -8.0)
 	_box(parent, pt + Vector3(0.0, 0.85, 0.0), Vector3(2.6, 0.12, 1.2), _mat(Color(0.5, 0.34, 0.2)))
 	for z in [-0.9, 0.9]:
 		_box(parent, pt + Vector3(0.0, 0.45, float(z)), Vector3(2.6, 0.08, 0.35), _mat(Color(0.5, 0.34, 0.2)))
 		_box(parent, pt + Vector3(0.0, 0.4, float(z)), Vector3(0.12, 0.8, 0.12), _mat(STEEL, 0.0, 0.4))
 	# Play corner: swing frame and a slide.
-	var pl := c + Vector3(-14.0, 0.0, 9.0)
+	var pl := _gv(c, -15.0, 0.0, 9.0)
 	var red := _mat(Color(0.85, 0.25, 0.2))
 	for x in [-1.6, 1.6]:
 		_box(parent, pl + Vector3(float(x), 1.2, 0.0), Vector3(0.12, 2.4, 0.12), red, false, Vector3(0.0, 0.0, 0.2 * signf(float(x))))
@@ -513,14 +523,15 @@ static func _garden(parent: Node3D) -> void:
 	for x in [-0.6, 0.6]:
 		_box(parent, pl + Vector3(float(x), 1.2, 0.0), Vector3(0.04, 2.2, 0.04), _mat(STEEL))
 		_box(parent, pl + Vector3(float(x), 0.45, 0.0), Vector3(0.5, 0.06, 0.25), _mat(Color(0.2, 0.2, 0.25)))
-	_box(parent, pl + Vector3(5.0, 1.0, 0.0), Vector3(1.2, 0.1, 1.0), _mat(Color(0.2, 0.5, 0.9)))
-	_box(parent, pl + Vector3(6.6, 0.55, 0.0), Vector3(2.6, 0.08, 0.9), _mat(Color(0.95, 0.75, 0.2)), false, Vector3(0.0, 0.0, 0.5))
-	_label(parent, "GARDEN", c + Vector3(0.0, 3.4, 15.4), 1.8, PI)
+	_box(parent, pl + Vector3(3.2, 1.0, 0.0), Vector3(1.2, 0.1, 1.0), _mat(Color(0.2, 0.5, 0.9)))
+	_box(parent, pl + Vector3(4.6, 0.55, 0.0), Vector3(2.6, 0.08, 0.9), _mat(Color(0.95, 0.75, 0.2)), false, Vector3(0.0, 0.0, 0.5))
+	_label(parent, "GARDEN", _gv(c, 0.0, 3.4, 14.0), 1.8, PI)
 
 
 ## Power and comms behind the lighthouse: generator hall, tanks, solar rows, a wind turbine,
 ## a radar dish and a blinking mast.
 static func _power_yard(parent: Node3D) -> void:
+	_off = Vector3(0.0, 0.0, -17.0)  # the transport road runs along z -42 to -46 (local), keep north of it
 	var steel := _mat(Color(0.3, 0.34, 0.4), 0.0, 0.6)
 	var dark := _mat(Color(0.1, 0.12, 0.16), 0.0, 0.5)
 	var yellow := _mat(Color(0.95, 0.75, 0.1))
@@ -565,11 +576,13 @@ static func _power_yard(parent: Node3D) -> void:
 		_box(parent, mast + Vector3(0.0, float(h), 0.0), Vector3(0.6, 0.6, 0.6), _mat(Color(1.0, 0.15, 0.1), 2.8))
 	for h in [10.0, 20.0]:
 		_box(parent, mast + Vector3(0.0, float(h), 0.0), Vector3(3.0, 0.1, 0.1), steel)
-	_label(parent, "POWER AND COMMS", Vector3(-4.0, 0.1, -35.5), 1.4, 0.0, -PI * 0.5, Color(1.0, 0.85, 0.5))
+	_label(parent, "POWER AND COMMS", Vector3(-4.0, 0.1, -36.5), 1.4, 0.0, -PI * 0.5, Color(1.0, 0.85, 0.5))
+	_off = Vector3.ZERO
 
 
 ## A container yard with a gantry crane, pallets and a forklift.
 static func _cargo_yard(parent: Node3D) -> void:
+	_off = Vector3(0.0, 0.0, -17.0)
 	var cols := [Color(0.75, 0.25, 0.2), Color(0.2, 0.4, 0.7), Color(0.85, 0.65, 0.15), Color(0.25, 0.5, 0.35), Color(0.6, 0.6, 0.65), Color(0.45, 0.25, 0.5)]
 	_box(parent, Vector3(46.0, 0.03, -43.0), Vector3(34.0, 0.06, 20.0), _mat(Color(0.22, 0.22, 0.25), 0.0, 0.3))
 	var n := 0
@@ -603,18 +616,19 @@ static func _cargo_yard(parent: Node3D) -> void:
 	for fz in [-0.2, 0.2]:
 		_box(parent, f + Vector3(1.5, 0.15, float(fz)), Vector3(1.0, 0.08, 0.12), _mat(STEEL, 0.0, 0.5))
 	_label(parent, "CARGO YARD", Vector3(46.0, 0.1, -33.0), 1.4, 0.0, -PI * 0.5, Color(1.0, 0.85, 0.5))
+	_off = Vector3.ZERO
 
 
 ## A signpost outside the lighthouse door, readable as you walk out.
 static func _signposts(parent: Node3D) -> void:
 	var base := Vector3(7.0, 0.0, 13.0)
-	_cyl(parent, base + Vector3(0.0, 2.2, 0.0), 0.15, 4.4, _mat(STEEL, 0.0, 0.5), 6)
-	var texts := ["< HANGAR / TOWER / RUNWAY", "HELIPORT  v", "GARDEN  >", "MOTOR POOL  <  (north)"]
+	_cyl(parent, base + Vector3(0.0, 2.7, 0.0), 0.15, 5.4, _mat(STEEL, 0.0, 0.5), 6)
+	var texts := ["< HANGAR/RUNWAY", "< TOWER", "HELIPORT  v", "GARDEN  >", "MOTOR POOL  <"]
 	for i in texts.size():
-		var y := 4.0 - 0.9 * float(i)
+		var y := 5.0 - 0.9 * float(i)
 		_box(parent, base + Vector3(0.0, y, -0.15), Vector3(5.4, 0.7, 0.12), _mat(Color(0.06, 0.1, 0.16), 0.0, 0.5))
 		_box(parent, base + Vector3(0.0, y - 0.38, -0.15), Vector3(5.4, 0.05, 0.14), _mat(CYAN, 1.2))
-		_label(parent, texts[i], base + Vector3(0.0, y, -0.23), 0.5, PI)
+		_label(parent, texts[i], base + Vector3(0.0, y, -0.23), 0.45, PI)
 	_lamp_post(parent, Vector3(-4.0, 0.0, 12.0))
 	_lamp_post(parent, Vector3(4.0, 0.0, 12.0))
 
@@ -643,12 +657,12 @@ static func _crew_all(parent: Node3D) -> void:
 	_crew(parent, "Fiifi", "Fuel tech", Vector3(45.0, 0.0, 43.5), 0.0, 0.0, ["work", "look"], 1.0, Color(0.85, 0.85, 0.2), 6, man2)
 	_crew(parent, "Akua", "Marshal", Vector3(28.0, 0.0, 56.0), 0.0, 0.0, ["look", "think"], 1.0, Color(0.95, 0.75, 0.1), 1, fem)
 	_crew(parent, "Sgt Mensah", "Guard", Vector3(2.0, 0.0, 12.0), 0.0, 0.0, ["look", "think"], 1.0, Color(0.25, 0.35, 0.5), 5, man)
-	_crew(parent, "Esi", "Walker", Vector3(-37.0, 0.0, -16.0), 9.0, 1.4, ["look", "think"], 1.0, Color(0.5, 0.3, 0.55), 3, fem)
-	_crew(parent, "Kofi", "Walker", Vector3(-37.0, 0.0, -16.0), 12.0, 1.0, ["look", "think"], 1.0, Color(0.2, 0.5, 0.45), 7, man2)
-	_crew(parent, "Maame", "Gardener", Vector3(-25.0, 0.0, -9.0), 0.0, 0.0, ["work"], 1.0, Color(0.3, 0.55, 0.3), 4, fem2)
-	_crew(parent, "Yaa", "Child", Vector3(-51.0, 0.0, -7.0), 2.5, 0.8, ["look", "think"], 0.6, Color(0.9, 0.4, 0.5), 1, fem)
-	_crew(parent, "Nii", "Electrician", Vector3(-6.0, 0.0, -37.0), 0.0, 0.0, ["work"], 1.0, Color(0.9, 0.8, 0.2), 6, man)
-	_crew(parent, "Selasi", "Dockhand", Vector3(36.0, 0.0, -32.0), 0.0, 0.0, ["work", "look"], 1.0, Color(0.7, 0.3, 0.2), 2, man2)
+	_crew(parent, "Esi", "Walker", Vector3(-24.0, 0.0, -26.0), 4.5, 1.4, ["look", "think"], 1.0, Color(0.5, 0.3, 0.55), 3, fem)
+	_crew(parent, "Kofi", "Walker", Vector3(-24.0, 0.0, -26.0), 7.0, 1.0, ["look", "think"], 1.0, Color(0.2, 0.5, 0.45), 7, man2)
+	_crew(parent, "Maame", "Gardener", Vector3(-30.0, 0.0, -22.0), 0.0, 0.0, ["work"], 1.0, Color(0.3, 0.55, 0.3), 4, fem2)
+	_crew(parent, "Yaa", "Child", Vector3(-33.0, 0.0, -20.5), 1.5, 0.8, ["look", "think"], 0.6, Color(0.9, 0.4, 0.5), 1, fem)
+	_crew(parent, "Nii", "Electrician", Vector3(-6.0, 0.0, -54.0), 0.0, 0.0, ["work"], 1.0, Color(0.9, 0.8, 0.2), 6, man)
+	_crew(parent, "Selasi", "Dockhand", Vector3(38.0, 0.0, -49.0), 0.0, 0.0, ["work", "look"], 1.0, Color(0.7, 0.3, 0.2), 2, man2)
 
 
 ## The control tower is built in real metres (a node scales the grounds scale back out), so desks

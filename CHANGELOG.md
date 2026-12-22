@@ -11,6 +11,7 @@ Helipads, realistic jet landing, detailed ground vehicles, a lived-in compound. 
 - **Jets** auto-land on the runway: intercept the extended centre line, fly a 3.5 degree glide slope at about 64 to 52 m/s, flare at 11 m, touch down 70 m past the threshold and roll out on the brakes (go-around if it overshoots). Available within 1100 m of the threshold. Approach lights added at the threshold. Needs `AircraftScript.runway` (set from `GroundsKit.runway_for_world`).
 - **Ground vehicles** (buggy, armoured car, tank) get many more parts: fenders, suspension, light bars, bull bar and winch, mirrors, dashboards, track links, sprockets, reactive armour, smoke dischargers, cupolas, stowage, exhausts, spare wheels, antennas, plates, stripes. Materials are cached.
 - **Compound life**: heliport, garden with fountain, hedges, trees, benches, flower beds, obelisk, play corner; power yard (generator hall, tanks, solar rows, wind turbine, radar, beacon mast); cargo yard with containers and crane; signpost by the door; 11 ground crew and walkers.
+- Fix (after first test): power and cargo yards moved north of the transport road (it runs along local z -42 to -46 and x -42), garden moved between that road and the lighthouse and made compact, signpost text no longer overflows (5 shorter planks).
 - Files: `aircraft.gd`, `fighter_jet.gd`, `helicopter.gd`, `ground_vehicle.gd`, `base_defence.gd`, `grounds_kit.gd`.
 
 ## Stage 69
