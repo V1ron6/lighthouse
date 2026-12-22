@@ -14,6 +14,8 @@ Helipads, realistic jet landing, detailed ground vehicles, a lived-in compound. 
 - Fix (after first test): power and cargo yards moved north of the transport road (it runs along local z -42 to -46 and x -42), garden moved between that road and the lighthouse and made compact, signpost text no longer overflows (5 shorter planks).
 - **Compound enlarged**: fence radius 132 to 190 (about double the area, 64 panels). The gate moved along the ring to under the runway at z -158; the depot road now runs north along x -63 to z -150, east to the gate (`trade_sim.gd`). Minimap, telescope view, vegetation clearing, guards, patrols and wave spawns follow the constants.
 - Jet auto-land lines up faster: intercept at 100 m/s with a 0.95 rad/s turn rate, a closer final-approach point (360 m), looser capture window, steeper allowed descent; slows to 52 m/s only on final.
+- **Alien hive swarm**: 420 crawlers walk the actual hive rock (each patrols a line across one mesh triangle, so they sit on the surface) and 70 winged fliers circle the heart. Two multimeshes updated at 20 Hz, only while the camera is within 7 km; they disappear when the hive goes dormant. 
+- **Hive guards**: when the player is on foot within 1.5 km of the hive, real hostile aliens (scouts 50%, soldiers 30%, heavies 10%, flyers 10%, set to hunt the player) spawn 55-90 m away, 5 to 14 at once (more the closer you are), respawning as they die; they are removed when you leave or after the final mission. Not triggered while you are in a vehicle.
 - Files: `aircraft.gd`, `fighter_jet.gd`, `helicopter.gd`, `ground_vehicle.gd`, `base_defence.gd`, `grounds_kit.gd`.
 
 ## Stage 69

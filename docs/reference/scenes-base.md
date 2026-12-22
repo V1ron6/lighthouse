@@ -15,7 +15,7 @@ Back to [index](README.md).
 
 **Public functions:** `defeated()`
 
-**Constants:** `POS`, `HIVE_SCALE`, `FINAL_MISSION`, `HEART`
+**Constants:** `POS`, `HIVE_SCALE`, `FINAL_MISSION`, `HEART`, `CRAWLERS`, `FLIERS`, `SWARM_RANGE`, `SWARM_STEP`, `GUARD_RANGE`, `GUARD_MAX`, `GUARD_TICK`
 
 **Used by:**
 

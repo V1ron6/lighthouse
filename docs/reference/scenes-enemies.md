@@ -21,6 +21,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
@@ -43,6 +44,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
@@ -85,6 +87,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
 - `scenes/levels/test_arena.gd` (path reference (preload/load/scene change))
@@ -107,6 +110,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/heavy.gd` (path reference (preload/load/scene change))
