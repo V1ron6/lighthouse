@@ -396,6 +396,8 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+- `scenes/base/wind_prop.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
 
 
 ---

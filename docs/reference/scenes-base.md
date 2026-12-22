@@ -337,3 +337,18 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
+
+---
+
+## `scenes/base/wind_prop.gd`
+
+**What it is:** A prop that reacts to the weather's wind: a windsock that points downwind and lifts with the strength, or a wind turbine whose blades spin faster in gusts. Built from boxes.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `make()`
+
+**Used by:**
+
+- `scenes/base/grounds_kit.gd` (path reference (preload/load/scene change))
+

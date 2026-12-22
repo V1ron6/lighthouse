@@ -14,6 +14,17 @@ const WIND := Vector2(6.0, 2.5)
 ## The WorldEnv node, so rain can thicken the fog. Set before adding this node.
 var world = null
 
+## Read by aircraft, props and the camera: the wind right now.
+static var wind_dir := Vector2(0.92, 0.38)  ## unit vector, the way the wind blows (x, z)
+static var wind_strength := 1.0  ## 1 = breeze, 2 to 3 = gusty rain, 4+ = storm gust
+static var gust := 0.0  ## 0 to 1, how hard the current gust is
+static var storm := 0.0  ## 0 to 1, only above zero in a real storm (heavy rain with thunder)
+
+var _flash_layer: CanvasLayer
+var _flash_rect: ColorRect
+var _flash := 0.0
+var _flash_again := -1.0
+
 var _clouds: MultiMeshInstance3D
 var _cloud_material: StandardMaterial3D
 var _rain: GPUParticles3D
@@ -38,6 +49,25 @@ func _ready() -> void:
 	if Quality.detail() >= 0.6:
 		_build_rain()
 	_build_audio()
+	_build_flash()
+
+
+func _exit_tree() -> void:
+	storm = 0.0
+	gust = 0.0
+	wind_strength = 1.0
+
+
+func _build_flash() -> void:
+	_flash_layer = CanvasLayer.new()
+	_flash_layer.layer = 60
+	add_child(_flash_layer)
+	_flash_rect = ColorRect.new()
+	_flash_rect.color = Color(0.85, 0.9, 1.0, 1.0)
+	_flash_rect.modulate.a = 0.0
+	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash_layer.add_child(_flash_rect)
 
 
 func _build_clouds() -> void:
@@ -190,6 +220,8 @@ func _update_audio(delta: float) -> void:
 		_thunder_timer -= delta
 		if _thunder_timer <= 0.0:
 			_thunder_timer = _rng.randf_range(15.0, 45.0)
+			_flash = 1.0
+			_flash_again = _rng.randf_range(0.12, 0.3)
 			_thunder_delay = _rng.randf_range(0.5, 3.0)
 
 
@@ -210,10 +242,26 @@ func _process(delta: float) -> void:
 			_rain_target = 0.0
 			_next_change = _rng.randf_range(120.0, 300.0)
 		else:
-			_rain_target = 1.0 if _rng.randf() < 0.55 else 0.0
+			var roll := _rng.randf()
+			_rain_target = 0.0 if roll >= 0.55 else (1.0 if roll < 0.1 else 0.55)
 			_next_change = _rng.randf_range(60.0, 130.0) if _rain_target > 0.0 else _rng.randf_range(60.0, 150.0)
 	_rain_amount = move_toward(_rain_amount, _rain_target, delta / 12.0)
-	VegetationKit.set_wind(1.0 + 2.2 * _rain_amount)
+	# Gusts: two slow waves multiplied together, squared, so most of the time it is a breeze and now
+	# and then a hard gust; rain and storms make it stronger.
+	gust = pow(0.5 + 0.5 * sin(_t * 0.37) * sin(_t * 0.93 + 1.3), 2.0)
+	wind_strength = 1.0 + (0.6 + 1.2 * _rain_amount) * gust + 2.2 * _rain_amount
+	storm = clampf((_rain_amount - 0.75) / 0.25, 0.0, 1.0)
+	var turn := sin(_t * 0.05) * 0.5
+	wind_dir = Vector2(WIND.x, WIND.y).normalized().rotated(turn)
+	VegetationKit.set_wind(wind_strength)
+	# Lightning: a white flash, a second flicker, then it fades.
+	if _flash_again >= 0.0:
+		_flash_again -= delta
+		if _flash_again < 0.0:
+			_flash = maxf(_flash, 0.7)
+	_flash = maxf(0.0, _flash - delta * 4.0)
+	if _flash_rect != null:
+		_flash_rect.modulate.a = _flash * 0.5
 	if _rain != null:
 		_rain.emitting = _rain_amount > 0.05
 		_rain.amount_ratio = clampf(_rain_amount, 0.05, 1.0)

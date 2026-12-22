@@ -26,6 +26,7 @@ const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
+const WeatherKit := preload("res://scripts/weather_kit.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const RaidDirector := preload("res://scenes/base/raid_director.gd")
 const MarketScript := preload("res://scenes/ui/market.gd")
@@ -787,6 +788,9 @@ func _resume_dock() -> void:
 
 
 func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> void:
+	if WeatherKit.storm > 0.5 and String(craft.spec["kind"]) != "car" and launch_pad == Vector3.INF and not bool(craft.get_meta("parked_away", false)):
+		_hud.show_banner("Storm warning: aircraft are grounded until it passes", 3.0)
+		return
 	_flying = true
 	_current = craft
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

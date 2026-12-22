@@ -9,6 +9,7 @@ extends RefCounted
 
 const WS := preload("res://scripts/world_scale.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
+const WindProp := preload("res://scenes/base/wind_prop.gd")
 const CYAN := Color(0.3, 0.88, 1.0)
 const STEEL := Color(0.13, 0.19, 0.28)
 const TARMAC := Color(0.12, 0.14, 0.17)
@@ -422,10 +423,7 @@ static func _heliport(parent: Node3D) -> void:
 	_box(parent, Vector3(26.0, 5.4, 40.0), Vector3(50.0, 0.9, 0.2), _mat(Color(0.06, 0.1, 0.16), 0.0, 0.5))
 	_label(parent, "HELIPORT", Vector3(26.0, 5.4, 39.85), 1.8, PI)
 	# Windsock, fuel bowser, fire station.
-	_cyl(parent, Vector3(-3.0, 3.5, 74.0), 0.12, 7.0, _mat(STEEL, 0.0, 0.5), 6)
-	for k in 4:
-		var col := Color(1.0, 0.45, 0.1) if k % 2 == 0 else Color(0.95, 0.95, 0.95)
-		_box(parent, Vector3(-2.4 + 0.8 * float(k), 6.9 - 0.08 * float(k * k), 74.0), Vector3(0.8, 0.9 - 0.15 * float(k), 0.9 - 0.15 * float(k)), _mat(col))
+	WindProp.make(parent, Vector3(-3.0, 0.0, 74.0), "sock")
 	_cyl(parent, Vector3(42.0, 1.25, 41.5), 1.0, 4.2, _mat(Color(0.85, 0.2, 0.15), 0.0, 0.5), 10, true, Vector3(0.0, 0.0, PI * 0.5))
 	_box(parent, Vector3(39.4, 1.2, 41.5), Vector3(1.6, 1.6, 2.0), _mat(Color(0.9, 0.9, 0.92)), true)
 	for wx in [40.0, 44.0]:
@@ -560,11 +558,7 @@ static func _power_yard(parent: Node3D) -> void:
 			_box(parent, pp + Vector3(0.0, 0.5, 0.3), Vector3(0.15, 1.0, 0.15), steel)
 	# Wind turbine (the blades are set at a fixed angle) and radar dish.
 	var wt := Vector3(-2.0, 0.0, -58.0)
-	_cyl(parent, wt + Vector3(0.0, 11.0, 0.0), 0.4, 22.0, _mat(Color(0.9, 0.92, 0.95)), 8, true)
-	_box(parent, wt + Vector3(0.0, 22.4, 0.0), Vector3(1.2, 1.2, 2.4), _mat(Color(0.9, 0.92, 0.95)))
-	for k in 3:
-		var ang := TAU * float(k) / 3.0 + 0.4
-		_box(parent, wt + Vector3(sin(ang) * 3.2, 22.4 + cos(ang) * 3.2, 1.4), Vector3(0.35, 6.4, 0.1), _mat(Color(0.95, 0.95, 0.98)), false, Vector3(0.0, 0.0, -ang))
+	WindProp.make(parent, wt + _off, "turbine")
 	var rd := Vector3(14.0, 0.0, -58.0)
 	_cyl(parent, rd + Vector3(0.0, 5.0, 0.0), 0.35, 10.0, steel, 8, true)
 	_cyl(parent, rd + Vector3(0.0, 10.6, 0.0), 2.6, 0.25, _mat(Color(0.85, 0.88, 0.92), 0.0, 0.4), 16, false, Vector3(0.9, 0.0, 0.0))

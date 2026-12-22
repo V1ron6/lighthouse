@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 71
+
+Weather and wind. Not run in Godot yet.
+
+- `WeatherKit` now publishes the wind (`wind_dir`, `wind_strength`, `gust`, `storm`): gusts come and go, the direction drifts, rain strengthens it. Showers (55%) and rare storms (10%, heavy rain with thunder) replace the old all-or-nothing rain.
+- Lightning: a white screen flash with a flicker, a moment before the thunder.
+- Aircraft in the air are pushed by the wind and shaken by gusts and storms (not cars).
+- Aircraft are grounded while a storm is overhead (banner on trying to board).
+- New `scenes/base/wind_prop.gd`: the heliport windsock points downwind and lifts with the wind; the power-yard turbine faces into the wind and spins with its strength. Trees already sway from the same wind value.
+
 ## Stage 70
 
 Helipads, realistic jet landing, detailed ground vehicles, a lived-in compound. Not run in Godot yet.

@@ -28,6 +28,8 @@ const GROUND_Y := 0.6
 const OBSTACLE_LAYER := 128
 ## Raised surfaces aircraft can land on or take off from (the runway deck): each entry is
 ## [Rect2 in world x/z, float height above the ground]. Set by base_defence.gd.
+const WeatherKit := preload("res://scripts/weather_kit.gd")
+
 static var decks: Array = []
 ## The landing runway in world units: x (centre line), y (deck top), z0 (threshold), z1 (far end), half_w.
 static var runway: Dictionary = {}
@@ -388,10 +390,24 @@ func _physics_process(delta: float) -> void:
 	_update_camera(delta)
 
 
+## Wind pushes airborne aircraft sideways and gusts and storms shake them. Cars are not affected.
+func _weather_push(delta: float) -> void:
+	if not _airborne or String(spec["kind"]) == "car" or altitude() < 4.0:
+		return
+	var push := WeatherKit.wind_dir * (0.25 + 1.4 * WeatherKit.gust) * (1.0 + 2.0 * WeatherKit.storm)
+	vel += Vector3(push.x, 0.0, push.y) * delta
+	var shake := (0.2 * WeatherKit.gust + 0.9 * WeatherKit.storm) * 0.02
+	if shake > 0.001:
+		rotate_object_local(Vector3.RIGHT, randf_range(-shake, shake))
+		rotate_object_local(Vector3.FORWARD, randf_range(-shake, shake) * 1.5)
+		vel.y += randf_range(-shake, shake) * 40.0 * delta * 8.0
+
+
 func _fly(delta: float) -> void:
 	var input := _read_input()
 	_last_input = input
 	_flight_step(delta, input)
+	_weather_push(delta)
 	var before := global_position
 	global_position += vel * delta
 	_obstacle_sweep(before, delta)
