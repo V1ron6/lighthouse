@@ -12,6 +12,8 @@ Helipads, realistic jet landing, detailed ground vehicles, a lived-in compound. 
 - **Ground vehicles** (buggy, armoured car, tank) get many more parts: fenders, suspension, light bars, bull bar and winch, mirrors, dashboards, track links, sprockets, reactive armour, smoke dischargers, cupolas, stowage, exhausts, spare wheels, antennas, plates, stripes. Materials are cached.
 - **Compound life**: heliport, garden with fountain, hedges, trees, benches, flower beds, obelisk, play corner; power yard (generator hall, tanks, solar rows, wind turbine, radar, beacon mast); cargo yard with containers and crane; signpost by the door; 11 ground crew and walkers.
 - Fix (after first test): power and cargo yards moved north of the transport road (it runs along local z -42 to -46 and x -42), garden moved between that road and the lighthouse and made compact, signpost text no longer overflows (5 shorter planks).
+- **Compound enlarged**: fence radius 132 to 190 (about double the area, 64 panels). The gate moved along the ring to under the runway at z -158; the depot road now runs north along x -63 to z -150, east to the gate (`trade_sim.gd`). Minimap, telescope view, vegetation clearing, guards, patrols and wave spawns follow the constants.
+- Jet auto-land lines up faster: intercept at 100 m/s with a 0.95 rad/s turn rate, a closer final-approach point (360 m), looser capture window, steeper allowed descent; slows to 52 m/s only on final.
 - Files: `aircraft.gd`, `fighter_jet.gd`, `helicopter.gd`, `ground_vehicle.gd`, `base_defence.gd`, `grounds_kit.gd`.
 
 ## Stage 69

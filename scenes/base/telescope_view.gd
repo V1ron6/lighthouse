@@ -43,7 +43,7 @@ func _ready() -> void:
 			routes.append(TradeSim.route(i))
 	RoadKit.build(self, routes, TradeSim.DEPOT_POS)
 	var clear := [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]]
-	VegetationKit.build(self, Vector3(21, 0, 0), 132.0, clear, Quality.detail())
+	VegetationKit.build(self, Vector3(21, 0, 0), 190.0, clear, Quality.detail())
 	var weather := WeatherKit.new()
 	weather.world = world
 	add_child(weather)

@@ -50,9 +50,9 @@ const DOOR_RANGE := 6.75
 ## The fenced perimeter: a ring around the grounds. Ground aliens break it before the tower.
 const DAY_LENGTH := 240.0  ## seconds for one full day and night (2 min day + 2 min night)
 const FENCE_CENTRE := Vector3(21, 0, 0)
-const FENCE_RADIUS := 132.0
+const FENCE_RADIUS := 190.0  # enlarged in stage 70 (was 132) so the compound has room
 ## Where the runway leaves the fence (left open as a gate).
-const RUNWAY_GATE := Vector3(126, 0, -79.95)
+const RUNWAY_GATE := Vector3(126, 0, -158.35)  # on the fence ring, under the runway deck
 ## Jets take off from here, heading down the runway (-Z), and land back on it.
 const RUNWAY_START := Vector3(126, 16.5, 36)  # y = deck height (GroundsKit.DECK_H x WS.S)
 const TURRET_SPOTS: Array[Vector3] = [
@@ -132,6 +132,7 @@ func _ready() -> void:
 	lift.global_position = Vector3(107.6, 0.0, (GroundsKit.RUNWAY_Z0 - 8.0) * WS.S)
 	_fence = FenceScript.new()
 	add_child(_fence)
+	_fence.count = 64
 	_fence.build(FENCE_CENTRE, FENCE_RADIUS, [RUNWAY_GATE])
 	_fence.segment_destroyed.connect(_on_fence_breached)
 
@@ -164,7 +165,7 @@ func _ready() -> void:
 	_minimap.blocks = [
 		[Vector3(42.0, 0.0, 30.0), Vector2(78.0, 12.0)],
 		[Vector3(48.75, 0.0, -33.0), Vector2(84.0, 21.0)],
-		[Vector3(126.0, 0.0, -79.95), Vector2(9.0, 9.0)],
+		[RUNWAY_GATE, Vector2(9.0, 9.0)],
 		[Vector3(0.0, 0.0, 0.0), Vector2(15.0, 15.0)],
 	]
 	_minimap.blocks.append([TradeSim.DEPOT_POS, Vector2(60.0, 51.0)])
@@ -315,9 +316,9 @@ func _build_environment() -> void:
 	var herds := AnimalKit.new()
 	herds.fence_centre = FENCE_CENTRE
 	herds.fence_radius = FENCE_RADIUS
-	herds.keep_clear = [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]]
+	herds.keep_clear = [[Vector3(126, 0, -120), 140.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]]
 	add_child(herds)
-	VegetationKit.build(self, FENCE_CENTRE, FENCE_RADIUS, [[Vector3(126, 0, -90), 128.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]], Quality.detail())
+	VegetationKit.build(self, FENCE_CENTRE, FENCE_RADIUS, [[Vector3(126, 0, -120), 140.0], [Vector3(126, 0, -300), 128.0], [Vector3(126, 0, -450), 110.0], [Vector3(-63, 0, 37.5), 51.0]], Quality.detail())
 
 
 func _build_ground() -> void:

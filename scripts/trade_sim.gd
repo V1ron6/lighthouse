@@ -18,7 +18,7 @@ const DEPOT_POS := Vector3(-63.0, 0.0, 37.5)
 const DEPOT_HALF := 24.75
 const DEPOT_ID := "lighthouse"
 const DEPOT_NAME := "Lighthouse Depot"
-const GATE_POS := Vector3(126.0, 0.0, -79.95)
+const GATE_POS := Vector3(126.0, 0.0, -158.35)
 ## Trucks stop this far from a colony's middle (just off its platform edge).
 const STOP_DISTANCE := 96.0
 const DWELL := 12.0
@@ -31,7 +31,7 @@ const ROAD_SHOULDER := 6.4
 ## The fence ring (matches base_defence.gd) and the way from the depot to the gate: north of the
 ## lighthouse and the motor pool, both of which stay clear.
 const FENCE_CENTRE := Vector3(21.0, 0.0, 0.0)
-const DEPOT_WAYPOINTS := [Vector3(-63.0, 0.0, -63.0), Vector3(105.0, 0.0, -69.0)]
+const DEPOT_WAYPOINTS := [Vector3(-63.0, 0.0, -150.0), Vector3(100.0, 0.0, -150.0)]
 ## Colony roads keep this far from the lighthouse.
 const AVOID_RADIUS := 300.0
 

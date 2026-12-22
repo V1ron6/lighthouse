@@ -32,14 +32,14 @@ const THROTTLE_DECAY := 0.3
 
 ## Runway landing (auto-land): intercept the extended centre line, fly the glide slope, flare,
 ## touch down on the markings, roll out on the brakes.
-const APPROACH_SPEED := 64.0
+const APPROACH_SPEED := 100.0  # fast while lining up, slowed on final
 const FINAL_SPEED := 52.0
 const GLIDE := 0.0612  # tan(3.5 degrees)
 const TOUCHDOWN_PAST := 70.0  # metres beyond the threshold
-const TURN_RATE := 0.55
+const TURN_RATE := 0.95
 const FLARE_HEIGHT := 11.0
 const CAPTURE_RANGE := 1100.0
-const FAF_DIST := 520.0  # the point where the final approach begins
+const FAF_DIST := 360.0  # the point where the final approach begins
 
 var _launch_time := 0.0
 var _al := ""
@@ -195,7 +195,7 @@ func start_autoland() -> void:
 	_al_yaw = rotation.y
 	_al_pitch = rotation.x
 	_al_roll = rotation.z
-	_al_speed = clampf(vel.length(), 45.0, APPROACH_SPEED)
+	_al_speed = clampf(vel.length(), 60.0, 140.0)
 	_al_vy = vel.y
 	_al_clock = 0.0
 
@@ -225,19 +225,19 @@ func _autoland_step(delta: float) -> void:
 		var dist := Vector2(dx, dz).length()
 		yaw_goal = atan2(-dx, -dz)
 		var alt_goal := faf.y + clampf((dist - 150.0) * 0.12, 0.0, 220.0)
-		vy_goal = clampf((alt_goal - p.y) * 0.5, -10.0, 6.0)
-		var lined_up := p.z > td_z + 220.0 and absf(p.x - line_x) < 140.0 \
-			and absf(angle_difference(_al_yaw, 0.0)) < 0.6
+		vy_goal = clampf((alt_goal - p.y) * 0.6, -16.0, 8.0)
+		var lined_up := p.z > td_z + 150.0 and absf(p.x - line_x) < 220.0 \
+			and absf(angle_difference(_al_yaw, 0.0)) < 0.9
 		if lined_up:
 			_al = "final"
 	elif _al == "final":
 		_warning = "AUTO-LAND: FINAL"
 		throttle = 0.3
 		var run := maxf(p.z - td_z, 0.0)
-		yaw_goal = -clampf((line_x - p.x) * 0.012, -0.35, 0.35) * clampf(run / 150.0, 0.0, 1.0)
-		speed_goal = lerpf(FINAL_SPEED, APPROACH_SPEED, clampf(run / 800.0, 0.0, 1.0))
+		yaw_goal = -clampf((line_x - p.x) * 0.02, -0.7, 0.7) * clampf(run / 120.0, 0.0, 1.0)
+		speed_goal = lerpf(FINAL_SPEED, APPROACH_SPEED, clampf((run - 150.0) / 750.0, 0.0, 1.0))
 		var glide_h := run * GLIDE
-		vy_goal = clampf(-_al_speed * GLIDE + (glide_h - height) * 0.4, -9.0, 5.0)
+		vy_goal = clampf(-_al_speed * GLIDE + (glide_h - height) * 0.5, -14.0, 6.0)
 		if height < FLARE_HEIGHT:
 			var k := clampf(height / FLARE_HEIGHT, 0.0, 1.0)
 			vy_goal = -lerpf(0.6, 3.0, k)
@@ -259,8 +259,8 @@ func _autoland_step(delta: float) -> void:
 	var turn := clampf(angle_difference(_al_yaw, yaw_goal), -TURN_RATE * delta, TURN_RATE * delta)
 	_al_yaw += turn
 	if _al != "rollout":
-		_al_speed = move_toward(_al_speed, speed_goal, 8.0 * delta)
-		_al_vy = move_toward(_al_vy, vy_goal, 6.0 * delta)
+		_al_speed = move_toward(_al_speed, speed_goal, 12.0 * delta)
+		_al_vy = move_toward(_al_vy, vy_goal, 10.0 * delta)
 	var path := asin(clampf(_al_vy / maxf(_al_speed, 1.0), -0.5, 0.5))
 	var pitch_goal := path + alpha
 	var roll_goal := clampf(turn / maxf(delta, 0.0001) * 1.1, -0.6, 0.6)
