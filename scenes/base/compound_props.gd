@@ -178,15 +178,7 @@ func _barracks() -> void:
 	var c := Layout.BARRACKS
 	_claim(c, 30.0)
 	_box("tarmac", c + Vector3(0.0, 0.0, 6.0), Vector3(50.0, 0.1, 26.0))
-	_box("olive", c + Vector3(0.0, 0.0, -10.0), Vector3(36.0, 7.0, 12.0))
-	_box("dark", c + Vector3(0.0, 7.0, -10.0), Vector3(37.0, 0.5, 13.0))
-	for i in 6:
-		_box("glass", c + Vector3(-14.0 + float(i) * 5.6, 2.6, -3.95), Vector3(2.6, 1.8, 0.1))
-	# Roll-up bay doors for the bus.
-	_box("dark", c + Vector3(0.0, 0.0, -3.95), Vector3(8.0, 4.5, 0.15))
-	_box("yellow", c + Vector3(0.0, 4.5, -3.9), Vector3(8.2, 0.25, 0.1))
-	_label("BARRACKS", c + Vector3(0.0, 8.6, -3.6), 1.6, 0.0, Color(0.5, 1.0, 0.6))
-	_label("Troop dispatch: press K", c + Vector3(-12.0, 4.6, -3.7), 0.6, 0.0, Color(1.0, 0.8, 0.4))
+	# The building itself (walls, rooms, people) is scenes/base/barracks_building.gd.
 	# Flag pole, sandbag walls, training dummies and a vehicle stand.
 	_cyl("steel", c + Vector3(-24.0, 0.0, 2.0), 0.15, 12.0, 6)
 	_box("red", c + Vector3(-22.6, 9.5, 2.0), Vector3(2.6, 1.6, 0.05))

@@ -14,7 +14,7 @@ const Keybinds := preload("res://scripts/keybinds.gd")
 
 const BUS_SPEED := 105.0
 const EMERGENCY_SPEED := 150.0
-const LEADER := "Sgt Mensah"
+const LEADER := "Captain Novak"
 const STOP_GAP := 28.0
 
 var _colonies: Array = []
@@ -28,6 +28,8 @@ var _guards: Dictionary = {}  # colony id -> Array[Node3D]
 var _t := 0.0
 var _auto: Dictionary = {}  # colony id -> true while the leader's own deployment is out there
 var can_open: Callable = Callable()
+## Set by base_defence: true while the player stands inside the barracks.
+var in_barracks: Callable = Callable()
 
 
 func setup(colonies: Array, chatter: Node, hud: Node, player: Node) -> void:
@@ -89,6 +91,9 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Keybinds.hit(event, "dispatch"):
 		if _layer == null:
+			if in_barracks.is_valid() and not bool(in_barracks.call()):
+				_hud_say("Soldiers are directed from the barracks command table, north of the lighthouse.")
+				return
 			_open()
 		else:
 			_close()
@@ -96,6 +101,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # --- Panel ---
+
+## Opens the dispatch board (used by the command table in the barracks).
+func open_board() -> void:
+	if _layer == null:
+		_open()
+
 
 func _open() -> void:
 	if get_tree().paused or GameManager.current_mission_id != "":

@@ -31,6 +31,7 @@ const WristMap := preload("res://scenes/ui/wrist_map.gd")
 const WorldEvents := preload("res://scenes/base/world_events.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
 const CoachService := preload("res://scenes/base/coach_service.gd")
+const BarracksBuilding := preload("res://scenes/base/barracks_building.gd")
 const CompoundProps := preload("res://scenes/base/compound_props.gd")
 const HiveAssault := preload("res://scenes/base/hive_assault.gd")
 const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
@@ -84,6 +85,8 @@ const WAVE_REPAIR := 150
 
 var _hud = null
 var _minimap = null
+var _barracks = null  # BarracksBuilding
+var _dispatch = null  # DispatchService
 var _events = null  # WorldEvents (untyped: it has its own properties)
 var _vehicle_hud = null
 var _player = null
@@ -235,6 +238,11 @@ func _ready() -> void:
 		add_child(dispatch)
 		dispatch.setup(_colonies, _chatter, _hud, _player)
 		dispatch.can_open = func() -> bool: return not _flying and _talk_panel == null
+		_dispatch = dispatch
+		_barracks = BarracksBuilding.new()
+		add_child(_barracks)
+		_barracks.setup(_colonies)
+		dispatch.in_barracks = func() -> bool: return _player != null and _barracks.inside(_player.global_position)
 		raids.dispatch = dispatch
 		add_child(raids)
 		var props := CompoundProps.new()
@@ -735,7 +743,10 @@ func _update_prompt() -> void:
 		_hud.show_flight_bar(2)
 	else:
 		var tower := _tower_target()
-		if not tower.is_empty():
+		if _barracks != null and _player != null and _barracks.near_table(_player.global_position):
+			text = "Command table: direct the soldiers [%s]" % Keybinds.label("use")
+			_hud.show_flight_bar(0)
+		elif not tower.is_empty():
 			text = "%s [%s]" % [tower["text"], Keybinds.label("use")]
 			_hud.show_flight_bar(0)
 		else:
@@ -797,6 +808,9 @@ func _on_action_pressed() -> void:
 			_current.start_autoland()
 			_hud.hide_action()
 	elif not _flying:
+		if _barracks != null and _player != null and _barracks.near_table(_player.global_position):
+			_dispatch.open_board()
+			return
 		var tower := _tower_target()
 		if not tower.is_empty():
 			_tower_do(tower)

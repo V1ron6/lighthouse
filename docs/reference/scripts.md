@@ -327,6 +327,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/barracks_building.gd` (path reference (preload/load/scene change))
 - `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/compound_props.gd` (path reference (preload/load/scene change))
 - `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))

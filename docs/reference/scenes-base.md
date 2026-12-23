@@ -48,6 +48,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/barracks_building.gd`
+
+**What it is:** Stage 83e: the enterable Barracks. Walk in through the front door (it faces the troop bay). Centre: the command room with a holographic war table (press E at the table to open the dispatch board), a wall screen, a radio desk and Captain Novak, who runs the soldiers. West:   the bunk room with eight bunks and lockers; the soldiers currently at the lighthouse rest or stand about here. East:   the armoury racks and a small mess. Walls are solid; the doorway and the inner doorways are 3 to 4 m wide. World metres, built around Layout.BARRACKS (the front wall is 2 m north of that point).
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `setup()`, `inside()`, `near_table()`
+
+**Constants:** `HALF_W`, `FRONT_Z`, `BACK_Z`, `WALL_H`, `SOLDIER_NAMES`, `TABLE_LOCAL`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/base_defence.gd`
 
 **What it is:** Defend the lighthouse. Waves of scouts attack the base. The player and the turrets hold them off. If the power core is destroyed, it is game over.
@@ -175,7 +192,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `setup()`, `stop_position()`, `resolve_raid()`
+**Public functions:** `setup()`, `stop_position()`, `open_board()`, `resolve_raid()`
 
 **Constants:** `BUS_SPEED`, `EMERGENCY_SPEED`, `LEADER`, `STOP_GAP`
 

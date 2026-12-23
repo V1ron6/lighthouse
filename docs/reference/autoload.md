@@ -93,6 +93,7 @@ Back to [index](README.md).
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/alien_ecology.gd` (autoload `GameManager`)
 - `scenes/base/alien_nest.gd` (autoload `GameManager`)
+- `scenes/base/barracks_building.gd` (autoload `GameManager`)
 - `scenes/base/base_defence.gd` (autoload `GameManager`)
 - `scenes/base/colony_watch.gd` (autoload `GameManager`)
 - `scenes/base/compound_life.gd` (autoload `GameManager`)
