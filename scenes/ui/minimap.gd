@@ -64,7 +64,11 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and not event.echo:
 		if Keybinds.matches(int((event as InputEventKey).keycode), "map"):
-			_zoom = (_zoom + 1) % RANGES.size()
+			cycle_zoom()
+
+
+func cycle_zoom() -> void:
+	_zoom = (_zoom + 1) % RANGES.size()
 
 
 ## World position -> map position (centre of the map is the craft; up is its heading).

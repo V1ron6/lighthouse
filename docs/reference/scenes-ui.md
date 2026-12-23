@@ -263,7 +263,7 @@ Back to [index](README.md).
 
 **Script:** extends `Control`.
 
-**Public functions:** `dock()`, `set_craft()`
+**Public functions:** `dock()`, `set_craft()`, `cycle_zoom()`
 
 **Constants:** `SIZE`, `RANGES`, `CYAN`, `RED`
 
@@ -272,6 +272,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/ui/wrist_map.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -341,4 +342,19 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/wrist_map.gd`
+
+**What it is:** A map on the player's left wrist (Stage 78). The minimap is drawn into a small viewport that is shown on a screen strapped to the forearm, so on foot there is no map on the HUD: you look down at your arm. Child of the player's camera. M changes the zoom.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `setup()`, `set_active()`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 

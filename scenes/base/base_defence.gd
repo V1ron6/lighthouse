@@ -27,6 +27,7 @@ const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
+const WristMap := preload("res://scenes/ui/wrist_map.gd")
 const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
 const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
 const CompoundLife := preload("res://scenes/base/compound_life.gd")
@@ -92,6 +93,7 @@ var _peaceful := false
 var _runner: Node = null
 var _chatter: Node = null
 var _world: Node = null
+var _wrist: Node3D = null
 var _bobbers: Array = []
 var _fence = null
 var _colonies: Array = []
@@ -847,6 +849,7 @@ func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> voi
 	if _chatter != null:
 		_chatter.takeoff(craft)
 	_hud.set_aircraft_mode(true)
+	_wrist_on(false)
 	_minimap.dock("bottom")
 	_minimap.set_craft(craft)
 	_vehicle_hud.set_craft(craft)
@@ -913,6 +916,7 @@ func _exit_craft() -> void:
 	_hud.set_aircraft_mode(false)
 	_minimap.dock("top")
 	_minimap.set_craft(_player)
+	_wrist_on(true)
 	_vehicle_hud.set_craft(null)
 	_hud.hide_action()
 	var cost := int(result["cost"])
@@ -922,6 +926,18 @@ func _exit_craft() -> void:
 		_hud.show_banner("Not enough qubits for repairs (%d). The %s is grounded for %d s" % [cost, craft.display_name.to_lower(), int(craft.repair_left)], 4.0)
 	else:
 		_hud.show_banner("Landed", 1.5)
+
+
+## On foot the map lives on the player's wrist; in a vehicle it is the HUD minimap again.
+func _wrist_on(on: bool) -> void:
+	if _wrist == null and on and _player != null:
+		_wrist = WristMap.new()
+		_player.camera.add_child(_wrist)
+		_wrist.call("setup", _minimap)
+	if _wrist != null:
+		_wrist.call("set_active", on, _player)
+	if on:
+		_minimap.visible = false
 
 
 func _spawn_player() -> void:
@@ -936,6 +952,7 @@ func _spawn_player() -> void:
 	_hud.bind_player(_player)
 	_minimap.dock("top")
 	_minimap.set_craft(_player)
+	_wrist_on(true)
 	_hud.set_status_top(204.0)
 	_player.died.connect(_on_player_died)
 

@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 78
+- Wrist map (`scenes/ui/wrist_map.gd`): on foot the minimap is no longer on the HUD. It is drawn on a screen strapped to your left wrist (lower left of the view). M still changes the zoom. In vehicles the HUD minimap returns.
+- Weapon heat on the weapon: a glowing strip floats above the gun, growing with heat (cyan, amber, red) and blinking while overheated.
+- Mission board: the Briefing Room wall now shows live information: next open mission and its description, open/done counts, colonies lost and your rank.
+
 ## Stage 77
 - Alien ecology (`scenes/base/alien_ecology.gd`): eight satellite nests (spires, creep, glowing heart) between the base and the hive, fixed positions. Radar calls the first time you come near one.
 - Migrating swarms: three herds of crawlers walk between the nests all the time. Walk into one and scouts break off and hunt you; they are freed when you leave.

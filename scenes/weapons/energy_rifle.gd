@@ -43,6 +43,8 @@ var _rig_home := Vector3.ZERO
 var _recoil := 0.0
 var _last_heat := -1.0
 var _last_overheated := false
+var _gauge: Node3D
+var _gauge_mat: StandardMaterial3D
 
 
 ## Call before adding to the tree.
@@ -88,6 +90,7 @@ func _physics_process(delta: float) -> void:
 		_last_heat = heat
 		_last_overheated = overheated
 		heat_changed.emit(heat, overheated)
+	_update_gauge()
 
 
 func _shoot() -> void:
@@ -174,6 +177,53 @@ func _build_model() -> void:
 	_muzzle = parts["muzzle"]
 	_flash = parts["flash"]
 	_rig_home = _rig.position
+	_build_gauge()
+
+
+## A thin holographic strip floating above the weapon: it grows with heat, goes amber then red,
+## and blinks while the weapon is overheated. This replaces the old heat bar on the screen.
+func _build_gauge() -> void:
+	var track := MeshInstance3D.new()
+	var track_mesh := BoxMesh.new()
+	track_mesh.size = Vector3(0.012, 0.004, 0.2)
+	track.mesh = track_mesh
+	track.position = Vector3(0.0, 0.135, -0.02)
+	var track_mat := StandardMaterial3D.new()
+	track_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	track_mat.albedo_color = Color(0.3, 0.88, 1.0, 0.18)
+	track_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	track.material_override = track_mat
+	track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rig.add_child(track)
+	_gauge = Node3D.new()
+	_gauge.position = Vector3(0.0, 0.135, 0.08)
+	_rig.add_child(_gauge)
+	var bar := MeshInstance3D.new()
+	var bar_mesh := BoxMesh.new()
+	bar_mesh.size = Vector3(0.016, 0.01, 1.0)
+	bar.mesh = bar_mesh
+	bar.position.z = -0.5
+	_gauge_mat = StandardMaterial3D.new()
+	_gauge_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bar.material_override = _gauge_mat
+	bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gauge.add_child(bar)
+	_update_gauge()
+
+
+func _update_gauge() -> void:
+	if _gauge == null:
+		return
+	var fill := clampf(heat / OVERHEAT_AT, 0.0, 1.0)
+	_gauge.scale.z = maxf(0.002, fill * 0.2)
+	var colour := Color(0.3, 0.88, 1.0).lerp(Color(1.0, 0.75, 0.2), clampf(fill * 2.0, 0.0, 1.0))
+	colour = colour.lerp(Color(1.0, 0.2, 0.15), clampf((fill - 0.5) * 2.0, 0.0, 1.0))
+	if overheated:
+		colour = Color(1.0, 0.15, 0.1)
+		_gauge.visible = floori(Time.get_ticks_msec() / 120.0) % 2 == 0
+	else:
+		_gauge.visible = true
+	_gauge_mat.albedo_color = colour
 
 
 func _show_flash() -> void:

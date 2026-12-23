@@ -25,6 +25,7 @@ const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const DialogueData := preload("res://data/dialogue_data.gd")
 const StoryData := preload("res://data/story_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const MissionData := preload("res://data/mission_data.gd")
 const ItemData := preload("res://data/item_data.gd")
 const LoanSystem := preload("res://scripts/loan_system.gd")
 const GroundsKit := preload("res://scenes/base/grounds_kit.gd")
@@ -3495,9 +3496,49 @@ func _furnish_wing(kind: String, w: Node3D) -> void:
 			_wing_cistern(w)
 
 
+## Live text for the briefing-room wall: the next open mission and how the war is going.
+func _board_text() -> String:
+	var next := {}
+	var open := 0
+	var done := 0
+	for mission in MissionData.MISSIONS:
+		if GameManager.is_mission_done(str(mission["id"])):
+			done += 1
+		elif GameManager.rank_index >= int(mission["min_rank"]):
+			open += 1
+			if next.is_empty():
+				next = mission
+	var lines := PackedStringArray(["MISSION BOARD"])
+	if next.is_empty():
+		lines.append("No open orders.")
+		lines.append("Awaiting Command.")
+	else:
+		lines.append("NEXT: %s" % str(next["name"]).to_upper())
+		lines.append(_wrap(str(next["description"]), 30))
+	lines.append("")
+	lines.append("Open %d   Done %d / %d" % [open, done, MissionData.MISSIONS.size()])
+	lines.append("Colonies lost: %d" % GameManager.fallen_colonies.size())
+	lines.append("Rank: %s" % GameManager.get_rank_name())
+	return "\n".join(lines)
+
+
+func _wrap(text: String, width: int) -> String:
+	var out := PackedStringArray()
+	var line := ""
+	for word in text.split(" "):
+		if line != "" and line.length() + 1 + word.length() > width:
+			out.append(line)
+			line = word
+		else:
+			line = word if line == "" else line + " " + word
+	if line != "":
+		out.append(line)
+	return "\n".join(out)
+
+
 func _wing_briefing(w: Node3D) -> void:
 	_b(w, Vector3(0.1, 3.0, 7.0), Vector3(6.8, 3.0, 0), Color(0.04, 0.2, 0.3), 1.0)
-	var title := _label(w, "NEXT SORTIE  06:00\nWeather: clear\nThreat: moderate", Vector3(6.7, 3.0, 0), 40, 0.008, Color(0.6, 1.0, 1.0))
+	var title := _label(w, _board_text(), Vector3(6.7, 3.0, 0), 40, 0.008, Color(0.6, 1.0, 1.0))
 	title.rotation.y = FACE_DOOR
 	for row in 3:
 		for col in 4:

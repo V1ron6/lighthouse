@@ -201,6 +201,7 @@ Back to [index](README.md).
 - `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 - `scenes/ui/vehicle_hud.gd` (path reference (preload/load/scene change))
 - `scenes/ui/weapon_wheel.gd` (path reference (preload/load/scene change))
+- `scenes/ui/wrist_map.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
 
 
