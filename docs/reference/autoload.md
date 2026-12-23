@@ -88,6 +88,7 @@ Back to [index](README.md).
 - `data/colony_people.gd` (autoload `GameManager`)
 - `data/item_data.gd` (autoload `GameManager`)
 - `project.godot` (project setting (autoload or main scene))
+- `scenes/base/alien_ecology.gd` (autoload `GameManager`)
 - `scenes/base/alien_nest.gd` (autoload `GameManager`)
 - `scenes/base/base_defence.gd` (autoload `GameManager`)
 - `scenes/base/colony_watch.gd` (autoload `GameManager`)

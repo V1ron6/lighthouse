@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 77
+- Alien ecology (`scenes/base/alien_ecology.gd`): eight satellite nests (spires, creep, glowing heart) between the base and the hive, fixed positions. Radar calls the first time you come near one.
+- Migrating swarms: three herds of crawlers walk between the nests all the time. Walk into one and scouts break off and hunt you; they are freed when you leave.
+- Wardens: two huge heavies (1000 health, hit hard) patrol between the nests. They are only real bodies near you and keep walking in the background; kill one for +150 points, it returns after ten minutes.
+- All of it stops when the hive is destroyed.
+
 ## Stage 76
 - Colony beacons (`scenes/base/colony_watch.gd`): every colony has a tall light column visible from far away. Cyan when standing, flashing red while under raid, a dim red flicker with a dark smoke column once fallen. Brighter at night.
 - Convoys at night: trucks and planes too far to draw show as a small travelling lamp.

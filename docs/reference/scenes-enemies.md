@@ -44,6 +44,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
@@ -87,6 +88,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))

@@ -27,6 +27,7 @@ const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
+const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
 const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
 const CompoundLife := preload("res://scenes/base/compound_life.gd")
 const ChatterScript := preload("res://scenes/base/radio_chatter.gd")
@@ -159,6 +160,9 @@ func _ready() -> void:
 	var watch := ColonyWatch.new()
 	add_child(watch)
 	watch.setup(_colonies, _trucks, _world, _chatter)
+	var ecology := AlienEcology.new()
+	add_child(ecology)
+	ecology.setup(_colonies, _chatter)
 	# Colony platforms count as floors for jets and helicopters (cars already ride them).
 	for entry in _colonies:
 		var cp: Vector3 = entry["pos"]

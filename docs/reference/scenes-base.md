@@ -7,6 +7,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/alien_ecology.gd`
+
+**What it is:** Alien ecology (Stage 77): the wilderness is not empty. - Eight satellite nests dot the plains between the base and the hive. - Three migrating swarms walk from nest to nest. Walk into one and scouts come for you. - Two wardens (huge heavies) patrol between the nests. They only exist as real bodies near you; far away they keep walking in the background. Kill one for points; it returns later. Everything stops once the hive is destroyed.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`
+
+**Constants:** `NESTS`, `HERDS`, `HERD_SIZE`, `HERD_SPEED`, `HERD_DWELL`, `HERD_VIEW`, `HERD_ENGAGE`, `HERD_FREE`, `HERD_SCOUTS`, `WARDENS`, `WARDEN_SPEED`, `WARDEN_NEAR`, `WARDEN_FAR`, `WARDEN_RESPAWN`, `SPOT_RANGE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/alien_nest.gd`
 
 **What it is:** The alien hive at the furthest north point of the map. Raids launch from here and fly back to it (see raid_director.gd). A jagged crater of dark spires around a tall hive heart with a pulsing magenta core, a slow ring and a pillar of light you can see for kilometres. Once the last mission is complete the hive goes dark: no glow, no beam, no raids. Solid: you stop on it, and aircraft crash into it.
@@ -19,6 +36,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/radio_chatter.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
@@ -129,6 +147,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
@@ -271,7 +290,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`, `convoy_call()`
+**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`, `ecology_call()`, `convoy_call()`
 
 **Constants:** `CREW`, `AMBIENT`
 

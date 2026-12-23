@@ -345,6 +345,7 @@ Back to [index](README.md).
 
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `data/colony_people.gd` (path reference (preload/load/scene change))
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/colony_watch.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
