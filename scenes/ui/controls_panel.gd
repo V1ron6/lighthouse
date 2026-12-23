@@ -11,14 +11,14 @@ const CAP := Color(0.17, 0.18, 0.2)
 
 const GROUPS := [
 	["MOVEMENT", ["forward", "back", "left", "right", "sprint", "crouch", "use"]],
-	["COMBAT", ["swap_weapon"]],
+	["COMBAT", ["fire", "swap_weapon"]],
 	["VEHICLES", ["throttle_up", "throttle_down", "brake", "assist", "land", "launch"]],
-	["INTERFACE", ["map", "pause"]],
+	["INTERFACE", ["map", "view", "pause"]],
 ]
 ## Controls that can't be changed: [action, key text].
 const FIXED := [
 	["Look", "Mouse  /  gamepad right stick"],
-	["Fire", "Left click / Space  /  gamepad right trigger"],
+	["Fire (also)", "Left click  /  gamepad right trigger"],
 	["Zoom in", "Right mouse  /  gamepad left trigger"],
 	["Move, drive, fly (gamepad)", "Left stick"],
 	["Aircraft throttle (gamepad)", "Right stick up / down"],

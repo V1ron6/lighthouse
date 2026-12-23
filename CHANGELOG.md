@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 75
+- Compound life (`scenes/base/compound_life.gd`): all lamps in the grounds fade up at dusk and in storms and switch off by day (also saves GPU by day).
+- Shifts: at dusk the day crew leave one by one; only the guard and the electrician stay on night shift. They return at dawn. The chief announces each shift change on the radio.
+- Raid damage: a raid on the lighthouse leaves scorch marks, wreckage and fires around it. Fires die down, the wreckage is cleared over about five minutes, and the tower reports when repairs are done. Damage is remembered if you leave the base and come back during the same session.
+- Fire is now a rebindable key (Controls panel, COMBAT). Left click still fires too. In-game hint texts show your key.
+
 ## Stage 74
 - Cockpit view (key V, remappable, remembered): first-person interiors for the jets, helicopters and ground vehicles (`scripts/cockpit_kit.gd`). Canopy/roll-cage frames, instrument dash with live speed / altitude / hull readout and a throttle bar, a stick or steering wheel that moves with your input, collective in helicopters, a gunner's sight slit in the tank. Head lags slightly behind the craft for a sense of weight. Exterior model hides while inside.
 

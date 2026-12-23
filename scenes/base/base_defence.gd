@@ -27,6 +27,7 @@ const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
+const CompoundLife := preload("res://scenes/base/compound_life.gd")
 const ChatterScript := preload("res://scenes/base/radio_chatter.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const RaidDirector := preload("res://scenes/base/raid_director.gd")
@@ -88,6 +89,7 @@ var _talk_panel: Control = null
 var _peaceful := false
 var _runner: Node = null
 var _chatter: Node = null
+var _world: Node = null
 var _bobbers: Array = []
 var _fence = null
 var _colonies: Array = []
@@ -125,6 +127,9 @@ func _ready() -> void:
 	grounds.scale = Vector3.ONE * WS.S
 	add_child(grounds)
 	GroundsKit.build(grounds, _bobbers)
+	var life := CompoundLife.new()
+	add_child(life)
+	life.setup(grounds, _world, _chatter)
 	AircraftScript.decks = GroundsKit.deck_for_world(WS.S)
 	AircraftScript.runway = GroundsKit.runway_for_world(WS.S)
 	# The open lift up to the runway deck, flush against the deck's west edge.
@@ -308,6 +313,7 @@ func _build_environment() -> void:
 	# Day/night cycle at the base: DAY_LENGTH seconds per full day.
 	var world := WorldEnv.new()
 	add_child(world)
+	_world = world
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
 	var weather := WeatherKit.new()
@@ -838,7 +844,7 @@ func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> voi
 	_vehicle_hud.set_craft(craft)
 	_hud.hide_action()
 	if String(craft.spec["kind"]) == "car":
-		_hud.show_banner("%s: W accelerate, S brake / reverse, A/D steer, Space fire" % craft.display_name, 3.5)
+		_hud.show_banner("%s: %s accelerate, %s brake / reverse, %s/%s steer, %s fire" % [craft.display_name, Keybinds.label("forward"), Keybinds.label("back"), Keybinds.label("left"), Keybinds.label("right"), Keybinds.label("fire")], 3.5)
 	elif String(craft.spec["kind"]) == "jet":
 		_hud.show_banner("%s: W throttle, S brake, A/D turn, arrows pitch, T assist, L auto-land" % craft.display_name, 3.5)
 	else:

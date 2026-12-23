@@ -128,6 +128,8 @@ var dock: Dictionary = {}
 ## A raid in progress at a colony: {"id", "name", "alive", "damage", "left", "repelled"}. Not saved.
 ## The grounds' raid director writes it; the colony town reads it so the fight can follow the player down.
 var raid: Dictionary = {}
+## Scorch marks and wreckage left by raids on the lighthouse: [{pos, total, left}] (kept while the game runs).
+var compound_damage: Array = []
 ## Ids of the once-only radio messages already heard.
 var radio_heard: Array[String] = []
 ## Every transmission received: {"title", "text"}.

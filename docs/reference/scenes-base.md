@@ -61,6 +61,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/compound_life.gd`
+
+**What it is:** The compound lives on a clock and remembers raids (Stage 75). - Lamps: every light in the grounds fades up at dusk (and in storms) and goes off by day. - Shifts: the day crew head off at dusk, leaving only the night shift (guard, electrician). - Damage: a raid on the lighthouse leaves scorch marks, wreckage and fires around it. They burn down and are repaired over a few minutes, and are remembered if you leave and return.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`
+
+**Constants:** `REPAIR_TIME`, `NIGHT_ROLES`, `MAX_MARKS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/comrade.gd`
 
 **What it is:** Comrade: one of the player's own soldiers, stationed at the lighthouse. Fights beside the player when the base is attacked. The player goes on missions alone, so while away the comrades hold the base (see GameManager.DEFENDED_PER_COMRADE).  Decision loop every 0.3s: GUARD      stand at an assigned post near the lighthouse ENGAGE     pick the best target in range (enemies closest to the base first, weakest first among those), keep distance, strafe, shoot FALL_BACK  below 35% health: take cover on the far side of the lighthouse from the nearest enemy, heal, return at 70% DOWN       out of the fight; back at the post after a delay (never lost for good)
@@ -237,7 +254,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `takeoff()`, `landing()`
+**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`
 
 **Constants:** `CREW`, `AMBIENT`
 

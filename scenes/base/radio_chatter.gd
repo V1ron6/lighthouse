@@ -186,6 +186,17 @@ func _alert_step(delta: float) -> void:
 	_alert_rect.color.a = 0.09 * (0.5 + 0.5 * sin(_t * 6.0))
 
 
+func shift_change(night: bool) -> void:
+	if night:
+		_say("chief", "Day shift, stand down. Night crew, you have the compound. Keep the lights on.", true)
+	else:
+		_say("chief", "Sun is up. Day shift, to your stations. Thank you, night crew.", true)
+
+
+func repairs_done() -> void:
+	_say("hangar", "Repair crews report the damage around the lighthouse is cleared. We are back to normal.", true)
+
+
 # --- Ambient ---
 
 func _process(delta: float) -> void:

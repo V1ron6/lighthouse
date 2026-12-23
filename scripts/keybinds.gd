@@ -10,6 +10,7 @@ const ACTIONS := {
 	"back": [KEY_S, "Move back / brake / descend"],
 	"left": [KEY_A, "Move or turn left"],
 	"right": [KEY_D, "Move or turn right"],
+	"fire": [KEY_SPACE, "Fire (mouse left click always fires too)"],
 	"use": [KEY_E, "Use / talk / enter / board"],
 	"swap_weapon": [KEY_Q, "Next weapon"],
 	"sprint": [KEY_SHIFT, "Sprint"],
@@ -34,7 +35,7 @@ const PAD_DEFAULTS := {
 const PAD_NAMES := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L-Stick", "R-Stick", "LB", "RB", "D-Pad Up", "D-Pad Down", "D-Pad Left", "D-Pad Right", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad"]
 
 ## Actions that live in Godot's InputMap (the player reads them with is_action_pressed).
-const MAPPED := {"forward": "move_forward", "back": "move_back", "left": "move_left", "right": "move_right", "swap_weapon": "swap_weapon"}
+const MAPPED := {"forward": "move_forward", "back": "move_back", "left": "move_left", "right": "move_right", "swap_weapon": "swap_weapon", "fire": "fire"}
 
 ## Key A is the main binding; Key B is an optional second one (0 = none).
 static var _keys: Dictionary = {}
