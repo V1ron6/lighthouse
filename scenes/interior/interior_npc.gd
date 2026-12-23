@@ -7,6 +7,8 @@ extends Node3D
 ## data/dialogue_data.gd.
 
 const Kit := preload("res://scripts/character_kit.gd")
+const WeatherKit := preload("res://scripts/weather_kit.gd")
+const ColonyData := preload("res://data/colony_data.gd")
 const SPEED := 1.2
 const DEFAULT_ACTS := ["wave", "stretch", "look", "think", "work"]
 const ARM_REST := Vector3(0.1, 0.0, 0.0)
@@ -43,6 +45,50 @@ var _arm_r: Node3D
 var _head: Node3D
 var _upper: Node3D
 
+# --- Mind (Stage 82): awareness, memory, small talk and reactions ---
+const GREET_RANGE := 5.5
+const LOOK_RANGE := 8.0
+const CHAT_RANGE := 5.0
+const SMALL_TALK := [
+	["Did you hear that humming from the north last night?", "The hive? Every night. I stopped noticing.", "I haven't."],
+	["Is it lunch yet?", "You asked ten minutes ago.", "And I'll ask again in ten."],
+	["How do you think the next raid goes?", "Badly for them. The turrets are good.", "From your mouth to the walls."],
+	["My feet are killing me.", "Should have taken the buggy.", "And miss the scenery? Never."],
+	["I miss the rain back home.", "Mine was snow. Proper snow.", "Here we get alien sky and sand."],
+	["Did you see the new supplies?", "Same crates as always.", "The paint is new. That counts."],
+	["What do you do when you can't sleep?", "Count the beams on the tower.", "Does that work?", "I'm out by forty."],
+	["Do you think the colonies are holding?", "They have to be.", "Yeah. They have to be."],
+	["I'm learning to cook something new.", "Is it edible?", "Ask me tomorrow."],
+	["Did you write home this week?", "Every week. The signal is bad, but I try.", "That's what matters."],
+	["Look at the sky tonight.", "Stars, and the pink glow from the north.", "Both of them beautiful, in their way."],
+	["Who do you think will be promoted next?", "The pilot, obviously.", "Obviously."],
+]
+const COWER_LINES := ["Take cover!", "Get down!", "They're here!", "Heads down, everyone!", "Not again..."]
+const RELIEF_LINES := ["Is everyone alright?", "We held. Thank God.", "Count heads, quickly.", "That was close."]
+const STORM_LINES := ["Wind's getting wild.", "That storm looks nasty.", "Hold onto your hat.", "Nobody fly in this."]
+
+static var _all: Array = []
+static var _alert_until := 0.0
+static var _last_script := -1
+
+var _size := 1.0
+var _mind_tick := randf_range(0.0, 0.25)
+var _look_yaw := 0.0
+var _greet_cd := 0.0
+var _chat_cd := randf_range(10.0, 40.0)
+var _chat_partner: Node = null
+var _chat_driver := false
+var _chat_script: Array = []
+var _chat_line := 0
+var _chat_timer := 0.0
+var _cowering := false
+var _cower_until := 0.0
+var _relief_due := false
+var _storm_said := false
+var _bubble: Label3D = null
+var _bubble_left := 0.0
+var _cam_distance := 99.0
+
 
 func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int, look: Dictionary = {}) -> void:
 	display_name = npc_name
@@ -59,11 +105,14 @@ func setup(npc_name: String, start_angle: float, radius: float, body_color: Colo
 	_phase_offset = randf() * 10.0
 	home_angle = start_angle
 	_place()
+	_all.append(self)
+	EventBus.raid_arrived.connect(_on_raid_arrived)
 
 
 ## Kids are smaller; `wander` limits how far (radians) they roam from where they start.
 func configure(id: String, size: float, wander: float, action_list: Array = [], show_tag: bool = true) -> void:
 	person_id = id
+	_size = size
 	_rig.scale = Vector3.ONE * size
 	arc = wander
 	if not action_list.is_empty():
@@ -126,6 +175,18 @@ func wake() -> void:
 
 
 func _process(delta: float) -> void:
+	_move(delta)
+	if not sleeping:
+		_mind(delta)
+
+
+func _exit_tree() -> void:
+	_all.erase(self)
+	if EventBus.raid_arrived.is_connected(_on_raid_arrived):
+		EventBus.raid_arrived.disconnect(_on_raid_arrived)
+
+
+func _move(delta: float) -> void:
 	_t += delta
 	if sleeping:
 		return
@@ -143,6 +204,21 @@ func _process(delta: float) -> void:
 		face(_player_pos)
 		_apply_pose(delta)
 		return
+	if _cowering:
+		_walking = false
+		_action = "cower"
+		_pose_action = "cower"
+		Kit.animate(_rig, delta, 0.0)
+		_apply_pose(delta)
+		return
+	if _chat_partner != null:
+		if is_instance_valid(_chat_partner):
+			_walking = false
+			face((_chat_partner as Node3D).global_position)
+			Kit.animate(_rig, delta, 0.0)
+			_apply_pose(delta)
+			return
+		_end_chat()
 	if _walking:
 		var diff := wrapf(_target_angle - angle, -PI, PI)
 		var step := SPEED / ring_radius * delta
@@ -169,6 +245,8 @@ func _process(delta: float) -> void:
 		else:
 			_wait -= delta
 			if _wait <= 0.0:
+				if _try_chat():
+					return
 				if randf() < 0.6:
 					_start_action()
 				else:
@@ -245,6 +323,16 @@ func _apply_pose(delta: float) -> void:
 			hop = hopping * 0.35
 			left = Vector3(2.6, 0.0, -0.5)
 			right = Vector3(2.6, 0.0, 0.5)
+		"talk":
+			left = Vector3(1.2 + 0.35 * sin(t * 4.0), 0.0, 0.25)
+			right = Vector3(1.0 + 0.35 * sin(t * 4.6 + 1.0), 0.0, -0.25)
+			head = Vector3(0.08 * sin(t * 6.0), 0.18 * sin(t * 2.2), 0.0)
+		"cower":
+			left = Vector3(2.5, 0.0, 0.35)
+			right = Vector3(2.5, 0.0, -0.35)
+			upper = Vector3(0.7, 0.0, 0.0)
+			head = Vector3(0.55, 0.0, 0.0)
+			hop = -0.3
 		"spin":
 			left = Vector3(0.1, 0.0, -1.4)
 			right = Vector3(0.1, 0.0, 1.4)
@@ -266,3 +354,196 @@ func face(point: Vector3) -> void:
 	d.y = 0.0
 	if d.length() > 0.01:
 		rotation.y = atan2(-d.x, -d.z)
+
+
+# --- Mind ---
+
+func _mind(delta: float) -> void:
+	_greet_cd = maxf(0.0, _greet_cd - delta)
+	_chat_cd = maxf(0.0, _chat_cd - delta)
+	_bubble_left = maxf(0.0, _bubble_left - delta)
+	if _bubble != null:
+		_bubble.visible = _bubble_left > 0.0 and _cam_distance < 18.0
+	_mind_tick -= delta
+	if _mind_tick <= 0.0:
+		_mind_tick = 0.25
+		_sense()
+	if _chat_driver:
+		_chat_step(delta)
+	if _cowering and Time.get_ticks_msec() / 1000.0 >= _cower_until:
+		_cowering = false
+		_action = ""
+		_relief_due = true
+	if _relief_due and not _cowering:
+		_relief_due = false
+		_say(RELIEF_LINES.pick_random(), 3.5)
+	# The head follows the player when they are close and in front.
+	var target := 0.0
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and _head != null and _cam_distance < LOOK_RANGE + 2.0 and not seated and not _cowering and _chat_partner == null:
+		var local := to_local(cam.global_position)
+		if local.length() < LOOK_RANGE and local.z < 0.5:
+			target = clampf(atan2(-local.x, -local.z), -1.0, 1.0)
+	_look_yaw = lerpf(_look_yaw, target, 1.0 - exp(-5.0 * delta))
+	if _head != null and absf(_look_yaw) > 0.01:
+		_head.rotation.y += _look_yaw
+
+
+## Four times a second: notice the player, greet them, react to the weather.
+func _sense() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	_cam_distance = global_position.distance_to(cam.global_position)
+	if _cam_distance < GREET_RANGE and absf(global_position.y - cam.global_position.y) < 3.0 and _greet_cd <= 0.0 and not hold and not _cowering and _chat_partner == null and not seated:
+		_greet(cam.global_position)
+	if person_id.begins_with("gr_"):
+		if WeatherKit.storm > 0.6 and not _storm_said and _cam_distance < 25.0:
+			_storm_said = true
+			_say(STORM_LINES.pick_random(), 3.5)
+		elif WeatherKit.storm < 0.2:
+			_storm_said = false
+
+
+func _short_name() -> String:
+	return display_name.get_slice(" (", 0)
+
+
+func _greet(player_pos: Vector3) -> void:
+	_greet_cd = randf_range(120.0, 200.0)
+	var key := "met_" + (person_id if person_id != "" else display_name)
+	var first := not bool(GameManager.npc_flags.get(key, false))
+	GameManager.npc_flags[key] = true
+	var who := GameManager.player_name if GameManager.player_name != "" else "pilot"
+	var text := ""
+	if first:
+		text = "Hello! I don't think we've met. I'm %s." % _short_name()
+	else:
+		var options: Array = ["Good to see you again, %s." % who, "%s! Welcome back." % who, "Ah, %s. Stay safe out there." % who, "%s. All quiet, for now." % GameManager.get_rank_name()]
+		if not GameManager.fallen_colonies.is_empty() and randf() < 0.4:
+			options = ["Terrible about %s, %s. We have to do something." % [ColonyData.colony_name(GameManager.fallen_colonies[0]), who]]
+		elif Time.get_ticks_msec() / 1000.0 < _alert_until:
+			options = ["Stay sharp, %s. They are close." % who]
+		text = str(options.pick_random())
+	_say(text, 4.0)
+	if _action == "" and not _walking and not seated:
+		face(player_pos)
+		_action = "wave"
+		_pose_action = "wave"
+		_action_left = 2.5
+
+
+## A line floating above the head for a few seconds.
+func _say(text: String, seconds: float = 4.0) -> void:
+	if _bubble == null:
+		_bubble = Label3D.new()
+		_bubble.font_size = 34
+		_bubble.pixel_size = 0.005
+		_bubble.outline_size = 12
+		_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_bubble.width = 440.0
+		_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_bubble.modulate = Color(1.0, 1.0, 0.85)
+		_bubble.position = Vector3(0.0, 2.45 * _size, 0.0)
+		add_child(_bubble)
+	_bubble.text = text
+	_bubble_left = seconds
+
+
+# --- Reactions ---
+
+func _on_raid_arrived(_target: String, at_colony: bool) -> void:
+	if at_colony or sleeping:
+		return
+	_alert_until = Time.get_ticks_msec() / 1000.0 + 45.0
+	if person_id.begins_with("gr_"):
+		await get_tree().create_timer(randf_range(0.0, 2.0)).timeout
+		if is_inside_tree() and not seated and not sleeping:
+			_cowering = true
+			_cower_until = Time.get_ticks_msec() / 1000.0 + 45.0
+			_say(COWER_LINES.pick_random(), 3.0)
+	elif person_id.begins_with("tw_"):
+		_say("Raid! Keep your heads down and the radios open.", 4.0)
+
+
+# --- Small talk ---
+
+func _free_to_chat() -> bool:
+	return not sleeping and not seated and not hold and not _cowering and _chat_partner == null and _chat_cd <= 0.0 and not _walking and _action == ""
+
+
+## Called when this person is about to pick something to do: maybe start talking to a neighbour.
+func _try_chat() -> bool:
+	if randf() > 0.3 or not _free_to_chat():
+		return false
+	var best: Node = null
+	var best_d := CHAT_RANGE
+	for other in _all:
+		if other == self or not is_instance_valid(other) or (other as Node).get_parent() != get_parent():
+			continue
+		if not other._free_to_chat():
+			continue
+		var d := global_position.distance_to((other as Node3D).global_position)
+		if d < best_d:
+			best_d = d
+			best = other
+	if best == null:
+		return false
+	_begin_chat(best)
+	return true
+
+
+func _begin_chat(other) -> void:
+	_chat_driver = true
+	_chat_partner = other
+	other._chat_partner = self
+	other._chat_driver = false
+	var pick := randi() % (SMALL_TALK.size() + 1)
+	if pick == SMALL_TALK.size() and not GameManager.fallen_colonies.is_empty():
+		var colony := ColonyData.colony_name(GameManager.fallen_colonies[0])
+		_chat_script = ["Have you heard anything from %s?" % colony, "Nothing. The radio is silent there.", "Then the pilots will have to get there."]
+	else:
+		pick = pick % SMALL_TALK.size()
+		if pick == _last_script:
+			pick = (pick + 1) % SMALL_TALK.size()
+		_last_script = pick
+		_chat_script = SMALL_TALK[pick]
+	_chat_line = 0
+	_chat_timer = 0.3
+
+
+func _chat_step(delta: float) -> void:
+	if _chat_partner == null or not is_instance_valid(_chat_partner):
+		_end_chat()
+		return
+	_chat_timer -= delta
+	if _chat_timer > 0.0:
+		return
+	if _chat_line >= _chat_script.size():
+		_end_chat()
+		return
+	var speaker = self if _chat_line % 2 == 0 else _chat_partner
+	var listener = _chat_partner if _chat_line % 2 == 0 else self
+	var text := str(_chat_script[_chat_line])
+	speaker._say(text, 4.2)
+	speaker._action = "talk"
+	speaker._pose_action = "talk"
+	listener._action = ""
+	_chat_line += 1
+	_chat_timer = clampf(1.6 + 0.045 * float(text.length()), 2.2, 5.0)
+
+
+func _end_chat() -> void:
+	var other = _chat_partner
+	_chat_partner = null
+	_chat_driver = false
+	_action = ""
+	_wait = randf_range(2.0, 5.0)
+	_chat_cd = randf_range(60.0, 140.0)
+	if other != null and is_instance_valid(other):
+		other._chat_partner = null
+		other._chat_driver = false
+		other._action = ""
+		other._wait = randf_range(2.0, 5.0)
+		other._chat_cd = randf_range(60.0, 140.0)

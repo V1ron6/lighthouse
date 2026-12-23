@@ -27,6 +27,7 @@ Back to [index](README.md).
 - `scenes/base/grounds_kit.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
+- `scenes/interior/interior_npc.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/title/title_screen.gd` (path reference (preload/load/scene change))

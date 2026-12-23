@@ -15,7 +15,7 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `configure()`, `set_hold()`, `sit()`, `sleep_at()`, `wake()`, `face()`
 
-**Constants:** `SPEED`, `DEFAULT_ACTS`, `ARM_REST`
+**Constants:** `SPEED`, `DEFAULT_ACTS`, `ARM_REST`, `GREET_RANGE`, `LOOK_RANGE`, `CHAT_RANGE`, `SMALL_TALK`, `COWER_LINES`, `RELIEF_LINES`, `STORM_LINES`
 
 **Notes:** To add an action: add a case in _apply_pose and use its name in someone's acts list.
 

@@ -80,7 +80,7 @@ A raid left the hive. target is a display name; at_colony false means the lighth
 The swarm reached its target.
 
 - **Emitted by:** `scenes/base/raid_director.gd`
-- **Listened to by:** `scenes/base/compound_life.gd`, `scenes/base/radio_chatter.gd`
+- **Listened to by:** `scenes/base/compound_life.gd`, `scenes/base/radio_chatter.gd`, `scenes/interior/interior_npc.gd`
 
 
 ## `base_attack_resolved(choice: String)`

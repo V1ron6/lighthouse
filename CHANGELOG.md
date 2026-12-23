@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 82
+- Human minds (`scenes/interior/interior_npc.gd`): every person in the game now has awareness, memory and small talk.
+  - They notice you: heads turn to follow you within 8 m, and anyone who walks past within about 5 m greets you. First meetings are introductions ("I don't think we've met"), later ones use your name or rank, and they mention fallen colonies or an ongoing raid. Meetings are remembered in the save.
+  - They talk to each other: idle neighbours pair up, face each other, gesture and trade short exchanges shown above their heads (a dozen scripts plus ones about fallen colonies).
+  - They react: when the swarm arrives at the lighthouse, ground crew crouch and shout, tower staff warn each other, and afterwards they check on each other. Ground crew comment on storms.
+  - Speech bubbles only show within about 18 m.
+
 ## Stage 81
 - Rescued survivors move in: every survivor you reach from a distress beacon is saved with your game and settles in the garden as a "Settler" (look chosen from their name). They head off with the day crew at dusk.
 - Memorial wall at the north edge of the garden lists every colony that has ever fallen, marked "lost" or "retaken", with candles. Updates when the base scene loads. Memorial list and survivors are in the save file and cleared on a new game.
