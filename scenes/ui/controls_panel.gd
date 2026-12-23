@@ -13,7 +13,7 @@ const GROUPS := [
 	["MOVEMENT", ["forward", "back", "left", "right", "sprint", "crouch", "use"]],
 	["COMBAT", ["fire", "swap_weapon"]],
 	["VEHICLES", ["throttle_up", "throttle_down", "brake", "assist", "land", "launch"]],
-	["INTERFACE", ["map", "view", "pause"]],
+	["INTERFACE", ["map", "view", "dispatch", "pause"]],
 ]
 ## Controls that can't be changed: [action, key text].
 const FIXED := [

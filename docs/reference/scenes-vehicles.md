@@ -102,3 +102,23 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
+
+---
+
+## `scenes/vehicles/road_bus.gd`
+
+**What it is:** Stage 83: a bus that drives in a straight line between points (pure scenery, no boarding). "troop" is the olive armoured military bus; "coach" is the white-and-amber civilian coach. Forward is -Z, the origin is on the ground in the middle. Call goto(target) and wait for `arrived`. Wheels spin, and the bus hides itself when it is far from the camera.
+
+**Script:** extends `Node3D`.
+
+**Signals:** `arrived`
+
+**Public functions:** `setup()`, `door_position()`, `goto()`
+
+**Constants:** `LENGTH`, `WIDTH`, `HIDE_DISTANCE`
+
+**Used by:**
+
+- `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
+- `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
+

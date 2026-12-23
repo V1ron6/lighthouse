@@ -81,6 +81,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/coach_service.gd`
+
+**What it is:** Stage 83: the civilian coach. A white-and-amber coach runs a loop from the lighthouse gate to every standing colony's bus stop and back, so ordinary people can travel between colonies. It halts 20 s at each stop: waiting passengers walk to the door and board, others step off and walk to the shelter. Fallen colonies are skipped (the route is rebuilt every lap), and the tower radio calls departures and arrivals. Pure scenery; nothing to board.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`
+
+**Constants:** `COACH_SPEED`, `HALT_TIME`, `FIRST_DEPARTURE`, `PASSENGER_SPEED`, `SHELTER_OFFSET`, `COATS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/colony_watch.gd`
 
 **What it is:** Colony and convoy visibility (Stage 76). - Every colony shows a tall light column you can steer by from far away: cyan when standing, flashing red while it is under raid, a dark smoking column when it has fallen. - At night, convoys that are too far to draw show as a small travelling lamp. - The tower radio calls convoy departures, arrivals and halts.
@@ -131,6 +148,24 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/patrol_guard.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/dispatch_service.gd`
+
+**What it is:** Stage 83: troop dispatch. Press K (rebindable) to open the dispatch board, pick how many soldiers (comrades) to send to a standing colony, and a military bus carries them from the gate to the colony's bus stop. Garrisoned colonies are much harder for a raid to overrun (raid_director scales its fall damage by GameManager.garrison_ready) and the soldiers shoot raiders during the attack, but some do not come home. The soldiers wait at the colony stop.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`, `stop_position()`, `resolve_raid()`
+
+**Constants:** `BUS_SPEED`, `STOP_GAP`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
 
 
 ---

@@ -1,8 +1,8 @@
 # File reference
 
-- [Aircraft](scenes-vehicles.md) (5 files)
+- [Aircraft](scenes-vehicles.md) (6 files)
 - [Autoloads (global singletons)](autoload.md) (10 files)
-- [Base defence scene](scenes-base.md) (27 files)
+- [Base defence scene](scenes-base.md) (29 files)
 - [Data tables](data.md) (8 files)
 - [Enemies](scenes-enemies.md) (5 files)
 - [Event bus (who emits and listens)](events.md)

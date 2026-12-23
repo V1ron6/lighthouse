@@ -40,6 +40,42 @@ static func jet(hull_color: Color, accent: Color, interceptor: bool = false) -> 
 		if interceptor:
 			Kit._part(rig, Kit._box(Vector3(1.2, 0.05, 0.5)), hull, Vector3(side * 0.8, 0.12, -1.6), Vector3(0.0, -side * 0.3, 0.0))
 	Kit._part(rig, Kit._box(Vector3(0.08, 0.35, 0.08)), dark, Vector3(0.0, -0.5, -1.2))
+	# --- Detail (Stage 83) ---
+	var strobe := Fx.glow_material(Color(1.0, 1.0, 1.0))
+	var red := Fx.glow_material(Color(1.0, 0.1, 0.1))
+	var green := Fx.glow_material(Color(0.1, 1.0, 0.2))
+	var missile := Kit._mat(Color(0.82, 0.84, 0.88), 0.2)
+	var warning := Fx.glow_material(Color(1.0, 0.7, 0.2))
+	# Panel lines along the spine and flanks.
+	for x in [-0.2, 0.2]:
+		Kit._part(rig, Kit._box(Vector3(0.015, 0.012, 3.2)), dark, Vector3(x, 0.335, 0.4))
+	for z in [-1.8, -0.2, 1.2, 1.9]:
+		Kit._part(rig, Kit._box(Vector3(0.9, 0.012, 0.015)), dark, Vector3(0.0, 0.31, z))
+	# Pitot tube, antenna blade, air brake and cannon.
+	Kit._part(rig, Kit._box(Vector3(0.025, 0.025, 0.7)), dark, Vector3(0.0, 0.0, -4.15))
+	Kit._part(rig, Kit._box(Vector3(0.025, 0.22, 0.12)), dark, Vector3(0.0, 0.52, 0.9))
+	Kit._part(rig, Kit._box(Vector3(0.5, 0.03, 0.6)), dark, Vector3(0.0, 0.42, 1.6))
+	Kit._part(rig, Kit._box(Vector3(0.06, 0.06, 0.9)), dark, Vector3(0.28, -0.2, -2.3))
+	Kit._part(rig, Kit._box(Vector3(0.09, 0.09, 0.12)), warning, Vector3(0.28, -0.2, -2.78))
+	# Tail strobe and fin stripes.
+	Kit._part(rig, Kit._blob(0.05), strobe, Vector3(0.0, 0.95, 2.7))
+	for side in [-1.0, 1.0]:
+		Kit._part(rig, Kit._box(Vector3(0.07, 0.45, 0.28)), glow, Vector3(side * 0.58, 0.8, 2.35), Vector3(0.0, 0.0, -side * 0.3))
+		# Accent stripe along the top of each wing.
+		Kit._part(rig, Kit._box(Vector3(1.1, 0.02, 0.22)), glow, Vector3(side * 1.75, -0.008, 0.75), Vector3(0.0, -side * 0.5, 0.0))
+		# Navigation lights: red on the left wing tip, green on the right.
+		Kit._part(rig, Kit._blob(0.06), red if side < 0.0 else green, Vector3(side * 3.1, -0.04, 1.3))
+		# Intake lips and nozzle rims.
+		Kit._part(rig, Kit._box(Vector3(0.34, 0.34, 0.06)), dark, Vector3(side * 0.55, -0.12, -0.98))
+		Kit._part(rig, Kit._box(Vector3(0.44, 0.44, 0.1)), dark, Vector3(side * 0.3, -0.05, 2.9))
+		# Under-wing pylons and missiles.
+		for x in [1.35, 2.1]:
+			Kit._part(rig, Kit._box(Vector3(0.05, 0.14, 0.4)), dark, Vector3(side * x, -0.14, 0.75), Vector3(0.0, -side * 0.5, 0.0))
+			Kit._part(rig, Kit._blob(0.07), missile, Vector3(side * x, -0.26, 0.75), Vector3(0.0, -side * 0.5, 0.0), Vector3(1.0, 1.0, 5.0))
+			Kit._part(rig, Kit._blob(0.035), warning, Vector3(side * x - side * 0.14, -0.26, 0.38))
+		# Wheels.
+		Kit._part(rig, Kit._blob(0.11), dark, Vector3(side * 0.6, -0.68, 0.9), Vector3.ZERO, Vector3(0.5, 1.0, 1.0))
+	Kit._part(rig, Kit._blob(0.09), dark, Vector3(0.0, -0.68, -1.2), Vector3.ZERO, Vector3(0.5, 1.0, 1.0))
 	return rig
 
 
@@ -86,4 +122,41 @@ static func helicopter(hull_color: Color, accent: Color, gunship: bool = false) 
 		if gunship:
 			Kit._part(rig, Kit._box(Vector3(0.9, 0.07, 0.45)), hull, Vector3(side * 2.1, -0.05, 0.3))
 			Kit._part(rig, Kit._blob(0.2), dark, Vector3(side * 2.4, -0.15, 0.3), Vector3.ZERO, Vector3(1.0, 1.0, 2.5))
+
+	# --- Detail (Stage 83) ---
+	var strobe := Fx.glow_material(Color(1.0, 1.0, 1.0))
+	var red := Fx.glow_material(Color(1.0, 0.1, 0.1))
+	var green := Fx.glow_material(Color(0.1, 1.0, 0.2))
+	var lamp := Fx.glow_material(Color(1.0, 0.96, 0.8))
+	var missile := Kit._mat(Color(0.82, 0.84, 0.88), 0.2)
+	var pane := Fx.glow_material(accent.darkened(0.55))
+	# Tail boom ribs, strobe, antenna and exhaust stacks.
+	for i in 7:
+		Kit._part(rig, Kit._box(Vector3(0.3, 0.32, 0.035)), dark, Vector3(0.0, 0.35, 1.3 + 0.42 * float(i)))
+	Kit._part(rig, Kit._blob(0.05), strobe, Vector3(0.0, 1.3, 3.95))
+	Kit._part(rig, Kit._box(Vector3(0.02, 0.5, 0.02)), dark, Vector3(0.2, 0.95, 0.9))
+	for side in [-1.0, 1.0]:
+		Kit._part(rig, Kit._box(Vector3(0.14, 0.1, 0.34)), dark, Vector3(side * 0.22, 0.78, 0.55), Vector3(0.2, 0.0, 0.0))
+	# Nose sensor ball and searchlight.
+	Kit._part(rig, Kit._blob(0.17), dark, Vector3(0.0, -0.12, -1.3))
+	Kit._part(rig, Kit._blob(0.07), glow, Vector3(0.0, -0.12, -1.45))
+	Kit._part(rig, Kit._blob(0.1), lamp, Vector3(0.0, -0.38, -0.7))
+	# Main rotor: hub plate, blade roots and glowing tips.
+	Kit._part(rotor, Kit._box(Vector3(0.5, 0.06, 0.5)), dark, Vector3(0.0, 0.0, 0.0))
+	for tip in [Vector3(2.6, 0.06, 0.0), Vector3(-2.6, 0.06, 0.0), Vector3(0.0, 0.06, 2.6), Vector3(0.0, 0.06, -2.6)]:
+		Kit._part(rotor, Kit._box(Vector3(0.45, 0.048, 0.3) if absf(tip.x) > 0.1 else Vector3(0.3, 0.048, 0.45)), glow, tip)
+	Kit._part(tail_rotor, Kit._blob(0.08), dark)
+	for side in [-1.0, 1.0]:
+		# Cabin windows and door seams.
+		Kit._part(rig, Kit._box(Vector3(0.02, 0.24, 0.5)), pane, Vector3(side * 0.64, 0.32, 0.05))
+		Kit._part(rig, Kit._box(Vector3(0.02, 0.5, 0.03)), dark, Vector3(side * 0.66, 0.2, 0.45))
+		Kit._part(rig, Kit._box(Vector3(0.02, 0.5, 0.03)), dark, Vector3(side * 0.66, 0.2, -0.35))
+		Kit._part(rig, Kit._box(Vector3(0.04, 0.04, 0.12)), dark, Vector3(side * 0.67, 0.15, 0.05))
+		# Skid toes and a stub-wing navigation light.
+		Kit._part(rig, Kit._box(Vector3(0.1, 0.08, 0.35)), dark, Vector3(side * 0.75, -0.46, -1.35), Vector3(-0.5, 0.0, 0.0))
+		Kit._part(rig, Kit._blob(0.05), red if side < 0.0 else green, Vector3(side * (2.55 if gunship else 1.6), 0.0, 0.2))
+		# Under-wing missiles on small pylons.
+		for x in ([1.25, 1.8] if gunship else [1.3]):
+			Kit._part(rig, Kit._box(Vector3(0.05, 0.14, 0.3)), dark, Vector3(side * x, -0.08, 0.3))
+			Kit._part(rig, Kit._blob(0.06), missile, Vector3(side * x, -0.2, 0.3), Vector3.ZERO, Vector3(1.0, 1.0, 5.0))
 	return rig

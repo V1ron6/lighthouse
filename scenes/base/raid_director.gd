@@ -29,6 +29,8 @@ const FALL_DAMAGE := 1100
 var hud: Node
 var colonies: Array = []
 var enemy_parent: Node
+## Stage 83: the troop dispatch service (untyped: it has its own methods). Optional.
+var dispatch = null
 
 var _phase := "idle"  # idle, out, attack, home
 var _timer := FIRST_DELAY
@@ -41,6 +43,8 @@ var _attack_left := 0.0
 var _count := 0
 var _fell := false
 var _warned := false
+var _reached := false  # the swarm got to its colony (garrison losses count from here)
+var _fire_clock := 0.0
 
 
 func _ready() -> void:
@@ -119,10 +123,11 @@ func _process(delta: float) -> void:
 		"attack":
 			_prune()
 			_attack_left -= delta
+			_garrison_fire(delta)
 			_publish()
 			if _raiders.is_empty():
 				_finish(true)
-			elif _entry_damage() >= FALL_DAMAGE and not _fell:
+			elif _entry_damage() >= _fall_damage() and not _fell:
 				_colony_falls()
 			elif _attack_left <= 0.0:
 				_go_home()
@@ -197,6 +202,7 @@ func _fly(delta: float, goal: Vector3) -> bool:
 
 
 func _begin_attack() -> void:
+	_reached = true
 	_phase = "attack"
 	_attack_left = COLONY_ATTACK_TIME if not _entry.is_empty() else LIGHTHOUSE_ATTACK_TIME
 	for raider in _raiders:
@@ -215,6 +221,30 @@ func _go_home() -> void:
 		raider.set("fixed_target", null)
 		raider.set_physics_process(false)
 		raider.global_position.y = maxf(raider.global_position.y, 30.0)
+
+
+## Garrisoned colonies take longer to overrun: +60% per posted soldier.
+func _fall_damage() -> int:
+	if _entry.is_empty():
+		return FALL_DAMAGE
+	return int(float(FALL_DAMAGE) * (1.0 + 0.6 * float(GameManager.garrison_ready(str(_entry["id"])))))
+
+
+## Every posted soldier shoots at the swarm now and then.
+func _garrison_fire(delta: float) -> void:
+	if _entry.is_empty() or _raiders.is_empty():
+		return
+	var posted := GameManager.garrison_ready(str(_entry["id"]))
+	if posted <= 0:
+		return
+	_fire_clock -= delta
+	if _fire_clock > 0.0:
+		return
+	_fire_clock = 3.0
+	for _i in posted:
+		var target: CharacterBody3D = _raiders.pick_random()
+		if is_instance_valid(target) and target.has_method("take_hit"):
+			target.call("take_hit", 30)
 
 
 func _entry_damage() -> int:
@@ -247,6 +277,9 @@ func _prune() -> void:
 
 
 func _finish(repelled: bool) -> void:
+	if _reached and not _entry.is_empty() and dispatch != null:
+		dispatch.resolve_raid(str(_entry["id"]), _fell)
+	_reached = false
 	GameManager.raid = {}
 	for raider in _raiders:
 		if is_instance_valid(raider):

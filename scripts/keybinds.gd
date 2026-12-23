@@ -23,6 +23,7 @@ const ACTIONS := {
 	"launch": [KEY_G, "Launch assist"],
 	"map": [KEY_M, "Minimap zoom"],
 	"view": [KEY_V, "Cockpit / chase view (vehicles)"],
+	"dispatch": [KEY_K, "Troop dispatch (send soldiers to colonies)"],
 	"pause": [KEY_P, "Pause menu"],
 }
 ## Gamepad buttons (Godot joy button numbers) each action starts on. Movement, look, fire (right

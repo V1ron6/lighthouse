@@ -98,6 +98,11 @@ var fallen_colonies: Array[String] = []
 ## Stage 81: names of rescued survivors who now live in the compound, and every colony that has
 ## ever fallen (kept on the memorial even after it is retaken).
 var rescued: Array[String] = []
+
+## Stage 83: soldiers (comrades) sent out to garrison colonies: colony id -> count. Saved. Soldiers
+## still on the bus are in `garrison_transit` (runtime only) and do not defend yet.
+var garrison: Dictionary = {}
+var garrison_transit: Dictionary = {}
 var memorials: Array[String] = []
 var has_seen_intro: bool = false
 ## Set from the cheat console in the player's room; never saved.
@@ -194,6 +199,8 @@ func new_game() -> void:
 	loadout = ["energy_rifle", "machete"]
 	fallen_colonies.clear()
 	rescued.clear()
+	garrison.clear()
+	garrison_transit.clear()
 	memorials.clear()
 	has_seen_intro = false
 	pending_attack = {}
@@ -285,7 +292,47 @@ func usable_turrets() -> int:
 
 ## Comrades stationed at the lighthouse: owned, capped by rank.
 func usable_comrades() -> int:
-	return mini(inventory.get("comrade", 0), max_comrades())
+	return maxi(0, mini(inventory.get("comrade", 0), max_comrades()) - garrisoned_total())
+
+
+## Every soldier posted to a colony (including those still on the bus).
+func garrisoned_total() -> int:
+	var total := 0
+	for id in garrison:
+		total += int(garrison[id])
+	return total
+
+
+## Soldiers standing at the colony and ready to fight (not still travelling).
+func garrison_ready(colony_id: String) -> int:
+	return maxi(0, int(garrison.get(colony_id, 0)) - int(garrison_transit.get(colony_id, 0)))
+
+
+## Reserve `count` soldiers for a colony. False if the lighthouse cannot spare them.
+func garrison_add(colony_id: String, count: int, travelling: bool = true) -> bool:
+	if count <= 0 or count > usable_comrades():
+		return false
+	garrison[colony_id] = int(garrison.get(colony_id, 0)) + count
+	if travelling:
+		garrison_transit[colony_id] = int(garrison_transit.get(colony_id, 0)) + count
+	return true
+
+
+func garrison_arrived(colony_id: String, count: int) -> void:
+	garrison_transit[colony_id] = maxi(0, int(garrison_transit.get(colony_id, 0)) - count)
+
+
+## Soldiers die or are called home. Returns how many were actually removed.
+func garrison_remove(colony_id: String, count: int) -> int:
+	var have := int(garrison.get(colony_id, 0))
+	var removed := mini(have, maxi(0, count))
+	if have - removed <= 0:
+		garrison.erase(colony_id)
+		garrison_transit.erase(colony_id)
+	else:
+		garrison[colony_id] = have - removed
+		garrison_transit[colony_id] = mini(int(garrison_transit.get(colony_id, 0)), have - removed)
+	return removed
 
 
 func max_comrades() -> int:
@@ -858,6 +905,7 @@ func save_game() -> void:
 		"loadout": loadout,
 		"fallen_colonies": fallen_colonies,
 		"rescued": rescued,
+		"garrison": garrison,
 		"memorials": memorials,
 		"has_seen_intro": has_seen_intro,
 		"raw_prices": raw_prices,
@@ -928,6 +976,14 @@ func load_game() -> bool:
 	if typeof(saved_rescued) == TYPE_ARRAY:
 		for survivor in saved_rescued:
 			rescued.append(str(survivor))
+	garrison.clear()
+	garrison_transit.clear()
+	var saved_garrison: Variant = data.get("garrison", {})
+	if typeof(saved_garrison) == TYPE_DICTIONARY:
+		for colony in saved_garrison:
+			var n := int(saved_garrison[colony])
+			if n > 0:
+				garrison[str(colony)] = n
 	memorials.clear()
 	var saved_memorials: Variant = data.get("memorials", [])
 	if typeof(saved_memorials) == TYPE_ARRAY:

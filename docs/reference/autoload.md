@@ -79,7 +79,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `GameManager`.
 
-**Public functions:** `retake_after()`, `has_research()`, `is_night()`, `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `core_off()`, `core_text()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `equipped_weapons()`, `is_equipped()`, `toggle_equipped()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `is_mission_done()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `display_name()`, `clean_name()`, `save_path()`, `login()`, `delete_user()`, `save_game()`, `load_game()`
+**Public functions:** `retake_after()`, `has_research()`, `is_night()`, `new_game()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `garrisoned_total()`, `garrison_ready()`, `garrison_add()`, `garrison_arrived()`, `garrison_remove()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `core_off()`, `core_text()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `equipped_weapons()`, `is_equipped()`, `toggle_equipped()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `is_mission_done()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `display_name()`, `clean_name()`, `save_path()`, `login()`, `delete_user()`, `save_game()`, `load_game()`
 
 **Constants:** `LOAN_SCRIPT`, `STORY_SCENE`, `SAVE_PATH`, `PROFILE_PATH`, `NAME_MAX`, `STARTING_QUBITS`, `MAX_BASE_HEALTH`, `MAX_CORE_INTEGRITY`, `RANK_NAMES`, `RANK_THRESHOLDS`, `DEFENDED_PER_TURRET`, `DEFENDED_PER_COMRADE`, `BASE_COMRADE_SLOTS`, `DAMAGE_PER_LEAKED`, `BASE_TURRET_SLOTS`, `SELL_SHARE`, `FALLEN_SELL_FACTOR`, `FALLEN_BUY_FACTOR`, `MAX_TRADE_ORDERS`, `PRICE_SWING`, `FALL_CHANCE_WIN`, `FALL_CHANCE_LOSS`, `MAX_FALLEN`, `RETAKE_AFTER` ...
 
@@ -96,6 +96,7 @@ Back to [index](README.md).
 - `scenes/base/colony_watch.gd` (autoload `GameManager`)
 - `scenes/base/compound_life.gd` (autoload `GameManager`)
 - `scenes/base/comrade.gd` (autoload `GameManager`)
+- `scenes/base/dispatch_service.gd` (autoload `GameManager`)
 - `scenes/base/grounds_kit.gd` (autoload `GameManager`)
 - `scenes/base/hive_assault.gd` (autoload `GameManager`)
 - `scenes/base/lighthouse_base.gd` (autoload `GameManager`)
@@ -285,6 +286,7 @@ Back to [index](README.md).
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Sfx`)
 - `scenes/base/comrade.gd` (autoload `Sfx`)
+- `scenes/base/dispatch_service.gd` (autoload `Sfx`)
 - `scenes/base/hive_assault.gd` (autoload `Sfx`)
 - `scenes/base/perimeter_fence.gd` (autoload `Sfx`)
 - `scenes/base/turret.gd` (autoload `Sfx`)

@@ -29,6 +29,8 @@ const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
 const WristMap := preload("res://scenes/ui/wrist_map.gd")
 const WorldEvents := preload("res://scenes/base/world_events.gd")
+const DispatchService := preload("res://scenes/base/dispatch_service.gd")
+const CoachService := preload("res://scenes/base/coach_service.gd")
 const HiveAssault := preload("res://scenes/base/hive_assault.gd")
 const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
 const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
@@ -81,6 +83,7 @@ const WAVE_REPAIR := 150
 
 var _hud = null
 var _minimap = null
+var _events = null  # WorldEvents (untyped: it has its own properties)
 var _vehicle_hud = null
 var _player = null
 var _waves = null
@@ -170,10 +173,9 @@ func _ready() -> void:
 	var assault := HiveAssault.new()
 	add_child(assault)
 	assault.setup(_chatter)
-	var events := WorldEvents.new()
-	add_child(events)
-	events.setup(_colonies, _world, _chatter)
-	_minimap.markers = events.markers
+	_events = WorldEvents.new()
+	add_child(_events)
+	_events.setup(_colonies, _world, _chatter)
 	# Colony platforms count as floors for jets and helicopters (cars already ride them).
 	for entry in _colonies:
 		var cp: Vector3 = entry["pos"]
@@ -196,6 +198,7 @@ func _ready() -> void:
 	]
 	_minimap.blocks.append([TradeSim.DEPOT_POS, Vector2(60.0, 51.0)])
 	_minimap.traffic = _trucks
+	_minimap.markers = _events.markers
 	_hud.add_child(_minimap)
 	_vehicle_hud = VehicleHud.new()
 	_hud.add_child(_vehicle_hud)
@@ -227,7 +230,15 @@ func _ready() -> void:
 		raids.hud = _hud
 		raids.colonies = _colonies
 		raids.enemy_parent = self
+		var dispatch := DispatchService.new()
+		add_child(dispatch)
+		dispatch.setup(_colonies, _chatter, _hud, _player)
+		dispatch.can_open = func() -> bool: return not _flying and _talk_panel == null
+		raids.dispatch = dispatch
 		add_child(raids)
+		var coaches := CoachService.new()
+		add_child(coaches)
+		coaches.setup(_colonies, _chatter)
 		_hud.show_banner("The grounds. Walk to the door to go back inside.", 3.5)
 		Music.set_floor(0.1)
 		_resume_dock()

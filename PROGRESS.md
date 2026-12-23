@@ -228,3 +228,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 80: procedural world events (supply drop, meteor shower, distress beacon), map markers. Untested.
 - Stage 81: rescued survivors settle in the compound, memorial wall, saved. Untested. Immersion stages 71-81 complete.
 - Stage 82: human minds (greetings with memory, head tracking, NPC small talk, raid and storm reactions). Untested. Roadmap now: 83 UI polish, 84 backend, 85 testing, 86 export.
+- Stage 83: jet/helicopter detail, troop dispatch by military bus (K), colony garrisons, civilian coach between colonies. Untested.
+- Roadmap: 84 UI polish, 85 deeper human intelligence (planning, pathfinding, shelter, real conversations), 86 backend, 87 testing, 88 export .exe.

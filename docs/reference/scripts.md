@@ -70,6 +70,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/comrade.gd` (path reference (preload/load/scene change))
+- `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
@@ -193,6 +194,7 @@ Back to [index](README.md).
 
 - `autoload/gamepad.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/interior_player.gd` (path reference (preload/load/scene change))
@@ -351,12 +353,15 @@ Back to [index](README.md).
 - `data/colony_people.gd` (path reference (preload/load/scene change))
 - `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/colony_watch.gd` (path reference (preload/load/scene change))
+- `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/road_bus.gd` (path reference (preload/load/scene change))
 - `scripts/animal_kit.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))

@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 83
+- Fleet detail (`scripts/aircraft_kit.gd`): jets gain panel lines, pitot tube, antenna, air brake, nose cannon, intake and nozzle rims, under-wing pylons with missiles, red/green navigation lights, tail strobe, wing stripes and wheels. Helicopters gain tail-boom ribs, strobe, antenna, exhaust stacks, sensor ball, searchlight, rotor hub and glowing blade tips, cabin windows and door seams, skid toes, navigation lights and under-wing missiles.
+- Troop dispatch (`scenes/base/dispatch_service.gd`, key K, rebindable "dispatch"): open the board, choose how many soldiers (comrades) to send to a standing colony and press Send. A military bus (`scenes/vehicles/road_bus.gd`, olive, armoured, roof turret) drives them from the gate to the colony bus stop; Recall sends them home by bus. Posted soldiers wait at the stop.
+  - Garrisons: `GameManager.garrison` (saved) reserves soldiers, so fewer defend the lighthouse while they are away. Each posted soldier makes a colony 60% harder to overrun in a raid and shoots the swarm every 3 s. After a raid each soldier has a 30% chance of being lost; if the colony falls, the garrison is lost. Losses are reported on the radio.
+- Civilian coach (`scenes/base/coach_service.gd`): a white-and-amber coach loops from the lighthouse gate through every standing colony's bus stop and back, halting 20 s at each. Passengers walk from the shelter to the door and board, others step off and walk to the shelter. Fallen colonies are skipped; the tower radio calls departures and arrivals. Bus stops have shelters.
+- Fix: `base_defence.gd` assigned the minimap markers before the minimap existed (crash on start).
+
 ## Stage 82
 - Human minds (`scenes/interior/interior_npc.gd`): every person in the game now has awareness, memory and small talk.
   - They notice you: heads turn to follow you within 8 m, and anyone who walks past within about 5 m greets you. First meetings are introductions ("I don't think we've met"), later ones use your name or rank, and they mention fallen colonies or an ongoing raid. Meetings are remembered in the save.
