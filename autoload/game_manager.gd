@@ -95,6 +95,10 @@ var inventory: Dictionary = {}
 const LOADOUT_SLOTS := 4
 var loadout: Array = ["energy_rifle", "machete"]
 var fallen_colonies: Array[String] = []
+## Stage 81: names of rescued survivors who now live in the compound, and every colony that has
+## ever fallen (kept on the memorial even after it is retaken).
+var rescued: Array[String] = []
+var memorials: Array[String] = []
 var has_seen_intro: bool = false
 ## Set from the cheat console in the player's room; never saved.
 var god_mode: bool = false
@@ -170,6 +174,7 @@ func _ready() -> void:
 	new_game()
 	load_game()
 	EventBus.mission_completed.connect(_on_mission_completed)
+	EventBus.survivor_rescued.connect(_on_survivor_rescued)
 	EventBus.mission_abandoned.connect(func(_id): _advance_colonies(false))
 	EventBus.rank_changed.connect(_on_rank_promoted)
 
@@ -188,6 +193,8 @@ func new_game() -> void:
 	inventory = STARTING_INVENTORY.duplicate()
 	loadout = ["energy_rifle", "machete"]
 	fallen_colonies.clear()
+	rescued.clear()
+	memorials.clear()
 	has_seen_intro = false
 	pending_attack = {}
 	trade_orders = {}
@@ -617,10 +624,18 @@ func remove_item(item_id: String, count: int = 1) -> bool:
 
 # --- Colonies ---
 
+func _on_survivor_rescued(survivor_name: String) -> void:
+	if survivor_name not in rescued:
+		rescued.append(survivor_name)
+		save_game()
+
+
 func mark_colony_fallen(colony_id: String) -> void:
 	if colony_id in fallen_colonies:
 		return
 	fallen_colonies.append(colony_id)
+	if colony_id not in memorials:
+		memorials.append(colony_id)
 	colony_progress[colony_id] = 0
 	EventBus.colony_fell.emit(colony_id)
 
@@ -842,6 +857,8 @@ func save_game() -> void:
 		"inventory": inventory,
 		"loadout": loadout,
 		"fallen_colonies": fallen_colonies,
+		"rescued": rescued,
+		"memorials": memorials,
 		"has_seen_intro": has_seen_intro,
 		"raw_prices": raw_prices,
 		"trade_orders": trade_orders,
@@ -906,6 +923,19 @@ func load_game() -> bool:
 	if typeof(saved_fallen) == TYPE_ARRAY:
 		for colony in saved_fallen:
 			fallen_colonies.append(str(colony))
+	rescued.clear()
+	var saved_rescued: Variant = data.get("rescued", [])
+	if typeof(saved_rescued) == TYPE_ARRAY:
+		for survivor in saved_rescued:
+			rescued.append(str(survivor))
+	memorials.clear()
+	var saved_memorials: Variant = data.get("memorials", [])
+	if typeof(saved_memorials) == TYPE_ARRAY:
+		for colony in saved_memorials:
+			memorials.append(str(colony))
+	for colony in fallen_colonies:
+		if colony not in memorials:
+			memorials.append(colony)
 	missions_completed = int(data.get("missions_completed", 0))
 	completed_missions.clear()
 	var saved_done: Variant = data.get("completed_missions", [])

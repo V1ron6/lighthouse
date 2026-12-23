@@ -226,3 +226,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 78: wrist map, heat gauge on weapon, live mission board. Untested.
 - Stage 79: hive flak towers, allied wing, exposure bonus. Untested.
 - Stage 80: procedural world events (supply drop, meteor shower, distress beacon), map markers. Untested.
+- Stage 81: rescued survivors settle in the compound, memorial wall, saved. Untested. Immersion stages 71-81 complete.

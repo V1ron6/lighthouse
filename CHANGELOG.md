@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 81
+- Rescued survivors move in: every survivor you reach from a distress beacon is saved with your game and settles in the garden as a "Settler" (look chosen from their name). They head off with the day crew at dusk.
+- Memorial wall at the north edge of the garden lists every colony that has ever fallen, marked "lost" or "retaken", with candles. Updates when the base scene loads. Memorial list and survivors are in the save file and cleared on a new game.
+- World events no longer repeat a survivor name already living in the compound.
+
 ## Stage 80
 - World events (`scenes/base/world_events.gd`): while the base is quiet, one event at a time every 5-9 minutes (first after ~2.5 min), announced on the radio with bearing and distance, with a light column and a pulsing map marker (HUD map and wrist map).
   - Supply drop: a pod parachutes down; reach it on foot for qubits and points. Three scouts guard it.

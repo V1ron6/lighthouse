@@ -7,6 +7,7 @@ extends RefCounted
 ##   runway    x 75..93, z +30 to -330 (aircraft take off toward -Z)
 ##   freight depot  x -62..-22, z 8..42, trade trucks load and unload here
 
+const ColonyData := preload("res://data/colony_data.gd")
 const WS := preload("res://scripts/world_scale.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 const WindProp := preload("res://scenes/base/wind_prop.gd")
@@ -65,6 +66,8 @@ static func build(parent: Node3D, bobbers: Array) -> void:
 	_cargo_yard(parent)
 	_signposts(parent)
 	_crew_all(parent)
+	_settlers(parent)
+	_memorial(parent)
 	_flush_batches()
 	_batch_root = null
 	_door(parent)
@@ -638,6 +641,38 @@ static func _crew(parent: Node3D, who: String, role: String, pos: Vector3, ring:
 	holder.add_child(npc)
 	npc.setup("%s (%s)" % [who, role], 0.0, ring, color, variant, look)
 	npc.configure("gr_" + role.to_lower().replace(" ", "_"), size, arc, acts, true)
+
+
+## Rescued survivors settle in the garden. Their look is taken from their name, so it never changes.
+static func _settlers(parent: Node3D) -> void:
+	var hairs := [Color(0.08, 0.08, 0.08), Color(0.25, 0.12, 0.06), Color(0.4, 0.28, 0.1), Color(0.14, 0.1, 0.08)]
+	var styles := ["short", "long", "bun", "beard"]
+	var tints := [Color(0.5, 0.3, 0.55), Color(0.2, 0.5, 0.45), Color(0.8, 0.55, 0.2), Color(0.3, 0.45, 0.7), Color(0.7, 0.3, 0.35)]
+	for i in GameManager.rescued.size():
+		var who: String = GameManager.rescued[i]
+		var h := absi(who.hash())
+		var style: String = styles[h % styles.size()]
+		var look := {"female": style == "long" or style == "bun", "hair": hairs[floori(h / 7.0) % hairs.size()], "style": style}
+		var ring := 3.0 + float(i % 6) * 1.6
+		var arc := 0.8 + float(i % 3) * 0.5
+		_crew(parent, who, "Settler", Vector3(-24.0, 0.0, -26.0), ring, arc, ["look", "think"], 1.0, tints[h % tints.size()], h % 8, look)
+
+
+## A memorial wall for every colony that has ever fallen, at the north edge of the garden.
+static func _memorial(parent: Node3D) -> void:
+	var c := Vector3(-24.0, 0.0, -26.0)
+	var stone := _mat(Color(0.12, 0.13, 0.16), 0.0, 0.3)
+	_box(parent, _gv(c, 0.0, 1.6, -10.0), Vector3(9.0, 3.2, 0.6), stone)
+	_box(parent, _gv(c, 0.0, 0.15, -9.2), Vector3(9.4, 0.3, 1.4), _mat(Color(0.3, 0.31, 0.35), 0.0, 0.3))
+	var lines := PackedStringArray(["IN MEMORY"])
+	for id in GameManager.memorials:
+		var tag := "retaken" if id not in GameManager.fallen_colonies else "lost"
+		lines.append("%s  (%s)" % [ColonyData.colony_name(id), tag])
+	if GameManager.memorials.is_empty():
+		lines.append("No colony has fallen.")
+	_label(parent, "\n".join(lines), _gv(c, 0.0, 1.7, -9.2), clampf(2.6 / float(lines.size()), 0.2, 0.45), 0.0, 0.0, Color(0.95, 0.9, 0.8))
+	for k in 5:
+		_box(parent, _gv(c, -3.6 + 1.8 * float(k), 0.5, -8.4), Vector3(0.25, 0.4, 0.25), _mat(Color(1.0, 0.8, 0.35), 1.6))
 
 
 static func _crew_all(parent: Node3D) -> void:

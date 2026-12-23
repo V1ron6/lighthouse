@@ -95,6 +95,7 @@ Back to [index](README.md).
 - `scenes/base/colony_watch.gd` (autoload `GameManager`)
 - `scenes/base/compound_life.gd` (autoload `GameManager`)
 - `scenes/base/comrade.gd` (autoload `GameManager`)
+- `scenes/base/grounds_kit.gd` (autoload `GameManager`)
 - `scenes/base/hive_assault.gd` (autoload `GameManager`)
 - `scenes/base/lighthouse_base.gd` (autoload `GameManager`)
 - `scenes/base/mission_runner.gd` (autoload `GameManager`)

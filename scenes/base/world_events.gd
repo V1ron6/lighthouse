@@ -76,6 +76,8 @@ func _start() -> void:
 	if _darkness() > 0.5:
 		options.append("meteor")
 		options.append("meteor")
+	if _free_names().is_empty():
+		options.erase("distress")
 	var kind: String = options.pick_random()
 	var pos := _pick_site()
 	var seconds := SUPPLY_TIMEOUT if kind != "distress" else DISTRESS_TIMEOUT
@@ -93,6 +95,15 @@ func _start() -> void:
 		"distress":
 			_call("comms", "Distress beacon %s of the lighthouse, about %.1f kilometres. A survivor is stranded and aliens are closing in. Get there fast!" % [FarColonies.compass(Vector3.ZERO, pos), pos.length() / 1000.0])
 			_place_survivor(pos)
+
+
+## Survivor names not yet living in the compound.
+func _free_names() -> Array:
+	var free: Array = []
+	for n in SURVIVORS:
+		if n not in GameManager.rescued:
+			free.append(n)
+	return free
 
 
 func _pick_site() -> Vector3:
@@ -230,7 +241,7 @@ func _landed() -> void:
 # --- Distress beacon ---
 
 func _place_survivor(pos: Vector3) -> void:
-	var survivor_name: String = SURVIVORS.pick_random()
+	var survivor_name: String = _free_names().pick_random()
 	var rig := Kit.comrade(Color(0.85, 0.5, 0.15), Color(1.0, 0.8, 0.4), randi() % 8, false)
 	var holder := Node3D.new()
 	holder.position = pos
