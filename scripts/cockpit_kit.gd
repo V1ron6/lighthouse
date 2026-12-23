@@ -31,7 +31,7 @@ static func _mat(colour: Color, glowing: bool = false) -> StandardMaterial3D:
 	if glowing:
 		m.emission_enabled = true
 		m.emission = colour
-		m.emission_energy_multiplier = 1.6
+		m.emission_energy_multiplier = 0.8
 	return m
 
 
@@ -59,7 +59,7 @@ static func _dash(root: Node3D, pos: Vector3, width: float, tilt: float, accent:
 	var colours := [accent, Color(1.0, 0.7, 0.2), accent, Color(0.4, 1.0, 0.5), accent]
 	for i in 5:
 		var x := -width * 0.4 + float(i) * width * 0.2
-		_box(dash, Vector3(0.075, 0.075, 0.012), Vector3(x, 0.05, 0.035), _mat(colours[i], true))
+		_box(dash, Vector3(0.05, 0.05, 0.012), Vector3(x, 0.05, 0.035), _mat(colours[i].darkened(0.25), true))
 	var label := Label3D.new()
 	label.text = ""
 	label.font_size = 40
@@ -111,38 +111,28 @@ static func _wheel(root: Node3D, pos: Vector3, tilt: float, radius: float) -> vo
 # --- Craft ---
 
 static func _jet(root: Node3D, accent: Color, hull: Color) -> void:
-	root.set_meta("eye", Vector3(0.0, 0.6, -0.5))
+	root.set_meta("eye", Vector3(0.0, 0.62, -0.45))
 	var frame := _mat(Color(0.05, 0.06, 0.08))
-	# Canopy: three bows and two side rails.
-	for z in [-0.25, -1.0, -1.8]:
-		_box(root, Vector3(0.9, 0.04, 0.05), Vector3(0.0, 0.8, z), frame)
-		for side in [-1.0, 1.0]:
-			_box(root, Vector3(0.04, 0.4, 0.05), Vector3(side * 0.45, 0.6, z), frame, Vector3(0.0, 0.0, side * 0.1))
+	# Open canopy: only two slim side rails and one thin top arch far ahead, so the view stays clear.
 	for side in [-1.0, 1.0]:
-		_box(root, Vector3(0.05, 0.05, 2.0), Vector3(side * 0.43, 0.55, -1.0), frame)
-		_box(root, Vector3(0.16, 0.14, 1.1), Vector3(side * 0.34, 0.14, -0.55), _mat(hull.darkened(0.7)))
-	_box(root, Vector3(0.7, 0.05, 0.3), Vector3(0.0, 0.5, -1.35), frame, Vector3(-0.2, 0.0, 0.0))  # glare shield
-	_box(root, Vector3(0.6, 0.12, 1.0), Vector3(0.0, 0.28, -1.9), _mat(hull.darkened(0.35)))  # nose
-	_dash(root, Vector3(0.0, 0.38, -1.15), 0.66, -0.5, accent, hull)
-	_stick(root, Vector3(0.0, 0.05, -0.75), 0.28)
+		_box(root, Vector3(0.03, 0.03, 2.2), Vector3(side * 0.62, 0.78, -1.4), frame)
+		_box(root, Vector3(0.1, 0.16, 1.2), Vector3(side * 0.5, 0.2, -0.55), _mat(hull.darkened(0.7)))
+	_box(root, Vector3(1.3, 0.03, 0.03), Vector3(0.0, 0.88, -2.3), frame)
+	# Low, narrow instrument panel under the line of sight.
+	_dash(root, Vector3(0.0, 0.27, -0.95), 0.5, -0.9, accent, hull)
+	_stick(root, Vector3(0.0, 0.0, -0.6), 0.24)
 
 
 static func _heli(root: Node3D, accent: Color, hull: Color) -> void:
-	root.set_meta("eye", Vector3(0.0, 0.62, -0.55))
+	root.set_meta("eye", Vector3(0.0, 0.66, -0.5))
 	var frame := _mat(Color(0.05, 0.06, 0.08))
 	for side in [-1.0, 1.0]:
-		_box(root, Vector3(0.05, 0.55, 0.05), Vector3(side * 0.44, 0.58, -1.05), frame, Vector3(0.0, 0.0, side * 0.25))
-		_box(root, Vector3(0.05, 0.55, 0.05), Vector3(side * 0.47, 0.58, -0.1), frame, Vector3(0.0, 0.0, side * 0.1))
-		_box(root, Vector3(0.05, 0.05, 1.0), Vector3(side * 0.45, 0.86, -0.6), frame)
-	_box(root, Vector3(0.9, 0.05, 0.05), Vector3(0.0, 0.88, -1.1), frame)
-	# Overhead panel with rotor switches.
-	_box(root, Vector3(0.4, 0.05, 0.8), Vector3(0.0, 0.93, -0.5), _mat(hull.darkened(0.65)))
-	for i in 4:
-		_box(root, Vector3(0.05, 0.02, 0.05), Vector3(-0.12 + 0.08 * float(i), 0.9, -0.5), _mat(accent if i % 2 == 0 else Color(1.0, 0.7, 0.2), true))
-	_box(root, Vector3(0.7, 0.14, 0.9), Vector3(0.0, 0.26, -1.55), _mat(hull.darkened(0.35)))  # nose
-	_dash(root, Vector3(0.0, 0.4, -1.05), 0.7, -0.45, accent, hull)
-	_box(root, Vector3(0.04, 0.04, 0.4), Vector3(-0.38, 0.14, -0.45), _mat(Color(0.08, 0.08, 0.1)))  # collective
-	_stick(root, Vector3(0.0, 0.05, -0.7), 0.3)
+		_box(root, Vector3(0.04, 0.04, 1.8), Vector3(side * 0.68, 0.9, -1.2), frame)
+		_box(root, Vector3(0.1, 0.14, 1.0), Vector3(side * 0.5, 0.22, -0.5), _mat(hull.darkened(0.7)))
+	_box(root, Vector3(1.4, 0.03, 0.03), Vector3(0.0, 0.95, -2.0), frame)
+	_dash(root, Vector3(0.0, 0.3, -0.95), 0.55, -0.9, accent, hull)
+	_box(root, Vector3(0.04, 0.04, 0.35), Vector3(-0.32, 0.1, -0.4), _mat(Color(0.08, 0.08, 0.1)))  # collective
+	_stick(root, Vector3(0.0, 0.0, -0.6), 0.26)
 
 
 static func _car(root: Node3D, id: String, accent: Color, hull: Color) -> void:
@@ -155,7 +145,7 @@ static func _car(root: Node3D, id: String, accent: Color, hull: Color) -> void:
 			_box(root, Vector3(3.2, 0.55, 0.06), Vector3(0.0, 1.0, -0.45), frame)
 			for side in [-1.0, 1.0]:
 				_box(root, Vector3(1.2, 2.0, 0.06), Vector3(side * 1.2, 1.45, -0.45), frame)
-			_dash(root, Vector3(0.0, 1.05, -0.3), 1.0, -0.6, accent, hull)
+			_dash(root, Vector3(0.0, 0.95, -0.35), 0.8, -0.8, accent, hull)
 			_wheel(root, Vector3(0.0, 0.9, -0.05), -0.9, 0.14)
 		"armoured_car":
 			root.set_meta("eye", Vector3(0.0, 1.25, -0.05))
@@ -164,8 +154,8 @@ static func _car(root: Node3D, id: String, accent: Color, hull: Color) -> void:
 				_box(root, Vector3(0.1, 0.7, 0.1), Vector3(side * 0.95, 1.2, -0.7), frame, Vector3(-0.3, 0.0, 0.0))
 				_box(root, Vector3(0.08, 0.5, 1.4), Vector3(side * 1.0, 1.1, 0.4), frame)
 			_box(root, Vector3(2.0, 0.08, 1.8), Vector3(0.0, 1.62, 0.3), frame)
-			_box(root, Vector3(1.9, 0.3, 0.6), Vector3(0.0, 0.85, -0.85), _mat(hull.darkened(0.5)))
-			_dash(root, Vector3(0.0, 1.0, -0.55), 1.1, -0.55, accent, hull)
+			_box(root, Vector3(1.8, 0.14, 0.5), Vector3(0.0, 0.7, -1.0), _mat(hull.darkened(0.6)))
+			_dash(root, Vector3(0.0, 0.85, -0.65), 0.8, -0.8, accent, hull)
 			_wheel(root, Vector3(0.0, 0.9, -0.2), -0.9, 0.2)
 		_:
 			root.set_meta("eye", Vector3(0.0, 1.0, 0.45))
@@ -173,6 +163,6 @@ static func _car(root: Node3D, id: String, accent: Color, hull: Color) -> void:
 				_box(root, Vector3(0.08, 0.95, 0.08), Vector3(side * 0.7, 0.8, -0.3), frame, Vector3(0.15, 0.0, 0.0))
 				_box(root, Vector3(0.08, 0.08, 1.4), Vector3(side * 0.7, 1.28, 0.3), frame)
 			_box(root, Vector3(1.5, 0.08, 0.08), Vector3(0.0, 1.28, -0.4), frame)
-			_box(root, Vector3(1.5, 0.2, 1.2), Vector3(0.0, 0.3, -1.25), _mat(hull), Vector3(0.18, 0.0, 0.0))
-			_dash(root, Vector3(0.0, 0.6, -0.5), 0.9, -0.7, accent, hull)
+			_box(root, Vector3(1.4, 0.12, 1.0), Vector3(0.0, 0.2, -1.5), _mat(hull.darkened(0.4)), Vector3(0.05, 0.0, 0.0))
+			_dash(root, Vector3(0.0, 0.55, -0.6), 0.7, -0.8, accent, hull)
 			_wheel(root, Vector3(0.0, 0.7, -0.05), -0.9, 0.17)

@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Troop dispatch (`scenes/base/dispatch_service.gd`, key K, rebindable "dispatch"): open the board, choose how many soldiers (comrades) to send to a standing colony and press Send. A military bus (`scenes/vehicles/road_bus.gd`, olive, armoured, roof turret) drives them from the gate to the colony bus stop; Recall sends them home by bus. Posted soldiers wait at the stop.
   - Garrisons: `GameManager.garrison` (saved) reserves soldiers, so fewer defend the lighthouse while they are away. Each posted soldier makes a colony 60% harder to overrun in a raid and shoots the swarm every 3 s. After a raid each soldier has a 30% chance of being lost; if the colony falls, the garrison is lost. Losses are reported on the radio.
 - Civilian coach (`scenes/base/coach_service.gd`): a white-and-amber coach loops from the lighthouse gate through every standing colony's bus stop and back, halting 20 s at each. Passengers walk from the shelter to the door and board, others step off and walk to the shelter. Fallen colonies are skipped; the tower radio calls departures and arrivals. Bus stops have shelters.
+- Cockpit views cleaned up (`scripts/cockpit_kit.gd`): removed the thick canopy bows, glare shield and nose block that filled the screen; slim side rails, a small low instrument panel, dimmer gauge lights, a lower car hood. Interior camera near plane 0.3 (was 0.1) to stop depth flicker.
 - Fix: `base_defence.gd` assigned the minimap markers before the minimap existed (crash on start).
 
 ## Stage 82

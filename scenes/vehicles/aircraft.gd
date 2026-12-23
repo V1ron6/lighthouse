@@ -385,7 +385,7 @@ func _apply_view() -> void:
 		_model.visible = not inside
 	if _cockpit.visible != inside:
 		_cockpit.visible = inside
-		camera.near = 0.1 if inside else 0.8
+		camera.near = 0.3 if inside else 0.8
 
 
 func _physics_process(delta: float) -> void:
