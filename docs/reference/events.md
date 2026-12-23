@@ -72,7 +72,7 @@ The hive throbs. strength 0 = idle heartbeat, 1 = a raid is about to launch.
 A raid left the hive. target is a display name; at_colony false means the lighthouse.
 
 - **Emitted by:** `scenes/base/raid_director.gd`
-- **Listened to by:** `scenes/base/radio_chatter.gd`
+- **Listened to by:** `scenes/base/dispatch_service.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `raid_arrived(target: String, at_colony: bool)`

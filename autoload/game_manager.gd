@@ -103,6 +103,8 @@ var rescued: Array[String] = []
 ## still on the bus are in `garrison_transit` (runtime only) and do not defend yet.
 var garrison: Dictionary = {}
 var garrison_transit: Dictionary = {}
+## The soldiers' leader may send troops to a threatened colony on his own (saved).
+var auto_dispatch := true
 var memorials: Array[String] = []
 var has_seen_intro: bool = false
 ## Set from the cheat console in the player's room; never saved.
@@ -906,6 +908,7 @@ func save_game() -> void:
 		"fallen_colonies": fallen_colonies,
 		"rescued": rescued,
 		"garrison": garrison,
+		"auto_dispatch": auto_dispatch,
 		"memorials": memorials,
 		"has_seen_intro": has_seen_intro,
 		"raw_prices": raw_prices,
@@ -976,6 +979,7 @@ func load_game() -> bool:
 	if typeof(saved_rescued) == TYPE_ARRAY:
 		for survivor in saved_rescued:
 			rescued.append(str(survivor))
+	auto_dispatch = bool(data.get("auto_dispatch", true))
 	garrison.clear()
 	garrison_transit.clear()
 	var saved_garrison: Variant = data.get("garrison", {})

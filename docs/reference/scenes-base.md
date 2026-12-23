@@ -132,6 +132,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/compound_props.gd`
+
+**What it is:** Stage 83b: fills the enlarged compound (fence radius 190) with the things a base this size needs. Everything is merged into one mesh per material, so hundreds of props cost a handful of draw calls. World metres, lighthouse at the origin, fence centred on (21, 0). Central Bus Station + barracks / troop bay (north), watchtowers and floodlights on the inner fence ring, sandbag nests, a solar field, water tower, fuel depot, medical tent, firing range, radio mast, wind turbines, container stacks, a rest garden and scattered trees and rocks. Nothing here is solid (you walk through it); the existing structures are left alone.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `build()`
+
+**Constants:** `FENCE_CENTRE`, `GATE_ANGLE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/comrade.gd`
 
 **What it is:** Comrade: one of the player's own soldiers, stationed at the lighthouse. Fights beside the player when the base is attacked. The player goes on missions alone, so while away the comrades hold the base (see GameManager.DEFENDED_PER_COMRADE).  Decision loop every 0.3s: GUARD      stand at an assigned post near the lighthouse ENGAGE     pick the best target in range (enemies closest to the base first, weakest first among those), keep distance, strafe, shoot FALL_BACK  below 35% health: take cover on the far side of the lighthouse from the nearest enemy, heal, return at 70% DOWN       out of the fight; back at the post after a delay (never lost for good)
@@ -160,7 +177,7 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `stop_position()`, `resolve_raid()`
 
-**Constants:** `BUS_SPEED`, `STOP_GAP`
+**Constants:** `BUS_SPEED`, `EMERGENCY_SPEED`, `LEADER`, `STOP_GAP`
 
 **Used by:**
 

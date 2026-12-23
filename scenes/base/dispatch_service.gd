@@ -9,9 +9,12 @@ const TradeSim := preload("res://scripts/trade_sim.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const Kit := preload("res://scripts/character_kit.gd")
 const RoadBus := preload("res://scenes/vehicles/road_bus.gd")
+const Layout := preload("res://scripts/station_layout.gd")
 const Keybinds := preload("res://scripts/keybinds.gd")
 
 const BUS_SPEED := 105.0
+const EMERGENCY_SPEED := 150.0
+const LEADER := "Sgt Mensah"
 const STOP_GAP := 28.0
 
 var _colonies: Array = []
@@ -23,6 +26,7 @@ var _rows: Dictionary = {}  # colony id -> {"count": Label, "send": int}
 var _status: Label = null
 var _guards: Dictionary = {}  # colony id -> Array[Node3D]
 var _t := 0.0
+var _auto: Dictionary = {}  # colony id -> true while the leader's own deployment is out there
 var can_open: Callable = Callable()
 
 
@@ -34,6 +38,34 @@ func setup(colonies: Array, chatter: Node, hud: Node, player: Node) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for entry in _colonies:
 		_refresh_guards(entry)
+	EventBus.raid_launched.connect(_on_raid_launched)
+
+
+## The soldiers' leader reacts to a raid on a colony without waiting for the player: he sends
+## about half the swarm's size in soldiers (1 to 4) on the troop bus, keeping one at the lighthouse.
+func _on_raid_launched(target: String, count: int, _seconds: int, at_colony: bool) -> void:
+	if not at_colony or not GameManager.auto_dispatch:
+		return
+	var entry := {}
+	for candidate in _colonies:
+		if str(candidate["name"]) == target:
+			entry = candidate
+	if entry.is_empty() or bool(entry["fallen"]):
+		return
+	var id := str(entry["id"])
+	var want := clampi(ceili(float(count) * 0.5), 1, 4) - GameManager.garrison_ready(id) - int(GameManager.garrison_transit.get(id, 0))
+	var spare := GameManager.usable_comrades() - 1
+	var n := mini(want, spare)
+	if n <= 0:
+		_say(LEADER, "%s is under threat but I have nobody to spare. Hold on, %s!" % [target, target])
+		return
+	if not GameManager.garrison_add(id, n):
+		return
+	_auto[id] = true
+	_dispatch_bus(entry, n, EMERGENCY_SPEED)
+	_hud_say("%s is sending %d soldier%s to %s." % [LEADER, n, "" if n == 1 else "s", target])
+	_say(LEADER, "Raid heading for %s! I'm sending %d soldier%s on the troop bus. Move out, now!" % [target, n, "" if n == 1 else "s"])
+	_update_info(id)
 
 
 ## Where the bus stops: just outside the colony mound, on the lighthouse side.
@@ -130,6 +162,11 @@ func _open() -> void:
 		recall.pressed.connect(_recall.bind(entry))
 		row.add_child(recall)
 		_update_info(id)
+	var auto := CheckButton.new()
+	auto.text = "Leader may send soldiers to a threatened colony on his own"
+	auto.button_pressed = GameManager.auto_dispatch
+	auto.toggled.connect(func(on: bool) -> void: GameManager.auto_dispatch = on)
+	box.add_child(auto)
 	var close := Button.new()
 	close.text = "Close (%s)" % Keybinds.label("dispatch")
 	close.pressed.connect(_close)
@@ -201,16 +238,16 @@ func _hud_say(text: String) -> void:
 
 # --- Buses ---
 
-func _dispatch_bus(entry: Dictionary, count: int) -> void:
+func _dispatch_bus(entry: Dictionary, count: int, speed: float = BUS_SPEED) -> void:
 	var bus := RoadBus.new()
-	bus.setup("troop", BUS_SPEED)
+	bus.setup("troop", speed)
 	get_parent().add_child(bus)
-	var start := Vector3(TradeSim.GATE_POS.x, 0.0, TradeSim.GATE_POS.z)
+	var start := Layout.TROOP_BAY
 	bus.global_position = start
 	var stop := stop_position(entry)
 	bus.goto(stop)
 	bus.arrived.connect(_on_troops_arrived.bind(bus, entry, count), CONNECT_ONE_SHOT)
-	_say("ground", "Troop bus leaving the gate with %d soldiers for %s." % [count, str(entry["name"])])
+	_say("ground", "Troop bus leaving the barracks with %d soldiers for %s." % [count, str(entry["name"])])
 
 
 func _on_troops_arrived(bus: RoadBus, entry: Dictionary, count: int) -> void:
@@ -222,7 +259,7 @@ func _on_troops_arrived(bus: RoadBus, entry: Dictionary, count: int) -> void:
 	await get_tree().create_timer(8.0).timeout
 	if not is_instance_valid(bus):
 		return
-	bus.goto(Vector3(TradeSim.GATE_POS.x, 0.0, TradeSim.GATE_POS.z))
+	bus.goto(Layout.TROOP_BAY)
 	bus.arrived.connect(bus.queue_free, CONNECT_ONE_SHOT)
 
 
@@ -231,7 +268,7 @@ func _return_bus(entry: Dictionary, count: int) -> void:
 	bus.setup("troop", BUS_SPEED)
 	get_parent().add_child(bus)
 	bus.global_position = stop_position(entry)
-	bus.goto(Vector3(TradeSim.GATE_POS.x, 0.0, TradeSim.GATE_POS.z))
+	bus.goto(Layout.TROOP_BAY)
 	bus.arrived.connect(bus.queue_free, CONNECT_ONE_SHOT)
 	_say("ground", "Troop bus inbound from %s with %d soldiers." % [str(entry["name"]), count])
 
@@ -283,6 +320,18 @@ func resolve_raid(colony_id: String, fell: bool) -> int:
 		if str(entry["id"]) == colony_id:
 			_refresh_guards(entry)
 	var colony := ColonyData.colony_name(colony_id)
+	if _auto.has(colony_id) and not fell:
+		_auto.erase(colony_id)
+		var home := GameManager.garrison_ready(colony_id)
+		if home > 0:
+			for entry in _colonies:
+				if str(entry["id"]) == colony_id:
+					GameManager.garrison_remove(colony_id, home)
+					_refresh_guards(entry)
+					_return_bus(entry, home)
+			_say(LEADER, "%s is safe. Soldiers, back on the bus, we go home." % colony)
+	elif fell:
+		_auto.erase(colony_id)
 	if lost > 0:
 		_say("chief", "We lost %d soldier%s defending %s." % [lost, "" if lost == 1 else "s", colony])
 	else:

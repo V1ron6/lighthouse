@@ -9,6 +9,7 @@ const TradeSim := preload("res://scripts/trade_sim.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const RoadBus := preload("res://scenes/vehicles/road_bus.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
+const Layout := preload("res://scripts/station_layout.gd")
 
 const COACH_SPEED := 30.0
 const HALT_TIME := 20.0
@@ -46,18 +47,19 @@ func setup(colonies: Array, chatter: Node) -> void:
 		_build_shelter(stop, entry)
 		_waiting[str(entry["name"])] = _spawn_waiting(stop, entry, 2)
 	var gate := _gate()
-	_build_shelter(gate + Vector3(10.0, 0.0, 6.0), {"pos": Vector3.ZERO})
-	_waiting["the lighthouse"] = _spawn_waiting(gate + Vector3(10.0, 0.0, 6.0), {"pos": Vector3.ZERO}, 3)
+	_build_shelter(gate, {"pos": Vector3.ZERO})
+	_waiting["Central Station"] = _spawn_waiting(gate, {"pos": Vector3.ZERO}, 4)
 	_bus = RoadBus.new()
 	_bus.setup("coach", COACH_SPEED)
 	add_child(_bus)
-	_bus.global_position = gate + Vector3(-12.0, 0.0, 0.0)
+	_bus.global_position = gate
+	_bus.rotation.y = PI * 0.5
 	_bus.arrived.connect(_on_arrived)
 	_plan_route()
 
 
 func _gate() -> Vector3:
-	return Vector3(TradeSim.GATE_POS.x, 0.0, TradeSim.GATE_POS.z)
+	return Layout.COACH_BAY
 
 
 ## The stops for this lap: the lighthouse, then every standing colony nearest-first, then home.
@@ -82,7 +84,7 @@ func _plan_route() -> void:
 		var stop := DispatchService.stop_position(chosen)
 		_route.append({"name": str(chosen["name"]), "pos": stop, "id": str(chosen["id"])})
 		here = stop
-	_route.append({"name": "the lighthouse", "pos": _gate() + Vector3(0.0, 0.0, 6.0), "id": ""})
+	_route.append({"name": "Central Station", "pos": _gate(), "id": ""})
 	_leg = 0
 
 
@@ -132,8 +134,8 @@ func _on_arrived() -> void:
 			boarded += 1
 	_waiting[key] = []
 	_riders += boarded
-	if key == "the lighthouse":
-		_say("Coach halted at the lighthouse gate. %d aboard." % _riders)
+	if key == "Central Station":
+		_say("Coach halted at Central Station. %d aboard." % _riders)
 	else:
 		_say("Coach has reached %s." % key)
 	# Fresh people turn up at the stop for the next coach.
@@ -248,7 +250,7 @@ func _move_walkers(delta: float) -> void:
 
 ## A passenger who got off settles into the waiting crowd of the nearest stop.
 func _waiting_add(person: Node3D) -> void:
-	var best_name := "the lighthouse"
+	var best_name := "Central Station"
 	var best_d := person.global_position.distance_to(_gate())
 	for entry in _colonies:
 		var d := person.global_position.distance_to(DispatchService.stop_position(entry))

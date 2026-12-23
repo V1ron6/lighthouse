@@ -317,6 +317,23 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/station_layout.gd`
+
+**What it is:** Stage 83b: where the compound's bus station and troop bay stand (world metres, north of the lighthouse inside the fence, in plain view of the motor pool). Shared by the coach, the troop dispatch and the props builder.
+
+**Script:** extends `RefCounted`.
+
+**Constants:** `STATION`, `COACH_BAY`, `BARRACKS`, `TROOP_BAY`
+
+**Used by:**
+
+- `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
+- `scenes/base/compound_props.gd` (path reference (preload/load/scene change))
+- `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/synth.gd`
 
 **What it is:** Builds sound effects from maths, so the game needs no audio files. Every recipe takes a random generator, so each call gives a slightly different variant.

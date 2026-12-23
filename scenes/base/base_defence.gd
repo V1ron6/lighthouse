@@ -31,6 +31,7 @@ const WristMap := preload("res://scenes/ui/wrist_map.gd")
 const WorldEvents := preload("res://scenes/base/world_events.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
 const CoachService := preload("res://scenes/base/coach_service.gd")
+const CompoundProps := preload("res://scenes/base/compound_props.gd")
 const HiveAssault := preload("res://scenes/base/hive_assault.gd")
 const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
 const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
@@ -236,6 +237,9 @@ func _ready() -> void:
 		dispatch.can_open = func() -> bool: return not _flying and _talk_panel == null
 		raids.dispatch = dispatch
 		add_child(raids)
+		var props := CompoundProps.new()
+		add_child(props)
+		props.build()
 		var coaches := CoachService.new()
 		add_child(coaches)
 		coaches.setup(_colonies, _chatter)
