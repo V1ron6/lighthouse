@@ -41,6 +41,7 @@ Back to [index](README.md).
 - `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
 - `scenes/base/radio_chatter.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
+- `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
 
@@ -152,6 +153,7 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+- `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
@@ -457,4 +459,21 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/grounds_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/world_events.gd`
+
+**What it is:** Procedural world events (Stage 80). While the base is quiet, a director picks something to happen out on the plains every five to nine minutes, one at a time: supply drop     a pod falls from the sky; grab it (with a few scouts that come to guard it) meteor shower   at night, streaks across the sky and a rare crystal at the impact site distress beacon a stranded survivor guarded by aliens; reach them to be credited a rescue Each event is announced on the radio with a bearing and distance, shown as a light column and as a marker on the map, and times out if ignored.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`
+
+**Constants:** `FIRST_DELAY`, `GAP_MIN`, `GAP_MAX`, `PICKUP_RANGE`, `AMBUSH_RANGE`, `SUPPLY_TIMEOUT`, `DISTRESS_TIMEOUT`, `SURVIVORS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 

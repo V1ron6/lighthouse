@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 80
+- World events (`scenes/base/world_events.gd`): while the base is quiet, one event at a time every 5-9 minutes (first after ~2.5 min), announced on the radio with bearing and distance, with a light column and a pulsing map marker (HUD map and wrist map).
+  - Supply drop: a pod parachutes down; reach it on foot for qubits and points. Three scouts guard it.
+  - Meteor shower (night only): streaks cross the sky for 20 s, then a crystal lands at the impact site worth double.
+  - Distress beacon: a stranded survivor guarded by scouts and a soldier. Reach them for points and qubits. Emits `EventBus.survivor_rescued` for Stage 81.
+- Events time out if ignored and stop once the hive is destroyed.
+
 ## Stage 79
 - Hive assault (`scenes/base/hive_assault.gd`): eight flak towers ring the hive. Within 1.5 km they throw flak bursts at your aircraft (small hull damage when a burst is close) and spore mortars at you on foot. Towers have 220 health and can be shot with rifles, cannons and by your wingmen.
 - Allied wing: flying toward the hive, three allied jets (Kato, Ortiz, Singh) form up on you and strafe the towers, with radio call-outs.

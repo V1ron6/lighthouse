@@ -40,6 +40,8 @@ signal mission_abandoned(mission_id: String)
 # --- Colonies ---
 signal colony_fell(colony_id: String)
 signal colony_retaken(colony_id: String)
+## A stranded survivor was reached (world events). Later stages let them move in.
+signal survivor_rescued(survivor_name: String)
 
 # --- Story ---
 signal radio_message(message_id: String)

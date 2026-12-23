@@ -225,3 +225,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 77: satellite nests, migrating swarms, patrolling wardens. Untested.
 - Stage 78: wrist map, heat gauge on weapon, live mission board. Untested.
 - Stage 79: hive flak towers, allied wing, exposure bonus. Untested.
+- Stage 80: procedural world events (supply drop, meteor shower, distress beacon), map markers. Untested.

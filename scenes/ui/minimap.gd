@@ -19,6 +19,8 @@ var fence_radius := 190.0
 var blocks: Array = []
 ## Trade trucks (scenes/vehicles/convoy_truck.gd), drawn as small amber dots.
 var traffic: Array = []
+## World events: [{pos: Vector3, colour: Color, label: String}], filled by world_events.gd.
+var markers: Array = []
 var _zoom := 2
 
 
@@ -139,6 +141,18 @@ func _draw() -> void:
 			draw_string(font, mid + p + Vector2(8.0, 4.0), String(entry["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, colour)
 		else:
 			_edge_arrow(mid, radius, p, colour, 6.0)
+
+	# World-event markers: a pulsing ring, or an arrow on the rim when off the map.
+	var blink := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * 5.0)
+	for marker in markers:
+		var mc: Color = marker["colour"]
+		var mp := _to_map(marker["pos"], centre, fwd, right, scale_px)
+		if mp.length() < radius - 8.0:
+			draw_arc(mid + mp, 5.0 + 3.0 * blink, 0.0, TAU, 16, mc, 2.0)
+			draw_circle(mid + mp, 2.5, mc)
+			draw_string(font, mid + mp + Vector2(9.0, 4.0), String(marker["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, mc)
+		else:
+			_edge_arrow(mid, radius, mp, mc, 7.0)
 
 	# Home (the lighthouse) is always shown: a ring on the map, or an arrow on the rim.
 	var home := _to_map(Vector3.ZERO, centre, fwd, right, scale_px)

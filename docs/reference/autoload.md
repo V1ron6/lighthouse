@@ -34,7 +34,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `EventBus`.
 
-**Signals:** `qubits_changed(new_amount: int)`, `item_purchased(item_id: String, price: int)`, `item_sold(item_id: String, price: int)`, `points_changed(new_points: int)`, `rank_changed(new_index: int, old_index: int)`, `base_health_changed(current: int, maximum: int)`, `core_integrity_changed(current: int, maximum: int)`, `core_destroyed`, `base_attacked(strength: int)`, `hive_pulse(strength: int)`, `raid_launched(target: String, count: int, seconds: int, at_colony: bool)`, `raid_arrived(target: String, at_colony: bool)`, `base_attack_resolved(choice: String)`, `enemy_killed(enemy_type: String)`, `hit_landed`, `wave_started(wave: int)`, `wave_cleared(wave: int)`, `mission_started(mission_id: String)`, `mission_completed(mission_id: String, success: bool)`, `mission_abandoned(mission_id: String)`, `colony_fell(colony_id: String)`, `colony_retaken(colony_id: String)`, `radio_message(message_id: String)`, `radio_spoken(title: String, text: String)`
+**Signals:** `qubits_changed(new_amount: int)`, `item_purchased(item_id: String, price: int)`, `item_sold(item_id: String, price: int)`, `points_changed(new_points: int)`, `rank_changed(new_index: int, old_index: int)`, `base_health_changed(current: int, maximum: int)`, `core_integrity_changed(current: int, maximum: int)`, `core_destroyed`, `base_attacked(strength: int)`, `hive_pulse(strength: int)`, `raid_launched(target: String, count: int, seconds: int, at_colony: bool)`, `raid_arrived(target: String, at_colony: bool)`, `base_attack_resolved(choice: String)`, `enemy_killed(enemy_type: String)`, `hit_landed`, `wave_started(wave: int)`, `wave_cleared(wave: int)`, `mission_started(mission_id: String)`, `mission_completed(mission_id: String, success: bool)`, `mission_abandoned(mission_id: String)`, `colony_fell(colony_id: String)`, `colony_retaken(colony_id: String)`, `survivor_rescued(survivor_name: String)`, `radio_message(message_id: String)`, `radio_spoken(title: String, text: String)`
 
 **Notes:** To add an event: declare the signal here, `emit` it where it happens, `connect` where it matters. See docs/reference/events.md for who uses each.
 
@@ -52,6 +52,7 @@ Back to [index](README.md).
 - `scenes/base/radio_chatter.gd` (autoload `EventBus`)
 - `scenes/base/raid_director.gd` (autoload `EventBus`)
 - `scenes/base/wave_manager.gd` (autoload `EventBus`)
+- `scenes/base/world_events.gd` (autoload `EventBus`)
 - `scenes/enemies/flyer.gd` (autoload `EventBus`)
 - `scenes/enemies/mothership.gd` (autoload `EventBus`)
 - `scenes/enemies/scout.gd` (autoload `EventBus`)
@@ -101,6 +102,7 @@ Back to [index](README.md).
 - `scenes/base/raid_director.gd` (autoload `GameManager`)
 - `scenes/base/telescope_view.gd` (autoload `GameManager`)
 - `scenes/base/turret.gd` (autoload `GameManager`)
+- `scenes/base/world_events.gd` (autoload `GameManager`)
 - `scenes/colonies/colony_town.gd` (autoload `GameManager`)
 - `scenes/enemies/soldier.gd` (autoload `GameManager`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `GameManager`)

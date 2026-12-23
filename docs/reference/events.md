@@ -147,6 +147,14 @@ The player (on foot or flying) damaged an enemy. Drives the hit marker.
 - **Listened to by:** `scenes/base/radio_chatter.gd`
 
 
+## `survivor_rescued(survivor_name: String)`
+
+A stranded survivor was reached (world events). Later stages let them move in.
+
+- **Emitted by:** `scenes/base/world_events.gd`
+- **Listened to by:** nothing yet
+
+
 ## `radio_message(message_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`

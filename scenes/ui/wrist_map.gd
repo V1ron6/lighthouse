@@ -22,6 +22,7 @@ func setup(proto) -> void:
 	_map.fence_radius = proto.fence_radius
 	_map.blocks = proto.blocks
 	_map.traffic = proto.traffic
+	_map.markers = proto.markers
 	_view.add_child(_map)
 	_map.scale = Vector2.ONE
 	_map.anchor_left = 0.0

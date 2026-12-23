@@ -28,6 +28,7 @@ const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
 const WristMap := preload("res://scenes/ui/wrist_map.gd")
+const WorldEvents := preload("res://scenes/base/world_events.gd")
 const HiveAssault := preload("res://scenes/base/hive_assault.gd")
 const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
 const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
@@ -169,6 +170,10 @@ func _ready() -> void:
 	var assault := HiveAssault.new()
 	add_child(assault)
 	assault.setup(_chatter)
+	var events := WorldEvents.new()
+	add_child(events)
+	events.setup(_colonies, _world, _chatter)
+	_minimap.markers = events.markers
 	# Colony platforms count as floors for jets and helicopters (cars already ride them).
 	for entry in _colonies:
 		var cp: Vector3 = entry["pos"]
