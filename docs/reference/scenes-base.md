@@ -61,6 +61,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/colony_watch.gd`
+
+**What it is:** Colony and convoy visibility (Stage 76). - Every colony shows a tall light column you can steer by from far away: cyan when standing, flashing red while it is under raid, a dark smoking column when it has fallen. - At night, convoys that are too far to draw show as a small travelling lamp. - The tower radio calls convoy departures, arrivals and halts.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`
+
+**Constants:** `BEAM_HEIGHT`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/compound_life.gd`
 
 **What it is:** The compound lives on a clock and remembers raids (Stage 75). - Lamps: every light in the grounds fades up at dusk (and in storms) and goes off by day. - Shifts: the day crew head off at dusk, leaving only the night shift (guard, electrician). - Damage: a raid on the lighthouse leaves scorch marks, wreckage and fires around it. They burn down and are repaired over a few minutes, and are remembered if you leave and return.
@@ -254,7 +271,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`
+**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`, `convoy_call()`
 
 **Constants:** `CREW`, `AMBIENT`
 

@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 76
+- Colony beacons (`scenes/base/colony_watch.gd`): every colony has a tall light column visible from far away. Cyan when standing, flashing red while under raid, a dim red flicker with a dark smoke column once fallen. Brighter at night.
+- Convoys at night: trucks and planes too far to draw show as a small travelling lamp.
+- Convoy radio: the tower calls departures and arrivals (always for lighthouse runs, now and then for others) and warns when a convoy is halted by a fallen colony.
+
 ## Stage 75
 - Compound life (`scenes/base/compound_life.gd`): all lamps in the grounds fade up at dusk and in storms and switch off by day (also saves GPU by day).
 - Shifts: at dusk the day crew leave one by one; only the guard and the electrician stay on night shift. They return at dawn. The chief announces each shift change on the radio.
