@@ -38,6 +38,7 @@ Back to [index](README.md).
 
 - `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
 - `scenes/base/radio_chatter.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
@@ -173,6 +174,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/flak_tower_body.gd`
+
+**What it is:** Collision body of a hive flak tower. Rays and cannon fire call take_hit; the assault director listens to the `hit` signal.
+
+**Script:** extends `StaticBody3D`.
+
+**Signals:** `hit(amount: int)`
+
+**Public functions:** `take_hit()`
+
+**Used by:**
+
+- `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/grounds_kit.gd`
 
 **What it is:** Builds everything outside the tower: hangar, taxiway, runway, control tower, starport, lighthouse door.
@@ -187,6 +205,23 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/hive_assault.gd`
+
+**What it is:** The hive assault (Stage 79): the approach to the hive is a set piece. - Eight flak towers ring the hive. They throw bursts of flak at aircraft and spore mortars at anyone on foot, from a long way out. - When you fly toward the hive, a wing of three allied jets forms up on you and strafes the towers. Call-outs on the radio keep count. - Take every tower down and the hive is exposed: a bonus and a radio call. The towers stay down for the rest of the session. Everything stops once the hive is destroyed.
+
+**Script:** extends `Node`.
+
+**Public functions:** `setup()`
+
+**Constants:** `TOWERS`, `TOWER_HEALTH`, `FIRE_RANGE`, `WING_RANGE`, `WING_DROP`, `FLAK_DAMAGE`, `MORTAR_DAMAGE`, `WING_NAMES`, `WING_SLOTS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -290,7 +325,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`, `ecology_call()`, `convoy_call()`
+**Public functions:** `takeoff()`, `landing()`, `shift_change()`, `repairs_done()`, `assault_call()`, `ecology_call()`, `convoy_call()`
 
 **Constants:** `CREW`, `AMBIENT`
 

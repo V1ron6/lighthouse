@@ -17,6 +17,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/fighter_jet.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/helicopter.gd` (path reference (preload/load/scene change))
 
@@ -122,6 +123,7 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/comrade.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
 - `scenes/base/perimeter_fence.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))

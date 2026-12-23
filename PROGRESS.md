@@ -224,3 +224,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 76: colony light columns, night convoy lamps, convoy radio calls. Untested.
 - Stage 77: satellite nests, migrating swarms, patrolling wardens. Untested.
 - Stage 78: wrist map, heat gauge on weapon, live mission board. Untested.
+- Stage 79: hive flak towers, allied wing, exposure bonus. Untested.

@@ -197,6 +197,10 @@ func repairs_done() -> void:
 	_say("hangar", "Repair crews report the damage around the lighthouse is cleared. We are back to normal.", true)
 
 
+func assault_call(who: String, text: String) -> void:
+	_say(who, text, true)
+
+
 func ecology_call(text: String) -> void:
 	_say("radar", text, true)
 

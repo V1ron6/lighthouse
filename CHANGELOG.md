@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 79
+- Hive assault (`scenes/base/hive_assault.gd`): eight flak towers ring the hive. Within 1.5 km they throw flak bursts at your aircraft (small hull damage when a burst is close) and spore mortars at you on foot. Towers have 220 health and can be shot with rifles, cannons and by your wingmen.
+- Allied wing: flying toward the hive, three allied jets (Kato, Ortiz, Singh) form up on you and strafe the towers, with radio call-outs.
+- Destroy all eight towers and the hive is exposed: +300 points and a radio call. Towers stay down for the rest of the session. Everything stops once the hive is destroyed.
+
 ## Stage 78
 - Wrist map (`scenes/ui/wrist_map.gd`): on foot the minimap is no longer on the HUD. It is drawn on a screen strapped to your left wrist (lower left of the view). M still changes the zoom. In vehicles the HUD minimap returns.
 - Weapon heat on the weapon: a glowing strip floats above the gun, growing with heat (cyan, amber, red) and blinking while overheated.
