@@ -230,4 +230,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 82: human minds (greetings with memory, head tracking, NPC small talk, raid and storm reactions). Untested. Roadmap now: 83 UI polish, 84 backend, 85 testing, 86 export.
 - Stage 83: jet/helicopter detail, troop dispatch by military bus (K), colony garrisons, civilian coach between colonies. Untested.
 - Stage 83b/c: cockpit views cleaned up; bus station + barracks placed in view; compound props fill. Untested.
+- Stage 83d-f: leader auto-dispatch, enterable Barracks with command table, minimap/signposts, coach rides, solid props, tracers. Untested.
 - Roadmap: 84 UI polish, 85 deeper human intelligence (planning, pathfinding, shelter, real conversations), 86 backend, 87 testing, 88 export .exe.

@@ -58,6 +58,19 @@ func _free(p: Vector3, margin: float = 0.0) -> bool:
 	return true
 
 
+## An invisible solid block (world position of its floor centre, size) so props can be bumped into.
+func _collider(pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1 | 128
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = pos + Vector3(0.0, size.y * 0.5, 0.0)
+	add_child(body)
+
+
 func _claim(p: Vector3, radius: float) -> void:
 	_taken.append([Vector2(p.x, p.z), radius])
 
@@ -149,6 +162,7 @@ func _station() -> void:
 	for i in 6:
 		var x := -17.5 + float(i) * 7.0
 		_cyl("steel", c + Vector3(x, 0.4, 1.8), 0.18, 4.2, 6)
+		_collider(c + Vector3(x, 0.4, 1.8), Vector3(0.4, 4.2, 0.4))
 		_box("glass", c + Vector3(x + 3.5, 0.4, -6.4), Vector3(6.6, 2.4, 0.1))
 	# Benches, info board, ticket kiosk, bins.
 	for i in 5:
@@ -156,6 +170,7 @@ func _station() -> void:
 		_box("wood", c + Vector3(x, 0.4, -4.5), Vector3(2.6, 0.12, 0.6))
 		_box("dark", c + Vector3(x, 0.4, -4.2), Vector3(2.6, 0.5, 0.08))
 	_box("dark", c + Vector3(15.0, 0.4, -1.0), Vector3(2.4, 2.4, 1.2))
+	_collider(c + Vector3(15.0, 0.4, -1.0), Vector3(2.4, 2.4, 1.2))
 	_box("glow_amber", c + Vector3(15.0, 1.8, 0.62), Vector3(1.6, 0.5, 0.05))
 	_box("steel", c + Vector3(-19.0, 0.4, -1.0), Vector3(0.7, 0.9, 0.7))
 	# Bay markings on the road: three bays along the curb.
@@ -223,6 +238,7 @@ func _watchtower(p: Vector3, a: float) -> void:
 	for dx in [-2.0, 2.0]:
 		for dz in [-2.0, 2.0]:
 			_cyl("steel", p + Vector3(dx, 0.0, dz), 0.25, 11.0, 6)
+			_collider(p + Vector3(dx, 0.0, dz), Vector3(0.6, 11.0, 0.6))
 	_box("steel", p + Vector3(0.0, 5.0, 0.0), Vector3(4.6, 0.2, 0.2), a)
 	_box("olive", p + Vector3(0.0, 11.0, 0.0), Vector3(5.6, 2.2, 5.6), a)
 	_box("glass", p + Vector3(0.0, 11.8, 0.0), Vector3(5.7, 0.9, 5.7), a)
@@ -259,6 +275,7 @@ func _water_tower() -> void:
 	for dx in [-2.5, 2.5]:
 		for dz in [-2.5, 2.5]:
 			_cyl("steel", c + Vector3(dx, 0.0, dz), 0.3, 14.0, 6)
+			_collider(c + Vector3(dx, 0.0, dz), Vector3(0.7, 14.0, 0.7))
 	_cyl("blue", c + Vector3(0.0, 14.0, 0.0), 5.0, 6.0, 12)
 	_cyl("blue", c + Vector3(0.0, 20.0, 0.0), 5.0, 3.0, 12, 0.2)
 	_cyl("glow_red", c + Vector3(0.0, 23.0, 0.0), 0.3, 0.6, 6)
@@ -272,6 +289,7 @@ func _fuel_depot() -> void:
 	for i in 3:
 		var p := c + Vector3(-8.0 + float(i) * 8.0, 0.0, -4.0)
 		_cyl("white", p, 2.8, 5.0, 12)
+		_collider(p, Vector3(5.2, 5.0, 5.2))
 		_cyl("red", p + Vector3(0.0, 2.4, 0.0), 2.85, 0.5, 12)
 		_cyl("steel", p + Vector3(0.0, 5.0, 0.0), 0.3, 1.4, 6)
 	for i in 2:
@@ -289,6 +307,7 @@ func _medical_camp() -> void:
 	for i in 2:
 		var p := c + Vector3(-5.0 + float(i) * 10.0, 0.0, 0.0)
 		_box("white", p, Vector3(7.0, 3.0, 8.0))
+		_collider(p, Vector3(7.0, 3.0, 8.0))
 		_box("white", p + Vector3(0.0, 3.0, 0.0), Vector3(5.0, 1.5, 7.0))
 		_box("red", p + Vector3(0.0, 1.2, 4.05), Vector3(1.6, 0.4, 0.05))
 		_box("red", p + Vector3(0.0, 0.8, 4.05), Vector3(0.4, 1.2, 0.05))
@@ -310,6 +329,7 @@ func _firing_range() -> void:
 		_cyl("white", c + Vector3(x, 1.22, -30.0), 0.4, 0.12, 12)
 	for i in 12:
 		_box("sand", c + Vector3(-7.0 + float(i) * 1.3, 0.0, -34.0), Vector3(1.3, 2.4, 1.0))
+	_collider(c + Vector3(0.0, 0.0, -34.0), Vector3(15.6, 2.4, 1.0))
 	_label("FIRING RANGE", c + Vector3(0.0, 3.4, 33.0), 0.9, 0.0, Color(1.0, 0.8, 0.4))
 
 
@@ -317,6 +337,8 @@ func _radio_mast() -> void:
 	var c := Vector3(-100.0, 0.0, -128.0)
 	_claim(c, 14.0)
 	_cyl("steel", c, 0.45, 40.0, 6, 0.2)
+	_collider(c, Vector3(1.0, 6.0, 1.0))
+	_collider(c + Vector3(4.0, 0.0, 3.0), Vector3(4.0, 2.6, 3.0))
 	for h in [10.0, 20.0, 30.0]:
 		_box("steel", c + Vector3(0.0, h, 0.0), Vector3(6.0 - h * 0.12, 0.12, 0.12))
 		_box("steel", c + Vector3(0.0, h, 0.0), Vector3(0.12, 0.12, 6.0 - h * 0.12))
@@ -331,6 +353,7 @@ func _wind_turbines() -> void:
 			continue
 		_claim(c, 9.0)
 		_cyl("white", c, 0.6, 22.0, 8, 0.35)
+		_collider(c, Vector3(1.3, 6.0, 1.3))
 		_box("white", c + Vector3(0.0, 22.0, 0.0), Vector3(1.4, 1.4, 3.4))
 		for k in 3:
 			var a := TAU * float(k) / 3.0 + float(i)
@@ -351,8 +374,11 @@ func _containers() -> void:
 		for col in 4:
 			var p := origin + Vector3(-11.0 + float(col) * 7.2, float(row) * 2.6, -5.0 + float(row % 2) * 0.3)
 			_box(cols[(row * 3 + col) % cols.size()], p, Vector3(6.4, 2.5, 2.5))
+			if row == 0:
+				_collider(p, Vector3(6.4, 5.1, 2.5))
 	for col in 3:
 		_box(cols[(col + 2) % cols.size()], origin + Vector3(-8.0 + float(col) * 8.0, 0.0, 5.0), Vector3(6.4, 2.5, 2.5))
+		_collider(origin + Vector3(-8.0 + float(col) * 8.0, 0.0, 5.0), Vector3(6.4, 2.5, 2.5))
 	_box("yellow", origin + Vector3(13.0, 0.0, 6.0), Vector3(1.6, 2.4, 1.6))
 	_box("steel", origin + Vector3(13.0, 2.4, 6.0), Vector3(6.0, 0.2, 0.3))
 
@@ -376,6 +402,7 @@ func _rest_garden() -> void:
 # --- Scatter ---
 
 func _tree(p: Vector3, s: float) -> void:
+	_collider(p, Vector3(0.6 * s, 2.2 * s, 0.6 * s))
 	_cyl("wood", p, 0.28 * s, 2.2 * s, 6)
 	_cyl("leaf", p + Vector3(0.0, 1.6 * s, 0.0), 1.9 * s, 2.6 * s, 7, 0.1)
 	_cyl("leaf2", p + Vector3(0.0, 3.4 * s, 0.0), 1.4 * s, 2.2 * s, 7, 0.1)

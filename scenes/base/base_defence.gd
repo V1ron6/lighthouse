@@ -31,6 +31,7 @@ const WristMap := preload("res://scenes/ui/wrist_map.gd")
 const WorldEvents := preload("res://scenes/base/world_events.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
 const CoachService := preload("res://scenes/base/coach_service.gd")
+const Layout := preload("res://scripts/station_layout.gd")
 const BarracksBuilding := preload("res://scenes/base/barracks_building.gd")
 const CompoundProps := preload("res://scenes/base/compound_props.gd")
 const HiveAssault := preload("res://scenes/base/hive_assault.gd")
@@ -87,6 +88,7 @@ var _hud = null
 var _minimap = null
 var _barracks = null  # BarracksBuilding
 var _dispatch = null  # DispatchService
+var _coaches = null  # CoachService
 var _events = null  # WorldEvents (untyped: it has its own properties)
 var _vehicle_hud = null
 var _player = null
@@ -251,6 +253,10 @@ func _ready() -> void:
 		var coaches := CoachService.new()
 		add_child(coaches)
 		coaches.setup(_colonies, _chatter)
+		_coaches = coaches
+		if _events != null:
+			_events.markers.append({"pos": Layout.STATION, "colour": Color(0.3, 0.88, 1.0), "label": "Bus station"})
+			_events.markers.append({"pos": Layout.BARRACKS, "colour": Color(0.5, 1.0, 0.6), "label": "Barracks"})
 		_hud.show_banner("The grounds. Walk to the door to go back inside.", 3.5)
 		Music.set_floor(0.1)
 		_resume_dock()
@@ -746,6 +752,9 @@ func _update_prompt() -> void:
 		if _barracks != null and _player != null and _barracks.near_table(_player.global_position):
 			text = "Command table: direct the soldiers [%s]" % Keybinds.label("use")
 			_hud.show_flight_bar(0)
+		elif _coaches != null and _player != null and not _coaches.ride_offer(_player.global_position).is_empty():
+			text = "Ride the coach to %s [%s]" % [_coaches.ride_offer(_player.global_position)["name"], Keybinds.label("use")]
+			_hud.show_flight_bar(0)
 		elif not tower.is_empty():
 			text = "%s [%s]" % [tower["text"], Keybinds.label("use")]
 			_hud.show_flight_bar(0)
@@ -811,6 +820,14 @@ func _on_action_pressed() -> void:
 		if _barracks != null and _player != null and _barracks.near_table(_player.global_position):
 			_dispatch.open_board()
 			return
+		if _coaches != null and _player != null:
+			var ride: Dictionary = _coaches.ride_offer(_player.global_position)
+			if not ride.is_empty():
+				TownScript.pending = str(ride["id"])
+				GameManager.dock = {"craft": -1, "colony": str(ride["id"]), "name": "Coach", "pad": Vector3.INF}
+				GameManager.save_game()
+				SceneLoader.go("res://scenes/colonies/colony_town.tscn")
+				return
 		var tower := _tower_target()
 		if not tower.is_empty():
 			_tower_do(tower)
@@ -828,6 +845,10 @@ func _resume_dock() -> void:
 	if dock.is_empty() or dock.get("pad", Vector3.INF) == Vector3.INF:
 		return
 	var index := int(dock["craft"])
+	if index == -1 and _player != null:
+		# Back from a colony by coach: step off at the bus station.
+		_player.global_position = Layout.COACH_BAY + Vector3(7.0, 1.0, 6.0)
+		return
 	if index < 0 or index >= _craft.size():
 		return
 	var colony := {}

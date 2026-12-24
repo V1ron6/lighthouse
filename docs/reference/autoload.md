@@ -95,6 +95,7 @@ Back to [index](README.md).
 - `scenes/base/alien_nest.gd` (autoload `GameManager`)
 - `scenes/base/barracks_building.gd` (autoload `GameManager`)
 - `scenes/base/base_defence.gd` (autoload `GameManager`)
+- `scenes/base/coach_service.gd` (autoload `GameManager`)
 - `scenes/base/colony_watch.gd` (autoload `GameManager`)
 - `scenes/base/compound_life.gd` (autoload `GameManager`)
 - `scenes/base/comrade.gd` (autoload `GameManager`)

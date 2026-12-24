@@ -13,6 +13,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Compound fill for the enlarged fence: 8 watchtowers and sandbag nests, 24 floodlight poles on the inner fence, solar field, water tower, fuel depot, field hospital, firing range, radio mast, wind turbines, container yard, rest garden, ~90 trees and rocks. Merged per material (a handful of draw calls); not solid.
 - Automatic reinforcement (`dispatch_service.gd`): when a raid is launched at a colony, Captain Novak (the soldiers' leader) orders soldiers out on his own, without asking. He sends about half the swarm's size (1 to 4), keeps at least one soldier at the lighthouse, and the troop bus drives faster (150 m/s). He announces it on the radio and as a banner. After the raid the surviving soldiers are sent home by bus (if the colony held). Soldiers you posted yourself stay put. A switch on the dispatch board (K) turns this off; it is saved (`GameManager.auto_dispatch`, default on).
 - Enterable Barracks (`scenes/base/barracks_building.gd`): a real walk-in building at the troop bay with solid walls, a 4 m front door and three rooms. Command room: holographic war table showing every colony with live garrison counts (red when lost), a wall screen with soldier totals and auto-dispatch state, a radio desk and Captain Novak. Bunk room (8 bunks, lockers), armoury racks and a mess. The soldiers currently at the lighthouse stand about inside. Stand at the table and press E to open the dispatch board. K now only works inside the barracks (elsewhere it tells you to go there).
+- 83f polish pass:
+  - The bus station and barracks are on the minimap (pulsing markers) and on the signpost by the door ("^ BUS STATION", "^ BARRACKS").
+  - You can ride the coach: stand next to it while it waits at the station and press E to travel to its next colony (opens that colony's town); coming back puts you at the station.
+  - Coach passengers have names (mixed nationalities plus rescued survivors) and the radio announces who stepped off from where.
+  - Props are solid now: watchtower legs, water tower legs, fuel tanks, tents, containers, radio hut, turbine bases, station posts and kiosk, range wall, tree trunks, and the barracks bunks, lockers, racks, crates and mess benches.
+  - Soldiers inside the barracks now follow the real number at the lighthouse (refreshed every 5 s).
+  - Captain Novak's dispatch call gives the bus ETA and says honestly if the swarm will get there first.
+  - Posted soldiers fire visible tracers at the swarm during a raid.
 - Fix: `base_defence.gd` assigned the minimap markers before the minimap existed (crash on start).
 
 ## Stage 82

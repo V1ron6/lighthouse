@@ -619,10 +619,10 @@ static func _cargo_yard(parent: Node3D) -> void:
 ## A signpost outside the lighthouse door, readable as you walk out.
 static func _signposts(parent: Node3D) -> void:
 	var base := Vector3(7.0, 0.0, 13.0)
-	_cyl(parent, base + Vector3(0.0, 2.7, 0.0), 0.15, 5.4, _mat(STEEL, 0.0, 0.5), 6)
-	var texts := ["< HANGAR/RUNWAY", "< TOWER", "HELIPORT  v", "GARDEN  >", "MOTOR POOL  <"]
+	_cyl(parent, base + Vector3(0.0, 4.1, 0.0), 0.15, 8.2, _mat(STEEL, 0.0, 0.5), 6)
+	var texts := ["< HANGAR/RUNWAY", "< TOWER", "HELIPORT  v", "GARDEN  >", "MOTOR POOL  <", "^ BUS STATION", "^ BARRACKS"]
 	for i in texts.size():
-		var y := 5.0 - 0.9 * float(i)
+		var y := 7.8 - 0.9 * float(i)
 		_box(parent, base + Vector3(0.0, y, -0.15), Vector3(5.4, 0.7, 0.12), _mat(Color(0.06, 0.1, 0.16), 0.0, 0.5))
 		_box(parent, base + Vector3(0.0, y - 0.38, -0.15), Vector3(5.4, 0.05, 0.14), _mat(CYAN, 1.2))
 		_label(parent, texts[i], base + Vector3(0.0, y, -0.23), 0.45, PI)

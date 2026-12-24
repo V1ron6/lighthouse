@@ -50,6 +50,10 @@ func near_table(p: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
+	_sync_clock -= delta
+	if _sync_clock <= 0.0:
+		_sync_clock = 5.0
+		_sync_soldiers()
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -139,6 +143,19 @@ func _label(text: String, pos: Vector3, size: float, color: Color = Color(0.3, 0
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
 	return label
+
+
+## Invisible solid block for furniture (local position of the floor centre).
+func _collide(pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1 | 128
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = _origin + pos + Vector3(0.0, size.y * 0.5, 0.0)
+	add_child(body)
 
 
 func _light(pos: Vector3, color: Color, energy: float, light_range: float) -> void:
@@ -238,11 +255,14 @@ func _bunk_room() -> void:
 			_bunk(Vector3(x, 0.0, z), 0.0)
 	for i in 5:
 		_deco("steel", Vector3(-17.4, 0.0, -4.0 - float(i) * 2.4), Vector3(0.7, 2.2, 0.9))
+		_collide(Vector3(-17.4, 0.0, -4.0 - float(i) * 2.4), Vector3(0.7, 2.2, 0.9))
 	_deco("wood", Vector3(-11.8, 0.0, -14.8), Vector3(5.0, 0.8, 1.0))
+	_collide(Vector3(-11.8, 0.0, -14.8), Vector3(5.0, 0.8, 1.0))
 	_label("BUNKS", Vector3(-12.0, 3.6, -15.6), 0.6, Color(0.5, 1.0, 0.6), 0.0)
 
 
 func _bunk(p: Vector3, yaw: float) -> void:
+	_collide(p, Vector3(1.1, 2.0, 2.2))
 	for level in 2:
 		var y := 0.5 + float(level) * 1.1
 		_deco("sheet", p + Vector3(0.0, y, 0.0), Vector3(1.0, 0.18, 2.1), yaw)
@@ -259,30 +279,47 @@ func _armoury_and_mess() -> void:
 	for i in 4:
 		var x := 8.0 + float(i) * 2.6
 		_deco("dark", Vector3(x, 0.0, -15.5), Vector3(2.0, 2.2, 0.4))
+		_collide(Vector3(x, 0.0, -15.5), Vector3(2.0, 2.2, 0.4))
 		for k in 4:
 			_deco("glow_cyan", Vector3(x - 0.7 + float(k) * 0.45, 1.5, -15.28), Vector3(0.1, 0.9, 0.06))
 	_label("ARMOURY", Vector3(12.0, 3.4, -15.7), 0.7, Color(1.0, 0.8, 0.4))
 	# Ammo and supply crates.
 	for i in 3:
 		_deco("crate", Vector3(16.3, 0.0, -4.0 - float(i) * 1.6), Vector3(1.2, 1.0, 1.2))
+		_collide(Vector3(16.3, 0.0, -4.0 - float(i) * 1.6), Vector3(1.2, 1.8, 1.2))
 	_deco("crate", Vector3(16.3, 1.0, -5.6), Vector3(1.0, 0.8, 1.0))
 	# Mess table with benches.
 	_solid("wood", Vector3(12.0, 0.0, -9.0), Vector3(3.2, 0.9, 1.2))
 	for z in [-7.6, -10.4]:
 		_deco("steel", Vector3(12.0, 0.0, z), Vector3(3.2, 0.45, 0.4))
+		_collide(Vector3(12.0, 0.0, z), Vector3(3.2, 0.45, 0.4))
 	_label("MESS", Vector3(12.0, 2.4, -9.0), 0.4, Color(0.5, 1.0, 0.6), 0.0, true)
 
 
 # --- People ---
 
+const SPOTS := [Vector3(-12.2, 0.0, -5.0), Vector3(-14.0, 0.0, -12.0), Vector3(11.0, 0.0, -6.0), Vector3(13.2, 0.0, -11.0), Vector3(8.5, 0.0, -13.0), Vector3(-3.0, 0.0, -5.0)]
+var _soldiers: Array = []
+var _sync_clock := 5.0
+
+
 func _people() -> void:
 	captain = _person("Captain Novak", "br_captain", Vector3(0.0, 0.0, -12.4), Color(0.25, 0.3, 0.2), 2)
 	if captain != null:
 		captain.face(_origin + Vector3(0.0, 0.0, FRONT_Z))
-	var n := mini(GameManager.usable_comrades(), SOLDIER_NAMES.size())
-	var spots := [Vector3(-12.2, 0.0, -5.0), Vector3(-5.0, 0.0, -8.0) + Vector3(-9.0, 0.0, 0.0), Vector3(11.0, 0.0, -6.0), Vector3(13.2, 0.0, -11.0), Vector3(-14.0, 0.0, -12.0), Vector3(8.5, 0.0, -13.0)]
-	for i in n:
-		_person(SOLDIER_NAMES[i], "br_soldier", spots[i % spots.size()], Color(0.28, 0.34, 0.2), i)
+	_sync_soldiers()
+
+
+## Keeps the soldiers standing about inside equal to the ones at the lighthouse right now.
+func _sync_soldiers() -> void:
+	var want := mini(GameManager.usable_comrades(), SOLDIER_NAMES.size())
+	while _soldiers.size() > want:
+		var gone = _soldiers.pop_back()
+		if is_instance_valid(gone):
+			gone.queue_free()
+	while _soldiers.size() < want:
+		var i := _soldiers.size()
+		_soldiers.append(_person(SOLDIER_NAMES[i], "br_soldier", SPOTS[i % SPOTS.size()], Color(0.28, 0.34, 0.2), i))
 
 
 func _person(person_name: String, id: String, local: Vector3, color: Color, variant: int):

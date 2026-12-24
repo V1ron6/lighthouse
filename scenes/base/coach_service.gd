@@ -32,6 +32,8 @@ var _waiting: Dictionary = {}  # stop name -> Array[Node3D]
 var _shelter_mat: StandardMaterial3D = null
 var _body_mat: Array = []
 var _skin: StandardMaterial3D = null
+var _from := "Central Station"
+const NAMES := ["Ama", "Kwame", "Elena", "Marcus", "Priya", "Tomas", "Akosua", "Yuki", "Sofia", "Dmitri", "Nadia", "Kofi", "Lars", "Mei", "Ingrid", "Mateo"]
 
 
 func setup(colonies: Array, chatter: Node) -> void:
@@ -121,11 +123,15 @@ func _on_arrived() -> void:
 	_halting = true
 	_wait = HALT_TIME
 	var key := str(stop["name"])
+	var arrived_from := _from
+	_from = key
 	# Some get off, those waiting get on.
 	var off := mini(_riders, randi_range(1, 3))
 	_riders -= off
 	for _i in off:
 		_alight(stop["pos"], key)
+	if off > 0:
+		_say("%s stepped off the coach at %s, from %s." % [_pick_name(), key, arrived_from])
 	var boarding: Array = _waiting.get(key, [])
 	var boarded := 0
 	for person in boarding:
@@ -143,6 +149,21 @@ func _on_arrived() -> void:
 	_waiting[key] = (_waiting.get(key, []) as Array) + _spawn_waiting(stop["pos"], _entry_for(key), count)
 	if _leg >= _route.size():
 		_riders = maxi(_riders, 2)
+
+
+## The coach is parked at the station and the player is next to it: where it would take them.
+func ride_offer(p: Vector3) -> Dictionary:
+	if _bus == null or _bus.moving or _route.is_empty():
+		return {}
+	if Vector2(_bus.global_position.x - Layout.COACH_BAY.x, _bus.global_position.z - Layout.COACH_BAY.z).length() > 6.0:
+		return {}
+	if Vector2(p.x - _bus.global_position.x, p.z - _bus.global_position.z).length() > 9.0:
+		return {}
+	var idx := 0 if _leg >= _route.size() else _leg
+	var stop: Dictionary = _route[idx]
+	if str(stop["id"]) == "":
+		return {}
+	return {"id": str(stop["id"]), "name": str(stop["name"])}
 
 
 func _entry_for(stop_name: String) -> Dictionary:
@@ -189,8 +210,24 @@ func _toward(stop: Vector3, entry: Dictionary) -> Vector3:
 	return d.normalized()
 
 
+func _pick_name() -> String:
+	if not GameManager.rescued.is_empty() and randf() < 0.3:
+		return str(GameManager.rescued.pick_random())
+	return str(NAMES.pick_random())
+
+
 func _person() -> Node3D:
 	var root := Node3D.new()
+	var tag := Label3D.new()
+	tag.text = _pick_name()
+	tag.font_size = 32
+	tag.pixel_size = 0.006
+	tag.outline_size = 6
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.position = Vector3(0.0, 2.2, 0.0)
+	tag.modulate = Color(0.9, 1.0, 1.0)
+	tag.visibility_range_end = 22.0
+	root.add_child(tag)
 	var body := MeshInstance3D.new()
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.28

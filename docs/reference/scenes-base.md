@@ -56,7 +56,7 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `inside()`, `near_table()`
 
-**Constants:** `HALF_W`, `FRONT_Z`, `BACK_Z`, `WALL_H`, `SOLDIER_NAMES`, `TABLE_LOCAL`
+**Constants:** `HALF_W`, `FRONT_Z`, `BACK_Z`, `WALL_H`, `SOLDIER_NAMES`, `TABLE_LOCAL`, `SPOTS`
 
 **Used by:**
 
@@ -104,9 +104,9 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `setup()`
+**Public functions:** `setup()`, `ride_offer()`
 
-**Constants:** `COACH_SPEED`, `HALT_TIME`, `FIRST_DEPARTURE`, `PASSENGER_SPEED`, `SHELTER_OFFSET`, `COATS`
+**Constants:** `COACH_SPEED`, `HALT_TIME`, `FIRST_DEPARTURE`, `PASSENGER_SPEED`, `SHELTER_OFFSET`, `COATS`, `NAMES`
 
 **Used by:**
 
@@ -192,7 +192,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `setup()`, `stop_position()`, `open_board()`, `resolve_raid()`
+**Public functions:** `setup()`, `stop_position()`, `open_board()`, `tracer()`, `resolve_raid()`
 
 **Constants:** `BUS_SPEED`, `EMERGENCY_SPEED`, `LEADER`, `STOP_GAP`
 

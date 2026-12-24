@@ -245,6 +245,8 @@ func _garrison_fire(delta: float) -> void:
 		var target: CharacterBody3D = _raiders.pick_random()
 		if is_instance_valid(target) and target.has_method("take_hit"):
 			target.call("take_hit", 30)
+			if dispatch != null:
+				dispatch.tracer(str(_entry["id"]), target.global_position)
 
 
 func _entry_damage() -> int:

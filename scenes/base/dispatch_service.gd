@@ -45,7 +45,7 @@ func setup(colonies: Array, chatter: Node, hud: Node, player: Node) -> void:
 
 ## The soldiers' leader reacts to a raid on a colony without waiting for the player: he sends
 ## about half the swarm's size in soldiers (1 to 4) on the troop bus, keeping one at the lighthouse.
-func _on_raid_launched(target: String, count: int, _seconds: int, at_colony: bool) -> void:
+func _on_raid_launched(target: String, count: int, seconds: int, at_colony: bool) -> void:
 	if not at_colony or not GameManager.auto_dispatch:
 		return
 	var entry := {}
@@ -66,7 +66,9 @@ func _on_raid_launched(target: String, count: int, _seconds: int, at_colony: boo
 	_auto[id] = true
 	_dispatch_bus(entry, n, EMERGENCY_SPEED)
 	_hud_say("%s is sending %d soldier%s to %s." % [LEADER, n, "" if n == 1 else "s", target])
-	_say(LEADER, "Raid heading for %s! I'm sending %d soldier%s on the troop bus. Move out, now!" % [target, n, "" if n == 1 else "s"])
+	var eta := int(Layout.TROOP_BAY.distance_to(stop_position(entry)) / EMERGENCY_SPEED)
+	var timing := "We should beat them there." if eta < seconds else "The swarm will reach them first, but we are going anyway."
+	_say(LEADER, "Raid heading for %s! I'm sending %d soldier%s on the troop bus, about %d seconds away. %s" % [target, n, "" if n == 1 else "s", eta, timing])
 	_update_info(id)
 
 
@@ -312,6 +314,34 @@ func _refresh_guards(entry: Dictionary) -> void:
 		guard.rotation.y = atan2(-face.x, -face.z)
 		made.append(guard)
 	_guards[id] = made
+
+
+## A visible shot: a short glowing tracer from one of the colony's posted soldiers to the target.
+func tracer(colony_id: String, target_pos: Vector3) -> void:
+	var guards: Array = _guards.get(colony_id, [])
+	if guards.is_empty():
+		return
+	var guard: Node3D = guards.pick_random()
+	if not is_instance_valid(guard):
+		return
+	var from := guard.global_position + Vector3(0.0, 1.4, 0.0)
+	var length := from.distance_to(target_pos)
+	if length < 1.0:
+		return
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.12, 0.12, length)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.9, 0.4)
+	var beam := MeshInstance3D.new()
+	beam.mesh = mesh
+	beam.material_override = mat
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(beam)
+	beam.global_position = (from + target_pos) * 0.5
+	var up := Vector3.UP if absf((target_pos - from).normalized().y) < 0.99 else Vector3.RIGHT
+	beam.look_at(target_pos, up)
+	get_tree().create_timer(0.14).timeout.connect(beam.queue_free)
 
 
 ## Called by the raid director when a raid at a colony ends. `fell` means the colony was overrun.
