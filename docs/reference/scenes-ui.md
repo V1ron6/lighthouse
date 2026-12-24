@@ -139,7 +139,7 @@ Back to [index](README.md).
 
 **Signals:** `back_pressed`, `panel_choice(index: int)`, `action_pressed`, `flight_toggle(which: String)`
 
-**Public functions:** `bind_player()`, `set_status()`, `set_status_top()`, `feed()`, `show_action()`, `hide_action()`, `show_banner()`, `show_game_over()`, `show_panel()`, `show_flight_bar()`, `set_flight_states()`, `set_aircraft_mode()`
+**Public functions:** `bind_player()`, `set_status()`, `set_status_top()`, `feed()`, `show_action()`, `hide_action()`, `show_alert()`, `show_banner()`, `show_game_over()`, `show_panel()`, `show_flight_bar()`, `set_flight_states()`, `set_aircraft_mode()`
 
 **Constants:** `HEALTH_COLOUR`
 

@@ -306,5 +306,5 @@ func _clear() -> void:
 
 
 func _say(text: String, seconds: float) -> void:
-	if hud != null and hud.has_method("show_banner"):
-		hud.show_banner(text, seconds)
+	if hud != null and hud.has_method("show_alert"):
+		hud.show_alert(text, minf(seconds, 3.0))

@@ -36,6 +36,8 @@ var _player = null
 var _status: Label
 var _banner: Label
 var _banner_tween: Tween
+var _alert: Label
+var _alert_tween: Tween
 var _prompt: Label
 var _over_panel: ColorRect
 var _over_label: Label
@@ -139,6 +141,29 @@ func _ready() -> void:
 	_banner.modulate.a = 0.0
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_banner)
+
+	# Small raid and event notices: a slim dark strip, 20 pt, gone after 3 s at most.
+	_alert = Label.new()
+	_alert.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_alert.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_alert.offset_top = 76.0
+	_alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_alert.add_theme_font_size_override("font_size", 20)
+	_alert.add_theme_constant_override("outline_size", 5)
+	_alert.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	var strip := StyleBoxFlat.new()
+	strip.bg_color = Color(0.03, 0.06, 0.1, 0.72)
+	strip.border_color = Color(0.3, 0.88, 1.0, 0.7)
+	strip.set_border_width_all(1)
+	strip.set_corner_radius_all(3)
+	strip.content_margin_left = 14.0
+	strip.content_margin_right = 14.0
+	strip.content_margin_top = 4.0
+	strip.content_margin_bottom = 4.0
+	_alert.add_theme_stylebox_override("normal", strip)
+	_alert.modulate.a = 0.0
+	_alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_alert)
 
 	var back := _make_button("Pause", _open_pause)
 	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -280,6 +305,17 @@ func show_action(text: String) -> void:
 
 func hide_action() -> void:
 	_prompt.visible = false
+
+
+## A small notice for raids, dispatches and other events. Shows for at most 3 seconds.
+func show_alert(text: String, seconds: float = 3.0) -> void:
+	_alert.text = text
+	_alert.modulate.a = 1.0
+	if _alert_tween != null:
+		_alert_tween.kill()
+	_alert_tween = create_tween()
+	_alert_tween.tween_interval(minf(seconds, 3.0))
+	_alert_tween.tween_property(_alert, "modulate:a", 0.0, 0.3)
 
 
 func show_banner(text: String, seconds: float = 2.0) -> void:
@@ -445,7 +481,7 @@ func _refresh_info(_a: Variant = null, _b: Variant = null) -> void:
 
 func _on_radio_message(title: String) -> void:
 	if not AudioMix.subtitles:
-		show_banner("RADIO: " + title, 4.0)
+		show_alert("RADIO: " + title, 3.0)
 
 
 ## Subtitle bar for radio messages, bottom centre.

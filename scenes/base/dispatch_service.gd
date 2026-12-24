@@ -245,8 +245,8 @@ func _recall(entry: Dictionary) -> void:
 
 
 func _hud_say(text: String) -> void:
-	if _hud != null and _hud.has_method("show_banner"):
-		_hud.show_banner(text, 3.0)
+	if _hud != null and _hud.has_method("show_alert"):
+		_hud.show_alert(text, 3.0)
 
 
 # --- Buses ---

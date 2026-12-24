@@ -999,7 +999,7 @@ func _start_raid() -> void:
 		flyer.died.connect(_on_raider_died)
 		_raiders.append(flyer)
 	_arm()
-	_hud.show_banner("%s is under attack! Shoot the raiders down." % _name, 4.0)
+	_hud.show_alert("%s is under attack! Shoot the raiders down." % _name, 3.0)
 
 
 func _raid_active() -> bool:
@@ -1023,7 +1023,7 @@ func _on_raider_died() -> void:
 	var reward := 20 + 4 * _raid_total
 	GameManager.add_points(reward)
 	GameManager.raid = {}
-	_hud.show_banner("Raid repelled! +%d points. The colony is safe." % reward, 4.0)
+	_hud.show_alert("Raid repelled! +%d points. The colony is safe." % reward, 3.0)
 
 
 func _update_raid(delta: float) -> void:
@@ -1040,9 +1040,9 @@ func _update_raid(delta: float) -> void:
 	GameManager.raid = {}
 	if _id not in GameManager.fallen_colonies and GameManager.fallen_colonies.size() < GameManager.MAX_FALLEN:
 		GameManager.mark_colony_fallen(_id)
-		_hud.show_banner("%s has fallen to the raid." % _name, 5.0)
+		_hud.show_alert("%s has fallen to the raid." % _name, 3.0)
 	else:
-		_hud.show_banner("The swarm withdraws.", 3.0)
+		_hud.show_alert("The swarm withdraws.", 3.0)
 
 
 # --- Small life: strays that wander the streets and birds that circle the tower ---

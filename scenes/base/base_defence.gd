@@ -273,7 +273,7 @@ func _ready() -> void:
 			_runner.actor_pos = _actor_position
 			add_child(_runner)
 	else:
-		_hud.show_banner("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
+		_hud.show_alert("The lighthouse is under attack!" if _attack_mode else "Defend the lighthouse", 3.0)
 
 
 var _lod_t := 0.0
@@ -813,7 +813,7 @@ func _on_action_pressed() -> void:
 		var colony := _colony_near()
 		if not colony.is_empty():
 			if bool(colony["fallen"]):
-				_hud.show_banner("%s is silent. Win missions to retake it." % colony["name"], 3.0)
+				_hud.show_alert("%s is silent. Win missions to retake it." % colony["name"], 3.0)
 			else:
 				TownScript.pending = str(colony["id"])
 				GameManager.dock = {"craft": _craft.find(_current), "colony": str(colony["id"]),
@@ -933,7 +933,7 @@ func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> voi
 
 func _on_fence_breached(alive: int, total: int) -> void:
 	if _hud != null:
-		_hud.show_banner("Fence breached! %d of %d sections standing" % [alive, total], 2.5)
+		_hud.show_alert("Fence breached! %d of %d sections standing" % [alive, total], 3.0)
 
 
 func _on_craft_shot_down(craft) -> void:

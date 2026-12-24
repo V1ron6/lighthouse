@@ -3,6 +3,9 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 85b
+- Raid and event notices are small now: new `GameHud.show_alert` (a slim dark strip, 20 pt instead of the 40 pt banner, gone after 3 s at most). Used for raid launched, arrived, repelled and fallen messages (`raid_director`, `colony_town`), the lighthouse and fence alerts, dispatch notices and radio titles when subtitles are off. Mission and flight messages keep the big banner. NOT TESTED in Godot.
+
 ## Stage 85
 UI polish and performance (NOT TESTED in Godot). The dialogue box, HUD plates, room panels, colony HUD, story screens and controls screen were already restyled in Stages 47 to 49; this stage finishes what was left.
 - Auto quality (`autoload/quality.gd`): if the frame rate stays between 1 and 20 fps for 12 s in a row (counted only after 15 s in the same scene, so loading hitches do not count), the graphics preset drops one step and a toast says so. Settings > Graphics > Auto quality turns it off. On by default.
