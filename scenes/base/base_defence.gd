@@ -32,6 +32,10 @@ const WorldEvents := preload("res://scenes/base/world_events.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
 const CoachService := preload("res://scenes/base/coach_service.gd")
 const Layout := preload("res://scripts/station_layout.gd")
+const Coast := preload("res://scenes/base/coast.gd")
+const ColonyLandmarks := preload("res://scenes/base/colony_landmarks.gd")
+const RoadFurniture := preload("res://scenes/base/road_furniture.gd")
+const GroundDetail := preload("res://scenes/base/ground_detail.gd")
 const BarracksBuilding := preload("res://scenes/base/barracks_building.gd")
 const CompoundProps := preload("res://scenes/base/compound_props.gd")
 const HiveAssault := preload("res://scenes/base/hive_assault.gd")
@@ -371,6 +375,8 @@ func _build_environment() -> void:
 	_chatter = ChatterScript.new()
 	add_child(_chatter)
 	add_child(LandscapeKit.new())
+	add_child(Coast.new())
+	add_child(ColonyLandmarks.new())
 	var herds := AnimalKit.new()
 	herds.fence_centre = FENCE_CENTRE
 	herds.fence_radius = FENCE_RADIUS
@@ -564,6 +570,10 @@ func _build_traffic() -> void:
 		add_child(truck)
 		_trucks.append(truck)
 	RoadKit.build(self, routes, TradeSim.DEPOT_POS)
+	RoadFurniture.build(self, routes)
+	var detail := GroundDetail.new()
+	add_child(detail)
+	detail.setup(routes)
 	_update_traffic()
 
 

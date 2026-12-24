@@ -115,6 +115,38 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/coast.gd`
+
+**What it is:** Stage 84: a sea to the south of the lighthouse. Between bearings 72 and 94 degrees (south is 90) the plains end in a sandy shore 2.4 km from the lighthouse, with rocks, a foam line, a shallow sea out to 10 km, a pier with three moored boats, a breakwater, and the Harbour Light standing on a pile of rocks at its end (red and green lamps on the breakwater). The sea is a visual sheet 0.3 m above the plains (the same water shader as the lakes): nothing drives there and it is not solid, so it is only walked into as shallows.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `at()`
+
+**Constants:** `A0`, `A1`, `SHORE`, `FAR`, `SEA_Y`, `PIER_ANGLE`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/colony_landmarks.gd`
+
+**What it is:** Stage 84: every colony gets its own landmark, standing just outside its mound on the side away from the lighthouse, so each one is recognisable from the air: silos, a radar tower, a twisted spire, a windmill, a harbour crane, a smokestack, a hill fort, a light tower, a water tower and an observatory. Glowing parts shine at night and go dark while the colony is lost. One batched mesh per material per landmark; nothing is solid.
+
+**Script:** extends `Node3D`.
+
+**Constants:** `OUT_GAP`, `SEEN_FROM`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/colony_watch.gd`
 
 **What it is:** Colony and convoy visibility (Stage 76). - Every colony shows a tall light column you can steer by from far away: cyan when standing, flashing red while it is under raid, a dark smoking column when it has fallen. - At night, convoys that are too far to draw show as a small travelling lamp. - The tower radio calls convoy departures, arrivals and halts.
@@ -220,6 +252,8 @@ Back to [index](README.md).
 
 - `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/coast.gd` (path reference (preload/load/scene change))
+- `scenes/base/colony_landmarks.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
@@ -258,6 +292,23 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/ground_detail.gd`
+
+**What it is:** Stage 84: ground cover that follows the eye. Grass tufts and pebbles are scattered in a ring around the camera (deterministic per 5 m cell, so a spot always looks the same), as two MultiMeshes of under 1000 instances. Hidden when you are high up, inside the compound fence, in water, or on a road.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `setup()`
+
+**Constants:** `CELL`, `HALF`, `TUFTS_PER_CELL`, `HIDE_ABOVE`, `FENCE_CENTRE`, `FENCE_CLEAR`, `MOVE_TO_REFRESH`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -433,6 +484,23 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/road_furniture.gd`
+
+**What it is:** Stage 84: street furniture for the trade roads near the lighthouse: lamp posts every 90 m on alternating sides (they glow), and a distance board every kilometre. Skips bridges, water and the compound itself. Batched into a handful of meshes.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `build()`
+
+**Constants:** `LAMP_GAP`, `REACH`, `SIDE`, `FENCE_CENTRE`, `KEEP_OUT`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---

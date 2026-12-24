@@ -23,6 +23,7 @@ Back to [index](README.md).
 - `data/colony_people.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
+- `scenes/base/colony_landmarks.gd` (path reference (preload/load/scene change))
 - `scenes/base/colony_watch.gd` (path reference (preload/load/scene change))
 - `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))

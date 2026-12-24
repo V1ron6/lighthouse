@@ -138,13 +138,13 @@ The player (on foot or flying) damaged an enemy. Drives the hit marker.
 ## `colony_fell(colony_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `scenes/base/radio_chatter.gd`
+- **Listened to by:** `scenes/base/colony_landmarks.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `colony_retaken(colony_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `scenes/base/radio_chatter.gd`
+- **Listened to by:** `scenes/base/colony_landmarks.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `survivor_rescued(survivor_name: String)`

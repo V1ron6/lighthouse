@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 84
+World pass (additions only: the ground height, compound, runway and roads are untouched). NOT TESTED in Godot.
+- Sea and coast (`scenes/base/coast.gd`): to the south (bearings 72 to 94 degrees) the plains end in a sandy shore 2.4 km from the lighthouse. Foam line, 70 shore rocks, a shallow sea out to 10 km (the lake water shader, 0.3 m above the plains: visual only, not solid, nothing drives there), a pier with lamps and three moored boats, a rock breakwater with red and green lamps, and the Harbour Light on a pile of rocks (a real lamp that lights up at night).
+- Colony landmarks (`scenes/base/colony_landmarks.gd`): each colony has its own silhouette just outside its mound on the side away from the lighthouse: Ashgrove silos, Northreach radar tower, Helix Point twisted spire, Dunmore windmill, Sable Bay harbour crane, Ironvale smokestack, Kestrel Hold hill fort, Lumen Reach light tower, Tidewater water tower, Vantage observatory. Their lights glow at night and go dark while the colony is lost. Visible from 16 km.
+- Road furniture (`scenes/base/road_furniture.gd`): glowing lamp posts every 90 m on alternating sides of every trade road out to 3.6 km (skipping bridges, water and the compound) and a distance board each kilometre.
+- Ground cover (`scenes/base/ground_detail.gd`): grass tufts and pebbles around the camera (an 85 m square, under 1000 instances in two MultiMeshes, stable per 5 m cell), hidden when you are above 70 m, inside the fence, in water or on a road; thinner on lower graphics settings.
+- Shared batcher `scripts/prop_batch.gd`: one mesh per material.
+- Not done: real terrain relief near the compound. The compound, runway, trucks and colonies all assume flat ground, so the hills and mountains stay where they were (far ring plus scattered hills).
+
 ## Stage 83
 - Fleet detail (`scripts/aircraft_kit.gd`): jets gain panel lines, pitot tube, antenna, air brake, nose cannon, intake and nozzle rims, under-wing pylons with missiles, red/green navigation lights, tail strobe, wing stripes and wheels. Helicopters gain tail-boom ribs, strobe, antenna, exhaust stacks, sensor ball, searchlight, rotor hub and glowing blade tips, cabin windows and door seams, skid toes, navigation lights and under-wing missiles.
 - Troop dispatch (`scenes/base/dispatch_service.gd`, key K, rebindable "dispatch"): open the board, choose how many soldiers (comrades) to send to a standing colony and press Send. A military bus (`scenes/vehicles/road_bus.gd`, olive, armoured, roof turret) drives them from the gate to the colony bus stop; Recall sends them home by bus. Posted soldiers wait at the stop.

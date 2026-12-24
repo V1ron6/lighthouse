@@ -317,6 +317,23 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/prop_batch.gd`
+
+**What it is:** Stage 84: collects boxes, cylinders and spheres per material and turns each material into ONE mesh, so a whole landmark or a road's worth of lamps costs a handful of draw calls. Keys starting with "glow" are bright (emissive). Colours are registered with colour().
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `colour()`, `box()`, `box_xf()`, `cyl()`, `sphere()`, `flush()`
+
+**Used by:**
+
+- `scenes/base/coast.gd` (path reference (preload/load/scene change))
+- `scenes/base/colony_landmarks.gd` (path reference (preload/load/scene change))
+- `scenes/base/road_furniture.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/station_layout.gd`
 
 **What it is:** Stage 83b: where the compound's bus station and troop bay stand (world metres, north of the lighthouse inside the fence, in plain view of the motor pool). Shared by the coach, the troop dispatch and the props builder.
@@ -420,6 +437,8 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/ground_detail.gd` (path reference (preload/load/scene change))
+- `scenes/base/road_furniture.gd` (path reference (preload/load/scene change))
 - `scenes/base/road_kit.gd` (path reference (preload/load/scene change))
 - `scenes/player/player.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
