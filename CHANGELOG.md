@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 85
+UI polish and performance (NOT TESTED in Godot). The dialogue box, HUD plates, room panels, colony HUD, story screens and controls screen were already restyled in Stages 47 to 49; this stage finishes what was left.
+- Auto quality (`autoload/quality.gd`): if the frame rate stays between 1 and 20 fps for 12 s in a row (counted only after 15 s in the same scene, so loading hitches do not count), the graphics preset drops one step and a toast says so. Settings > Graphics > Auto quality turns it off. On by default.
+- Interface size slider (Settings > Interface, 0.8x to 1.5x): scales the whole UI (text was small at 1280x720). Saved.
+- Ground cover toggle (Settings > Graphics) for the grass and pebbles of Stage 84.
+- Settings > Gameplay > Soldiers: switch for the leader's automatic dispatch (same flag as the dispatch board).
+- Compound props are culled beyond 1500 m (700 m on the Minimal preset) so they cost nothing at range.
+- Already in place and unchanged: Low and Minimal presets, FPS counter with per-category breakdown, display mode and resolution options.
+
 ## Stage 84
 World pass (additions only: the ground height, compound, runway and roads are untouched). NOT TESTED in Godot.
 - Sea and coast (`scenes/base/coast.gd`): to the south (bearings 72 to 94 degrees) the plains end in a sandy shore 2.4 km from the lighthouse. Foam line, 70 shore rocks, a shallow sea out to 10 km (the lake water shader, 0.3 m above the plains: visual only, not solid, nothing drives there), a pier with lamps and three moored boats, a rock breakwater with red and green lamps, and the Harbour Light on a pile of rocks (a real lamp that lights up at night).

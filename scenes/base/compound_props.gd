@@ -131,6 +131,7 @@ func _flush() -> void:
 		mi.mesh = (_parts[key] as SurfaceTool).commit()
 		mi.material_override = _mats[key]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 1500.0 if Quality.detail() > 0.5 else 700.0
 		add_child(mi)
 	_parts = {}
 

@@ -32,6 +32,15 @@ var _label: Label
 var _scan_t := 0.0
 var _breakdown := ""
 var _has_saved := false
+## Stage 85
+var auto_quality := true  ## drops the preset a step when the frame rate stays very low
+var ground_cover := true  ## grass tufts and pebbles around the camera
+var ui_scale := 1.0  ## size of the whole interface (0.8 to 1.5)
+var _scene: Node = null
+var _scene_age := 0.0
+var _low_for := 0.0
+var _toast: Label = null
+var _toast_left := 0.0
 
 
 ## 1.0 on Medium/High, less on weak presets: scales tree counts and actor draw distance.
@@ -55,6 +64,15 @@ func _ready() -> void:
 	_label.modulate = Color(0.6, 1.0, 0.7)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_label)
+	_toast = Label.new()
+	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_toast.position.y = 40.0
+	_toast.add_theme_font_size_override("font_size", 20)
+	_toast.modulate = Color(1.0, 0.85, 0.4)
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast.visible = false
+	layer.add_child(_toast)
+	apply_ui_scale()
 	apply()
 	if _has_saved:
 		apply_display()
@@ -72,6 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_auto_quality(delta)
 	_label.visible = show_fps
 	if show_fps:
 		_label.text = "%d fps  |  %d draws  |  %d objects  |  %dk tris  |  scale %d%%" % [
@@ -85,6 +104,57 @@ func _process(delta: float) -> void:
 			_scan_t = 0.0
 			_breakdown = _scan_meshes()
 		_label.text += "\n" + _breakdown
+
+
+## Watches the frame rate. After 15 s in the same scene, 12 s in a row below 20 fps (but above 1,
+## so loading hitches do not count) lowers the preset one step and says so. Off in Settings.
+func _auto_quality(delta: float) -> void:
+	if _toast_left > 0.0:
+		_toast_left -= delta
+		_toast.visible = _toast_left > 0.0
+	var scene := get_tree().current_scene
+	if scene != _scene:
+		_scene = scene
+		_scene_age = 0.0
+		_low_for = 0.0
+	_scene_age += delta
+	if not auto_quality or _scene_age < 15.0 or get_tree().paused:
+		_low_for = 0.0
+		return
+	var fps := Engine.get_frames_per_second()
+	if fps > 1 and fps < 20:
+		_low_for += delta
+	else:
+		_low_for = maxf(0.0, _low_for - delta * 2.0)
+	if _low_for < 12.0:
+		return
+	_low_for = 0.0
+	var index := ORDER.find(preset)
+	if index > 0:
+		set_preset(ORDER[index - 1])
+		_toast.text = "Frame rate was low: graphics lowered to %s (Settings > Graphics > Auto quality)" % preset
+		_toast.visible = true
+		_toast_left = 6.0
+
+
+func set_auto_quality(on: bool) -> void:
+	auto_quality = on
+	save()
+
+
+func set_ground_cover(on: bool) -> void:
+	ground_cover = on
+	save()
+
+
+func set_ui_scale(value: float) -> void:
+	ui_scale = clampf(value, 0.8, 1.5)
+	apply_ui_scale()
+	save()
+
+
+func apply_ui_scale() -> void:
+	get_tree().root.content_scale_factor = ui_scale
 
 
 func set_preset(preset_name: String) -> void:
@@ -174,6 +244,9 @@ func save() -> void:
 	config.set_value("display", "fog", fog)
 	config.set_value("display", "shadows", shadows)
 	config.set_value("input", "mouse_sens", mouse_sens)
+	config.set_value("graphics", "auto_quality", auto_quality)
+	config.set_value("graphics", "ground_cover", ground_cover)
+	config.set_value("display", "ui_scale", ui_scale)
 	config.save(PATH)
 
 
@@ -192,6 +265,9 @@ func _load() -> void:
 	fog = bool(config.get_value("display", "fog", true))
 	shadows = bool(config.get_value("display", "shadows", false))
 	mouse_sens = clampf(float(config.get_value("input", "mouse_sens", 1.0)), 0.3, 3.0)
+	auto_quality = bool(config.get_value("graphics", "auto_quality", true))
+	ground_cover = bool(config.get_value("graphics", "ground_cover", true))
+	ui_scale = clampf(float(config.get_value("display", "ui_scale", 1.0)), 0.8, 1.5)
 	var saved := str(config.get_value("graphics", "preset", "Medium"))
 	if PRESETS.has(saved):
 		preset = saved

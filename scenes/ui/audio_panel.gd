@@ -131,6 +131,8 @@ func _show_tab(tab: String) -> void:
 			_stepper("Overall quality", Quality.ORDER, Quality.preset, func(v): Quality.set_preset(v))
 			_toggle("Fog", Quality.fog, func(on): Quality.set_fog(on))
 			_toggle("Shadows (slow)", Quality.shadows, func(on): Quality.set_shadows(on))
+			_toggle("Ground cover (grass, pebbles)", Quality.ground_cover, func(on): Quality.set_ground_cover(on))
+			_toggle("Auto quality (lower graphics if the game lags)", Quality.auto_quality, func(on): Quality.set_auto_quality(on))
 		"Audio":
 			_heading("VOLUME")
 			for bus in AudioMix.BUSES:
@@ -164,10 +166,13 @@ func _show_tab(tab: String) -> void:
 			_toggle("Flight assist", bool(AircraftScript.settings["assist"]), func(on): AircraftScript.settings["assist"] = on)
 			_toggle("Auto-land", bool(AircraftScript.settings["land"]), func(on): AircraftScript.settings["land"] = on)
 			_toggle("Launch assist", bool(AircraftScript.settings["launch"]), func(on): AircraftScript.settings["launch"] = on)
+			_heading("SOLDIERS")
+			_toggle("Leader sends soldiers to raided colonies on his own", GameManager.auto_dispatch, func(on): GameManager.auto_dispatch = on)
 		"Interface":
 			_heading("HUD")
 			_toggle("Subtitles", AudioMix.subtitles, func(on): AudioMix.set_subtitles(on))
 			_toggle("Show FPS counter", Quality.show_fps, func(on): Quality.set_show_fps(on))
+			_slider("Interface size", 0.8, 1.5, 0.05, Quality.ui_scale, func(v): Quality.set_ui_scale(v), false)
 
 
 func _heading(text: String) -> void:

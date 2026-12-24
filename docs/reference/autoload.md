@@ -123,6 +123,7 @@ Back to [index](README.md).
 - `scenes/title/login_panel.gd` (autoload `GameManager`)
 - `scenes/title/title_screen.gd` (autoload `GameManager`)
 - `scenes/ui/armoury.gd` (autoload `GameManager`)
+- `scenes/ui/audio_panel.gd` (autoload `GameManager`)
 - `scenes/ui/character_panel.gd` (autoload `GameManager`)
 - `scenes/ui/dialogue_panel.gd` (autoload `GameManager`)
 - `scenes/ui/game_hud.gd` (autoload `GameManager`)
@@ -188,7 +189,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `Quality`.
 
-**Public functions:** `detail()`, `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_fog()`, `set_shadows()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
+**Public functions:** `detail()`, `set_auto_quality()`, `set_ground_cover()`, `set_ui_scale()`, `apply_ui_scale()`, `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_fog()`, `set_shadows()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
 
 **Constants:** `PATH`, `PRESETS`, `ORDER`, `WINDOW_MODES`, `RESOLUTIONS`
 
@@ -198,6 +199,7 @@ Back to [index](README.md).
 
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Quality`)
+- `scenes/base/compound_props.gd` (autoload `Quality`)
 - `scenes/base/ground_detail.gd` (autoload `Quality`)
 - `scenes/base/telescope_view.gd` (autoload `Quality`)
 - `scenes/colonies/colony_town.gd` (autoload `Quality`)

@@ -234,4 +234,5 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 83e: enterable Barracks with command room, war table, bunks, armoury. NOT TESTED.
 - Stage 83f: minimap markers and signposts, coach rides to colonies, named passengers, solid props, live barracks soldiers, bus ETA call, soldier tracers. NOT TESTED (nothing from 83 to 83f has been run in Godot; user tests the evening of 2026-12-24).
 - Stage 84: world pass (sea and harbour, colony landmarks, road lamps and km boards, ground cover). NOT TESTED.
-- Roadmap: 85 UI polish, 86 deeper human intelligence, 87 backend, 88 testing, 89 export .exe.
+- Stage 85: UI polish (auto quality, interface size slider, ground cover and auto-dispatch switches, prop culling). NOT TESTED.
+- Roadmap: 86 deeper human intelligence (planning, pathfinding, shelter, real conversations), 87 backend, 88 testing, 89 export .exe.

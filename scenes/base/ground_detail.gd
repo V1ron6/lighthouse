@@ -88,7 +88,7 @@ func _process(_delta: float) -> void:
 	if cam == null:
 		return
 	var eye := cam.global_position
-	var low := eye.y < HIDE_ABOVE
+	var low := eye.y < HIDE_ABOVE and Quality.ground_cover
 	_grass.visible = low
 	_pebbles.visible = low
 	if not low:
