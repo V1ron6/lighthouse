@@ -4,6 +4,7 @@ All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## Stage 85b
+- All banners use the small notice now: `GameHud.show_banner` just calls `show_alert` (20 pt, 3 s at most), so wave, mission, flight and landing messages are small too.
 - Raid and event notices are small now: new `GameHud.show_alert` (a slim dark strip, 20 pt instead of the 40 pt banner, gone after 3 s at most). Used for raid launched, arrived, repelled and fallen messages (`raid_director`, `colony_town`), the lighthouse and fence alerts, dispatch notices and radio titles when subtitles are off. Mission and flight messages keep the big banner. NOT TESTED in Godot.
 
 ## Stage 85

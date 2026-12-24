@@ -318,14 +318,9 @@ func show_alert(text: String, seconds: float = 3.0) -> void:
 	_alert_tween.tween_property(_alert, "modulate:a", 0.0, 0.3)
 
 
+## Every banner is the small notice now (20 pt strip, 3 s at most).
 func show_banner(text: String, seconds: float = 2.0) -> void:
-	_banner.text = text
-	_banner.modulate.a = 1.0
-	if _banner_tween != null:
-		_banner_tween.kill()
-	_banner_tween = create_tween()
-	_banner_tween.tween_interval(seconds)
-	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
+	show_alert(text, seconds)
 
 
 func show_game_over(text: String) -> void:
