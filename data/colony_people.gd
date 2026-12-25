@@ -10,6 +10,7 @@ extends RefCounted
 const ColonyData := preload("res://data/colony_data.gd")
 const ItemData := preload("res://data/item_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
+const GameClock := preload("res://scripts/game_clock.gd")
 
 ## Per colony: tint of its buildings, what it makes best, and flavour for the talk.
 const PROFILES := {
@@ -206,7 +207,7 @@ static func _convoy_text(colony_id: String) -> String:
 		if bool(s["suspended"]):
 			lines.append("%s is stopped, a colony on its road has gone silent." % s["name"])
 		elif str(s["status"]) == "EN ROUTE" and incoming:
-			lines.append("%s is bringing %s, due in about %d seconds." % [s["name"], ItemData.item_name(str(s["cargo"])).to_lower(), int(s["eta"])])
+			lines.append("%s is bringing %s, due in about %s." % [s["name"], ItemData.item_name(str(s["cargo"])).to_lower(), GameClock.span(float(s["eta"]))])
 		elif str(s["status"]) == "EN ROUTE":
 			lines.append("%s just left with %s for %s." % [s["name"], ItemData.item_name(str(s["cargo"])).to_lower(), s["to"]])
 		else:

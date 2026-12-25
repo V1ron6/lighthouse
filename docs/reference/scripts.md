@@ -141,6 +141,28 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/game_clock.gd`
+
+**What it is:** Stage 90: the game calendar. One game day lasts 240 real seconds (GameManager.DAY_SECONDS), so a second is six game minutes. Slow things (recovery, repairs, deliveries) are shown in hours, days, weeks and months instead of seconds; urgent things (raids, waves) stay in seconds.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `span()`, `date_text()`
+
+**Constants:** `DAY_SECONDS`, `MONTHS`, `START_DAY`
+
+**Used by:**
+
+- `data/colony_people.gd` (path reference (preload/load/scene change))
+- `scenes/base/barracks_building.gd` (path reference (preload/load/scene change))
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/ground_kit.gd`
 
 **What it is:** The plains: a flat green ground with the lake and river beds dug into it (see water_kit.gd). Built as a grid of big cells. A cell with no water is one flat rectangle (long runs of them are merged into one); a cell with water is split four ways again and again, down to about 23 m, and those smallest squares take their corner heights from the bed. Every piece has its own collision, so you can walk down a bank and into the water.

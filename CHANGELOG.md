@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 90
+In-game calendar and realistic time spans (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run).
+- New `scripts/game_clock.gd`: one game day is 240 real seconds. `GameClock.span(seconds)` says "2 hours", "5 days", "3 weeks" or "2 months"; `GameClock.date_text(day)` gives a date such as "3 March, Year 1". `GameManager.day_count` counts days since the story began (saved).
+- Wounded soldiers now recover in 4 to 14 days (was 240 s); the ward round, the radio and the barracks screen use days. The Command Centre screen and the barracks command screen show today's date.
+- Aircraft repairs ("needs 2 hours of repairs") and colony deliveries ("due in about 12 hours") use game time. Raid and wave countdowns, mission timers and bus ETAs stay in seconds because they are urgent.
+
 ## Stage 89
 Casualties, hospital and raid reactions (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run).
 - Soldiers hit in a colony raid are now either wounded (60%, 45% if the colony falls) or killed (40%, 55% if it falls). Before this, casualties simply returned to the pool. Wounded soldiers ride an ambulance bus home and are admitted to the lighthouse hospital for 240 s (`GameManager.wounded`, `admit_wounded`); they do not count as available soldiers until they recover, and the radio announces each recovery. Killed soldiers are gone for good (one comrade removed from the inventory) and their names go on the memorial (`fallen_soldiers`). Both lists are saved.

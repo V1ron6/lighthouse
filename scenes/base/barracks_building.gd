@@ -9,6 +9,7 @@ extends Node3D
 ## around Layout.BARRACKS (the front wall is 2 m north of that point).
 
 const Layout := preload("res://scripts/station_layout.gd")
+const GameClock := preload("res://scripts/game_clock.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 
 const HALF_W := 18.0
@@ -71,8 +72,8 @@ func _process(delta: float) -> void:
 		var text := str(entry["name"]).to_upper() + ("\nLOST" if fallen else "\nGARRISON %d" % posted + (" (+%d)" % moving if moving > 0 else ""))
 		(dot["label"] as Label3D).text = text
 	if _screen != null:
-		_screen.text = "COMMAND ROOM\nAt the lighthouse: %d\nPosted to colonies: %d\nIn hospital: %d   Fallen: %d\nLeader auto-dispatch: %s" % [
-			GameManager.usable_comrades(), GameManager.garrisoned_total(), GameManager.wounded.size(), GameManager.fallen_soldiers.size(), "ON" if GameManager.auto_dispatch else "OFF"]
+		_screen.text = "COMMAND ROOM  %s\nAt the lighthouse: %d\nPosted to colonies: %d\nIn hospital: %d   Fallen: %d\nLeader auto-dispatch: %s" % [
+			GameClock.date_text(GameManager.day_count), GameManager.usable_comrades(), GameManager.garrisoned_total(), GameManager.wounded.size(), GameManager.fallen_soldiers.size(), "ON" if GameManager.auto_dispatch else "OFF"]
 
 
 # --- Building helpers ---

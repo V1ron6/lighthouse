@@ -25,6 +25,7 @@ const DialoguePanel := preload("res://scenes/ui/dialogue_panel.gd")
 const DialogueData := preload("res://data/dialogue_data.gd")
 const StoryData := preload("res://data/story_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const GameClock := preload("res://scripts/game_clock.gd")
 const MissionData := preload("res://data/mission_data.gd")
 const ItemData := preload("res://data/item_data.gd")
 const LoanSystem := preload("res://scripts/loan_system.gd")
@@ -2800,7 +2801,7 @@ func _refresh_screen() -> void:
 	var base_pct := float(GameManager.base_health) / float(GameManager.MAX_BASE_HEALTH)
 	var core_pct := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
 	var core_line := "OFFLINE" if GameManager.core_off() else "%d%%" % int(core_pct * 100.0)
-	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n\nStructure   %d%%\n\n\n\nPower core  %s" % [int(base_pct * 100.0), core_line]
+	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n%s\nStructure   %d%%\n\n\n\nPower core  %s" % [GameClock.date_text(GameManager.day_count), int(base_pct * 100.0), core_line]
 	_set_bar(_screen["base"], base_pct)
 	_set_bar(_screen["core"], 0.0 if GameManager.core_off() else core_pct)
 	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()
@@ -3924,9 +3925,8 @@ func _ward_round() -> void:
 		return
 	var parts: Array[String] = []
 	for entry in GameManager.wounded:
-		var secs := int(float(entry["left"]))
-		parts.append("%s (%s, %d:%02d left)" % [entry["name"], ColonyData.colony_name(str(entry["colony"])), floori(float(secs) / 60.0), secs % 60])
-	_say("Recovery ward: %s." % "; ".join(parts), 8.0)
+		parts.append("%s (%s, %s left)" % [entry["name"], ColonyData.colony_name(str(entry["colony"])), GameClock.span(float(entry["left"]))])
+	_say("Recovery ward, %s: %s." % [GameClock.date_text(GameManager.day_count), "; ".join(parts)], 9.0)
 
 
 func _wing_pharmacy(w: Node3D) -> void:

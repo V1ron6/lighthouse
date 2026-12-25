@@ -44,6 +44,7 @@ const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
 const CompoundLife := preload("res://scenes/base/compound_life.gd")
 const NpcScript := preload("res://scenes/interior/interior_npc.gd")
 const NpcNav := preload("res://scripts/npc_nav.gd")
+const GameClock := preload("res://scripts/game_clock.gd")
 const CrewTalk := preload("res://data/crew_talk.gd")
 const ChatterScript := preload("res://scenes/base/radio_chatter.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
@@ -982,7 +983,7 @@ func _on_craft_shot_down(craft) -> void:
 	if craft != _current:
 		return
 	_exit_craft()
-	_hud.show_banner("Shot down! The %s needs %d s of repairs" % [craft.display_name.to_lower(), int(craft.REPAIR_TIME)], 3.0)
+	_hud.show_banner("Shot down! The %s needs %s of repairs" % [craft.display_name.to_lower(), GameClock.span(craft.REPAIR_TIME)], 3.0)
 
 
 func _on_craft_landed(info: Dictionary, craft) -> void:
@@ -1034,7 +1035,7 @@ func _exit_craft() -> void:
 	if cost > 0 and bool(result["paid"]):
 		_hud.show_banner("Landing damage repaired: -%d qubits" % cost, 3.0)
 	elif cost > 0:
-		_hud.show_banner("Not enough qubits for repairs (%d). The %s is grounded for %d s" % [cost, craft.display_name.to_lower(), int(craft.repair_left)], 4.0)
+		_hud.show_banner("Not enough qubits for repairs (%d). The %s is grounded for %s" % [cost, craft.display_name.to_lower(), GameClock.span(craft.repair_left)], 4.0)
 	else:
 		_hud.show_banner("Landed", 1.5)
 

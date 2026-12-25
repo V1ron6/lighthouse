@@ -15,6 +15,7 @@ const Keybinds := preload("res://scripts/keybinds.gd")
 const BUS_SPEED := 105.0
 const EMERGENCY_SPEED := 150.0
 const LEADER := "Captain Novak"
+const GameClock := preload("res://scripts/game_clock.gd")
 const SOLDIER_POOL := ["Pvt Haas", "Cpl Alves", "Pvt Tanaka", "Pvt Kowalski", "Cpl Bhatt", "Pvt Moreau", "Pvt Asante", "Cpl Quartey",
 	"Pvt Lindqvist", "Pvt Rahman", "Cpl Dubois", "Pvt Park", "Pvt Ortega", "Cpl Nkrumah", "Pvt Petrov", "Pvt Mensah",
 	"Cpl Rossi", "Pvt Hassan", "Pvt Eriksen", "Cpl Boateng", "Pvt Chen", "Pvt Costa", "Cpl Ito", "Pvt Dlamini"]
@@ -401,7 +402,11 @@ func resolve_raid(colony_id: String, fell: bool) -> int:
 	if not killed.is_empty():
 		_say(LEADER, "We lost %s at %s. Their names go on the memorial." % [", ".join(killed), colony])
 	if not hurt.is_empty():
-		_say("chief", "%d wounded from %s are on their way to the lighthouse hospital: %s." % [hurt.size(), colony, ", ".join(hurt)])
+		var longest := 0.0
+		for w in GameManager.wounded:
+			if hurt.has(str(w["name"])):
+				longest = maxf(longest, float(w["left"]))
+		_say("chief", "%d wounded from %s are on their way to the lighthouse hospital: %s. Recovery will take up to %s." % [hurt.size(), colony, ", ".join(hurt), GameClock.span(longest)])
 	if lost == 0:
 		_say("chief", "The garrison at %s held without a single loss." % colony)
 	return lost

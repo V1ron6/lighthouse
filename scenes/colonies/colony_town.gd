@@ -8,6 +8,7 @@ extends Node3D
 ## are rigid bodies that fall, stack and slide; trucks are moving solid bodies on the same
 ## road schedule you see from the air, so a convoy you watched leave the lighthouse arrives here.
 
+const GameClock := preload("res://scripts/game_clock.gd")
 const Keybinds := preload("res://scripts/keybinds.gd")
 
 const PlayerScene := preload("res://scenes/player/player.tscn")
@@ -801,7 +802,7 @@ func _refresh_board() -> void:
 		if soon < 0.0 or eta < soon:
 			soon = eta
 	if soon >= 0.0:
-		lines.append("Next delivery in %d s" % int(soon))
+		lines.append("Next delivery in %s" % GameClock.span(soon))
 	else:
 		lines.append("No delivery on the road")
 	_board_label.text = "\n".join(lines)

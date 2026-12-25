@@ -105,7 +105,8 @@ var garrison: Dictionary = {}
 var garrison_transit: Dictionary = {}
 ## Stage 89: soldiers hurt defending colonies recover in the lighthouse hospital (recovery ward);
 ## the ones who died are remembered. wounded: [{"name", "colony", "left" seconds}]. Saved.
-const WOUND_RECOVERY := 240.0
+## Days since the story began (one game day = DAY_SECONDS real seconds). Saved.
+var day_count := 0
 var wounded: Array = []
 var fallen_soldiers: Array[String] = []
 ## Names of soldiers who recovered since the last radio announcement (runtime only).
@@ -170,7 +171,10 @@ var _autosave_t := 0.0
 
 
 func _process(delta: float) -> void:
+	var day_before := day_time
 	day_time = fposmod(day_time + delta / DAY_SECONDS, 1.0)
+	if day_time < day_before:
+		day_count += 1
 	if not wounded.is_empty():
 		var healed: Array = []
 		for entry in wounded:
@@ -222,6 +226,7 @@ func new_game() -> void:
 	wounded.clear()
 	fallen_soldiers.clear()
 	recovered_pending.clear()
+	day_count = 0
 	memorials.clear()
 	has_seen_intro = false
 	pending_attack = {}
@@ -345,7 +350,8 @@ func garrison_arrived(colony_id: String, count: int) -> void:
 
 ## A soldier is hurt and sent to the hospital in the lighthouse.
 func admit_wounded(soldier_name: String, colony_id: String) -> void:
-	wounded.append({"name": soldier_name, "colony": colony_id, "left": WOUND_RECOVERY})
+	# Four days to two weeks, by how bad the wound is.
+	wounded.append({"name": soldier_name, "colony": colony_id, "left": float(randi_range(4, 14)) * DAY_SECONDS})
 
 
 ## A soldier dies: one comrade is gone for good and the name goes on the memorial.
@@ -947,6 +953,7 @@ func save_game() -> void:
 		"fallen_colonies": fallen_colonies,
 		"rescued": rescued,
 		"garrison": garrison,
+		"day_count": day_count,
 		"wounded": wounded,
 		"fallen_soldiers": fallen_soldiers,
 		"auto_dispatch": auto_dispatch,
@@ -1034,7 +1041,7 @@ func load_game() -> bool:
 	if typeof(saved_wounded) == TYPE_ARRAY:
 		for w in saved_wounded:
 			if typeof(w) == TYPE_DICTIONARY:
-				wounded.append({"name": str(w.get("name", "Pvt")), "colony": str(w.get("colony", "")), "left": float(w.get("left", 60.0))})
+				wounded.append({"name": str(w.get("name", "Pvt")), "colony": str(w.get("colony", "")), "left": float(w.get("left", 4.0 * DAY_SECONDS))})
 	fallen_soldiers.clear()
 	var saved_fallen: Variant = data.get("fallen_soldiers", [])
 	if typeof(saved_fallen) == TYPE_ARRAY:
@@ -1048,6 +1055,7 @@ func load_game() -> bool:
 	for colony in fallen_colonies:
 		if colony not in memorials:
 			memorials.append(colony)
+	day_count = int(data.get("day_count", 0))
 	missions_completed = int(data.get("missions_completed", 0))
 	completed_missions.clear()
 	var saved_done: Variant = data.get("completed_missions", [])

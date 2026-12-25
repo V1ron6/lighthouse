@@ -134,6 +134,7 @@ Back to [index](README.md).
 - `scenes/ui/room_panel.gd` (autoload `GameManager`)
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
 - `scripts/dialogue_engine.gd` (autoload `GameManager`)
+- `scripts/game_clock.gd` (autoload `GameManager`)
 - `scripts/loan_system.gd` (autoload `GameManager`)
 - `scripts/trade_sim.gd` (autoload `GameManager`)
 
