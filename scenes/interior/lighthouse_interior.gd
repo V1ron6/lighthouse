@@ -199,6 +199,8 @@ func _ready() -> void:
 	_furnish_depot(_roots[22])
 	_furnish_security(_roots[23])
 	_furnish_utilities(_roots[24])
+	_clear_door_lanes()
+	_dress_rooms()
 	_build_npcs()
 	_build_crowd()
 	_build_player()
@@ -537,6 +539,7 @@ func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionar
 	_label(root, "FLOOR %d" % _level(f), Vector3(0, 6.3, -hz + 0.2), 56, 0.012, tint)
 	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -hz + 0.2), 36, 0.008, Color(1, 1, 1, 0.8))
 	_build_wings(f, root, body, info, tint)
+	_door_signs(f, root, tint)
 	if f == 1:
 		_beam = Node3D.new()
 		_beam.position = Vector3(0, ROOM_HEIGHT - 0.6, 0)
@@ -746,8 +749,6 @@ func _refresh_deck_sky() -> void:
 func _define_stations() -> void:
 	_stations = []
 	for f in FLOORS:
-		if ANNEX.has(f):
-			continue
 		_stations.append({"id": "lift%d" % f, "floor": f, "label": "Elevator", "icon": "base", "style": "lift", "action": _open_elevator})
 	var top := [
 		{"id": "missions", "label": "Missions", "icon": "missions", "action": func(): _go("res://scenes/missions/mission_select.tscn")},
@@ -804,6 +805,22 @@ func _floor_station_angle(f: int, index_in_floor: int, count: int) -> float:
 	return LIFT_ANGLE + 360.0 * float(index_in_floor) / float(count)
 
 
+## Keeps a console out of the lane in front of a doorway (east = 0 degrees, west = 180).
+func _away_from_doors(f: int, deg: float) -> float:
+	if f == 0 or not _is_underground(f):
+		return deg
+	var sides := _wing_sides(f)
+	var out := deg
+	for side in ["E", "W"]:
+		if not bool(sides[side]):
+			continue
+		var a := 0.0 if side == "E" else 180.0
+		var diff := wrapf(out - a, -180.0, 180.0)
+		if absf(diff) < 28.0:
+			out = a + (30.0 if diff >= 0.0 else -30.0)
+	return fposmod(out, 360.0)
+
+
 func _build_stations() -> void:
 	for f in FLOORS:
 		var here: Array = []
@@ -824,6 +841,7 @@ func _build_stations() -> void:
 			else:
 				deg = _floor_station_angle(f, slot, spread)
 				slot += 1
+				deg = _away_from_doors(f, deg)
 			var local := _polar(CONSOLE_RADIUS, deg)
 			s["pos"] = root.position + local
 			s["angle"] = deg
@@ -3362,6 +3380,141 @@ func _memorial_book() -> void:
 		_say("The Memorial Book lies open on a blank page. No colony has fallen. Keep it that way.", 6.0)
 	else:
 		_say("Memorial Book: %s. We remember them." % ", ".join(names), 7.0)
+
+
+# --- Stage 88: re-furnishing the rectangular rooms ---
+
+## What each joined room opens into, shown over the doorway, a lit guide strip on the floor to every
+## door, and a directory of the whole floor on the north wall.
+func _door_signs(f: int, root: Node3D, tint: Color) -> void:
+	var sides := _wing_sides(f)
+	var link := _link_sides(f)
+	for side in ["E", "W"]:
+		if not bool(sides[side]):
+			continue
+		var east := side == "E"
+		var sx := 1.0 if east else -1.0
+		var strip := _b(root, Vector3(8.0, 0.02, 0.45), Vector3(sx * 8.4, 0.03, 0), tint.darkened(0.15), 0.8)
+		strip.set_meta("keep", true)
+		if bool(link[side]):
+			var other := _neighbour_floor(f, side)
+			var door_sign := _label(root, str(_floor_name(other)).to_upper(), Vector3((RECT_HALF_X - 0.3) * sx, 4.5, 0), 44, 0.008, tint)
+			door_sign.rotation.y = FACE_DOOR if east else -FACE_DOOR
+	_label(root, _directory_text(f), Vector3(7.2, 3.6, -RECT_HALF_Z + 0.2), 26, 0.007, Color(0.85, 0.95, 1.0, 0.9))
+
+
+## The room on the other side of this room's doorway on that side (-1 if none).
+func _neighbour_floor(f: int, side: String) -> int:
+	if ANNEX.has(f) and str(ANNEX[f][1]) != side:
+		return int(ANNEX[f][0])
+	for a in ANNEX:
+		if int(ANNEX[a][0]) == f and str(ANNEX[a][1]) == side:
+			return int(a)
+	return -1
+
+
+func _directory_text(f: int) -> String:
+	var host := _host_of(f)
+	var rooms: Array = [host]
+	for a in ANNEX:
+		if int(ANNEX[a][0]) == host:
+			rooms.append(int(a))
+	var lines: Array = ["ON THIS FLOOR"]
+	for r in rooms:
+		var line := str(_floor_name(int(r)))
+		var names: Array = []
+		for wg in WINGS.get(int(r), []):
+			names.append(str(wg["name"]))
+		if not names.is_empty():
+			line += ": " + ", ".join(names)
+		lines.append(line)
+	return "\n".join(lines)
+
+
+## Takes away anything the furnishing put in the lane in front of a doorway.
+func _clear_door_lanes() -> void:
+	for f in FLOORS:
+		if f == 0 or not _is_underground(f):
+			continue
+		var sides := _wing_sides(f)
+		var root: Node3D = _roots[f]
+		for child in root.get_children():
+			var prop := child as Node3D
+			if prop == null or prop is Light3D or prop is Label3D or prop is StaticBody3D or prop.has_meta("keep"):
+				continue
+			for side in ["E", "W"]:
+				if not bool(sides[side]):
+					continue
+				var sx := 1.0 if side == "E" else -1.0
+				var along := prop.position.x * sx
+				if along > 5.5 and along < 12.2 and absf(prop.position.z) < DOOR_HALF + 0.9 and prop.position.y < 4.5:
+					prop.queue_free()
+					break
+
+
+## Corner and wall dressing per theme: [north-west, north-east, south-west, south-east,
+## north wall left, north wall right, south wall left, south wall right].
+const THEMES := {
+	"crew": ["plant", "lockers", "bench", "plant", "banner", "shelf", "banner", "lockers"],
+	"larder": ["barrels", "crates", "shelf", "crates", "banner", "barrels", "shelf", "plant"],
+	"medical": ["plant", "terminal", "bench", "plant", "banner", "shelf", "banner", "terminal"],
+	"school": ["shelf", "plant", "shelf", "bench", "banner", "terminal", "banner", "plant"],
+	"military": ["lockers", "crates", "lockers", "barrels", "banner", "crates", "banner", "lockers"],
+	"tech": ["terminal", "tank", "pipes", "terminal", "pipes", "banner", "tank", "pipes"],
+	"utility": ["pipes", "barrels", "crates", "pipes", "tank", "barrels", "tank", "crates"],
+	"rec": ["plant", "bench", "plant", "bench", "banner", "shelf", "banner", "shelf"],
+}
+const THEME_OF := {2: "crew", 3: "crew", 17: "rec", 18: "crew", 4: "larder", 5: "larder", 21: "larder", 6: "medical", 12: "medical",
+	8: "school", 9: "school", 10: "military", 11: "military", 23: "military", 13: "tech", 14: "tech", 15: "tech", 16: "crew",
+	19: "rec", 20: "rec", 22: "utility", 24: "utility"}
+const SPOTS := [Vector2(-10.9, -9.7), Vector2(10.9, -9.7), Vector2(-10.9, 9.7), Vector2(10.9, 9.7),
+	Vector2(-6.2, -10.9), Vector2(6.2, -10.9), Vector2(-6.2, 10.9), Vector2(6.2, 10.9)]
+
+
+func _dress_rooms() -> void:
+	for f in THEME_OF:
+		if not _roots.has(f):
+			continue
+		var list: Array = THEMES[THEME_OF[f]]
+		var tint: Color = FLOORS[f]["tint"]
+		for i in SPOTS.size():
+			var spot: Vector2 = SPOTS[i]
+			var pos := Vector3(spot.x, 0.0, spot.y)
+			_dress_prop(_roots[f], str(list[i]), pos, atan2(-pos.x, -pos.z), tint)
+
+
+func _dress_prop(root: Node3D, kind: String, pos: Vector3, yaw: float, tint: Color) -> void:
+	match kind:
+		"crates":
+			_crates_at(root, pos, yaw, 2)
+			_crates_at(root, pos + Vector3(1.3 * cos(yaw), 0.0, -1.3 * sin(yaw)), yaw + 0.3, 1)
+		"lockers":
+			_lockers_at(root, pos, yaw, 3, tint.darkened(0.2), 0.1)
+		"shelf":
+			_shelf_at(root, pos, yaw, 2.4, 3, tint.h)
+		"plant":
+			_plant(root, pos)
+			_plant(root, pos + Vector3(0.9 * cos(yaw), 0.0, -0.9 * sin(yaw)))
+		"bench":
+			_table_at(root, pos, Vector3(2.2, 0.45, 0.6), Color(0.3, 0.3, 0.34), yaw)
+		"terminal":
+			_table_at(root, pos, Vector3(1.6, 0.8, 0.7), Color(0.22, 0.25, 0.3), yaw)
+			var h := _holder(root, pos, yaw)
+			_b(h, Vector3(0.9, 0.55, 0.06), Vector3(0, 1.25, -0.2), tint, 1.1)
+		"tank":
+			_c(root, 0.7, 2.2, pos + Vector3(0, 1.1, 0), tint.darkened(0.55), 0.35, true, 16)
+			_c(root, 0.72, 0.1, pos + Vector3(0, 2.25, 0), tint, 0.9, false, 16)
+		"barrels":
+			for k in 3:
+				var off := Vector3(0.75 * float(k) - 0.75, 0.0, 0.25 * float(k % 2))
+				_c(root, 0.34, 0.9, pos + off + Vector3(0, 0.45, 0), Color(0.45, 0.3, 0.2).darkened(0.1 * float(k)), 0.0, true, 12)
+		"pipes":
+			_c(root, 0.13, 6.4, pos + Vector3(0.3, 3.2, 0), Color(0.35, 0.4, 0.46), 0.0, false, 8)
+			_c(root, 0.1, 6.4, pos + Vector3(-0.1, 3.2, 0.1), tint.darkened(0.3), 0.3, false, 8)
+		"banner":
+			var h2 := _holder(root, pos, yaw)
+			_b(h2, Vector3(0.9, 2.2, 0.05), Vector3(0, 3.0, -0.2), tint.darkened(0.1), 0.8)
+			_b(h2, Vector3(1.0, 0.06, 0.08), Vector3(0, 4.15, -0.2), Color(0.8, 0.8, 0.85))
 
 
 # --- Doorways and wing shells ---

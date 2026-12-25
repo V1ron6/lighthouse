@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 88
+Re-furnishing the rectangular rooms (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run).
+- Door lanes: after furnishing, anything standing in the lane in front of a doorway is removed (`_clear_door_lanes`), and consoles are moved at least 30 degrees away from door angles (`_away_from_doors`).
+- Corners and walls: eight props per room (four corners, two spots on each of the north and south walls) from a theme per floor (`THEMES`, `THEME_OF`): crew, larder, medical, school, military, tech, utility, rec. Props: crates, lockers, shelves, plants, benches, terminals, tanks, barrels, pipes, banners (`_dress_prop`).
+- Wayfinding: a lit guide strip on the floor from the middle of the room to every door; a sign over each joining doorway naming the room behind it; a directory of the whole floor (rooms and wings) on the north wall.
+- Annex rooms have their own elevator console again, so you can leave from any room.
+
 ## Stage 87
 Lighthouse floors merged (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run). 25 floors became 16 elevator stops. A merged floor keeps its own id, furniture, people and consoles, but its room is built beside its host at the same height and joined by a doorway (`ANNEX` in `lighthouse_interior.gd`).
 - Reactor: Control (13) joins Core (14), on the east. Medical and Research: Hospital (6) joins Laboratory (12), west. School and Library: Library (9) joins School (8), west. Mess, Galley and Farm: Galley (4) west and Farm (21) east of the Mess Hall (5). Armoury, Training and Security: Training (11) west and Security (23) east of the Armoury (10). Depot and Utilities: Utilities (24) east of the Depot (22). Gym and Cinema: Cinema (20) east of the Gym (19).
