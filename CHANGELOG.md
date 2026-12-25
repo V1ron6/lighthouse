@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 87
+Lighthouse floors merged (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run). 25 floors became 16 elevator stops. A merged floor keeps its own id, furniture, people and consoles, but its room is built beside its host at the same height and joined by a doorway (`ANNEX` in `lighthouse_interior.gd`).
+- Reactor: Control (13) joins Core (14), on the east. Medical and Research: Hospital (6) joins Laboratory (12), west. School and Library: Library (9) joins School (8), west. Mess, Galley and Farm: Galley (4) west and Farm (21) east of the Mess Hall (5). Armoury, Training and Security: Training (11) west and Security (23) east of the Armoury (10). Depot and Utilities: Utilities (24) east of the Depot (22). Gym and Cinema: Cinema (20) east of the Gym (19).
+- The elevator lists one stop per group (`GROUP_NAMES`); only the host has an elevator console. The room you stand in is the current floor (`_track_room`), so the floor label, lab/server/control animations, people, stations and crowd follow you from room to room.
+- Wings can chain (`"slot": 1`): a second wing opens through the far wall of the first. Wings that would have blocked a joining doorway moved to the outer side (e.g. Kitchen and Cold Store west of the Galley, Locker Room and Firing Lane west of Training, Arcade then Swimming Pool east of the Cinema).
+- Dialogue, stations and saves use the same floor ids as before.
+
 ## Stage 86
 Deeper human intelligence (NOT TESTED in Godot; nothing was run, only the bracket/indent check and duplicate-const scan).
 - Pathfinding: new `scripts/npc_nav.gd` (grid A* with string pulling around building boxes/circles, plus shelters and points of interest). `base_defence._register_nav()` registers the lighthouse, barracks, station and control tower, three shelters and six places to visit.

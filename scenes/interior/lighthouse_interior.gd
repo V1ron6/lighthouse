@@ -58,7 +58,14 @@ const ROOM_FLOOR := 16
 ## Vertical order, top first. The rooftop and the airlock are above ground; every floor from the
 ## third down is underground and has square-cornered walls. The ids in FLOORS never change (the
 ## dialogue and stations use them); only where a floor sits in the tower does.
-const ORDER := [0, 7, 1, 2, 17, 18, 3, 4, 5, 6, 19, 8, 9, 20, 10, 11, 12, 21, 22, 23, 24, 13, 14, 15, 16]
+const ORDER := [0, 7, 1, 2, 17, 18, 3, 5, 19, 8, 10, 12, 22, 14, 15, 16]
+## Stage 87: similar floors share one level (one elevator stop). An annex floor keeps its own id,
+## furniture, people and consoles, but its room is built beside its host room at the same height
+## and joined to it by a doorway. annex id: [host id, side of the host it sits on].
+const ANNEX := {13: [14, "E"], 6: [12, "W"], 9: [8, "W"], 4: [5, "W"], 21: [5, "E"], 11: [10, "W"], 23: [10, "E"], 24: [22, "E"], 20: [19, "E"]}
+## Centre-to-centre distance between a host room and its annex (the two walls touch).
+const ANNEX_DX := 25.6
+const GROUP_NAMES := {14: "Reactor: Control and Core", 12: "Medical and Research", 8: "School and Library", 5: "Mess, Galley and Farm", 10: "Armoury, Training and Security", 22: "Depot and Utilities", 19: "Gym and Cinema"}
 ## Half-width of the square underground rooms (the round layout fits inside).
 const RECT_HALF_X := 12.5
 const RECT_HALF_Z := 11.5
@@ -100,6 +107,7 @@ static var last_station_id := ""
 
 var _player: CharacterBody3D
 var _floor := 1
+var _room_tick := 0.0
 var _roots: Dictionary = {}  # floor number -> Node3D
 var _stations: Array = []  # {"id","floor","label","icon","style","pos": Vector3 (world),"action": Callable}
 const COT_COUNT := 41
@@ -159,7 +167,7 @@ func _ready() -> void:
 	_build_environment()
 	for f in FLOORS:
 		var root := Node3D.new()
-		root.position = Vector3(0, -float(_level(f) - 1) * FLOOR_GAP, 0)
+		root.position = Vector3(_annex_dx(f), -float(_level(f) - 1) * FLOOR_GAP, 0)
 		root.visible = false
 		add_child(root)
 		_roots[f] = root
@@ -357,7 +365,35 @@ func _omni(parent: Node, pos: Vector3, color: Color, energy: float, range_m: flo
 
 ## The number shown for a floor: its place in the tower from the top (roof 0, airlock 1, ...).
 func _level(f: int) -> int:
-	return ORDER.find(f)
+	return ORDER.find(_host_of(f))
+
+
+## The floor an annex belongs to (any other floor is its own host).
+func _host_of(f: int) -> int:
+	return int(ANNEX[f][0]) if ANNEX.has(f) else f
+
+
+## How far a room sits to the east (+) or west (-) of its host's middle.
+func _annex_dx(f: int) -> float:
+	if not ANNEX.has(f):
+		return 0.0
+	return ANNEX_DX if str(ANNEX[f][1]) == "E" else -ANNEX_DX
+
+
+## Which side walls of a room open into another room of its group.
+func _link_sides(f: int) -> Dictionary:
+	var sides := {"E": false, "W": false}
+	for a in ANNEX:
+		if int(ANNEX[a][0]) == f:
+			sides[str(ANNEX[a][1])] = true
+	if ANNEX.has(f):
+		sides["W" if str(ANNEX[f][1]) == "E" else "E"] = true
+	return sides
+
+
+func _has_doors(f: int) -> bool:
+	var sides := _wing_sides(f)
+	return bool(sides["E"]) or bool(sides["W"])
 
 
 func _is_underground(f: int) -> bool:
@@ -482,6 +518,10 @@ func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionar
 	var door_sides := _wing_sides(f)
 	_side_wall(root, body, wall_mat, -hx - 0.15, bool(door_sides["W"]), tint)
 	_side_wall(root, body, wall_mat, hx + 0.15, bool(door_sides["E"]), tint)
+	if ANNEX.has(f):
+		# The two walls of joined rooms touch: a floor patch closes the gap in the doorway.
+		var toward := 1.0 if str(ANNEX[f][1]) == "W" else -1.0
+		_box(root, Vector3(0.9, 0.2, DOOR_HALF * 2.0 + 0.4), Vector3(toward * (hx + 0.3), -0.1, 0), _mat(info["floor"], 0.0, 0.3))
 	# Light strips along the walls instead of windows.
 	var strip_mat := _mat(tint, 1.1)
 	_box(root, Vector3(hx * 2.0 - 1.0, 0.08, 0.06), Vector3(0, 5.0, -hz + 0.05), strip_mat)
@@ -706,6 +746,8 @@ func _refresh_deck_sky() -> void:
 func _define_stations() -> void:
 	_stations = []
 	for f in FLOORS:
+		if ANNEX.has(f):
+			continue
 		_stations.append({"id": "lift%d" % f, "floor": f, "label": "Elevator", "icon": "base", "style": "lift", "action": _open_elevator})
 	var top := [
 		{"id": "missions", "label": "Missions", "icon": "missions", "action": func(): _go("res://scenes/missions/mission_select.tscn")},
@@ -1816,7 +1858,7 @@ func _build_crowd() -> void:
 			if k < posts:
 				var deg := 25.0 + 360.0 * float(k) / float(posts)
 				var guard := 0
-				while not _post_angle_ok(fposmod(deg, 360.0), WINGS.has(f)) and guard < 12:
+				while not _post_angle_ok(fposmod(deg, 360.0), _has_doors(f)) and guard < 12:
 					deg += 11.0
 					guard += 1
 				deg = fposmod(deg, 360.0)
@@ -1847,7 +1889,7 @@ func _refresh_crowd() -> void:
 	for entry in _crowd:
 		var node: Node3D = entry["node"]
 		var f := int(entry["floor"])
-		var on := f == _floor and (not night or f in CROWD_NIGHT)
+		var on := _host_of(f) == _host_of(_floor) and (not night or f in CROWD_NIGHT)
 		node.visible = on
 		node.set_process(on)
 
@@ -2494,7 +2536,7 @@ func _build_player() -> void:
 
 func _arrival(f: int, deg: float) -> Vector3:
 	var local := _polar(5.8, deg)
-	return Vector3(local.x, -float(_level(f) - 1) * FLOOR_GAP, local.z)
+	return Vector3(local.x + _annex_dx(f), -float(_level(f) - 1) * FLOOR_GAP, local.z)
 
 
 func _look_in(deg: float) -> float:
@@ -2628,15 +2670,39 @@ func _say(text: String, seconds: float = 4.0) -> void:
 func _show_floor(f: int, announce: bool = true) -> void:
 	_floor = f
 	for key in _roots:
-		_roots[key].visible = (key == f)
+		_roots[key].visible = (_host_of(int(key)) == _host_of(f))
 	_refresh_crowd()
-	_floor_label.text = ("ROOF  %s" % str(_floor_name(f)).to_upper()) if f == 0 else ("FLOOR %d  %s" % [_level(f), str(_floor_name(f)).to_upper()])
+	_set_floor_label(f)
 	if _world_env != null:
 		_world_env.environment = _env_deck if f == 0 else _env_in
 		if f == 0:
 			_refresh_deck_sky()
 	if announce:
 		_say(("The roof: %s" % _floor_name(f)) if f == 0 else ("Floor %d: %s" % [_level(f), _floor_name(f)]), 2.5)
+
+
+func _set_floor_label(f: int) -> void:
+	_floor_label.text = ("ROOF  %s" % str(_floor_name(f)).to_upper()) if f == 0 else ("FLOOR %d  %s" % [_level(f), str(_floor_name(f)).to_upper()])
+
+
+## Walking from room to room inside a joined floor: the room you stand in is the current floor.
+func _track_room() -> void:
+	var host := _host_of(_floor)
+	var best := _floor
+	var best_d := INF
+	for key in _roots:
+		var rid := int(key)
+		if _host_of(rid) != host:
+			continue
+		var d := absf(_player.position.x - (_roots[key] as Node3D).position.x)
+		if d < best_d:
+			best_d = d
+			best = rid
+	if best != _floor:
+		_floor = best
+		_set_floor_label(best)
+		_refresh_crowd()
+		_say(str(_floor_name(best)), 2.0)
 
 
 func _travel_to(f: int) -> void:
@@ -2687,7 +2753,7 @@ func _open_elevator() -> void:
 	for f in ORDER:
 		var button := Button.new()
 		var tag := "  (top)" if f == 0 else ("  (core)" if f == CORE_FLOOR else ("  (servers)" if f == SERVER_FLOOR else ("  (your room)" if f == ROOM_FLOOR else "")))
-		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(_level(f)), _floor_name(f), tag, "   <  you are here" if f == _floor else ""]
+		button.text = "%s   %s%s%s" % ["Roof" if f == 0 else str(_level(f)), GROUP_NAMES.get(f, _floor_name(f)), tag, "   <  you are here" if f == _host_of(_floor) else ""]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(440, 46)
 		button.disabled = (f == _floor)
@@ -2777,6 +2843,10 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_tick_fleet(delta)
+	_room_tick -= delta
+	if _room_tick <= 0.0 and not _travelling:
+		_room_tick = 0.2
+		_track_room()
 	_sleep_timer -= delta
 	if _sleep_timer <= 0.0:
 		_sleep_timer = 0.5
@@ -3210,13 +3280,11 @@ const FACE_N := PI
 const WINGS := {
 	2: [{"side": "E", "name": "Briefing Room", "kind": "briefing"}],
 	3: [{"side": "E", "name": "Bunk Dorm", "kind": "dorm"}, {"side": "W", "name": "Laundry", "kind": "laundry"}],
-	4: [{"side": "E", "name": "Cold Store", "kind": "storage"}],
-	5: [{"side": "E", "name": "Kitchen", "kind": "kitchen"}],
-	6: [{"side": "E", "name": "Recovery Ward", "kind": "ward"}, {"side": "W", "name": "Pharmacy", "kind": "pharmacy"}],
+	4: [{"side": "W", "name": "Kitchen", "kind": "kitchen"}, {"side": "W", "slot": 1, "name": "Cold Store", "kind": "storage"}],
+	6: [{"side": "W", "name": "Pharmacy", "kind": "pharmacy"}, {"side": "W", "slot": 1, "name": "Recovery Ward", "kind": "ward"}],
 	8: [{"side": "E", "name": "Art Room", "kind": "art"}],
-	9: [{"side": "E", "name": "Reading Room", "kind": "reading"}],
-	10: [{"side": "E", "name": "Firing Lane", "kind": "lane"}],
-	11: [{"side": "E", "name": "Locker Room", "kind": "lockers"}],
+	9: [{"side": "W", "name": "Reading Room", "kind": "reading"}],
+	11: [{"side": "W", "name": "Locker Room", "kind": "lockers"}, {"side": "W", "slot": 1, "name": "Firing Lane", "kind": "lane"}],
 	12: [{"side": "E", "name": "Clean Room", "kind": "cleanroom"}],
 	13: [{"side": "E", "name": "Coolant Pump Room", "kind": "pumps"}],
 	14: [{"side": "W", "name": "Turbine Hall", "kind": "pumps"}],
@@ -3224,12 +3292,12 @@ const WINGS := {
 	16: [{"side": "E", "name": "Wardrobe and Bath", "kind": "lounge"}],
 	17: [{"side": "E", "name": "Market Arcade", "kind": "shops"}, {"side": "W", "name": "Barber and Tailor", "kind": "salon"}],
 	18: [{"side": "E", "name": "Prayer Room", "kind": "prayer"}, {"side": "W", "name": "Memorial Hall", "kind": "memorial"}],
-	19: [{"side": "E", "name": "Swimming Pool", "kind": "pool"}, {"side": "W", "name": "Sauna", "kind": "sauna"}],
-	20: [{"side": "E", "name": "Arcade", "kind": "arcade"}],
+	19: [{"side": "W", "name": "Sauna", "kind": "sauna"}],
+	20: [{"side": "E", "name": "Arcade", "kind": "arcade"}, {"side": "E", "slot": 1, "name": "Swimming Pool", "kind": "pool"}],
 	21: [{"side": "E", "name": "Seed Vault", "kind": "seeds"}],
-	22: [{"side": "E", "name": "Cold Room", "kind": "storage"}, {"side": "W", "name": "Loading Dock", "kind": "dock"}],
+	22: [{"side": "W", "name": "Loading Dock", "kind": "dock"}],
 	23: [{"side": "E", "name": "Cell Block", "kind": "cells"}],
-	24: [{"side": "E", "name": "Water Cistern", "kind": "cistern"}],
+	24: [{"side": "E", "name": "Water Cistern", "kind": "cistern"}, {"side": "E", "slot": 1, "name": "Cold Room", "kind": "storage"}],
 }
 
 const FLAVOUR := {
@@ -3303,6 +3371,10 @@ func _wing_sides(f: int) -> Dictionary:
 	var list: Array = WINGS.get(f, [])
 	for wg in list:
 		sides[str(wg["side"])] = true
+	var link := _link_sides(f)
+	for k in link:
+		if bool(link[k]):
+			sides[k] = true
 	return sides
 
 
@@ -3344,6 +3416,19 @@ func _wing_collider(body: StaticBody3D, w: Node3D, size: Vector3, local_pos: Vec
 	body.add_child(shape)
 
 
+## A wing's far wall with a doorway, where another wing continues behind it.
+func _wing_far_door(w: Node3D, body: StaticBody3D, wall_mat: Material, depth: float, whz: float, tint: Color) -> void:
+	var x := depth * 0.5 + 0.15
+	var seg := whz + 0.3 - DOOR_HALF
+	for sz in [-1.0, 1.0]:
+		var cz: float = sz * (DOOR_HALF + seg * 0.5)
+		_box(w, Vector3(0.3, ROOM_HEIGHT, seg), Vector3(x, ROOM_HEIGHT * 0.5, cz), wall_mat)
+		_wing_collider(body, w, Vector3(0.9, ROOM_HEIGHT, seg + 0.6), Vector3(x, ROOM_HEIGHT * 0.5, cz))
+		_b(w, Vector3(0.4, 3.6, 0.15), Vector3(x, 1.8, sz * DOOR_HALF), tint, 0.9)
+	_box(w, Vector3(0.3, ROOM_HEIGHT - 3.6, DOOR_HALF * 2.0), Vector3(x, 3.6 + (ROOM_HEIGHT - 3.6) * 0.5, 0), wall_mat)
+	_b(w, Vector3(0.4, 0.15, DOOR_HALF * 2.0 + 0.3), Vector3(x, 3.65, 0), tint, 0.9)
+
+
 func _build_wings(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, tint: Color) -> void:
 	var list: Array = WINGS.get(f, [])
 	var wall_mat := _mat(Color(info["wall"]).lightened(0.04), 0.0, 0.2)
@@ -3352,8 +3437,13 @@ func _build_wings(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, ti
 	for wg in list:
 		var east := str(wg["side"]) == "E"
 		var sign_x := 1.0 if east else -1.0
+		var slot := int(wg.get("slot", 0))
+		var has_next := false
+		for other in list:
+			if str(other["side"]) == str(wg["side"]) and int(other.get("slot", 0)) == slot + 1:
+				has_next = true
 		var w := Node3D.new()
-		w.position = Vector3((RECT_HALF_X + depth * 0.5) * sign_x, 0, 0)
+		w.position = Vector3((RECT_HALF_X + depth * 0.5 + depth * float(slot)) * sign_x, 0, 0)
 		w.rotation.y = 0.0 if east else PI
 		root.add_child(w)
 		# Floor, ceiling, walls (local space: the door is at -x, the far wall at +x).
@@ -3361,8 +3451,11 @@ func _build_wings(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, ti
 		_box(w, Vector3(depth, 0.2, whz * 2.0), Vector3(0, ROOM_HEIGHT + 0.1, 0), _mat(Color(0.06, 0.09, 0.14)))
 		_wing_collider(body, w, Vector3(depth + 1.0, 0.4, whz * 2.0 + 1.0), Vector3(0, -0.2, 0))
 		var far := Vector3(depth * 0.5 + 0.15, ROOM_HEIGHT * 0.5, 0)
-		_box(w, Vector3(0.3, ROOM_HEIGHT, whz * 2.0 + 0.6), far, wall_mat)
-		_wing_collider(body, w, Vector3(0.9, ROOM_HEIGHT, whz * 2.0 + 1.2), far)
+		if has_next:
+			_wing_far_door(w, body, wall_mat, depth, whz, tint)
+		else:
+			_box(w, Vector3(0.3, ROOM_HEIGHT, whz * 2.0 + 0.6), far, wall_mat)
+			_wing_collider(body, w, Vector3(0.9, ROOM_HEIGHT, whz * 2.0 + 1.2), far)
 		for sz in [-1.0, 1.0]:
 			var side := Vector3(0, ROOM_HEIGHT * 0.5, sz * (whz + 0.15))
 			_box(w, Vector3(depth, ROOM_HEIGHT, 0.3), side, wall_mat)
@@ -3372,7 +3465,7 @@ func _build_wings(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, ti
 		_omni(w, Vector3(-2.5, 5.5, 0), tint, 0.8, 11.0)
 		_omni(w, Vector3(3.5, 5.5, 0), tint, 0.8, 11.0)
 		# Signs: over the door in the hall, and on the far wall inside.
-		var hall_sign := _label(root, str(wg["name"]).to_upper(), Vector3((RECT_HALF_X - 0.3) * sign_x, 4.5, 0), 44, 0.008, tint)
+		var hall_sign := _label(root, str(wg["name"]).to_upper(), Vector3((RECT_HALF_X + depth * float(slot) - 0.3) * sign_x, 4.5, 0), 44, 0.008, tint)
 		hall_sign.rotation.y = FACE_DOOR if east else -FACE_DOOR
 		var inner := _label(w, str(wg["name"]).to_upper(), Vector3(depth * 0.5 - 0.2, 5.5, 0), 56, 0.01, Color(1, 1, 1, 0.85))
 		inner.rotation.y = FACE_DOOR

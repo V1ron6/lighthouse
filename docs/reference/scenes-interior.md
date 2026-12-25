@@ -51,7 +51,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `ROOM_RADIUS`, `ROOM_HEIGHT`, `FLOOR_GAP`, `FAR_FENCE_R`, `CONSOLE_RADIUS`, `USE_RANGE`, `TALK_RANGE`, `ACCENT`, `AMBER`, `CORE_LOW`, `LIFT_ANGLE`, `CORE_FLOOR`, `SERVER_FLOOR`, `ROOM_FLOOR`, `ORDER`, `RECT_HALF_X`, `RECT_HALF_Z`, `FLOORS`, `NIGHT_CREW`, `COT_COUNT`, `LESSONS`, `ARCHIVE_LINES`, `TRAINING_LINES`, `SERVER_COLS` ...
+**Constants:** `ROOM_RADIUS`, `ROOM_HEIGHT`, `FLOOR_GAP`, `FAR_FENCE_R`, `CONSOLE_RADIUS`, `USE_RANGE`, `TALK_RANGE`, `ACCENT`, `AMBER`, `CORE_LOW`, `LIFT_ANGLE`, `CORE_FLOOR`, `SERVER_FLOOR`, `ROOM_FLOOR`, `ORDER`, `ANNEX`, `ANNEX_DX`, `GROUP_NAMES`, `RECT_HALF_X`, `RECT_HALF_Z`, `FLOORS`, `NIGHT_CREW`, `COT_COUNT`, `LESSONS` ...
 
 **Notes:** To add a console: add an entry to `_define_stations()` (id, label, icon name, action). Positions are laid out automatically around the ring.
 

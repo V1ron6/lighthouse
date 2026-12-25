@@ -236,5 +236,6 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 84: world pass (sea and harbour, colony landmarks, road lamps and km boards, ground cover). NOT TESTED.
 - Stage 85: UI polish (auto quality, interface size slider, ground cover and auto-dispatch switches, prop culling). NOT TESTED.
 - Stage 85b: raid and event notices small (20 pt, 3 s). NOT TESTED.
-- Roadmap: 86 deeper human intelligence (planning, pathfinding, shelter, real conversations), 87 backend, 88 testing, 89 export .exe.
+- Roadmap: 88 backend, 89 testing, 90 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
+- Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
