@@ -103,6 +103,13 @@ var rescued: Array[String] = []
 ## still on the bus are in `garrison_transit` (runtime only) and do not defend yet.
 var garrison: Dictionary = {}
 var garrison_transit: Dictionary = {}
+## Stage 89: soldiers hurt defending colonies recover in the lighthouse hospital (recovery ward);
+## the ones who died are remembered. wounded: [{"name", "colony", "left" seconds}]. Saved.
+const WOUND_RECOVERY := 240.0
+var wounded: Array = []
+var fallen_soldiers: Array[String] = []
+## Names of soldiers who recovered since the last radio announcement (runtime only).
+var recovered_pending: Array[String] = []
 ## The soldiers' leader may send troops to a threatened colony on his own (saved).
 var auto_dispatch := true
 var memorials: Array[String] = []
@@ -164,6 +171,15 @@ var _autosave_t := 0.0
 
 func _process(delta: float) -> void:
 	day_time = fposmod(day_time + delta / DAY_SECONDS, 1.0)
+	if not wounded.is_empty():
+		var healed: Array = []
+		for entry in wounded:
+			entry["left"] = float(entry["left"]) - delta
+			if float(entry["left"]) <= 0.0:
+				healed.append(entry)
+		for entry in healed:
+			wounded.erase(entry)
+			recovered_pending.append(str(entry["name"]))
 	if autosave_armed:
 		_autosave_t += delta
 		if _autosave_t >= AUTOSAVE_SECONDS:
@@ -203,6 +219,9 @@ func new_game() -> void:
 	rescued.clear()
 	garrison.clear()
 	garrison_transit.clear()
+	wounded.clear()
+	fallen_soldiers.clear()
+	recovered_pending.clear()
 	memorials.clear()
 	has_seen_intro = false
 	pending_attack = {}
@@ -294,7 +313,7 @@ func usable_turrets() -> int:
 
 ## Comrades stationed at the lighthouse: owned, capped by rank.
 func usable_comrades() -> int:
-	return maxi(0, mini(inventory.get("comrade", 0), max_comrades()) - garrisoned_total())
+	return maxi(0, mini(inventory.get("comrade", 0), max_comrades()) - garrisoned_total() - wounded.size())
 
 
 ## Every soldier posted to a colony (including those still on the bus).
@@ -322,6 +341,26 @@ func garrison_add(colony_id: String, count: int, travelling: bool = true) -> boo
 
 func garrison_arrived(colony_id: String, count: int) -> void:
 	garrison_transit[colony_id] = maxi(0, int(garrison_transit.get(colony_id, 0)) - count)
+
+
+## A soldier is hurt and sent to the hospital in the lighthouse.
+func admit_wounded(soldier_name: String, colony_id: String) -> void:
+	wounded.append({"name": soldier_name, "colony": colony_id, "left": WOUND_RECOVERY})
+
+
+## A soldier dies: one comrade is gone for good and the name goes on the memorial.
+func soldier_killed(soldier_name: String, colony_id: String) -> void:
+	remove_item("comrade", 1)
+	fallen_soldiers.append("%s (%s)" % [soldier_name, ColonyData.colony_name(colony_id)])
+	while fallen_soldiers.size() > 40:
+		fallen_soldiers.remove_at(0)
+
+
+## Soldiers who left hospital since the last call.
+func take_recovered() -> Array[String]:
+	var out: Array[String] = recovered_pending.duplicate()
+	recovered_pending.clear()
+	return out
 
 
 ## Soldiers die or are called home. Returns how many were actually removed.
@@ -908,6 +947,8 @@ func save_game() -> void:
 		"fallen_colonies": fallen_colonies,
 		"rescued": rescued,
 		"garrison": garrison,
+		"wounded": wounded,
+		"fallen_soldiers": fallen_soldiers,
 		"auto_dispatch": auto_dispatch,
 		"memorials": memorials,
 		"has_seen_intro": has_seen_intro,
@@ -988,6 +1029,17 @@ func load_game() -> bool:
 			var n := int(saved_garrison[colony])
 			if n > 0:
 				garrison[str(colony)] = n
+	wounded.clear()
+	var saved_wounded: Variant = data.get("wounded", [])
+	if typeof(saved_wounded) == TYPE_ARRAY:
+		for w in saved_wounded:
+			if typeof(w) == TYPE_DICTIONARY:
+				wounded.append({"name": str(w.get("name", "Pvt")), "colony": str(w.get("colony", "")), "left": float(w.get("left", 60.0))})
+	fallen_soldiers.clear()
+	var saved_fallen: Variant = data.get("fallen_soldiers", [])
+	if typeof(saved_fallen) == TYPE_ARRAY:
+		for n in saved_fallen:
+			fallen_soldiers.append(str(n))
 	memorials.clear()
 	var saved_memorials: Variant = data.get("memorials", [])
 	if typeof(saved_memorials) == TYPE_ARRAY:

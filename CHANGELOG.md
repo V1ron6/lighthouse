@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 89
+Casualties, hospital and raid reactions (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run).
+- Soldiers hit in a colony raid are now either wounded (60%, 45% if the colony falls) or killed (40%, 55% if it falls). Before this, casualties simply returned to the pool. Wounded soldiers ride an ambulance bus home and are admitted to the lighthouse hospital for 240 s (`GameManager.wounded`, `admit_wounded`); they do not count as available soldiers until they recover, and the radio announces each recovery. Killed soldiers are gone for good (one comrade removed from the inventory) and their names go on the memorial (`fallen_soldiers`). Both lists are saved.
+- Hospital: wounded soldiers lie in the Recovery Ward beds (up to six) with their name tags and leave when healed (`_refresh_patients`). New "Ward round" console in the Hospital lists who is recovering and for how long. The Memorial Book and the Memorial Hall now also name soldiers lost in service.
+- Barracks command screen shows soldiers in hospital and fallen.
+- Raid reactions: barracks soldiers and the captain call "Stand to!"; people inside the lighthouse who are not seated take cover for 30 s when a raid hits the base (this only fires while the lighthouse interior is loaded during a raid).
+
 ## Stage 88
 Re-furnishing the rectangular rooms (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run).
 - Door lanes: after furnishing, anything standing in the lane in front of a doorway is removed (`_clear_door_lanes`), and consoles are moved at least 30 degrees away from door angles (`_away_from_doors`).

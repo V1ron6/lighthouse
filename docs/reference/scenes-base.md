@@ -226,7 +226,7 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `stop_position()`, `open_board()`, `tracer()`, `resolve_raid()`
 
-**Constants:** `BUS_SPEED`, `EMERGENCY_SPEED`, `LEADER`, `STOP_GAP`
+**Constants:** `BUS_SPEED`, `EMERGENCY_SPEED`, `LEADER`, `SOLDIER_POOL`, `STOP_GAP`
 
 **Used by:**
 

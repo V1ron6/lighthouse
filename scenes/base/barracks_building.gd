@@ -71,8 +71,8 @@ func _process(delta: float) -> void:
 		var text := str(entry["name"]).to_upper() + ("\nLOST" if fallen else "\nGARRISON %d" % posted + (" (+%d)" % moving if moving > 0 else ""))
 		(dot["label"] as Label3D).text = text
 	if _screen != null:
-		_screen.text = "COMMAND ROOM\nAt the lighthouse: %d\nPosted to colonies: %d\nLeader auto-dispatch: %s" % [
-			GameManager.usable_comrades(), GameManager.garrisoned_total(), "ON" if GameManager.auto_dispatch else "OFF"]
+		_screen.text = "COMMAND ROOM\nAt the lighthouse: %d\nPosted to colonies: %d\nIn hospital: %d   Fallen: %d\nLeader auto-dispatch: %s" % [
+			GameManager.usable_comrades(), GameManager.garrisoned_total(), GameManager.wounded.size(), GameManager.fallen_soldiers.size(), "ON" if GameManager.auto_dispatch else "OFF"]
 
 
 # --- Building helpers ---

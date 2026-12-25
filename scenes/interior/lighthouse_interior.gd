@@ -108,6 +108,11 @@ static var last_station_id := ""
 var _player: CharacterBody3D
 var _floor := 1
 var _room_tick := 0.0
+## Stage 89: wounded soldiers lie in the recovery ward until they have healed.
+var _ward_wing: Node3D = null
+var _ward_cots: Array = []
+var _patients: Dictionary = {}  # soldier name -> {"npc", "cot"}
+var _patient_tick := 0.0
 var _roots: Dictionary = {}  # floor number -> Node3D
 var _stations: Array = []  # {"id","floor","label","icon","style","pos": Vector3 (world),"action": Callable}
 const COT_COUNT := 41
@@ -203,6 +208,7 @@ func _ready() -> void:
 	_dress_rooms()
 	_build_npcs()
 	_build_crowd()
+	_refresh_patients()
 	_build_player()
 	_build_ui()
 	EventBus.qubits_changed.connect(func(_q): _refresh_stats())
@@ -772,6 +778,7 @@ func _define_stations() -> void:
 	_stations.append({"id": "repair", "floor": 7, "label": "Repair bay", "icon": "armoury", "action": _open_repair})
 	_stations.append({"id": "exit", "floor": 7, "label": "Door to the grounds", "icon": "jet", "style": "door", "action": _exit_to_grounds})
 	_stations.append({"id": "council", "floor": 2, "label": "Council table (hold a meeting)", "icon": "radio", "action": _open_council})
+	_stations.append({"id": "ward", "floor": 6, "label": "Ward round (wounded soldiers)", "icon": "base", "action": _ward_round})
 	_stations.append({"id": "treat", "floor": 6, "label": "Treatment bay (check-up)", "icon": "base", "action": _treat})
 	_stations.append({"id": "labterm", "floor": 12, "label": "Lab terminal (experiment log)", "icon": "radio", "action": _lab_terminal})
 	_stations.append({"id": "board", "floor": 8, "label": "Classroom board (today's lesson)", "icon": "radio", "action": _lesson})
@@ -2861,6 +2868,10 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_tick_fleet(delta)
+	_patient_tick -= delta
+	if _patient_tick <= 0.0:
+		_patient_tick = 3.0
+		_refresh_patients()
 	_room_tick -= delta
 	if _room_tick <= 0.0 and not _travelling:
 		_room_tick = 0.2
@@ -3376,10 +3387,18 @@ func _memorial_book() -> void:
 	for c in ColonyData.COLONIES:
 		if str(c["id"]) in GameManager.fallen_colonies:
 			names.append(str(c["name"]))
+	var text := ""
 	if names.is_empty():
-		_say("The Memorial Book lies open on a blank page. No colony has fallen. Keep it that way.", 6.0)
+		text = "The Memorial Book lies open on a blank page. No colony has fallen. Keep it that way."
 	else:
-		_say("Memorial Book: %s. We remember them." % ", ".join(names), 7.0)
+		text = "Memorial Book: %s. We remember them." % ", ".join(names)
+	var recent: Array[String] = []
+	var lost: Array = GameManager.fallen_soldiers
+	for i in range(maxi(0, lost.size() - 4), lost.size()):
+		recent.append(str(lost[i]))
+	if not recent.is_empty():
+		text += " Soldiers lost in service: %s." % ", ".join(recent)
+	_say(text, 9.0)
 
 
 # --- Stage 88: re-furnishing the rectangular rooms ---
@@ -3850,6 +3869,64 @@ func _wing_ward(w: Node3D) -> void:
 		_bed_at(w, Vector3(-1.0, 0, z), FACE_N, Color(0.8, 0.85, 0.95))
 		_b(w, Vector3(0.1, 2.2, 2.2), Vector3(-1.0, 1.1, z + 1.4), Color(0.6, 0.85, 0.9), 0.3)
 	_plant(w, Vector3(-5.0, 0, 6.5))
+	# A cot node over every bed: wounded soldiers lie down on these.
+	_ward_wing = w
+	_ward_cots = []
+	for k in 3:
+		var cz := -5.4 + 5.4 * float(k)
+		_ward_cot(w, Vector3(5.8, 0.0, cz), FACE_DOOR)
+		_ward_cot(w, Vector3(-1.0, 0.0, cz), FACE_N)
+
+
+func _ward_cot(w: Node3D, pos: Vector3, yaw: float) -> void:
+	var cot := Node3D.new()
+	cot.position = pos + Vector3(0, 0.3, 0)
+	cot.rotation.y = yaw + PI
+	w.add_child(cot)
+	_ward_cots.append(cot)
+
+
+## Soldiers hurt defending colonies, lying in the recovery ward beds (as many as there are beds).
+func _refresh_patients() -> void:
+	if _ward_wing == null:
+		return
+	var want: Array[String] = []
+	for entry in GameManager.wounded:
+		if want.size() >= _ward_cots.size():
+			break
+		want.append(str(entry["name"]))
+	for key in _patients.keys():
+		if not want.has(str(key)):
+			var gone = _patients[key]["npc"]
+			if is_instance_valid(gone):
+				gone.queue_free()
+			_patients.erase(key)
+	for who in want:
+		if _patients.has(who):
+			continue
+		var used: Array = []
+		for k in _patients:
+			used.append(int(_patients[k]["cot"]))
+		var slot := 0
+		while used.has(slot):
+			slot += 1
+		var npc := NpcScript.new()
+		_ward_wing.add_child(npc)
+		npc.setup(who, 0.0, 0.0, Color(0.28, 0.34, 0.2), slot % 8, {})
+		npc.configure("patient", 1.0, 0.0, [], true)
+		npc.sleep_at(_ward_cots[slot] as Node3D)
+		_patients[who] = {"npc": npc, "cot": slot}
+
+
+func _ward_round() -> void:
+	if GameManager.wounded.is_empty():
+		_say("Recovery ward: every bed is empty. Nurse Clara: 'Long may it stay that way.'", 6.0)
+		return
+	var parts: Array[String] = []
+	for entry in GameManager.wounded:
+		var secs := int(float(entry["left"]))
+		parts.append("%s (%s, %d:%02d left)" % [entry["name"], ColonyData.colony_name(str(entry["colony"])), floori(float(secs) / 60.0), secs % 60])
+	_say("Recovery ward: %s." % "; ".join(parts), 8.0)
 
 
 func _wing_pharmacy(w: Node3D) -> void:
@@ -4017,6 +4094,14 @@ func _wing_memorial(w: Node3D) -> void:
 	_omni(w, Vector3(1.0, 2.0, 0), Color(1.0, 0.7, 0.35), 1.0, 9.0)
 	var head := _label(w, "THEY KEPT THE LIGHT", Vector3(6.7, 4.6, 0), 44, 0.008, Color(1.0, 0.85, 0.6))
 	head.rotation.y = FACE_DOOR
+	var soldier_lines: Array[String] = ["SOLDIERS LOST IN SERVICE"]
+	var fallen_list: Array = GameManager.fallen_soldiers
+	for i in range(maxi(0, fallen_list.size() - 5), fallen_list.size()):
+		soldier_lines.append(str(fallen_list[i]))
+	if fallen_list.is_empty():
+		soldier_lines.append("None. Not yet.")
+	var plaque := _label(w, "\n".join(soldier_lines), Vector3(6.7, 0.85, 0), 22, 0.006, Color(0.8, 0.8, 0.88))
+	plaque.rotation.y = FACE_DOOR
 
 
 func _wing_pool(w: Node3D) -> void:

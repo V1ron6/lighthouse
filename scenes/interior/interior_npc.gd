@@ -66,6 +66,7 @@ const SMALL_TALK := [
 ]
 const COWER_LINES := ["Take cover!", "Get down!", "They're here!", "Heads down, everyone!", "Not again..."]
 const RELIEF_LINES := ["Is everyone alright?", "We held. Thank God.", "Count heads, quickly.", "That was close."]
+const BARRACKS_LINES := ["Stand to!", "Weapons up, they are here!", "Positions, now!"]
 const GUARD_LINES := ["Hold the line!", "Stand firm, they won't pass!", "On me, steady!"]
 const STORM_SHELTER_LINES := ["Inside, quick!", "Not staying out in this.", "Get under cover!"]
 const ERRAND_ACTS := ["look", "think", "stretch"]
@@ -509,6 +510,17 @@ func _on_raid_arrived(_target: String, at_colony: bool) -> void:
 			_say(COWER_LINES.pick_random(), 3.0)
 	elif person_id.begins_with("tw_"):
 		_say("Raid! Keep your heads down and the radios open.", 4.0)
+	elif person_id.begins_with("br_"):
+		await get_tree().create_timer(randf_range(0.0, 1.5)).timeout
+		if is_inside_tree():
+			_say(BARRACKS_LINES.pick_random(), 3.5)
+	elif not person_id.begins_with("col:") and person_id != "patient":
+		# Staff and residents inside the lighthouse take cover where they stand.
+		await get_tree().create_timer(randf_range(0.0, 2.5)).timeout
+		if is_inside_tree() and not seated and not sleeping:
+			_cowering = true
+			_cower_until = Time.get_ticks_msec() / 1000.0 + 30.0
+			_say(COWER_LINES.pick_random(), 3.0)
 
 
 # --- Stage 86: plans, pathfinding and shelter ---

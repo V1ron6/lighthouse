@@ -15,6 +15,9 @@ const Keybinds := preload("res://scripts/keybinds.gd")
 const BUS_SPEED := 105.0
 const EMERGENCY_SPEED := 150.0
 const LEADER := "Captain Novak"
+const SOLDIER_POOL := ["Pvt Haas", "Cpl Alves", "Pvt Tanaka", "Pvt Kowalski", "Cpl Bhatt", "Pvt Moreau", "Pvt Asante", "Cpl Quartey",
+	"Pvt Lindqvist", "Pvt Rahman", "Cpl Dubois", "Pvt Park", "Pvt Ortega", "Cpl Nkrumah", "Pvt Petrov", "Pvt Mensah",
+	"Cpl Rossi", "Pvt Hassan", "Pvt Eriksen", "Cpl Boateng", "Pvt Chen", "Pvt Costa", "Cpl Ito", "Pvt Dlamini"]
 const STOP_GAP := 28.0
 
 var _colonies: Array = []
@@ -26,6 +29,7 @@ var _rows: Dictionary = {}  # colony id -> {"count": Label, "send": int}
 var _status: Label = null
 var _guards: Dictionary = {}  # colony id -> Array[Node3D]
 var _t := 0.0
+var _recover_poll := 0.0
 var _auto: Dictionary = {}  # colony id -> true while the leader's own deployment is out there
 var can_open: Callable = Callable()
 ## Set by base_defence: true while the player stands inside the barracks.
@@ -86,6 +90,11 @@ static func stop_position(entry: Dictionary) -> Vector3:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_recover_poll -= delta
+	if _recover_poll <= 0.0:
+		_recover_poll = 1.0
+		for who in GameManager.take_recovered():
+			_say("comms", "%s is out of the lighthouse hospital and back on duty." % who)
 	if _layer != null and _status != null:
 		_status.text = "Soldiers at the lighthouse: %d   |   posted: %d" % [GameManager.usable_comrades(), GameManager.garrisoned_total()]
 
@@ -276,14 +285,17 @@ func _on_troops_arrived(bus: RoadBus, entry: Dictionary, count: int) -> void:
 	bus.arrived.connect(bus.queue_free, CONNECT_ONE_SHOT)
 
 
-func _return_bus(entry: Dictionary, count: int) -> void:
+func _return_bus(entry: Dictionary, count: int, hurt: bool = false) -> void:
 	var bus := RoadBus.new()
 	bus.setup("troop", BUS_SPEED)
 	get_parent().add_child(bus)
 	bus.global_position = stop_position(entry)
 	bus.goto(Layout.TROOP_BAY)
 	bus.arrived.connect(bus.queue_free, CONNECT_ONE_SHOT)
-	_say("ground", "Troop bus inbound from %s with %d soldiers." % [str(entry["name"]), count])
+	if hurt:
+		_say("ground", "Ambulance bus inbound from %s with %d wounded. Hospital is ready." % [str(entry["name"]), count])
+	else:
+		_say("ground", "Troop bus inbound from %s with %d soldiers." % [str(entry["name"]), count])
 
 
 func _say(who: String, text: String) -> void:
@@ -345,36 +357,65 @@ func tracer(colony_id: String, target_pos: Vector3) -> void:
 
 
 ## Called by the raid director when a raid at a colony ends. `fell` means the colony was overrun.
-## Returns the number of soldiers lost, and says so on the radio.
+## Stage 89: each soldier hit is either wounded (sent home on a bus to the lighthouse hospital) or
+## killed (gone for good, remembered on the memorial). Returns how many were hit.
 func resolve_raid(colony_id: String, fell: bool) -> int:
 	var posted := GameManager.garrison_ready(colony_id)
 	if posted <= 0:
 		return 0
-	var lost := posted if fell else 0
-	if not fell:
-		for _i in posted:
-			if randf() < 0.3:
-				lost += 1
+	var colony := ColonyData.colony_name(colony_id)
+	var killed: Array[String] = []
+	var hurt: Array[String] = []
+	for _i in posted:
+		if not fell and randf() >= 0.3:
+			continue
+		var soldier := _soldier_name(killed + hurt)
+		if randf() < (0.55 if fell else 0.4):
+			killed.append(soldier)
+		else:
+			hurt.append(soldier)
+	var lost := killed.size() + hurt.size()
 	if lost > 0:
 		GameManager.garrison_remove(colony_id, lost)
+	for who in killed:
+		GameManager.soldier_killed(who, colony_id)
+	for who in hurt:
+		GameManager.admit_wounded(who, colony_id)
+	var here := {}
 	for entry in _colonies:
 		if str(entry["id"]) == colony_id:
+			here = entry
 			_refresh_guards(entry)
-	var colony := ColonyData.colony_name(colony_id)
 	if _auto.has(colony_id) and not fell:
 		_auto.erase(colony_id)
 		var home := GameManager.garrison_ready(colony_id)
-		if home > 0:
-			for entry in _colonies:
-				if str(entry["id"]) == colony_id:
-					GameManager.garrison_remove(colony_id, home)
-					_refresh_guards(entry)
-					_return_bus(entry, home)
+		if home > 0 and not here.is_empty():
+			GameManager.garrison_remove(colony_id, home)
+			_refresh_guards(here)
+			_return_bus(here, home)
 			_say(LEADER, "%s is safe. Soldiers, back on the bus, we go home." % colony)
 	elif fell:
 		_auto.erase(colony_id)
-	if lost > 0:
-		_say("chief", "We lost %d soldier%s defending %s." % [lost, "" if lost == 1 else "s", colony])
-	else:
+	if not hurt.is_empty() and not here.is_empty():
+		_return_bus(here, hurt.size(), true)
+	if not killed.is_empty():
+		_say(LEADER, "We lost %s at %s. Their names go on the memorial." % [", ".join(killed), colony])
+	if not hurt.is_empty():
+		_say("chief", "%d wounded from %s are on their way to the lighthouse hospital: %s." % [hurt.size(), colony, ", ".join(hurt)])
+	if lost == 0:
 		_say("chief", "The garrison at %s held without a single loss." % colony)
 	return lost
+
+
+## A name for a soldier who is hurt, avoiding anyone already in hospital or named in this fight.
+func _soldier_name(avoid: Array) -> String:
+	var taken: Array = avoid.duplicate()
+	for w in GameManager.wounded:
+		taken.append(str(w["name"]))
+	var options: Array = []
+	for n in SOLDIER_POOL:
+		if not taken.has(n):
+			options.append(n)
+	if options.is_empty():
+		return "Pvt Reyes %d" % (taken.size() + 1)
+	return str(options.pick_random())
