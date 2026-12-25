@@ -5,6 +5,9 @@ extends RefCounted
 const DialogueData := preload("res://data/dialogue_data.gd")
 const LoanSystem := preload("res://scripts/loan_system.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const CrewTalk := preload("res://data/crew_talk.gd")
+const NpcNav := preload("res://scripts/npc_nav.gd")
+const WeatherKit := preload("res://scripts/weather_kit.gd")
 
 
 ## First opening node whose condition holds.
@@ -55,6 +58,10 @@ static func _check_one(part: String, person: String) -> bool:
 				result = GameManager.base_health * 2 < GameManager.MAX_BASE_HEALTH
 			"requests":
 				result = GameManager.loan_requests.size() > 0
+			"raid":
+				result = NpcNav.raid_on()
+			"storm":
+				result = WeatherKit.storm > 0.4
 	return (not result) if negate else result
 
 
@@ -93,6 +100,7 @@ static func fill(text: String) -> String:
 		"qubits": GameManager.qubits,
 		"debt": LoanSystem.total_debt(),
 		"fallen": fallen,
+		"doing": CrewTalk.doing_text(CrewTalk.talking_id),
 		"standing": ColonyData.COLONIES.size() - GameManager.fallen_colonies.size(),
 		"core": "offline" if GameManager.core_off() else "%d%%" % int(100.0 * GameManager.core_integrity / GameManager.MAX_CORE_INTEGRITY),
 		"base": "%d%%" % int(100.0 * GameManager.base_health / GameManager.MAX_BASE_HEALTH),

@@ -69,6 +69,25 @@ Back to [index](README.md).
 
 ---
 
+## `data/crew_talk.gd`
+
+**What it is:** Stage 86: what the ground crew (ids "gr_<role>") say when you press E on them. One shared script per role; the speaker's own name and what they are doing right now are set by the scene just before the talk opens. Options are filtered by the dialogue engine's conditions (base_low, core_low, fallen, raid, storm, bond>=N...), so the same question gets a different answer depending on what is happening. Bond opens up their story and a small gift.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `person()`, `doing_text()`
+
+**Constants:** `ROLES`
+
+**Used by:**
+
+- `data/dialogue_data.gd` (path reference (preload/load/scene change))
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `data/dialogue_data.gd`
 
 **What it is:** Everyone you can talk to and what they say: per-person branching trees with conditions and effects.

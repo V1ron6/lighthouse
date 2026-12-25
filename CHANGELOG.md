@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 86
+Deeper human intelligence (NOT TESTED in Godot; nothing was run, only the bracket/indent check and duplicate-const scan).
+- Pathfinding: new `scripts/npc_nav.gd` (grid A* with string pulling around building boxes/circles, plus shelters and points of interest). `base_defence._register_nav()` registers the lighthouse, barracks, station and control tower, three shelters and six places to visit.
+- Shelter: ground crew (`gr_*`) run (3.3 m/s) along a path to the nearest shelter when a raid hits the base or a storm passes 0.6, stay there (cowering in a raid, idling in a storm) and walk home when the raid is over and the storm below 0.2. Guards and the marshal hold their ground instead.
+- Plans: Walkers, Settlers, Children (and rarely Mechanics, Fuel tech, Dockhand, Gardener) pick errands on their own: walk to the bus station, barracks, garden, tower or fuel depot, linger 8 to 16 s, walk home. `GroundsKit.ERRAND_CHANCE`.
+- Conversations: press E on any ground crew member (`InteriorNpc.pick_talk`, `base_defence._crew_target`). New `data/crew_talk.gd`: per-role dialogue whose options change with the base state (base/core low, fallen colonies, raid, storm), what they are doing right now (`{doing}`, `status_line()`), bond (story at 2, a gift of 60 qubits at 3). New dialogue conditions `raid` and `storm`.
+- Building footprints for routes are estimates; people do not collide with walls.
+
 ## Stage 85b
 - All banners use the small notice now: `GameHud.show_banner` just calls `show_alert` (20 pt, 3 s at most), so wave, mission, flight and landing messages are small too.
 - Raid and event notices are small now: new `GameHud.show_alert` (a slim dark strip, 20 pt instead of the 40 pt banner, gone after 3 s at most). Used for raid launched, arrived, repelled and fallen messages (`raid_director`, `colony_town`), the lighthouse and fence alerts, dispatch notices and radio titles when subtitles are off. Mission and flight messages keep the big banner. NOT TESTED in Godot.

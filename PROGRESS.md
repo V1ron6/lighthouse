@@ -237,3 +237,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 85: UI polish (auto quality, interface size slider, ground cover and auto-dispatch switches, prop culling). NOT TESTED.
 - Stage 85b: raid and event notices small (20 pt, 3 s). NOT TESTED.
 - Roadmap: 86 deeper human intelligence (planning, pathfinding, shelter, real conversations), 87 backend, 88 testing, 89 export .exe.
+- Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.

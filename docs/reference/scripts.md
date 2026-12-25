@@ -317,6 +317,25 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/npc_nav.gd`
+
+**What it is:** Stage 86: walking help for the people in the grounds. Keeps the obstacles (buildings), shelters and points of interest of the compound (world metres, x and z), and finds paths around the obstacles with a small grid A* followed by string pulling. People have no physics bodies; the obstacles only keep their routes out of buildings.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `reset()`, `add_box()`, `add_circle()`, `add_shelter()`, `add_poi()`, `raid_on()`, `nearest_shelter()`, `blocked()`, `clear_line()`, `find_path()`
+
+**Constants:** `CELL`, `PAD`, `MAX_NODES`, `MAX_STEPS`, `MARGIN`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/interior/interior_npc.gd` (path reference (preload/load/scene change))
+- `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/prop_batch.gd`
 
 **What it is:** Stage 84: collects boxes, cylinders and spheres per material and turns each material into ONE mesh, so a whole landmark or a road's worth of lamps costs a handful of draw calls. Keys starting with "glow" are bright (emissive). Colours are registered with colour().
@@ -466,6 +485,7 @@ Back to [index](README.md).
 - `scenes/base/wind_prop.gd` (path reference (preload/load/scene change))
 - `scenes/interior/interior_npc.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/aircraft.gd` (path reference (preload/load/scene change))
+- `scripts/dialogue_engine.gd` (path reference (preload/load/scene change))
 
 
 ---

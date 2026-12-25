@@ -632,6 +632,10 @@ static func _signposts(parent: Node3D) -> void:
 
 # --- Ground crew ---
 
+## Stage 86: how often each kind of person walks off to somewhere else and back.
+const ERRAND_CHANCE := {"Walker": 0.6, "Settler": 0.35, "Child": 0.3, "Gardener": 0.1, "Mechanic": 0.12, "Fuel tech": 0.12, "Dockhand": 0.12}
+
+
 static func _crew(parent: Node3D, who: String, role: String, pos: Vector3, ring: float, arc: float, acts: Array, size: float, color: Color, variant: int, look: Dictionary) -> void:
 	var holder := Node3D.new()
 	holder.position = pos
@@ -641,6 +645,7 @@ static func _crew(parent: Node3D, who: String, role: String, pos: Vector3, ring:
 	holder.add_child(npc)
 	npc.setup("%s (%s)" % [who, role], 0.0, ring, color, variant, look)
 	npc.configure("gr_" + role.to_lower().replace(" ", "_"), size, arc, acts, true)
+	npc.errand_chance = float(ERRAND_CHANCE.get(role, 0.0))
 
 
 ## Rescued survivors settle in the garden. Their look is taken from their name, so it never changes.

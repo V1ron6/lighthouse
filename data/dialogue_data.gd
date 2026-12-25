@@ -16,6 +16,7 @@ extends RefCounted
 ## `met_<id>` is set automatically after the first talk; `bond` rises with kind choices.
 
 const ColonyPeople := preload("res://data/colony_people.gd")
+const CrewTalk := preload("res://data/crew_talk.gd")
 
 
 static func _o(t: String, go: String = "", cond: String = "", effect: String = "") -> Dictionary:
@@ -25,6 +26,8 @@ static func _o(t: String, go: String = "", cond: String = "", effect: String = "
 static func get_person(id: String) -> Dictionary:
 	if id.begins_with("col:"):
 		return ColonyPeople.person(id)
+	if id.begins_with("gr_"):
+		return CrewTalk.person(id)
 	return people().get(id, {})
 
 

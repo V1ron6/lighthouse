@@ -9,6 +9,7 @@ extends Node3D
 const Kit := preload("res://scripts/character_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const NpcNav := preload("res://scripts/npc_nav.gd")
 const SPEED := 1.2
 const DEFAULT_ACTS := ["wave", "stretch", "look", "think", "work"]
 const ARM_REST := Vector3(0.1, 0.0, 0.0)
@@ -65,6 +66,10 @@ const SMALL_TALK := [
 ]
 const COWER_LINES := ["Take cover!", "Get down!", "They're here!", "Heads down, everyone!", "Not again..."]
 const RELIEF_LINES := ["Is everyone alright?", "We held. Thank God.", "Count heads, quickly.", "That was close."]
+const GUARD_LINES := ["Hold the line!", "Stand firm, they won't pass!", "On me, steady!"]
+const STORM_SHELTER_LINES := ["Inside, quick!", "Not staying out in this.", "Get under cover!"]
+const ERRAND_ACTS := ["look", "think", "stretch"]
+const RUN_SPEED := 3.3
 const STORM_LINES := ["Wind's getting wild.", "That storm looks nasty.", "Hold onto your hat.", "Nobody fly in this."]
 
 static var _all: Array = []
@@ -88,6 +93,19 @@ var _storm_said := false
 var _bubble: Label3D = null
 var _bubble_left := 0.0
 var _cam_distance := 99.0
+
+# --- Stage 86: plans, pathfinding, shelter ---
+## Chance, each time this person picks something to do, of walking to a place of their own
+## choosing (the bus station, the garden...) and back. 0 = stays at their post.
+var errand_chance := 0.0
+var _route: Array = []  # world waypoints still to walk
+var _route_kind := ""  # "shelter", "errand" or "home"
+var _route_time := 0.0
+var _sheltered := false
+var _shelter_reason := ""
+var _at_errand := false
+var _errand_name := ""
+var _errand_stay := 0.0
 
 
 func setup(npc_name: String, start_angle: float, radius: float, body_color: Color, variant: int, look: Dictionary = {}) -> void:
@@ -196,6 +214,9 @@ func _move(delta: float) -> void:
 		_apply_pose(delta)
 		_rig.position.y = -seat_drop
 		return
+	if _route_kind == "shelter":
+		_route_step(delta)
+		return
 	if hold:
 		_walking = false
 		_wait = 1.0
@@ -219,6 +240,12 @@ func _move(delta: float) -> void:
 			_apply_pose(delta)
 			return
 		_end_chat()
+	if _route_kind != "":
+		_route_step(delta)
+		return
+	if _sheltered or _at_errand:
+		_idle_spot(delta)
+		return
 	if _walking:
 		var diff := wrapf(_target_angle - angle, -PI, PI)
 		var step := SPEED / ring_radius * delta
@@ -245,6 +272,8 @@ func _move(delta: float) -> void:
 		else:
 			_wait -= delta
 			if _wait <= 0.0:
+				if _start_errand():
+					return
 				if _try_chat():
 					return
 				if randf() < 0.6:
@@ -374,6 +403,9 @@ func _mind(delta: float) -> void:
 		_cowering = false
 		_action = ""
 		_relief_due = true
+	if _sheltered and _route_kind == "" and not _cowering and not NpcNav.raid_on() and WeatherKit.storm < 0.2:
+		_sheltered = false
+		_go_home()
 	if _relief_due and not _cowering:
 		_relief_due = false
 		_say(RELIEF_LINES.pick_random(), 3.5)
@@ -395,9 +427,11 @@ func _sense() -> void:
 	if cam == null:
 		return
 	_cam_distance = global_position.distance_to(cam.global_position)
-	if _cam_distance < GREET_RANGE and absf(global_position.y - cam.global_position.y) < 3.0 and _greet_cd <= 0.0 and not hold and not _cowering and _chat_partner == null and not seated:
+	if _cam_distance < GREET_RANGE and absf(global_position.y - cam.global_position.y) < 3.0 and _greet_cd <= 0.0 and not hold and not _cowering and _chat_partner == null and not seated and _route_kind != "shelter":
 		_greet(cam.global_position)
 	if person_id.begins_with("gr_"):
+		if WeatherKit.storm > 0.6 and not _sheltered and _route_kind != "shelter" and not _cowering and not seated and not _is_guard():
+			_flee("storm")
 		if WeatherKit.storm > 0.6 and not _storm_said and _cam_distance < 25.0:
 			_storm_said = true
 			_say(STORM_LINES.pick_random(), 3.5)
@@ -426,7 +460,7 @@ func _greet(player_pos: Vector3) -> void:
 			options = ["Stay sharp, %s. They are close." % who]
 		text = str(options.pick_random())
 	_say(text, 4.0)
-	if _action == "" and not _walking and not seated:
+	if _action == "" and not _walking and not seated and _route_kind == "":
 		face(player_pos)
 		_action = "wave"
 		_pose_action = "wave"
@@ -457,20 +491,217 @@ func _on_raid_arrived(_target: String, at_colony: bool) -> void:
 	if at_colony or sleeping:
 		return
 	_alert_until = Time.get_ticks_msec() / 1000.0 + 45.0
+	NpcNav.raid_until = _alert_until
 	if person_id.begins_with("gr_"):
 		await get_tree().create_timer(randf_range(0.0, 2.0)).timeout
-		if is_inside_tree() and not seated and not sleeping:
+		if not is_inside_tree() or seated or sleeping:
+			return
+		if _is_guard():
+			_say(GUARD_LINES.pick_random(), 3.5)
+			return
+		_cower_until = Time.get_ticks_msec() / 1000.0 + 45.0
+		if _sheltered and _route_kind == "":
+			_shelter_reason = "raid"
 			_cowering = true
-			_cower_until = Time.get_ticks_msec() / 1000.0 + 45.0
+			_say(COWER_LINES.pick_random(), 3.0)
+		elif not _flee("raid"):
+			_cowering = true
 			_say(COWER_LINES.pick_random(), 3.0)
 	elif person_id.begins_with("tw_"):
 		_say("Raid! Keep your heads down and the radios open.", 4.0)
 
 
+# --- Stage 86: plans, pathfinding and shelter ---
+
+func _is_guard() -> bool:
+	return person_id == "gr_guard" or person_id == "gr_marshal"
+
+
+## One global metre per local unit of the parent (the crew holders cancel the grounds scale).
+func _unit() -> float:
+	var parent := get_parent() as Node3D
+	if parent == null:
+		return 1.0
+	return maxf(0.001, parent.global_transform.basis.x.length())
+
+
+func _home_point() -> Vector3:
+	var parent := get_parent() as Node3D
+	var local := Vector3(cos(angle) * ring_radius, 0.0, sin(angle) * ring_radius)
+	return parent.to_global(local) if parent != null else local
+
+
+func _begin_route(kind: String, goal: Vector3) -> void:
+	var path: Array = NpcNav.find_path(global_position, goal)
+	if path.is_empty():
+		path = [goal]
+	_route = path
+	_route_kind = kind
+	_route_time = 0.0
+	_walking = false
+	_at_errand = false
+	_stop_action()
+
+
+## Run to the nearest shelter. False when there is none within reach.
+func _flee(reason: String) -> bool:
+	var spot := NpcNav.nearest_shelter(global_position, 220.0)
+	if is_inf(spot.x):
+		return false
+	spot += Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(0.0, 2.5))
+	_shelter_reason = reason
+	_cowering = false
+	_sheltered = false
+	_begin_route("shelter", spot)
+	if reason == "raid":
+		_say(COWER_LINES.pick_random(), 2.5)
+	else:
+		_say(STORM_SHELTER_LINES.pick_random(), 2.5)
+	return true
+
+
+func _go_home() -> void:
+	_begin_route("home", _home_point())
+
+
+## Picks a place of interest and walks there, if this person is the kind who does.
+func _start_errand() -> bool:
+	if errand_chance <= 0.0 or randf() > errand_chance or NpcNav.pois.is_empty():
+		return false
+	if WeatherKit.storm > 0.2 or NpcNav.raid_on() or not person_id.begins_with("gr_"):
+		return false
+	var options: Array = []
+	for entry in NpcNav.pois:
+		var spot: Vector3 = entry["pos"]
+		var d := Vector2(spot.x - global_position.x, spot.z - global_position.z).length()
+		if d > 10.0 and d < 170.0:
+			options.append(entry)
+	if options.is_empty():
+		return false
+	var pick: Dictionary = options.pick_random()
+	var target: Vector3 = pick["pos"]
+	target += Vector3(randf_range(-2.0, 2.0), 0.0, randf_range(-2.0, 2.0))
+	_errand_name = str(pick["name"])
+	_begin_route("errand", target)
+	return true
+
+
+func _route_step(delta: float) -> void:
+	_route_time += delta
+	var unit := _unit()
+	var running := _route_kind == "shelter"
+	var speed := (RUN_SPEED if running else SPEED * 1.15) * unit
+	if _route.is_empty() or _route_time > 150.0:
+		_route_done()
+		return
+	var target: Vector3 = _route[0]
+	var to := target - global_position
+	to.y = 0.0
+	var dist := to.length()
+	var step := speed * delta
+	if dist <= maxf(step, 0.25 * unit):
+		_route.remove_at(0)
+		if _route.is_empty():
+			global_position = Vector3(target.x, global_position.y, target.z)
+			_route_done()
+			return
+	else:
+		var dir := to / dist
+		global_position += dir * step
+		rotation.y = atan2(-dir.x, -dir.z)
+	Kit.animate(_rig, delta, 7.0 if running else SPEED * 3.45)
+	_apply_pose(delta)
+
+
+func _route_done() -> void:
+	var kind := _route_kind
+	_route = []
+	_route_kind = ""
+	_wait = randf_range(1.0, 3.0)
+	match kind:
+		"shelter":
+			_sheltered = true
+			if _shelter_reason == "raid":
+				_cowering = true
+				_cower_until = maxf(_cower_until, Time.get_ticks_msec() / 1000.0 + 8.0)
+		"errand":
+			_at_errand = true
+			_errand_stay = randf_range(8.0, 16.0)
+			if _cam_distance < 20.0:
+				_say("Nice spot, the %s." % _errand_name, 3.0)
+		"home":
+			_place()
+
+
+## Standing at a shelter or an errand stop: idle, now and then look about.
+func _idle_spot(delta: float) -> void:
+	Kit.animate(_rig, delta, 0.0)
+	if _at_errand:
+		_errand_stay -= delta
+		if _errand_stay <= 0.0:
+			_at_errand = false
+			_stop_action()
+			_go_home()
+			return
+	if _action == "":
+		_wait -= delta
+		if _wait <= 0.0:
+			_wait = randf_range(3.0, 6.0)
+			_action = str(ERRAND_ACTS.pick_random())
+			_pose_action = _action
+			_action_left = randf_range(2.5, 5.0)
+	else:
+		_action_left -= delta
+		if _action_left <= 0.0:
+			_stop_action()
+	_apply_pose(delta)
+
+
+## What this person is doing right now, in their own words ("" = just their usual work).
+func status_line() -> String:
+	if _route_kind == "shelter":
+		return "Getting to cover!"
+	if _sheltered:
+		return "Keeping my head down until the all clear." if _shelter_reason == "raid" else "Sitting out the storm in here."
+	if _route_kind == "errand":
+		return "On my way to the %s." % _errand_name
+	if _at_errand:
+		return "Taking a break at the %s." % _errand_name
+	if _route_kind == "home":
+		return "Heading back to my post."
+	return ""
+
+
+## The crew member closest to a point (and in reach), made to stand and face the player. Everyone
+## else is released. Runners heading for shelter are never picked.
+static func pick_talk(pos: Vector3, reach: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := reach
+	for entry in _all:
+		if not is_instance_valid(entry):
+			continue
+		var npc := entry as Node3D
+		if not str(npc.get("person_id")).begins_with("gr_") or not npc.is_visible_in_tree():
+			continue
+		if str(npc.get("_route_kind")) == "shelter" or absf(npc.global_position.y - pos.y) > 3.0:
+			continue
+		var d := Vector2(npc.global_position.x - pos.x, npc.global_position.z - pos.z).length()
+		if d < best_d:
+			best_d = d
+			best = npc
+	for entry in _all:
+		if not is_instance_valid(entry):
+			continue
+		var other := entry as Node3D
+		if str(other.get("person_id")).begins_with("gr_"):
+			other.call("set_hold", other == best, pos)
+	return best
+
+
 # --- Small talk ---
 
 func _free_to_chat() -> bool:
-	return not sleeping and not seated and not hold and not _cowering and _chat_partner == null and _chat_cd <= 0.0 and not _walking and _action == ""
+	return _route_kind == "" and not _sheltered and not _at_errand and not sleeping and not seated and not hold and not _cowering and _chat_partner == null and _chat_cd <= 0.0 and not _walking and _action == ""
 
 
 ## Called when this person is about to pick something to do: maybe start talking to a neighbour.

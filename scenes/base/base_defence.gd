@@ -42,6 +42,9 @@ const HiveAssault := preload("res://scenes/base/hive_assault.gd")
 const AlienEcology := preload("res://scenes/base/alien_ecology.gd")
 const ColonyWatch := preload("res://scenes/base/colony_watch.gd")
 const CompoundLife := preload("res://scenes/base/compound_life.gd")
+const NpcScript := preload("res://scenes/interior/interior_npc.gd")
+const NpcNav := preload("res://scripts/npc_nav.gd")
+const CrewTalk := preload("res://data/crew_talk.gd")
 const ChatterScript := preload("res://scenes/base/radio_chatter.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const RaidDirector := preload("res://scenes/base/raid_director.gd")
@@ -146,6 +149,7 @@ func _ready() -> void:
 	grounds.scale = Vector3.ONE * WS.S
 	add_child(grounds)
 	GroundsKit.build(grounds, _bobbers)
+	_register_nav()
 	var life := CompoundLife.new()
 	add_child(life)
 	life.setup(grounds, _world, _chatter)
@@ -622,6 +626,37 @@ func _nearest_craft(max_distance: float = BOARD_DISTANCE):
 	return best
 
 
+## Stage 86: tell the people of the compound where the buildings, shelters and favourite places are.
+func _register_nav() -> void:
+	NpcNav.reset()
+	NpcNav.raid_until = 0.0
+	NpcNav.add_circle(Vector3.ZERO, 8.5)  # the lighthouse
+	NpcNav.add_box(Layout.BARRACKS + Vector3(0.0, 0.0, -9.0), 18.5, 7.5)
+	NpcNav.add_box(Layout.STATION + Vector3(0.0, 0.0, -2.0), 10.0, 6.0)
+	var tower: Vector3 = GroundsKit.TOWER_POS * WS.S
+	NpcNav.add_box(tower, 8.5, 8.5)
+	# Where to run when a raid or a storm hits: under the lighthouse, the barracks front, the station.
+	NpcNav.add_shelter(Vector3(0.0, 0.0, 10.0))
+	NpcNav.add_shelter(Layout.BARRACKS + Vector3(0.0, 0.0, 4.0))
+	NpcNav.add_shelter(Layout.COACH_BAY + Vector3(0.0, 0.0, 3.0))
+	# Places people walk to on their own errands.
+	NpcNav.add_poi("bus station", Layout.COACH_BAY + Vector3(4.0, 0.0, 4.0))
+	NpcNav.add_poi("barracks", Layout.BARRACKS + Vector3(-6.0, 0.0, 6.0))
+	NpcNav.add_poi("lighthouse steps", Vector3(5.0, 0.0, 12.0))
+	NpcNav.add_poi("control tower", tower + Vector3(-13.0, 0.0, 0.0))
+	NpcNav.add_poi("garden", Vector3(-24.0, 0.0, -26.0) * WS.S)
+	NpcNav.add_poi("fuel depot", Vector3(45.0, 0.0, 43.5) * WS.S + Vector3(-6.0, 0.0, 0.0))
+
+
+## Whoever is within reach of the player and not busy running for cover.
+func _crew_target(p: Vector3) -> Dictionary:
+	var npc: Node3D = NpcScript.pick_talk(p, 3.4)
+	if npc == null:
+		return {}
+	var who := str(npc.get("display_name")).get_slice(" (", 0)
+	return {"kind": "talk", "index": -1, "npc": npc, "name": who, "text": "Talk to %s" % who}
+
+
 ## What the player can do in the control tower right now: ride a lift or talk to someone. {} if nothing.
 func _tower_target() -> Dictionary:
 	if not _peaceful or _flying or _player == null:
@@ -629,7 +664,7 @@ func _tower_target() -> Dictionary:
 	var p: Vector3 = _player.global_position
 	var rel := p - GroundsKit.TOWER_POS * WS.S
 	if absf(rel.x) > 30.0 or absf(rel.z) > 30.0:
-		return {}
+		return _crew_target(p)
 	var up := rel.y > GroundsKit.TOWER_H - 3.0
 	var lift: Vector3 = GroundsKit.TOWER_LIFT_CAB if up else GroundsKit.TOWER_LIFT_LOBBY
 	if (up or rel.y < 5.0) and Vector2(rel.x - lift.x, rel.z - lift.z).length() < 2.4:
@@ -646,7 +681,7 @@ func _tower_target() -> Dictionary:
 			best = i
 	if best >= 0:
 		return {"kind": "talk", "index": best, "text": "Talk to %s" % GroundsKit.tower_people[best]["name"]}
-	return {}
+	return _crew_target(p)
 
 
 func _tower_do(target: Dictionary) -> void:
@@ -660,7 +695,14 @@ func _tower_do(target: Dictionary) -> void:
 			_player.global_position = base + Vector3(0.8, 0.4, 0.0)
 			_player.velocity = Vector3.ZERO
 		"talk":
-			var person: Dictionary = GroundsKit.tower_people[int(target["index"])]
+			var person: Dictionary
+			if target.has("npc"):
+				var crew_node: Node3D = target["npc"]
+				person = {"node": crew_node, "name": str(target["name"]), "role": "", "talk_id": str(crew_node.get("person_id"))}
+				CrewTalk.speaker = str(target["name"])
+				CrewTalk.doing = str(crew_node.call("status_line"))
+			else:
+				person = GroundsKit.tower_people[int(target["index"])]
 			_open_talk(person)
 
 
@@ -672,7 +714,7 @@ func _open_talk(person: Dictionary) -> void:
 		_talk_layer = CanvasLayer.new()
 		_talk_layer.layer = 30
 		add_child(_talk_layer)
-	_talk_panel = DialoguePanel.create("tw_" + str(person["role"]))
+	_talk_panel = DialoguePanel.create(str(person.get("talk_id", "tw_" + str(person["role"]))))
 	_talk_panel.closed.connect(_close_talk)
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
