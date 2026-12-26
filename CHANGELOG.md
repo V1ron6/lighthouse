@@ -3,6 +3,11 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 97 - Night life and combat feedback
+Free-hand stage (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run). Testing is next year.
+- Night sky (`scenes/base/night_life.gd`): a slow green-to-violet aurora curtain to the north over the hive, shooting stars every 7 to 16 s, and 90 fireflies drifting over the compound. All fade in only when it is properly dark.
+- Combat feedback (`scenes/ui/combat_feedback.gd`): a hit marker on the crosshair (red on a kill) and kill-streak call-outs inside a 4 s window: Double, Triple, Multi, Rampage, Unstoppable, Legendary. Streaks give the music a small push. Works from the turret too.
+
 ## Stage 96 - Piano and battle music, gaps
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing moved to next year (97 testing, 98 export .exe).
 - Music: new calm classical-style piano (rolling arpeggios and a singing melody over A minor, F, C, G), synthesised in code, original. It plays in quiet times and fades out as a fight builds.

@@ -10,6 +10,8 @@ const MinimapScript := preload("res://scenes/ui/minimap.gd")
 const VehicleHud := preload("res://scenes/ui/vehicle_hud.gd")
 const BaseScript := preload("res://scenes/base/lighthouse_base.gd")
 const TurretScript := preload("res://scenes/base/turret.gd")
+const FeedbackScript := preload("res://scenes/ui/combat_feedback.gd")
+const NightLifeScript := preload("res://scenes/base/night_life.gd")
 const ComradeScript := preload("res://scenes/base/comrade.gd")
 const AircraftScript := preload("res://scenes/vehicles/aircraft.gd")
 const LiftScript := preload("res://scenes/base/lift_platform.gd")
@@ -202,6 +204,7 @@ func _ready() -> void:
 	_tune_lights()
 
 	_hud = HudScript.new()
+	add_child(FeedbackScript.new())
 	add_child(_hud)
 	_minimap = MinimapScript.new()
 	_minimap.colonies = _colonies
@@ -379,6 +382,11 @@ func _build_environment() -> void:
 	weather.world = world
 	add_child(weather)
 	add_child(BirdKit.new())
+	var night_life := NightLifeScript.new()
+	night_life.world = world
+	night_life.centre = FENCE_CENTRE
+	night_life.radius = 90.0
+	add_child(night_life)
 	_chatter = ChatterScript.new()
 	add_child(_chatter)
 	add_child(LandscapeKit.new())

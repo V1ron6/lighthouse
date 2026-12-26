@@ -399,6 +399,21 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/night_life.gd`
+
+**What it is:** Night sky and night life (Stage 97): a slow aurora to the north over the hive, shooting stars, and fireflies drifting over the compound. All of it fades in with WorldEnv.night_amount().
+
+**Script:** extends `Node3D`.
+
+**Constants:** `FIREFLIES`, `AURORA_SHADER`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/patrol_guard.gd`
 
 **What it is:** A guard comrade walking a beat (an arc of the fence ring) and fighting aliens that come close. Spawned by base_defence._build_guards.

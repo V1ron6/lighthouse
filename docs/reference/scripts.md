@@ -162,6 +162,7 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/comrade.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
+- `scenes/base/night_life.gd` (path reference (preload/load/scene change))
 - `scenes/base/perimeter_fence.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
@@ -581,6 +582,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (class name `WorldEnv`)
+- `scenes/base/night_life.gd` (class name `WorldEnv`)
 - `scenes/base/telescope_view.gd` (class name `WorldEnv`)
 - `scenes/colonies/colony_town.gd` (class name `WorldEnv`)
 - `scenes/interior/lighthouse_interior.gd` (class name `WorldEnv`)

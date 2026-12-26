@@ -94,7 +94,7 @@ choice is "defend" or "continue"
 ## `enemy_killed(enemy_type: String)`
 
 - **Emitted by:** `scenes/enemies/flyer.gd`, `scenes/enemies/mothership.gd`, `scenes/enemies/scout.gd`, `scenes/enemies/soldier.gd`
-- **Listened to by:** `autoload/game_manager.gd`, `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/mission_runner.gd`, `scenes/enemies/soldier.gd`, `scenes/levels/test_arena.gd`, `scenes/missions/mission_level.gd`, `scenes/ui/crosshair.gd`
+- **Listened to by:** `autoload/game_manager.gd`, `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/mission_runner.gd`, `scenes/enemies/soldier.gd`, `scenes/levels/test_arena.gd`, `scenes/missions/mission_level.gd`, `scenes/ui/combat_feedback.gd`, `scenes/ui/crosshair.gd`
 
 
 ## `hit_landed`
@@ -102,7 +102,7 @@ choice is "defend" or "continue"
 The player (on foot or flying) damaged an enemy. Drives the hit marker.
 
 - **Emitted by:** `scenes/base/turret.gd`, `scenes/vehicles/aircraft.gd`, `scenes/weapons/energy_rifle.gd`, `scenes/weapons/machete.gd`
-- **Listened to by:** `autoload/music.gd`, `scenes/ui/crosshair.gd`
+- **Listened to by:** `autoload/music.gd`, `scenes/ui/combat_feedback.gd`, `scenes/ui/crosshair.gd`
 
 
 ## `wave_started(wave: int)`

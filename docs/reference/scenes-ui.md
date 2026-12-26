@@ -74,6 +74,21 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/combat_feedback.gd`
+
+**What it is:** Combat feedback (Stage 97): a hit marker on the crosshair when a shot lands, and a kill-streak call-out ("Double kill", "Triple kill", ...) when aliens fall in quick succession.
+
+**Script:** extends `CanvasLayer`.
+
+**Constants:** `STREAK_WINDOW`, `CALLS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/controls_panel.gd`
 
 **What it is:** The controls screen: every key grouped by activity.

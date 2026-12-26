@@ -2,7 +2,7 @@
 
 - [Aircraft](scenes-vehicles.md) (6 files)
 - [Autoloads (global singletons)](autoload.md) (10 files)
-- [Base defence scene](scenes-base.md) (35 files)
+- [Base defence scene](scenes-base.md) (36 files)
 - [Data tables](data.md) (10 files)
 - [Enemies](scenes-enemies.md) (5 files)
 - [Event bus (who emits and listens)](events.md)
@@ -13,7 +13,7 @@
 - [Project settings](project-godot.md) (1 files)
 - [Shared scripts (builders, kits, helpers)](scripts.md) (30 files)
 - [Story screen](scenes-story.md) (2 files)
-- [UI](scenes-ui.md) (20 files)
+- [UI](scenes-ui.md) (21 files)
 - [Weapons](scenes-weapons.md) (3 files)
 - [scenes/colonies](scenes-colonies.md) (3 files)
 - [scenes/pickups](scenes-pickups.md) (1 files)

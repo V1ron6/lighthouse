@@ -66,6 +66,7 @@ Back to [index](README.md).
 - `scenes/levels/test_arena.gd` (autoload `EventBus`)
 - `scenes/missions/mission_level.gd` (autoload `EventBus`)
 - `scenes/missions/mission_select.gd` (autoload `EventBus`)
+- `scenes/ui/combat_feedback.gd` (autoload `EventBus`)
 - `scenes/ui/crosshair.gd` (autoload `EventBus`)
 - `scenes/ui/game_hud.gd` (autoload `EventBus`)
 - `scenes/ui/loans.gd` (autoload `EventBus`)
@@ -184,6 +185,7 @@ Back to [index](README.md).
 - `scenes/interior/lighthouse_interior.gd` (autoload `Music`)
 - `scenes/levels/main.gd` (autoload `Music`)
 - `scenes/title/title_screen.gd` (autoload `Music`)
+- `scenes/ui/combat_feedback.gd` (autoload `Music`)
 
 
 ---
