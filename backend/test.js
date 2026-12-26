@@ -1,9 +1,12 @@
-// Run: node test.js   (starts its own server on a temp data dir)
+// Run: node test.js   (in-memory Postgres via pg-mem, no database needed)
 const assert = require("assert");
-const os = require("os"), fs = require("fs"), path = require("path");
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "lh-"));
-const app = require("./server");
-const srv = app.listen(0, async () => {
+const { newDb } = require("pg-mem");
+const { createApp, init } = require("./server");
+(async () => {
+const { Pool } = newDb().adapters.createPg();
+const pool = new Pool();
+await init(pool);
+const srv = createApp(pool).listen(0, async () => {
   const base = "http://127.0.0.1:" + srv.address().port;
   const call = async (m, p, body, tok) => {
     const r = await fetch(base + p, { method: m, headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -28,7 +31,9 @@ const srv = app.listen(0, async () => {
     assert.equal((await call("POST", "/api/login", { username: "Ama K", password: "secret12" })).s, 429);
     assert.equal((await call("DELETE", "/api/account", null, tok)).s, 200);
     assert.equal((await call("GET", "/api/save", null, tok)).s, 401);
+    assert.equal((await call("GET", "/api/health")).s, 200);
     console.log("all backend tests passed");
   } catch (e) { console.error("FAILED", e.message); process.exitCode = 1; }
   srv.close();
 });
+})();

@@ -4,12 +4,22 @@ extends Node
 ## so a missing server just means "still offline". The cloud password is never stored.
 
 const TIMEOUT := 15.0
+## Your deployed backend, built into the game, e.g. "https://lighthouse-backup.onrender.com".
+## While this is empty, the Account screen shows an address box so players can type one.
+const SERVER_URL := ""
 
 var base_url := ""
 var _token := ""
 
 
+## True when the server address is built in and players are never asked for one.
+static func is_baked() -> bool:
+	return SERVER_URL.begins_with("http://") or SERVER_URL.begins_with("https://")
+
+
 static func saved_url() -> String:
+	if is_baked():
+		return SERVER_URL
 	var config := ConfigFile.new()
 	if config.load(GameManager.PROFILE_PATH) != OK:
 		return ""

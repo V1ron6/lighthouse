@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 92c
+- Backend storage moved from JSON files to Postgres (Neon): `users`, `saves` and `meta` tables, created on first start; set `DATABASE_URL`. Survives redeploys. `npm test` now runs against an in-memory Postgres (pg-mem) and passes. Not run against a real Neon database yet.
+
+## Stage 92b
+- `CloudBackup.SERVER_URL` (scripts/cloud_backup.gd): put your deployed backend address there and it is built into the game; the Account screen then hides the address box. Left empty, players type an address as before. NOT TESTED.
+
 ## Stage 92
 Backend: user accounts with passwords, and optional cloud backup (NOT TESTED in Godot; the Node server WAS run and its API tests pass; GDScript only had the bracket/indent, duplicate-local and duplicate-const scans).
 - Passwords on this computer (`scripts/accounts.gd`): salted, iterated SHA-256 in `user://accounts.cfg`, never stored as text. New users must choose a password (4+ characters) at login; users from before this stage can still log in and set one on the Account screen. Deleting a user removes their password.

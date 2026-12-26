@@ -3,17 +3,21 @@
 Cloud backup for Lighthouse saves. The game is fully offline; it only calls this server when the
 player presses **Back up now** or **Restore** on the Account screen.
 
+Storage is Postgres (Neon). Tables are created on first start.
+
 ```
 cd backend
 npm install
-npm start          # http://localhost:8787
-npm test           # self-contained API tests
+DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require" npm start   # :8787
+npm test           # API tests against an in-memory Postgres, no database needed
 ```
 
-Env: `PORT` (8787), `DATA_DIR` (./data), `TOKEN_SECRET` (auto-generated into data/secret.key).
+Env: `DATABASE_URL` (required), `PORT` (8787), `TOKEN_SECRET` (optional; else one is generated once and kept in the `meta` table).
+
+Render: Web Service, root directory `backend`, build `npm install`, start `npm start`, env `DATABASE_URL`.
 
 Endpoints: `POST /api/register`, `POST /api/login`, `PUT|GET /api/save`, `DELETE /api/account`, `GET /api/health`.
-Passwords: scrypt + per-user salt. Tokens: HMAC-signed, 7 days. Saves: one JSON per user, max 2 MB.
+Passwords: scrypt + per-user salt. Tokens: HMAC-signed, 7 days. Saves: one row per user, max 2 MB.
 Login throttle: 8 failures / 10 min per IP + username.
 
 Deploy behind HTTPS (the password is sent in the request body). In the game, open

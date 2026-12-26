@@ -5,5 +5,7 @@
   "main": "server.js",
   "scripts": { "start": "node server.js", "test": "node test.js" },
   "license": "MIT",
-  "dependencies": { "express": "^4.19.2" }
+  "devDependencies": { "pg-mem": "^3.0.2" },
+  "dependencies": { "express": "^4.19.2",
+    "pg": "^8.11.5" }
 }

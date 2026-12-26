@@ -108,9 +108,9 @@ Back to [index](README.md).
 
 **Script:** extends `Node`.
 
-**Public functions:** `saved_url()`, `remember_url()`, `set_url()`, `sign_in()`, `upload()`, `download()`
+**Public functions:** `is_baked()`, `saved_url()`, `remember_url()`, `set_url()`, `sign_in()`, `upload()`, `download()`
 
-**Constants:** `TIMEOUT`
+**Constants:** `TIMEOUT`, `SERVER_URL`
 
 **Used by:**
 

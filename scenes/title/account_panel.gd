@@ -62,6 +62,9 @@ func _ready() -> void:
 	box.add_child(help)
 	_url = _field(box, "Server address, e.g. https://backup.example.com", false)
 	_url.text = CloudBackup.saved_url()
+	if CloudBackup.is_baked():
+		_url.visible = false
+		help.text = "Back up your save to the Lighthouse server. Your cloud password is sent to it and never stored here."
 	_cloud_pass = _field(box, "Cloud password (6+ characters)", true)
 	_create = CheckBox.new()
 	_create.text = "Create a new cloud account with this username"
