@@ -7,6 +7,7 @@ const ItemData := preload("res://data/item_data.gd")
 const WeaponData := preload("res://data/weapon_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
+const Accounts := preload("res://scripts/accounts.gd")
 const StoryData := preload("res://data/story_data.gd")
 ## Loaded when needed, not preloaded: the loan script refers back to this autoload.
 const LOAN_SCRIPT := "res://scripts/loan_system.gd"
@@ -935,6 +936,7 @@ func delete_user(user: String) -> bool:
 	if found == "" or found.to_lower() == player_name.to_lower():
 		return false
 	known_users.erase(found)
+	Accounts.remove(found)
 	var path := "user://lighthouse_save_%s.json" % _slug(found)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)

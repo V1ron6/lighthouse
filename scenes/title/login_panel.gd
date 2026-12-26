@@ -2,9 +2,12 @@ extends ColorRect
 ## Login: type a username (or pick one already on this computer). The game calls you by it
 ## everywhere, and each username keeps its own save. Emits `done` once someone is logged in.
 
+const Accounts := preload("res://scripts/accounts.gd")
+
 signal done
 
 var _field: LineEdit
+var _pass: LineEdit
 var _note: Label
 var _can_cancel := false
 var _users_box: VBoxContainer
@@ -51,8 +54,16 @@ func _ready() -> void:
 	_field.custom_minimum_size = Vector2(0, 52)
 	_field.add_theme_font_size_override("font_size", 24)
 	_field.text = GameManager.player_name
-	_field.text_submitted.connect(func(_text): _submit())
+	_field.text_submitted.connect(func(_text): _pass.grab_focus())
 	box.add_child(_field)
+	_pass = LineEdit.new()
+	_pass.placeholder_text = "Password (new users: choose one, %d+ characters)" % Accounts.MIN_LENGTH
+	_pass.secret = true
+	_pass.max_length = Accounts.MAX_LENGTH
+	_pass.custom_minimum_size = Vector2(0, 52)
+	_pass.add_theme_font_size_override("font_size", 24)
+	_pass.text_submitted.connect(func(_text): _submit())
+	box.add_child(_pass)
 	_note = Label.new()
 	_note.modulate = Color(1.0, 0.6, 0.5)
 	box.add_child(_note)
@@ -128,13 +139,38 @@ func _delete(user: String) -> void:
 
 func _choose(user: String) -> void:
 	_field.text = user
+	if Accounts.has_password(user) and _pass.text == "":
+		_note.text = "Enter the password for %s." % user
+		_pass.grab_focus()
+		return
 	_submit()
 
 
 func _submit() -> void:
-	if not GameManager.login(_field.text):
+	var cleaned := GameManager.clean_name(_field.text)
+	if cleaned == "":
 		_note.text = "Enter a name with letters or numbers."
 		return
+	var matched := ""
+	for existing in GameManager.known_users:
+		if str(existing).to_lower() == cleaned.to_lower():
+			matched = str(existing)
+	var is_new := matched == ""
+	if is_new:
+		if not Accounts.valid_password(_pass.text):
+			_note.text = "New user: choose a password of %d to %d characters." % [Accounts.MIN_LENGTH, Accounts.MAX_LENGTH]
+			_pass.grab_focus()
+			return
+	elif not Accounts.verify(matched, _pass.text):
+		_note.text = "Wrong password for %s." % matched
+		_pass.text = ""
+		_pass.grab_focus()
+		return
+	if not GameManager.login(cleaned):
+		_note.text = "Enter a name with letters or numbers."
+		return
+	if is_new:
+		Accounts.set_password(GameManager.player_name, _pass.text)
 	Sfx.play("click")
 	done.emit()
 	queue_free()

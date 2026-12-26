@@ -8,6 +8,7 @@ const MenuBackdrop := preload("res://scenes/ui/menu_backdrop.gd")
 const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
 const LoginPanel := preload("res://scenes/title/login_panel.gd")
+const AccountPanel := preload("res://scenes/title/account_panel.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 const PICTURE := "res://assets/title/title.png"
@@ -88,6 +89,7 @@ func _build_column() -> Control:
 	var load_button := _menu_item(box, "Load game", "Carry on from your last save.", _on_load_game)
 	load_button.disabled = not GameManager.has_save()
 	_menu_item(box, "Switch user", "Log in as someone else. Every user has their own save.", func(): _open_login(true))
+	_menu_item(box, "Account", "Password for this user, and optional cloud backup.", _open_account)
 	_menu_item(box, "Settings", "Sound, graphics and the rest.", func(): add_child(AudioPanel.new()))
 	_menu_item(box, "Controls", "See and rebind every key.", func(): add_child(ControlsPanel.new()))
 	_menu_item(box, "Quit", "Close the game.", func(): get_tree().quit())
@@ -201,6 +203,12 @@ func _build_bar() -> Control:
 	version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(version)
 	return bar
+
+
+func _open_account() -> void:
+	var panel := AccountPanel.new()
+	panel.changed.connect(func(): get_tree().reload_current_scene())
+	add_child(panel)
 
 
 func _open_login(can_cancel: bool) -> void:

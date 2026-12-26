@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 92
+Backend: user accounts with passwords, and optional cloud backup (NOT TESTED in Godot; the Node server WAS run and its API tests pass; GDScript only had the bracket/indent, duplicate-local and duplicate-const scans).
+- Passwords on this computer (`scripts/accounts.gd`): salted, iterated SHA-256 in `user://accounts.cfg`, never stored as text. New users must choose a password (4+ characters) at login; users from before this stage can still log in and set one on the Account screen. Deleting a user removes their password.
+- Login panel has a password field; known users with a password must enter it.
+- New Title > Account screen (`scenes/title/account_panel.gd`): set or change the password; back up the save to a server, or restore it (the old local save is kept as `.bak`). Server address is remembered; the cloud password is never stored.
+- `scripts/cloud_backup.gd`: small HTTP client. Every call returns `{ok, error}` and never crashes; no server just means "still offline". The game only talks to the network when you press Back up or Restore.
+- New `backend/` (Node + Express): register, login (scrypt, HMAC tokens, throttle), save upload/download (2 MB cap), delete account. `npm test` runs a self-contained API test. See `backend/README.md`.
+
 ## Stage 91
 Sounds and the first colony interior (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run).
 - New synthesized sounds (`scripts/synth.gd`, listed in `Sfx.SYNTH`): `siren`, `horn`, `engine` (loops), `wave`, `gull`, `step`, `chime`, `bell`.

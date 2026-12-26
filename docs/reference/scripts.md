@@ -7,6 +7,25 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/accounts.gd`
+
+**What it is:** Local passwords (Stage 92). Each username may have a password; it is stored only as a salted, iterated SHA-256 hash in user://accounts.cfg, never as text. A user with no password (made before this stage) can still log in, and is offered the chance to set one.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `valid_password()`, `has_password()`, `set_password()`, `verify()`, `remove()`
+
+**Constants:** `PATH`, `ITERATIONS`, `MIN_LENGTH`, `MAX_LENGTH`
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/title/account_panel.gd` (path reference (preload/load/scene change))
+- `scenes/title/login_panel.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/aircraft_kit.gd`
 
 **What it is:** Code-built low-poly aircraft (same flat-shaded style as the character kit). Both face -Z, with the origin where the aircraft sits 0.6 m above the ground. The jet's rig carries meta "afterburner" (a material); the helicopter's carries "rotor" and "tail_rotor" (nodes the aircraft script spins).
@@ -79,6 +98,23 @@ Back to [index](README.md).
 - `scenes/interior/interior_npc.gd` (path reference (preload/load/scene change))
 - `scenes/levels/character_preview.gd` (path reference (preload/load/scene change))
 - `scripts/aircraft_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/cloud_backup.gd`
+
+**What it is:** Optional cloud backup client (Stage 92). Talks to the server in backend/ only when the player presses Back up or Restore. Every call returns {ok, error?, ...} and never throws, so a missing server just means "still offline". The cloud password is never stored.
+
+**Script:** extends `Node`.
+
+**Public functions:** `saved_url()`, `remember_url()`, `set_url()`, `sign_in()`, `upload()`, `download()`
+
+**Constants:** `TIMEOUT`
+
+**Used by:**
+
+- `scenes/title/account_panel.gd` (path reference (preload/load/scene change))
 
 
 ---

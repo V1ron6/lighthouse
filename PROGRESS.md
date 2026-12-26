@@ -236,7 +236,7 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 84: world pass (sea and harbour, colony landmarks, road lamps and km boards, ground cover). NOT TESTED.
 - Stage 85: UI polish (auto quality, interface size slider, ground cover and auto-dispatch switches, prop culling). NOT TESTED.
 - Stage 85b: raid and event notices small (20 pt, 3 s). NOT TESTED.
-- Roadmap: 92 backend, 93 testing, 94 export .exe.
+- Roadmap: 93 testing, 94 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.
@@ -244,3 +244,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 90: in-game calendar; slow timers shown in hours/days/weeks/months. NOT TESTED.
 - Stage 90b: hotfix for duplicate `saved_fallen` in game_manager.gd and three untyped locals. NOT TESTED.
 - Stage 91: new sounds (siren, horn, engine, waves, gulls, footsteps, chime, bell) and the colony Town Hall + Clinic with Clerk and Medic. NOT TESTED.
+- Stage 92: accounts with passwords, Account screen, optional cloud backup and the backend/ server (server tested, game side NOT TESTED).

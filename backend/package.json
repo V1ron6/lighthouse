@@ -1,0 +1,9 @@
+{
+  "name": "lighthouse-backend",
+  "version": "1.0.0",
+  "description": "Optional cloud backup for Lighthouse saves. The game works fully offline without it.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "license": "MIT",
+  "dependencies": { "express": "^4.19.2" }
+}
