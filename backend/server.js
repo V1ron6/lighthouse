@@ -74,7 +74,7 @@ function createApp(pool) {
     const header = req.get("Authorization") || "";
     const key = readToken(header.startsWith("Bearer ") ? header.slice(7) : "");
     if (key) {
-      const r = await pool.query("SELECT 1 FROM users WHERE key = $1", [key]);
+      const r = await pool.query("SELECT 1 FROM lh_users WHERE key = $1", [key]);
       if (r.rowCount) { req.userKey = key; return next(); }
     }
     res.status(401).json({ error: "Please sign in again." });
@@ -93,11 +93,11 @@ function createApp(pool) {
       return res.status(400).json({ error: "Cloud passwords need at least 6 characters." });
     const salt = crypto.randomBytes(16).toString("hex");
     const taken = { error: "That username is taken on this server." };
-    if ((await pool.query("SELECT 1 FROM users WHERE key = $1", [keyOf(name)])).rowCount)
+    if ((await pool.query("SELECT 1 FROM lh_users WHERE key = $1", [keyOf(name)])).rowCount)
       return res.status(409).json(taken);
     try {
       await pool.query(
-        "INSERT INTO users (key, name, salt, hash, created) VALUES ($1,$2,$3,$4,$5)",
+        "INSERT INTO lh_users (key, name, salt, hash, created) VALUES ($1,$2,$3,$4,$5)",
         [keyOf(name), name, salt, hashPassword(password, salt), Date.now()]);
     } catch (e) {
       if (e && e.code === "23505") return res.status(409).json(taken); // lost a race
@@ -111,7 +111,7 @@ function createApp(pool) {
     const password = req.body && req.body.password;
     const id = req.ip + "|" + keyOf(name);
     if (throttled(id)) return res.status(429).json({ error: "Too many tries. Wait ten minutes." });
-    const r = await pool.query("SELECT salt, hash FROM users WHERE key = $1", [keyOf(name)]);
+    const r = await pool.query("SELECT salt, hash FROM lh_users WHERE key = $1", [keyOf(name)]);
     const user = r.rows[0];
     const ok = user && typeof password === "string" && sameHex(user.hash, hashPassword(password, user.salt));
     if (!ok) { noteFail(id); return res.status(401).json({ error: "Wrong username or password." }); }
@@ -127,20 +127,20 @@ function createApp(pool) {
     catch { return res.status(400).json({ error: "That is not a Lighthouse save." }); }
     const updated = Date.now();
     await pool.query(
-      "INSERT INTO saves (key, updated, save) VALUES ($1,$2,$3) ON CONFLICT (key) DO UPDATE SET updated = $2, save = $3",
+      "INSERT INTO lh_saves (key, updated, save) VALUES ($1,$2,$3) ON CONFLICT (key) DO UPDATE SET updated = $2, save = $3",
       [req.userKey, updated, text]);
     res.json({ ok: true, updated });
   }));
 
   app.get("/api/save", auth, wrap(async (req, res) => {
-    const r = await pool.query("SELECT updated, save FROM saves WHERE key = $1", [req.userKey]);
+    const r = await pool.query("SELECT updated, save FROM lh_saves WHERE key = $1", [req.userKey]);
     if (!r.rowCount) return res.status(404).json({ error: "No backup on the server yet." });
     res.json({ ok: true, updated: Number(r.rows[0].updated), save: r.rows[0].save });
   }));
 
   app.delete("/api/account", auth, wrap(async (req, res) => {
-    await pool.query("DELETE FROM saves WHERE key = $1", [req.userKey]);
-    await pool.query("DELETE FROM users WHERE key = $1", [req.userKey]);
+    await pool.query("DELETE FROM lh_saves WHERE key = $1", [req.userKey]);
+    await pool.query("DELETE FROM lh_users WHERE key = $1", [req.userKey]);
     res.json({ ok: true });
   }));
 
@@ -153,12 +153,12 @@ function createApp(pool) {
 
 // Creates the tables if needed and settles the token secret (env wins, else one kept in the DB).
 async function init(pool) {
-  await pool.query("CREATE TABLE IF NOT EXISTS users (key TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, created BIGINT NOT NULL)");
-  await pool.query("CREATE TABLE IF NOT EXISTS saves (key TEXT PRIMARY KEY, updated BIGINT NOT NULL, save TEXT NOT NULL)");
-  await pool.query("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+  await pool.query("CREATE TABLE IF NOT EXISTS lh_users (key TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, created BIGINT NOT NULL)");
+  await pool.query("CREATE TABLE IF NOT EXISTS lh_saves (key TEXT PRIMARY KEY, updated BIGINT NOT NULL, save TEXT NOT NULL)");
+  await pool.query("CREATE TABLE IF NOT EXISTS lh_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
   if (!SECRET) {
-    await pool.query("INSERT INTO meta (k, v) VALUES ('secret', $1) ON CONFLICT (k) DO NOTHING", [crypto.randomBytes(32).toString("hex")]);
-    SECRET = (await pool.query("SELECT v FROM meta WHERE k = 'secret'")).rows[0].v;
+    await pool.query("INSERT INTO lh_meta (k, v) VALUES ('secret', $1) ON CONFLICT (k) DO NOTHING", [crypto.randomBytes(32).toString("hex")]);
+    SECRET = (await pool.query("SELECT v FROM lh_meta WHERE k = 'secret'")).rows[0].v;
   }
 }
 

@@ -247,3 +247,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 92: accounts with passwords, Account screen, optional cloud backup and the backend/ server (server tested, game side NOT TESTED).
 - Stage 92b: backend URL can be built into the game (CloudBackup.SERVER_URL). NOT TESTED.
 - Stage 92c: backend storage on Neon Postgres (tests pass on in-memory Postgres; not yet run on real Neon).
+- Stage 92d: backend tables prefixed lh_; game points at the Render server. NOT TESTED in game.

@@ -6,7 +6,7 @@ extends Node
 const TIMEOUT := 15.0
 ## Your deployed backend, built into the game, e.g. "https://lighthouse-backup.onrender.com".
 ## While this is empty, the Account screen shows an address box so players can type one.
-const SERVER_URL := ""
+const SERVER_URL := "https://lighthouse-zm99.onrender.com"
 
 var base_url := ""
 var _token := ""

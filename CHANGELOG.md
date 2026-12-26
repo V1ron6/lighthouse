@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 92d
+- Backend tables renamed `lh_users`, `lh_saves`, `lh_meta`: other databases already have a `users` table with different columns, and `CREATE TABLE IF NOT EXISTS users` would have skipped it and then failed. Tests pass.
+- `CloudBackup.SERVER_URL` set to https://lighthouse-zm99.onrender.com. NOT TESTED in Godot.
+
 ## Stage 92c
 - Backend storage moved from JSON files to Postgres (Neon): `users`, `saves` and `meta` tables, created on first start; set `DATABASE_URL`. Survives redeploys. `npm test` now runs against an in-memory Postgres (pg-mem) and passes. Not run against a real Neon database yet.
 

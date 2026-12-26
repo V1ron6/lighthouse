@@ -3,7 +3,7 @@
 Cloud backup for Lighthouse saves. The game is fully offline; it only calls this server when the
 player presses **Back up now** or **Restore** on the Account screen.
 
-Storage is Postgres (Neon). Tables are created on first start.
+Storage is Postgres (Neon). Tables (`lh_users`, `lh_saves`, `lh_meta`) are created on first start; the `lh_` prefix lets it share a Neon database with other apps.
 
 ```
 cd backend
@@ -12,7 +12,7 @@ DATABASE_URL="postgresql://...neon.tech/neondb?sslmode=require" npm start   # :8
 npm test           # API tests against an in-memory Postgres, no database needed
 ```
 
-Env: `DATABASE_URL` (required), `PORT` (8787), `TOKEN_SECRET` (optional; else one is generated once and kept in the `meta` table).
+Env: `DATABASE_URL` (required), `PORT` (8787), `TOKEN_SECRET` (optional; else one is generated once and kept in the `lh_meta` table).
 
 Render: Web Service, root directory `backend`, build `npm install`, start `npm start`, env `DATABASE_URL`.
 
