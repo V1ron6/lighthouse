@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 95 - Gun towers, mountable turrets, detail
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- Turrets rebuilt as 7 m gun towers (legs, bracing, ladder, deck with rails and armour, twin 4 m barrels, radar dish, beacon, floodlight, sandbags, crates). Range 95 (was 42), damage 26, shown from 230 m.
+- Moved from beside the lighthouse to vantage points on the radius-178 ring inside the fence (up to ten, north/hive side first, runway gate skipped, slid along the ring if a spot is in water). Ladder faces the compound.
+- Mountable: walk to the foot of a tower, press Use ("Man the turret") to climb up and take the gun. Mouse/touch aims, Fire shoots (0.12 s, 30 damage, 170 m hitscan), heat gauge with overheat lockout, Use again to climb down. Works during attacks.
+- Ground vehicles pitch with acceleration and braking (body dip and lift).
+
 ## Stage 94 - Claude addons 2
 Free-hand stage (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run).
 - Four new colonies, fourteen in all: Halcyon (shore, fish and supplies, 8.2 km), Obsidian Gate (rocky, ammo, 13.4 km), Wren's Rest (mountain, wind-made fuel, 10.8 km) and Solace (desert garden city, supplies, 15.6 km). Placed to keep roads and mounds clear of the others. Each has its own mayor, town layout, people, dialogue, trade profile, vegetation and tint. Three new convoys (Cargo C-14, Tanker T-15, Air A-17). Everything that counts colonies already used `ColonyData.COLONIES.size()`, so fall/retake, the map, market, memorial and council banners (now spaced by count) all scale.

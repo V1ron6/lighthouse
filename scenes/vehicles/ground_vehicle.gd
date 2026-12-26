@@ -23,6 +23,8 @@ const HANGAR_RECT := Rect2(1.5, 22.5, 82.5, 21.0)
 var _wheels: Array[Node3D] = []
 var _wheel_radius := 0.5
 var _lean := 0.0
+var _pitch_body := 0.0
+var _prev_fwd := 0.0
 var _turret: Node3D
 var _inside_fence := true
 var _last_dry := Vector2.INF
@@ -543,6 +545,12 @@ func _animate_parts(delta: float) -> void:
 	for wheel in _wheels:
 		wheel.rotation.x -= spin
 	_model.rotation.z = _lean
+	# Body pitch: the nose lifts when accelerating and dips when braking.
+	var fwd_speed: float = vel.dot(-global_transform.basis.z)
+	var accel: float = (fwd_speed - _prev_fwd) / maxf(delta, 0.001)
+	_prev_fwd = fwd_speed
+	_pitch_body = lerpf(_pitch_body, clampf(accel * 0.0035, -0.05, 0.05), minf(1.0, 6.0 * delta))
+	_model.rotation.x = _pitch_body
 	if _turret != null and active and phase == "flying" and not patrolling:
 		# The turret swings towards the nearest alien in range, otherwise straight ahead.
 		var target_yaw := 0.0

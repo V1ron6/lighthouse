@@ -75,9 +75,10 @@ const FENCE_RADIUS := 190.0  # enlarged in stage 70 (was 132) so the compound ha
 const RUNWAY_GATE := Vector3(126, 0, -158.35)  # on the fence ring, under the runway deck
 ## Jets take off from here, heading down the runway (-Z), and land back on it.
 const RUNWAY_START := Vector3(126, 16.5, 36)  # y = deck height (GroundsKit.DECK_H x WS.S)
-const TURRET_SPOTS: Array[Vector3] = [
-	Vector3(21, 0, 16.5), Vector3(-21, 0, 16.5), Vector3(21, 0, -16.5), Vector3(-21, 0, -16.5),
-]
+## Gun towers stand on the perimeter, just inside the fence, at these bearings (degrees, atan2(z, x)
+## around FENCE_CENTRE). Most useful first: north faces the hive. The runway gate (~304 deg) is skipped.
+const TURRET_RING := 178.0
+const TURRET_BEARINGS: Array[float] = [270.0, 235.0, 335.0, 200.0, 10.0, 165.0, 45.0, 130.0, 100.0, 75.0]
 ## The hangar and its launch pad. The jet is boarded from the pad.
 const HANGAR_POS := Vector3(24, 0, 25.5)
 const PAD_POS := Vector3(24, 0, 13.5)
@@ -104,6 +105,7 @@ var _waves = null
 var _craft: Array = []
 var _current = null
 var _flying := false
+var _mounted: StaticBody3D = null
 var _prompt_shown := false
 var _talk_layer: CanvasLayer = null
 var _talk_panel: Control = null
@@ -298,7 +300,7 @@ func _update_lod(delta: float) -> void:
 	for node in get_tree().get_nodes_in_group("allies"):
 		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 82.0 * Quality.detail()
 	for node in get_tree().get_nodes_in_group("turrets"):
-		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 105.0 * Quality.detail()
+		(node as Node3D).visible = (node as Node3D).global_position.distance_to(eye) < 230.0 * Quality.detail()
 	for craft in _craft:
 		if craft == _current:
 			craft.visible = true
@@ -435,10 +437,57 @@ func _add_wall(pos: Vector3, wall_size: Vector3) -> void:
 
 func _build_turrets() -> void:
 	var owned: int = GameManager.usable_turrets()
-	for i in mini(owned, TURRET_SPOTS.size()):
+	for i in mini(owned, TURRET_BEARINGS.size()):
+		var bearing: float = TURRET_BEARINGS[i]
+		var spot := Vector3.ZERO
+		# Slide along the ring if the first choice is in the water.
+		for _try in 12:
+			var a := deg_to_rad(bearing)
+			spot = FENCE_CENTRE + Vector3(cos(a), 0.0, sin(a)) * TURRET_RING
+			if WaterKit.water_depth(spot.x, spot.z, 0.0) <= 0.3:
+				break
+			bearing += 3.0
 		var turret: StaticBody3D = TurretScript.new()
-		turret.position = TURRET_SPOTS[i]
+		turret.position = spot
+		turret.rotation.y = -deg_to_rad(bearing) - PI * 0.5  # ladder (+Z face) points at the centre
 		add_child(turret)
+
+
+func _turret_near() -> StaticBody3D:
+	if _player == null or _flying:
+		return null
+	for node in get_tree().get_nodes_in_group("turrets"):
+		var turret := node as StaticBody3D
+		if turret != null and turret.has_method("can_mount_from") and turret.can_mount_from(_player.global_position):
+			return turret
+	return null
+
+
+func _mount_turret(turret: StaticBody3D) -> void:
+	_mounted = turret
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_player.remove_from_group("player")
+	_player.visible = false
+	_player.velocity = Vector3.ZERO
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_player.global_position = turret.seat_point()
+	turret.mount(_player)
+	_hud.hide_action()
+
+
+func _leave_turret() -> void:
+	var turret := _mounted
+	_mounted = null
+	if turret == null:
+		return
+	turret.dismount()
+	_player.global_position = turret.exit_point()
+	_player.velocity = Vector3.ZERO
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_player.visible = true
+	_player.add_to_group("player")
+	_player.camera.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## The player's comrades, stationed in a ring around the lighthouse.
@@ -786,10 +835,18 @@ func _update_prompt() -> void:
 	if _talk_panel != null:
 		_prompt_shown = false
 		return
-	if _craft.is_empty() and not _peaceful:
+	var turret_here := _turret_near() if _mounted == null else null
+	if _craft.is_empty() and not _peaceful and turret_here == null and _mounted == null:
 		return
 	var text := ""
-	if _near_door():
+	if _mounted != null:
+		text = "Leave the turret [%s]" % Keybinds.label("use")
+		_hud.hide_action()
+		_prompt_shown = true
+		return
+	if turret_here != null and not _flying:
+		text = "Man the turret [%s]" % Keybinds.label("use")
+	elif _near_door():
 		text = "Enter the lighthouse [%s]" % Keybinds.label("use")
 	elif _flying and _current != null:
 		var colony := _colony_near()
@@ -845,7 +902,14 @@ func _on_flight_toggle(which: String) -> void:
 
 
 func _on_action_pressed() -> void:
+	if _mounted != null:
+		_leave_turret()
+		return
 	if not _prompt_shown:
+		return
+	var turret_here := _turret_near()
+	if turret_here != null:
+		_mount_turret(turret_here)
 		return
 	if _near_door():
 		GameManager.raid = {}

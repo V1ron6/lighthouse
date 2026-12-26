@@ -101,7 +101,7 @@ choice is "defend" or "continue"
 
 The player (on foot or flying) damaged an enemy. Drives the hit marker.
 
-- **Emitted by:** `scenes/vehicles/aircraft.gd`, `scenes/weapons/energy_rifle.gd`, `scenes/weapons/machete.gd`
+- **Emitted by:** `scenes/base/turret.gd`, `scenes/vehicles/aircraft.gd`, `scenes/weapons/energy_rifle.gd`, `scenes/weapons/machete.gd`
 - **Listened to by:** `autoload/music.gd`, `scenes/ui/crosshair.gd`
 
 

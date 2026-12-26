@@ -71,7 +71,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `WS`, `PLAYER_START`, `DOOR_POS`, `DOOR_RANGE`, `DAY_LENGTH`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `RUNWAY_START`, `TURRET_SPOTS`, `HANGAR_POS`, `PAD_POS`, `DECK_Y`, `DECK_PAD_X`, `PAD_X`, `VEHICLE_ORDER`, `GROUND_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`, `FLIGHT_RADIUS`, `DOCK_RANGE`, `DOCK_HEIGHT` ...
+**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `WS`, `PLAYER_START`, `DOOR_POS`, `DOOR_RANGE`, `DAY_LENGTH`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `RUNWAY_START`, `TURRET_RING`, `TURRET_BEARINGS`, `HANGAR_POS`, `PAD_POS`, `DECK_Y`, `DECK_PAD_X`, `PAD_X`, `VEHICLE_ORDER`, `GROUND_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`, `FLIGHT_RADIUS`, `DOCK_RANGE` ...
 
 **Used by:**
 
@@ -555,11 +555,13 @@ Back to [index](README.md).
 
 ## `scenes/base/turret.gd`
 
-**What it is:** Automatic defence turret. Aims at the nearest enemy in range and fires. One turret is part of the starting loadout.
+**What it is:** Vantage-point gun tower (Stage 95). A steel tower with a twin-barrel gun on top, placed on the perimeter where it can see over the fence. It fires on its own at the nearest alien in range. Walk to the foot of the tower and take the "Man the turret" prompt to sit behind the gun yourself: the mouse aims, fire shoots (faster and harder than the automatic gun), the gun heats up and locks briefly if you hold the trigger too long. base_defence.gd handles the prompt and moves the player; this script handles the rest.
 
 **Script:** extends `StaticBody3D`.
 
-**Constants:** `RANGE`, `FIRE_INTERVAL`, `DAMAGE`, `BOLT_COLOR`
+**Public functions:** `can_mount_from()`, `exit_point()`, `seat_point()`, `mount()`, `dismount()`
+
+**Constants:** `RANGE`, `FIRE_INTERVAL`, `DAMAGE`, `BOLT_COLOR`, `TOWER_HEIGHT`, `MOUNT_REACH`, `MANUAL_RANGE`, `MANUAL_INTERVAL`, `MANUAL_DAMAGE`, `HEAT_PER_SHOT`, `COOL_RATE`, `PITCH_MIN`, `PITCH_MAX`
 
 **Used by:**
 
