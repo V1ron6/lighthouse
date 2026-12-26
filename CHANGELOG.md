@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing moved to next year (97 testing, 98 export .exe).
 - Music: new calm classical-style piano (rolling arpeggios and a singing melody over A minor, F, C, G), synthesised in code, original. It plays in quiet times and fades out as a fight builds.
 - Battle: a driving sixteenth-note piano ostinato (from intensity 0.55) and a double-time kick and snare layer (from 0.82) join the drums and brass. Intensity now climbs faster (0.8/s), kills bump it more, and waves start at a higher floor, so fights reach full intensity quickly and ease back down slowly.
+- Fix: the Account screen's Close button was below the bottom of a 720p window. The panel now scrolls, has Close at the top, and Esc closes it.
 - Gap fill: gamepad bindings for Jump (R-Stick click) and Flashlight (Back), which had keyboard only. The mounted turret already uses the stick for aim and the right trigger to fire.
 
 ## Stage 95 - Gun towers, mountable turrets, detail

@@ -29,20 +29,29 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
+	# The content is taller than a 720p window, so it scrolls; Close sits at the top and Esc also closes.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(620.0, minf(620.0, get_viewport_rect().size.y * 0.88))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 26)
-	panel.add_child(margin)
+	scroll.add_child(margin)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	margin.add_child(box)
 
+	var head := HBoxContainer.new()
+	box.add_child(head)
 	var title := Label.new()
 	title.text = "ACCOUNT: %s" % GameManager.display_name()
 	title.add_theme_font_size_override("font_size", 28)
-	box.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_button(head, "Close  [Esc]", queue_free)
 
 	box.add_child(_heading("Password on this computer"))
 	var state := Label.new()
@@ -83,6 +92,12 @@ func _ready() -> void:
 	_note.custom_minimum_size = Vector2(0, 44)
 	box.add_child(_note)
 	_button(box, "Close", queue_free)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		queue_free()
 
 
 func _heading(text: String) -> Label:
