@@ -294,6 +294,7 @@ func _return_bus(entry: Dictionary, count: int, hurt: bool = false) -> void:
 	bus.goto(Layout.TROOP_BAY)
 	bus.arrived.connect(bus.queue_free, CONNECT_ONE_SHOT)
 	if hurt:
+		Sfx.play_at("siren", bus.global_position, -4.0, 120.0)
 		_say("ground", "Ambulance bus inbound from %s with %d wounded. Hospital is ready." % [str(entry["name"]), count])
 	else:
 		_say("ground", "Troop bus inbound from %s with %d soldiers." % [str(entry["name"]), count])

@@ -26,6 +26,23 @@ func _ready() -> void:
 	_sea()
 	_beach()
 	_harbour()
+	_start_sounds()
+
+
+## Quiet surf and the odd gull. Only the base scene has a coast, so these stop with it.
+func _start_sounds() -> void:
+	var surf := Timer.new()
+	surf.wait_time = 5.5
+	surf.autostart = true
+	surf.timeout.connect(func(): Sfx.play("wave", -22.0))
+	add_child(surf)
+	var gulls := Timer.new()
+	gulls.wait_time = 11.0
+	gulls.autostart = true
+	gulls.timeout.connect(func():
+		gulls.wait_time = randf_range(8.0, 22.0)
+		Sfx.play("gull", -24.0))
+	add_child(gulls)
 
 
 func _sea() -> void:

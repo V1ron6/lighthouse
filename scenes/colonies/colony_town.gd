@@ -48,7 +48,7 @@ const KIND_TINT := {"tanker": Color(0.8, 0.35, 0.2), "transport": Color(0.25, 0.
 const ACTS := {
 	"trader": ["work", "look", "wave"], "mayor": ["think", "look", "wave"], "engineer": ["work", "look"],
 	"guard": ["look", "think"], "dockhand": ["work", "stretch", "look"], "kid": ["jump", "spin", "wave"],
-	"elder": ["think", "look"], "citizen": ["wave", "look", "stretch", "think"],
+	"elder": ["think", "look"], "clerk": ["work", "think"], "medic": ["work", "look"], "citizen": ["wave", "look", "stretch", "think"],
 }
 
 ## The colony to visit. Set before changing to the scene.
@@ -95,6 +95,7 @@ var _locals: Array = []
 var _crates: Array = []
 var _board_label: Label3D
 var _talk_target = null
+var _hall_root: Node3D = null
 var _near_pad := false
 var _talk_t := 0.0
 var _board_t := 0.0
@@ -127,6 +128,7 @@ func _ready() -> void:
 		_build_plaza()
 		_build_stalls()
 		_build_yards()
+		_build_hall()
 		_build_houses()
 		_build_pad()
 		_build_scenery()
@@ -141,6 +143,7 @@ func _ready() -> void:
 	_build_plaza()
 	_build_stalls()
 	_build_yards()
+	_build_hall()
 	_build_houses()
 	_build_pad()
 	_build_scenery()
@@ -628,6 +631,83 @@ func _barrel(pos: Vector3) -> void:
 	_crates.append(body)
 
 
+# --- Town hall and clinic (Stage 91): the one house you can walk into ---
+
+## A single-room hall with a door facing the plaza. The west half is the clinic (cots and a
+## medicine cabinet), the east half is the clerk's office (desk, notice board, map).
+func _build_hall() -> void:
+	var tint: Color = _prof["tint"]
+	var spot := Vector3.ZERO
+	var found := false
+	for k in 24:
+		var p := _dir(deg_to_rad(15.0 * float(k) + _rng.randf() * 6.0)) * 36.0
+		if _is_clear(p, 14.0):
+			spot = p
+			found = true
+			break
+	if not found:
+		return
+	_placed.append(spot)
+	var w := 12.0
+	var d := 9.0
+	var h := 3.6
+	var wall := tint.lightened(0.25)
+	var root := Node3D.new()
+	root.position = spot
+	root.rotation.y = _yaw_facing(-spot.normalized())
+	add_child(root)
+	_hall_root = root
+	# The door is in the -Z wall, toward the plaza.
+	var door := 2.6
+	var seg := (w - door) * 0.5
+	_solid(root, Vector3(0.0, h * 0.5, d * 0.5), Vector3(w, h, 0.3), wall)
+	_solid(root, Vector3(-w * 0.5, h * 0.5, 0.0), Vector3(0.3, h, d), wall)
+	_solid(root, Vector3(w * 0.5, h * 0.5, 0.0), Vector3(0.3, h, d), wall)
+	_solid(root, Vector3(-(door * 0.5 + seg * 0.5), h * 0.5, -d * 0.5), Vector3(seg, h, 0.3), wall)
+	_solid(root, Vector3(door * 0.5 + seg * 0.5, h * 0.5, -d * 0.5), Vector3(seg, h, 0.3), wall)
+	_visual(root, Vector3(0.0, h - 0.5, -d * 0.5), Vector3(door, 1.0, 0.3), wall)
+	_visual(root, Vector3(0.0, 0.02, 0.0), Vector3(w, 0.04, d), Color(0.55, 0.5, 0.45))
+	_visual(root, Vector3(0.0, h + 0.15, 0.0), Vector3(w + 0.8, 0.3, d + 0.8), wall.darkened(0.45))
+	_visual(root, Vector3(0.0, h + 0.7, 0.0), Vector3(1.6, 0.9, 1.6), Color(0.3, 0.9, 0.85), 1.4)
+	var sign_label := Label3D.new()
+	sign_label.text = "TOWN HALL  +  CLINIC"
+	sign_label.font_size = 64
+	sign_label.pixel_size = 0.012
+	sign_label.position = Vector3(0.0, h + 0.55, -d * 0.5 - 0.5)
+	sign_label.rotation.y = PI
+	sign_label.modulate = Color(1.0, 0.95, 0.7)
+	sign_label.no_depth_test = false
+	root.add_child(sign_label)
+	# West half: the clinic.
+	for i in 3:
+		var z := -2.4 + 2.4 * float(i)
+		_solid(root, Vector3(-4.6, 0.35, z), Vector3(2.0, 0.7, 0.95), Color(0.85, 0.88, 0.9))
+		_visual(root, Vector3(-5.2, 0.8, z), Vector3(0.6, 0.12, 0.8), Color(0.95, 0.95, 1.0))
+	_solid(root, Vector3(-5.7, 1.2, 3.8), Vector3(0.7, 2.4, 1.6), Color(0.8, 0.85, 0.85))
+	_visual(root, Vector3(-5.34, 1.6, 3.8), Vector3(0.06, 0.8, 0.2), Color(0.2, 1.0, 0.7), 1.6)
+	_visual(root, Vector3(-5.34, 1.6, 3.8), Vector3(0.06, 0.2, 0.8), Color(0.2, 1.0, 0.7), 1.6)
+	# East half: the office.
+	_solid(root, Vector3(3.8, 0.45, 1.6), Vector3(3.4, 0.9, 1.3), Color(0.4, 0.28, 0.18))
+	_visual(root, Vector3(3.8, 1.1, 1.6), Vector3(0.6, 0.4, 0.1), Color(0.5, 1.0, 1.0), 1.2)
+	_visual(root, Vector3(5.8, 1.9, 1.0), Vector3(0.08, 1.6, 2.6), Color(0.6, 0.45, 0.25))
+	_visual(root, Vector3(2.0, 1.9, d * 0.5 - 0.2), Vector3(3.0, 1.8, 0.06), Color(0.15, 0.3, 0.45), 0.5)
+	if exterior:
+		return
+	var light := OmniLight3D.new()
+	light.position = Vector3(0.0, h - 0.6, 0.0)
+	light.omni_range = 13.0
+	light.light_energy = 1.1
+	light.light_color = Color(1.0, 0.95, 0.8)
+	root.add_child(light)
+
+
+## A spot inside the hall in the hall's own space, as a position in the town's space.
+func _hall_point(local: Vector3) -> Vector3:
+	if _hall_root == null:
+		return Vector3.ZERO
+	return _hall_root.transform * local
+
+
 func _build_houses() -> void:
 	var count := 10 + int(8.0 * _detail)
 	var mode := str(_prof.get("houses", "scatter"))
@@ -876,6 +956,14 @@ func _spawn_locals() -> void:
 				start = (st["pos"] as Vector3) - face * 1.3
 				npc.position = start
 				npc.rotation.y = _yaw_facing(face)
+			"hall":
+				if _hall_root == null:
+					npc.queue_free()
+					continue
+				var local := Vector3(3.8, 0.0, 0.5) if slot == 0 else Vector3(-2.2, 0.0, 3.0)
+				start = _hall_point(local)
+				npc.position = start
+				npc.rotation.y = _hall_root.rotation.y + (0.0 if slot == 0 else PI * 0.5)
 			"plaza":
 				var a := deg_to_rad(20.0 + 140.0 * float(slot))
 				start = _dir(a) * (4.0 + 1.5 * float(slot))
@@ -895,7 +983,7 @@ func _spawn_locals() -> void:
 				var a := deg_to_rad(40.0 * float(slot) + 10.0)
 				start = _dir(a) * 18.0
 				route = [_dir(a) * 18.0, _dir(a + 0.9) * 26.0, _dir(a + 1.8) * 16.0, _dir(a - 0.9) * 34.0]
-		if where != "stall":
+		if where != "stall" and where != "hall":
 			npc.position = start
 			npc.rotation.y = _rng.randf() * TAU
 		npc.position.y = 0.0

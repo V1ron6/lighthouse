@@ -16,7 +16,7 @@ const SOUNDS := {
 	"promote": "res://audio/sfx/promote.wav",
 }
 ## Sounds built in code (scripts/synth.gd), several variants each. Files above are the fallback.
-const SYNTH := ["rifle", "carbine", "scatter", "cannon", "turret", "hit", "die", "alien_bolt", "alert", "radio", "click", "promote", "explosion", "snarl", "screech", "slam"]
+const SYNTH := ["engine", "rifle", "carbine", "scatter", "cannon", "turret", "hit", "die", "alien_bolt", "alert", "radio", "click", "promote", "explosion", "snarl", "screech", "slam", "siren", "horn", "wave", "gull", "step", "chime", "bell"]
 const VARIANTS := 4
 const HUM_PATH := "res://audio/sfx/hum.wav"
 const POOL_SIZE := 12
@@ -92,6 +92,46 @@ func play(sound: String, volume_db: float = 0.0) -> void:
 	chosen.volume_db = volume_db
 	chosen.pitch_scale = randf_range(0.94, 1.06)
 	chosen.play()
+
+
+## Play a sound at a place in the world, so it fades with distance. Frees itself when done.
+func play_at(sound: String, where: Vector3, volume_db: float = 0.0, max_distance: float = 60.0) -> void:
+	if not enabled or not _streams.has(sound):
+		return
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return
+	var player := AudioStreamPlayer3D.new()
+	var options: Array = _streams[sound]
+	player.stream = options[randi() % options.size()]
+	player.volume_db = volume_db
+	player.max_distance = max_distance
+	player.unit_size = 8.0
+	player.bus = "Sfx"
+	player.pitch_scale = randf_range(0.95, 1.05)
+	tree.current_scene.add_child(player)
+	player.global_position = where
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+## A looping 3D player for something that keeps making noise (an engine, the sea).
+## The caller adds it to the scene and calls play(). `sound` must be a looping recipe.
+func make_loop_player(sound: String, volume_db: float = -8.0, max_distance: float = 50.0) -> AudioStreamPlayer3D:
+	if not _streams.has(sound):
+		return null
+	var base := (_streams[sound] as Array)[0] as AudioStreamWAV
+	var wav := base.duplicate() as AudioStreamWAV
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = wav.data.size() / 2
+	var player := AudioStreamPlayer3D.new()
+	player.stream = wav
+	player.volume_db = volume_db
+	player.max_distance = max_distance
+	player.unit_size = 6.0
+	player.bus = "Sfx"
+	return player
 
 
 ## The low base hum while a level is running. Counted, so scenes can overlap safely.

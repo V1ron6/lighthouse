@@ -3384,6 +3384,7 @@ func _plaza_board() -> void:
 
 
 func _memorial_book() -> void:
+	Sfx.play("bell", -6.0)
 	var names: Array[String] = []
 	for c in ColonyData.COLONIES:
 		if str(c["id"]) in GameManager.fallen_colonies:
@@ -3920,6 +3921,7 @@ func _refresh_patients() -> void:
 
 
 func _ward_round() -> void:
+	Sfx.play("chime", -6.0)
 	if GameManager.wounded.is_empty():
 		_say("Recovery ward: every bed is empty. Nurse Clara: 'Long may it stay that way.'", 6.0)
 		return

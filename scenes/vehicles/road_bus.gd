@@ -18,6 +18,7 @@ var moving := false
 var _target := Vector3.ZERO
 var _wheels: Array[Node3D] = []
 var _tick := 0.0
+var _engine: AudioStreamPlayer3D
 
 
 func setup(bus_kind: String, bus_speed: float) -> void:
@@ -34,6 +35,13 @@ func door_position() -> Vector3:
 func goto(target: Vector3) -> void:
 	_target = target
 	moving = true
+	if _engine == null:
+		_engine = Sfx.make_loop_player("engine", -10.0, 45.0)
+		if _engine != null:
+			add_child(_engine)
+	if _engine != null and not _engine.playing:
+		_engine.play()
+	Sfx.play_at("horn", global_position, -6.0, 70.0)
 
 
 func _process(delta: float) -> void:
@@ -49,6 +57,9 @@ func _process(delta: float) -> void:
 	var dist := flat.length()
 	if dist < 2.5:
 		moving = false
+		if _engine != null:
+			_engine.stop()
+		Sfx.play_at("horn", global_position, -9.0, 60.0)
 		arrived.emit()
 		return
 	var dir := flat / dist

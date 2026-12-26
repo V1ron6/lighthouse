@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 91
+Sounds and the first colony interior (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run).
+- New synthesized sounds (`scripts/synth.gd`, listed in `Sfx.SYNTH`): `siren`, `horn`, `engine` (loops), `wave`, `gull`, `step`, `chime`, `bell`.
+- `Sfx.play_at(sound, position, volume_db, max_distance)` plays a 3D sound that frees itself; `Sfx.make_loop_player(sound)` makes a looping 3D player.
+- Road buses hum while driving and honk when they leave and arrive. Ambulance buses (wounded) sound a siren. The coast has quiet surf and the odd gull. NPCs running for shelter have footsteps when near you. The ward round chimes; the Memorial Book tolls a bell.
+- Colony towns have a Town Hall + Clinic you can walk into (door faces the plaza): cots and a medicine cabinet in the west half, a desk, notice board and map in the east half, lit inside.
+- Two new locals: the Clerk (news, raid advice, how many colonies still stand, convoys) and the Medic (tells you which soldiers from that colony are healing in the lighthouse ward, live).
+
 ## Stage 90b
 Hotfix for the load errors reported from Stage 89/90 (NOT TESTED in Godot; checked with a bracket/indent scan, a new duplicate-local scan and the duplicate-const scan only).
 - `autoload/game_manager.gd`: `saved_fallen` was declared twice in `load_game()` (Stage 89 reused the name). Renamed the second to `saved_soldiers`. This one parse error stopped the GameManager autoload compiling, which caused almost every "cannot infer the type" error listed (armoury, barracks, base_defence, lighthouse_interior, login_panel, title_screen...).

@@ -282,7 +282,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `Sfx`.
 
-**Public functions:** `play()`, `start_ambience()`, `stop_ambience()`
+**Public functions:** `play()`, `play_at()`, `make_loop_player()`, `start_ambience()`, `stop_ambience()`
 
 **Constants:** `SOUNDS`, `SYNTH`, `VARIANTS`, `HUM_PATH`, `POOL_SIZE`, `MIN_GAP`
 
@@ -293,6 +293,7 @@ Back to [index](README.md).
 - `autoload/radio_voice.gd` (autoload `Sfx`)
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Sfx`)
+- `scenes/base/coast.gd` (autoload `Sfx`)
 - `scenes/base/comrade.gd` (autoload `Sfx`)
 - `scenes/base/dispatch_service.gd` (autoload `Sfx`)
 - `scenes/base/hive_assault.gd` (autoload `Sfx`)
@@ -304,6 +305,7 @@ Back to [index](README.md).
 - `scenes/enemies/mothership.gd` (autoload `Sfx`)
 - `scenes/enemies/scout.gd` (autoload `Sfx`)
 - `scenes/enemies/soldier.gd` (autoload `Sfx`)
+- `scenes/interior/interior_npc.gd` (autoload `Sfx`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Sfx`)
 - `scenes/levels/main.gd` (autoload `Sfx`)
 - `scenes/title/login_panel.gd` (autoload `Sfx`)
@@ -312,6 +314,7 @@ Back to [index](README.md).
 - `scenes/ui/dialogue_panel.gd` (autoload `Sfx`)
 - `scenes/ui/game_hud.gd` (autoload `Sfx`)
 - `scenes/vehicles/aircraft.gd` (autoload `Sfx`)
+- `scenes/vehicles/road_bus.gd` (autoload `Sfx`)
 - `scenes/weapons/energy_rifle.gd` (autoload `Sfx`)
 - `scenes/weapons/machete.gd` (autoload `Sfx`)
 

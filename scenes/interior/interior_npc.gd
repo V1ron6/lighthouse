@@ -102,6 +102,7 @@ var errand_chance := 0.0
 var _route: Array = []  # world waypoints still to walk
 var _route_kind := ""  # "shelter", "errand" or "home"
 var _route_time := 0.0
+var _step_clock := 0.0
 var _sheltered := false
 var _shelter_reason := ""
 var _at_errand := false
@@ -623,6 +624,12 @@ func _route_step(delta: float) -> void:
 		rotation.y = atan2(-dir.x, -dir.z)
 	Kit.animate(_rig, delta, 7.0 if running else SPEED * 3.45)
 	_apply_pose(delta)
+	_step_clock -= delta
+	if running and _step_clock <= 0.0:
+		_step_clock = 0.28
+		var cam := get_viewport().get_camera_3d()
+		if cam != null and cam.global_position.distance_to(global_position) < 18.0:
+			Sfx.play_at("step", global_position, -10.0, 20.0)
 
 
 func _route_done() -> void:

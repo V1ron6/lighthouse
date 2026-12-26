@@ -55,6 +55,8 @@ static func locals_for(colony_id: String, detail: float = 1.0) -> Array:
 	plan.append(["guard", "street", 2, "Guard"])
 	plan.append(["dockhand", "depot", 0, "Dockhand"])
 	plan.append(["dockhand", "depot", 1, "Dockhand"])
+	plan.append(["clerk", "hall", 0, "Clerk"])
+	plan.append(["medic", "hall", 1, "Medic"])
 	if detail >= 0.75:
 		plan.append(["kid", "wander", 0, "Child"])
 		plan.append(["kid", "wander", 1, "Child"])
@@ -157,6 +159,26 @@ static func _build(entry: Dictionary, colony_id: String) -> Dictionary:
 			hello = "Mind the yard, trucks don't stop for people. I load and unload everything that comes through the depot gate."
 			again = "Another truck any minute."
 			options = [_o("What's coming in?", "supply"), _o("How are the prices?", "prices"), _o("I'd like to trade.", "", "", "action:trade"), _o("Goodbye.")]
+		"clerk":
+			hello = "Town Hall, %s. Registers, rations and rumours, I handle all three. Mind the cots, the clinic shares the room." % town
+			again = "Back at the hall? The ledger never closes."
+			options = [_o("Any word from the lighthouse?", "base_low", "base_low"), _o("The alarm. What do we do?", "raid", "raid"), _o("How are the colonies?", "colonies"), _o("When is the next convoy?", "supply"), _o("Tell me about %s." % town, "town"), _o("Goodbye.")]
+			nodes["base_low"] = {"text": "We heard the lighthouse is taking damage. If it falls, so does our beam. Whatever you need from this colony, say it.",
+				"options": [_o("Back.", "again")]}
+			nodes["raid"] = {"text": "The shutters are going down and the square is clearing. Stay inside the hall; the walls here are thick.",
+				"options": [_o("Back.", "again")]}
+			nodes["colonies"] = {"text": _colonies_text(colony_id),
+				"options": [_o("Back.", "again")]}
+		"medic":
+			hello = "Clinic. Sit if you're hurt, stand if you're just curious. I'm %s." % entry["name"]
+			again = "Back again? Any aches?"
+			options = [_o("Any soldiers from the lighthouse here?", "soldiers"), _o("How is the town's health?", "health"), _o("Anyone fallen?", "fallen", "fallen"), _o("Tell me about %s." % town, "town"), _o("Goodbye.")]
+			nodes["soldiers"] = {"text": _wounded_text(colony_id),
+				"options": [_o("Back.", "again")]}
+			nodes["health"] = {"text": "Mostly dust, burns and bad backs from hauling. The worst winter is the one where fuel is late. Keep the convoys moving and I keep my cots empty.",
+				"options": [_o("Back.", "again")]}
+			nodes["fallen"] = {"text": "We lost people in the last attack. The soldiers in the lighthouse ward got the best beds and the best care I know how to give.",
+				"options": [_o("Back.", "again")]}
 		"kid":
 			hello = "Are you really from the lighthouse? Is it true the beam reaches the stars?"
 			again = "Tell me about the lighthouse again!"
@@ -187,6 +209,27 @@ static func _build(entry: Dictionary, colony_id: String) -> Dictionary:
 		"start": [[flag, "again"], ["", "hello"]],
 		"nodes": nodes,
 	}
+
+
+## Soldiers from this colony in the lighthouse's recovery ward right now, live.
+static func _wounded_text(colony_id: String) -> String:
+	var names: Array[String] = []
+	for entry in GameManager.wounded:
+		if str(entry["colony"]) == colony_id:
+			names.append(str(entry["name"]))
+	var total: int = GameManager.wounded.size()
+	if names.is_empty():
+		if total == 0:
+			return "None. The lighthouse ward is empty, and I hope it stays that way."
+		return "None of ours. %d soldiers from other colonies are healing at the lighthouse." % total
+	return "%s from our garrison is healing in the lighthouse ward. I send word every few days. They are in good hands." % ", ".join(PackedStringArray(names))
+
+
+static func _colonies_text(colony_id: String) -> String:
+	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()
+	if GameManager.fallen_colonies.is_empty():
+		return "All %d colonies still answer the roll call. That is rare, and we do not take it for granted." % standing
+	return "%d of %d colonies still answer the roll call. We keep the names of the others on the wall by the door." % [standing, ColonyData.COLONIES.size()]
 
 
 static func _cap(text: String) -> String:

@@ -147,6 +147,96 @@ static func make(kind: String, rng: RandomNumberGenerator) -> AudioStreamWAV:
 					var t := float(i) / RATE
 					out[idx] += (sin(TAU * notes[k] * t) + 0.3 * sin(TAU * notes[k] * 2.0 * t)) * exp(-t * 5.0) * 0.25
 			return to_wav(out)
+		"siren":
+			var n := int(2.4 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var phase := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				var f := 700.0 + 380.0 * sin(TAU * t / 1.2)
+				phase += TAU * f / RATE
+				var env := minf(1.0, t * 12.0) * minf(1.0, (2.4 - t) * 8.0)
+				out[i] = (sin(phase) * 0.6 + signf(sin(phase)) * 0.2) * env * 0.4
+			return to_wav(out)
+		"horn":
+			var n := int(0.7 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			for i in n:
+				var t := float(i) / RATE
+				var env := minf(1.0, t * 25.0) * minf(1.0, (0.7 - t) * 14.0)
+				var tone := signf(sin(TAU * 180.0 * j * t)) * 0.3 + sin(TAU * 225.0 * j * t) * 0.3
+				out[i] = tone * env * 0.5
+			return to_wav(out)
+		"engine":
+			# Exactly 0.5 s of a 60 Hz rumble so it loops without a click.
+			var n := int(0.5 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var lp := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.08)
+				out[i] = (sin(TAU * 60.0 * t) * 0.5 + sin(TAU * 120.0 * t) * 0.25 + lp * 0.25) * 0.5
+			return to_wav(out)
+		"wave":
+			var n := int(4.0 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var lp := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.18)
+				var swell := pow(sin(PI * t / 4.0), 2.0)
+				out[i] = lp * swell * 0.7
+			return to_wav(out)
+		"gull":
+			var n := int(0.8 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var phase := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				var cry := fposmod(t, 0.27)
+				var f := (1900.0 + 700.0 * sin(PI * cry / 0.27)) * j
+				phase += TAU * f / RATE
+				var env := (1.0 if cry < 0.2 else 0.0) * minf(1.0, cry * 60.0) * minf(1.0, (0.8 - t) * 10.0)
+				out[i] = (sin(phase) * 0.4 + sin(phase * 2.0) * 0.15) * env * 0.5
+			return to_wav(out)
+		"step":
+			var n := int(0.09 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			var lp := 0.0
+			for i in n:
+				var t := float(i) / RATE
+				lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.25)
+				out[i] = (lp * 0.6 + sin(TAU * 90.0 * j * t) * 0.4) * exp(-t * 55.0)
+			return to_wav(out)
+		"chime":
+			var n := int(1.0 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			for k in 2:
+				var f := 880.0 if k == 0 else 1318.5
+				var start := k * 0.18
+				for i in int(0.7 * RATE):
+					var idx := int(start * RATE) + i
+					if idx >= n:
+						break
+					var t := float(i) / RATE
+					out[idx] += sin(TAU * f * t) * exp(-t * 6.0) * 0.3
+			return to_wav(out)
+		"bell":
+			var n := int(2.2 * RATE)
+			var out := PackedFloat32Array()
+			out.resize(n)
+			for i in n:
+				var t := float(i) / RATE
+				var v := sin(TAU * 330.0 * t) + 0.6 * sin(TAU * 528.0 * t) + 0.4 * sin(TAU * 792.0 * t) + 0.2 * sin(TAU * 1100.0 * t)
+				out[i] = v * exp(-t * 2.2) * minf(1.0, t * 200.0) * 0.22
+			return to_wav(out)
 		"explosion":
 			return to_wav(_blast(rng, 0.9, 5.0, 0.9, 140.0 * j, 30.0, 5.0, 0.7))
 	return null
