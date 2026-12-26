@@ -33,7 +33,7 @@ const ACTIONS := {
 const PAD_DEFAULTS := {
 	"use": 0, "crouch": 1, "brake": 2, "swap_weapon": 3,
 	"pause": 6, "sprint": 7, "throttle_down": 9, "throttle_up": 10,
-	"assist": 11, "land": 12, "launch": 13, "map": 14,
+	"assist": 11, "land": 12, "launch": 13, "map": 14, "jump": 8, "flashlight": 4,
 }
 const PAD_NAMES := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L-Stick", "R-Stick", "LB", "RB", "D-Pad Up", "D-Pad Down", "D-Pad Left", "D-Pad Right", "Misc", "Paddle 1", "Paddle 2", "Paddle 3", "Paddle 4", "Touchpad"]
 

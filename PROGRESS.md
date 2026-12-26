@@ -237,7 +237,8 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 85: UI polish (auto quality, interface size slider, ground cover and auto-dispatch switches, prop culling). NOT TESTED.
 - Stage 85b: raid and event notices small (20 pt, 3 s). NOT TESTED.
 - Stage 95: gun towers on perimeter vantage points, mountable turrets, vehicle pitch, tower detail. NOT TESTED.
-- Roadmap: 96 testing, 97 export .exe.
+- Stage 96: piano track, intense battle music layers, gamepad jump/flashlight. NOT TESTED.
+- Roadmap: 97 testing (moved to next year), 98 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.
