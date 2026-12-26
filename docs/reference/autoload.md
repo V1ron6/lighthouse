@@ -292,6 +292,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `autoload/quality.gd` (autoload `Sfx`)
 - `autoload/radio_voice.gd` (autoload `Sfx`)
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/base_defence.gd` (autoload `Sfx`)
@@ -310,6 +311,8 @@ Back to [index](README.md).
 - `scenes/interior/interior_npc.gd` (autoload `Sfx`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Sfx`)
 - `scenes/levels/main.gd` (autoload `Sfx`)
+- `scenes/pickups/health_pickup.gd` (autoload `Sfx`)
+- `scenes/player/player.gd` (autoload `Sfx`)
 - `scenes/title/account_panel.gd` (autoload `Sfx`)
 - `scenes/title/login_panel.gd` (autoload `Sfx`)
 - `scenes/title/title_screen.gd` (autoload `Sfx`)

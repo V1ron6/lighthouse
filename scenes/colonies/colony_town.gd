@@ -599,6 +599,7 @@ func _crate(pos: Vector3, color: Color) -> void:
 	box_mesh.material = _mat(color)
 	mesh.mesh = box_mesh
 	body.add_child(mesh)
+	body.add_to_group("phys_props")
 	add_child(body)
 	_crates.append(body)
 
@@ -627,6 +628,7 @@ func _barrel(pos: Vector3) -> void:
 	cyl_mesh.material = _mat(Color(0.3, 0.45, 0.6))
 	mesh.mesh = cyl_mesh
 	body.add_child(mesh)
+	body.add_to_group("phys_props")
 	add_child(body)
 	_crates.append(body)
 

@@ -25,6 +25,16 @@ const BASE_FOV := 75.0
 const MAX_PITCH := PI * 85.0 / 180.0
 const MAX_HEALTH := 100
 
+# Realistic movement (Stage 93). Speeds in m/s, accelerations in m/s squared.
+const ACCEL := 42.0        ## ground: reach full speed in about a seventh of a second
+const FRICTION := 36.0     ## ground: stop in about a sixth of a second
+const AIR_ACCEL := 5.0     ## in the air you keep your momentum and can only nudge it
+const JUMP_SPEED := 4.4    ## about 1 m high
+const COYOTE_TIME := 0.12  ## you can still jump this long after walking off an edge
+const FALL_SAFE := 9.0     ## landing faster than this hurts (about a 4 m drop)
+const FALL_DAMAGE := 7.0   ## health lost per m/s over the safe speed
+const STRIDE := 2.2        ## metres between footsteps
+
 @export var mouse_sensitivity: float = 0.0025
 @export var touch_sensitivity: float = 0.004
 
@@ -52,6 +62,15 @@ var rescue_floor := false
 var _wading := 0.0  ## 0 dry .. 1 water up to your chest
 var _water_tint: ColorRect = null
 var _swim_clock := 0.0
+var _was_floor := true
+var _coyote := 0.0
+var _jump_buffer := 0.0
+var _jump_was_down := false
+var _land_dip := 0.0
+var _step_dist := 0.0
+var _look_accum := Vector2.ZERO
+var _sway := Vector2.ZERO
+var _torch: SpotLight3D = null
 
 
 func _ready() -> void:
@@ -66,6 +85,10 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0.0, 0.9, 0.0)
 	add_child(shape)
+	# Walk down slopes without bouncing, and slide off ones too steep to stand on.
+	floor_max_angle = deg_to_rad(50.0)
+	floor_snap_length = 0.45
+	floor_stop_on_slope = false
 
 	head = Node3D.new()
 	head.position = Vector3(0.0, EYE_HEIGHT, 0.0)
@@ -75,6 +98,13 @@ func _ready() -> void:
 	camera.fov = BASE_FOV
 	camera.current = true
 	head.add_child(camera)
+
+	_torch = SpotLight3D.new()
+	_torch.spot_range = 30.0
+	_torch.spot_angle = 30.0
+	_torch.light_energy = 2.4
+	_torch.visible = false
+	camera.add_child(_torch)
 
 	_build_weapons()
 	_select_weapon(0)
@@ -135,6 +165,9 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("swap_weapon"):
 		next_weapon()
+	if Keybinds.hit(event, "flashlight") and _torch != null:
+		_torch.visible = not _torch.visible
+		Sfx.play("click", -8.0)
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
 		if k >= KEY_1 and k <= KEY_4 and k - KEY_1 < weapons.size():
@@ -172,8 +205,15 @@ func _physics_process(delta: float) -> void:
 	_wet = move_toward(_wet, 1.0 if _swimming else 0.0, delta * 3.0)
 	_wading = clampf(depth / WaterKit.SWIM_DEPTH, 0.0, 1.0)
 	var speed := SPEED * _speed_multiplier() * lerpf(1.0 - 0.4 * _wading, 0.4, _wet)
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
+	# Momentum: speed builds and bleeds off instead of snapping. In the air it barely changes.
+	var flat := Vector2(velocity.x, velocity.z)
+	var want := Vector2(direction.x, direction.z) * speed
+	var grip := FRICTION if want.length() < 0.05 else ACCEL
+	if not is_on_floor() and not _swimming:
+		grip = AIR_ACCEL
+	flat = flat.move_toward(want, grip * delta)
+	velocity.x = flat.x
+	velocity.z = flat.y
 	if _swimming:
 		# Float with your eyes just above the surface.
 		var float_y := WaterKit.SURFACE - 1.45
@@ -182,7 +222,20 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	else:
 		velocity.y -= _gravity * delta
+	var jump_down := Keybinds.held("jump")
+	_jump_buffer = 0.12 if (jump_down and not _jump_was_down) else _jump_buffer - delta
+	_jump_was_down = jump_down
+	_coyote = COYOTE_TIME if is_on_floor() else _coyote - delta
+	if _jump_buffer > 0.0 and _coyote > 0.0 and not _swimming and _wading < 0.6 and not Keybinds.held("crouch"):
+		velocity.y = JUMP_SPEED
+		_jump_buffer = 0.0
+		_coyote = 0.0
+		Sfx.play("step", -10.0)
+	var fall_speed := -velocity.y
 	move_and_slide()
+	if is_on_floor() and not _was_floor and not _swimming:
+		_land(fall_speed, depth)
+	_was_floor = is_on_floor()
 	_update_feel(delta, input)
 
 	rifle.trigger_held = Input.is_action_pressed("fire") or (touch != null and touch.fire_held)
@@ -195,6 +248,30 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(health, MAX_HEALTH)
 	if health == 0:
 		died.emit()
+
+
+func needs_healing() -> bool:
+	return health > 0 and health < MAX_HEALTH
+
+
+## Heals up to full (health packs).
+func heal(amount: int) -> void:
+	if health <= 0 or amount <= 0:
+		return
+	health = mini(MAX_HEALTH, health + amount)
+	health_changed.emit(health, MAX_HEALTH)
+
+
+## Hitting the ground: a camera dip always, and damage when you came down faster than
+## FALL_SAFE. Water softens the landing completely.
+func _land(speed: float, water_depth: float) -> void:
+	if speed < 2.5:
+		return
+	_land_dip = clampf(speed / 14.0, 0.06, 0.5)
+	Sfx.play("step", -6.0 + minf(speed, 12.0) * 0.4)
+	if speed > FALL_SAFE and water_depth < 0.4:
+		_shake = minf(_shake + 0.6, 1.0)
+		take_damage(int(round((speed - FALL_SAFE) * FALL_DAMAGE)))
 
 
 ## Full health again. The level moves the player back to the start.
@@ -225,7 +302,21 @@ func _update_feel(delta: float, input: Vector2) -> void:
 	if _wet > 0.0:
 		bob_y += sin(_swim_clock * 1.7) * 0.045 * _wet
 		bob_x += cos(_swim_clock * 1.1) * 0.03 * _wet
-	head.position = Vector3(bob_x, _eye + bob_y, 0.0)
+	_land_dip = move_toward(_land_dip, 0.0, delta * 1.8)
+	head.position = Vector3(bob_x, _eye + bob_y - _land_dip, 0.0)
+	# Footsteps by distance walked, so sprinting is quicker and standing still is silent.
+	if moving:
+		_step_dist += Vector2(velocity.x, velocity.z).length() * delta
+		if _step_dist >= STRIDE:
+			_step_dist = 0.0
+			Sfx.play("step", (-9.0 if sprinting else (-19.0 if crouching else -14.0)))
+	# Weapon sway: the gun lags behind the view and settles back.
+	var sway_goal := Vector2(_look_accum.x, _look_accum.y) * 6.0
+	sway_goal = Vector2(clampf(sway_goal.x, -0.06, 0.06), clampf(sway_goal.y, -0.05, 0.05)) * (1.0 - 0.8 * _zoom)
+	_look_accum = Vector2.ZERO
+	_sway = _sway.lerp(sway_goal, minf(1.0, 12.0 * delta))
+	for gun in weapons:
+		(gun as Node3D).rotation = Vector3(_sway.y, _sway.x, 0.0)
 	_update_water_tint()
 	_shake = move_toward(_shake, 0.0, delta * 3.5)
 	camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.03
@@ -269,6 +360,7 @@ func _speed_multiplier() -> float:
 
 func _rotate_view(amount: Vector2) -> void:
 	amount *= lerpf(1.0, 0.45, _zoom)
+	_look_accum += amount
 	rotate_y(-amount.x)
 	head.rotation.x = clampf(head.rotation.x - amount.y, -MAX_PITCH, MAX_PITCH)
 

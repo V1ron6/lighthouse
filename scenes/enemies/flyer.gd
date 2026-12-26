@@ -14,6 +14,7 @@ enum State { CIRCLE, DIVE, BREAK_OFF, RETREAT }
 
 const Fx := preload("res://scripts/fx.gd")
 const Kit := preload("res://scripts/character_kit.gd")
+const PhysKit := preload("res://scripts/phys_kit.gd")
 
 const MAX_HEALTH := 45
 const CIRCLE_RADIUS := 21.0
@@ -225,6 +226,7 @@ func _die() -> void:
 	preload("res://scripts/fx.gd").burst(self, global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.6, 0.3), 12, 3.5)
 	remove_from_group("enemies")
 	_shape.set_deferred("disabled", true)
+	PhysKit.death(get_tree(), global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.6, 0.3), 7, 0.15, 15)
 	died.emit()
 	EventBus.enemy_killed.emit("flyer")
 	var tween := create_tween()

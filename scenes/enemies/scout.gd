@@ -9,6 +9,7 @@ signal died
 
 const Fence := preload("res://scenes/base/perimeter_fence.gd")
 const Kit := preload("res://scripts/character_kit.gd")
+const PhysKit := preload("res://scripts/phys_kit.gd")
 
 const MAX_HEALTH := 40
 const SPEED := 9.0
@@ -197,6 +198,7 @@ func _die() -> void:
 	preload("res://scripts/fx.gd").burst(self, global_position + Vector3(0.0, 1.0, 0.0), Color(0.5, 0.9, 1.0), 12, 3.5)
 	remove_from_group("enemies")
 	_shape.set_deferred("disabled", true)
+	PhysKit.death(get_tree(), global_position + Vector3(0.0, 1.0, 0.0), Color(0.5, 0.9, 1.0), 6, 0.1, 15)
 	died.emit()
 	EventBus.enemy_killed.emit("scout")
 	var tween := create_tween()

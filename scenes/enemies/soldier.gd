@@ -17,6 +17,7 @@ enum State { ADVANCE, ENGAGE, FLANK, RETREAT, REGROUP }
 
 const Fence := preload("res://scenes/base/perimeter_fence.gd")
 const Kit := preload("res://scripts/character_kit.gd")
+const PhysKit := preload("res://scripts/phys_kit.gd")
 
 const BASE_MAX_HEALTH := 70
 const TURN_SPEED := 8.0
@@ -448,6 +449,7 @@ func _die() -> void:
 	preload("res://scripts/fx.gd").burst(self, global_position + Vector3(0.0, 1.0, 0.0), Color(0.55, 1.0, 0.45), 12, 3.5)
 	remove_from_group("enemies")
 	_shape.set_deferred("disabled", true)
+	PhysKit.death(get_tree(), global_position + Vector3(0.0, 1.0, 0.0), Color(0.55, 1.0, 0.45), 8, (0.45 if enemy_type == "heavy" else 0.18), (35 if enemy_type == "heavy" else 20))
 	died.emit()
 	EventBus.enemy_killed.emit(enemy_type)
 	var tween := create_tween()

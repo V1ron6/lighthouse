@@ -3,6 +3,23 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 93 - Claude addons
+Realistic physics plus extras I chose (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run).
+Physics:
+- Player momentum: speed builds and bleeds off (ground accel 42, friction 36 m/s2); in the air you keep your momentum and only nudge it (5 m/s2).
+- Jump (default X, rebindable, about 1 m), with a 0.12 s grace after walking off an edge and a jump buffer.
+- Fall damage: landing faster than 9 m/s (about a 4 m drop) costs 7 health per extra m/s; water softens it fully. Every landing dips the camera.
+- Slopes: you stick to the ground walking downhill and slide off anything steeper than 50 degrees.
+- Weapon sway: the gun lags behind the view and settles back (less when aiming).
+- Bullets nudge crates and barrels where they hit; splash weapons blast nearby props away, falling off with distance. Colony crates and barrels are in group `phys_props`.
+- Dead aliens burst into tumbling shards (real rigid bodies that bounce and settle, capped at 36 live) instead of just shrinking.
+Addons:
+- Footsteps by distance walked (louder sprinting, quiet crouching), a jump and landing thud.
+- Health packs: aliens sometimes drop one (scout 10%, flyer 15%, soldier 18%, heavy 45%). It bounces, glows and heals 15 to 35 when you walk over it; fades after 40 s.
+- Flashlight (default Z, rebindable).
+- F12 saves a screenshot to `user://screenshots/`.
+- New `scripts/phys_kit.gd` and `scenes/pickups/health_pickup.gd`.
+
 ## Stage 92d
 - Backend tables renamed `lh_users`, `lh_saves`, `lh_meta`: other databases already have a `users` table with different columns, and `CREATE TABLE IF NOT EXISTS users` would have skipped it and then failed. Tests pass.
 - `CloudBackup.SERVER_URL` set to https://lighthouse-zm99.onrender.com. NOT TESTED in Godot.

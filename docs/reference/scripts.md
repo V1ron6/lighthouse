@@ -394,6 +394,26 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/phys_kit.gd`
+
+**What it is:** Shared physics helpers (Stage 93): blast shoves, tumbling debris and health drops. Not a global class: use `const PhysKit := preload("res://scripts/phys_kit.gd")`.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `blast()`, `nudge()`, `debris()`, `maybe_drop()`, `death()`
+
+**Constants:** `MAX_DEBRIS`, `WORLD_MASK`
+
+**Used by:**
+
+- `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+- `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/prop_batch.gd`
 
 **What it is:** Stage 84: collects boxes, cylinders and spheres per material and turns each material into ONE mesh, so a whole landmark or a road's worth of lamps costs a handful of draw calls. Keys starting with "glow" are bright (emissive). Colours are registered with colour().

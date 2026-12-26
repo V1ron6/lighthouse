@@ -84,9 +84,23 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := event as InputEventKey
+		if key.keycode == KEY_F12:
+			_screenshot()
+			get_viewport().set_input_as_handled()
 		if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
 			set_window_mode("Windowed" if window_mode != "Windowed" else "Fullscreen")
 			get_viewport().set_input_as_handled()
+
+
+## F12: saves the screen as a PNG in user://screenshots/ (Settings shows where user:// is).
+func _screenshot() -> void:
+	DirAccess.make_dir_recursive_absolute("user://screenshots")
+	var image := get_viewport().get_texture().get_image()
+	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
+	var path := "user://screenshots/lighthouse_%s.png" % stamp
+	if image.save_png(path) == OK:
+		Sfx.play("click", -6.0)
+		print("Screenshot saved: ", ProjectSettings.globalize_path(path))
 
 
 func _process(delta: float) -> void:
