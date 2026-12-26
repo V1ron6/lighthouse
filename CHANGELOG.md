@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 94 - Claude addons 2
+Free-hand stage (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run).
+- Four new colonies, fourteen in all: Halcyon (shore, fish and supplies, 8.2 km), Obsidian Gate (rocky, ammo, 13.4 km), Wren's Rest (mountain, wind-made fuel, 10.8 km) and Solace (desert garden city, supplies, 15.6 km). Placed to keep roads and mounds clear of the others. Each has its own mayor, town layout, people, dialogue, trade profile, vegetation and tint. Three new convoys (Cargo C-14, Tanker T-15, Air A-17). Everything that counts colonies already used `ColonyData.COLONIES.size()`, so fall/retake, the map, market, memorial and council banners (now spaced by count) all scale.
+- Story and dialogue text says "fourteen" instead of "ten".
+- Service ribbons (`data/ribbon_data.gd`): 14 ribbons for kills, heavies, flyers, a Mothership, missions won, colonies retaken, survivors rescued and soldiers healed. Each pays qubits and is announced over the radio. Stats and ribbons are saved. The lighthouse Command screen shows "Ribbons n of 14".
+- Compass: a heading strip at the top of the screen on foot (north is the hive's direction).
+- Saves from before this stage load fine (new fields default to empty). Note: the four new colonies start standing.
+
 ## Stage 93 - Claude addons
 Realistic physics plus extras I chose (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run).
 Physics:

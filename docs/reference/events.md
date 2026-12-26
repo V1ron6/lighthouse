@@ -94,7 +94,7 @@ choice is "defend" or "continue"
 ## `enemy_killed(enemy_type: String)`
 
 - **Emitted by:** `scenes/enemies/flyer.gd`, `scenes/enemies/mothership.gd`, `scenes/enemies/scout.gd`, `scenes/enemies/soldier.gd`
-- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/mission_runner.gd`, `scenes/enemies/soldier.gd`, `scenes/levels/test_arena.gd`, `scenes/missions/mission_level.gd`, `scenes/ui/crosshair.gd`
+- **Listened to by:** `autoload/game_manager.gd`, `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/mission_runner.gd`, `scenes/enemies/soldier.gd`, `scenes/levels/test_arena.gd`, `scenes/missions/mission_level.gd`, `scenes/ui/crosshair.gd`
 
 
 ## `hit_landed`
@@ -144,7 +144,7 @@ The player (on foot or flying) damaged an enemy. Drives the hit marker.
 ## `colony_retaken(colony_id: String)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `scenes/base/colony_landmarks.gd`, `scenes/base/radio_chatter.gd`
+- **Listened to by:** `autoload/game_manager.gd`, `scenes/base/colony_landmarks.gd`, `scenes/base/radio_chatter.gd`
 
 
 ## `survivor_rescued(survivor_name: String)`

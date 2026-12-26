@@ -1274,7 +1274,7 @@ func _workshop_extras(root: Node3D) -> void:
 const LESSONS := [
 	"Lesson: the lighthouse lamp is older than the colonies. Its light was the first thing the survivors steered by.",
 	"Lesson: numbers. If a ship flies 3 km at 60 metres a second, how long until it arrives? (50 seconds.)",
-	"Lesson: the ten colonies trade with each other. When one falls, prices everywhere change.",
+	"Lesson: the fourteen colonies trade with each other. When one falls, prices everywhere change.",
 	"Lesson: stars are suns, far away. Once, people lived under them without being afraid.",
 	"Lesson: a quiet voice carries further than a loud one, if everyone is listening.",
 	"Lesson: plants turn light into food. That is why Hazel's garden matters as much as the guns.",
@@ -1382,7 +1382,7 @@ func _pipe(root: Node3D, deg: float, y: float, r_from: float, r_to: float, radiu
 
 const ARCHIVE_LINES := [
 	"Archive 001: The lamp was lit before the colonies had names. The first keeper wrote only: someone should always be here.",
-	"Archive 014: The ten colonies agreed to trade rather than fight. The treaty fits on one page and has held for eleven years.",
+	"Archive 014: The fourteen colonies agreed to trade rather than fight. The treaty fits on one page and has held for eleven years.",
 	"Archive 027: The aliens do not answer hails. Every recorded attempt to talk to them ended with silence or a shot.",
 	"Archive 033: The power core is not a weapon. It was built to keep a single light burning for a thousand years.",
 	"Archive 045: Sever the core and the light dies, the grid dies, the aliens lose what they are drawn to. Nobody has tested it.",
@@ -2058,9 +2058,10 @@ func _furnish_conference(root: Node3D) -> void:
 	_spinners.append({"node": ring, "speed": 0.4, "axis": "y", "core": true})
 	var title := _label(root, "COUNCIL OF THE LIGHT", Vector3(0, 2.7, 0), 56, 0.01, Color(0.95, 0.85, 0.5))
 	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	# Banners for the ten colonies round the walls.
+	# Banners for the colonies round the walls.
+	var step := 360.0 / float(maxi(ids.size(), 1))
 	for i in ids.size():
-		var deg := 18.0 + 36.0 * float(i)
+		var deg := step * 0.5 + step * float(i)
 		if absf(wrapf(deg - 90.0, -180.0, 180.0)) < 14.0 or absf(wrapf(deg - 270.0, -180.0, 180.0)) < 14.0:
 			continue
 		var pos := _polar(9.75, deg)
@@ -2069,7 +2070,7 @@ func _furnish_conference(root: Node3D) -> void:
 		banner.rotation.y = _yaw_in(pos)
 		root.add_child(banner)
 		var fallen2: bool = ids[i] in GameManager.fallen_colonies
-		var colour := Color.from_hsv(float(i) * 0.1, 0.55, 0.6) if not fallen2 else Color(0.2, 0.2, 0.22)
+		var colour := Color.from_hsv(float(i) / float(ids.size()), 0.55, 0.6) if not fallen2 else Color(0.2, 0.2, 0.22)
 		_b(banner, Vector3(1.4, 2.6, 0.06), Vector3.ZERO, colour)
 		_b(banner, Vector3(1.6, 0.08, 0.1), Vector3(0, 1.35, 0), Color(0.6, 0.5, 0.3))
 		_label(banner, ColonyData.colony_name(ids[i]) if not fallen2 else ColonyData.colony_name(ids[i]) + " (lost)", Vector3(0, 0.1, 0.06), 36, 0.0085, Color(1, 1, 1))
@@ -2801,7 +2802,7 @@ func _refresh_screen() -> void:
 	var base_pct := float(GameManager.base_health) / float(GameManager.MAX_BASE_HEALTH)
 	var core_pct := float(GameManager.core_integrity) / float(GameManager.MAX_CORE_INTEGRITY)
 	var core_line := "OFFLINE" if GameManager.core_off() else "%d%%" % int(core_pct * 100.0)
-	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n%s\nStructure   %d%%\n\n\n\nPower core  %s" % [GameClock.date_text(GameManager.day_count), int(base_pct * 100.0), core_line]
+	_screen["lighthouse"]["text"].text = "LIGHTHOUSE\n%s\nStructure   %d%%\nRibbons     %d of %d\n\n\nPower core  %s" % [GameClock.date_text(GameManager.day_count), int(base_pct * 100.0), GameManager.ribbons.size(), GameManager.RibbonData.count(), core_line]
 	_set_bar(_screen["base"], base_pct)
 	_set_bar(_screen["core"], 0.0 if GameManager.core_off() else core_pct)
 	var standing := ColonyData.COLONIES.size() - GameManager.fallen_colonies.size()

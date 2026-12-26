@@ -366,7 +366,7 @@ static func _lighthouse_people() -> Dictionary:
 					"options": [_o("What do you keep here?", "records"), _o("Tell me about the treaty.", "treaty"), _o("Is that tea?", "tea"), bye]},
 				"records": {"text": "Treaties, ship logs, recipes, love letters. After the first wave, people sent us everything. They said a library is a colony that cannot fall.",
 					"options": [_o("Interesting.", "again", "", "bond:+1"), _o("Back.", "again")]},
-				"treaty": {"text": "Ten colonies, one page. Trade, not war. The text says that no colony shall starve another. It is the best sentence ever written, and I have read them all.",
+				"treaty": {"text": "Fourteen colonies, one page. Trade, not war. The text says that no colony shall starve another. It is the best sentence ever written, and I have read them all.",
 					"options": [_o("Interesting.", "again", "", "bond:+1"), _o("Back.", "again")]},
 				"tea": {"text": "It is a herb Hazel grows upstairs. Terrible taste. Wonderful for the nerves. Here, take a cup with you.",
 					"options": [_o("Thank you.", "again", "!flag:edith_gift", "flag:edith_gift,qubits:+50,bond:+1"), _o("Back.", "again")]},
@@ -487,7 +487,7 @@ static func _lighthouse_people() -> Dictionary:
 			"color": Color(0.2,0.55,0.45), "scale": 1.0, "variant": 212, "acts": ["look", "think", "wave"],
 			"start": [["flag:met_ellis", "again"], ["", "hello"]],
 			"nodes": {
-				"hello": {"text": "Chief Ellis. Ten colonies, ten opinions about your prices. I keep the peace between them with spreadsheets and charm.",
+				"hello": {"text": "Chief Ellis. Fourteen colonies, fourteen opinions about your prices. I keep the peace between them with spreadsheets and charm.",
 					"options": [_o("How is trade?", "trade"), _o("Which colony worries you?", "colonies"), _o("What about the loans?", "loans"), bye]},
 				"again": {"text": "{rank}. Good to see you again.",
 					"options": [_o("How is trade?", "trade"), _o("Which colony worries you?", "colonies"), _o("What about the loans?", "loans"), bye]},

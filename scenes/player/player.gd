@@ -71,6 +71,8 @@ var _step_dist := 0.0
 var _look_accum := Vector2.ZERO
 var _sway := Vector2.ZERO
 var _torch: SpotLight3D = null
+var _compass_layer: CanvasLayer = null
+var _compass: Label = null
 
 
 func _ready() -> void:
@@ -106,6 +108,7 @@ func _ready() -> void:
 	_torch.visible = false
 	camera.add_child(_torch)
 
+	_build_compass()
 	_build_weapons()
 	_select_weapon(0)
 
@@ -147,6 +150,43 @@ func _select_weapon(index: int) -> void:
 
 func weapon_index() -> int:
 	return _weapon_index
+
+
+## A heading strip at the top of the screen. North is the way the hive lies (-Z on the map).
+func _build_compass() -> void:
+	_compass_layer = CanvasLayer.new()
+	_compass_layer.layer = 3
+	add_child(_compass_layer)
+	_compass = Label.new()
+	_compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_compass.offset_top = 6.0
+	_compass.offset_left = -260.0
+	_compass.offset_right = 260.0
+	_compass.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_compass.add_theme_font_size_override("font_size", 18)
+	_compass.add_theme_color_override("font_color", Color(0.6, 0.95, 1.0, 0.85))
+	_compass.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_compass.add_theme_constant_override("outline_size", 4)
+	_compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_layer.add_child(_compass)
+
+
+func _process(_delta: float) -> void:
+	if _compass == null:
+		return
+	var shown: bool = camera != null and camera.current and is_physics_processing() and health > 0
+	_compass_layer.visible = shown
+	if not shown:
+		return
+	var forward := -global_transform.basis.z
+	var heading := fposmod(rad_to_deg(atan2(forward.x, -forward.z)), 360.0)
+	var letters := {0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"}
+	var centre := int(round(heading / 15.0)) * 15
+	var strip := ""
+	for step in range(-4, 5):
+		var angle := posmod(centre + step * 15, 360)
+		strip += str(letters.get(angle, "·")).lpad(3).rpad(5)
+	_compass.text = "%s\n▲ %03d°" % [strip, int(round(heading)) % 360]
 
 
 func next_weapon() -> void:

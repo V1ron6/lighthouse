@@ -48,6 +48,7 @@ const COLONY_BIOME := {
 	"ashgrove": "dry", "northreach": "highland", "helix_point": "badlands", "dunmore": "dry",
 	"sable_bay": "shore", "ironvale": "badlands", "kestrel_hold": "highland", "lumen_reach": "dry",
 	"tidewater": "shore", "vantage": "highland",
+	"halcyon": "shore", "obsidian_gate": "badlands", "wrens_rest": "highland", "solace": "dry",
 }
 ## Area (m2) per plant on a mound, by palette: [tree, bush, grass, rock]; 0 means none.
 const MOUND_DENSITY := {

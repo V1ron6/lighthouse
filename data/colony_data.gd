@@ -1,5 +1,5 @@
 extends RefCounted
-## The ten NPC colonies. Trade partners for the Market.
+## The fourteen NPC colonies (ten at first, four more added in Stage 94). Trade partners for the Market.
 ## A fallen colony pays less when you sell and charges less when you buy.
 
 const COLONIES: Array[Dictionary] = [
@@ -13,6 +13,10 @@ const COLONIES: Array[Dictionary] = [
 	{"id": "lumen_reach", "name": "Lumen Reach"},
 	{"id": "tidewater", "name": "Tidewater"},
 	{"id": "vantage", "name": "Vantage"},
+	{"id": "halcyon", "name": "Halcyon"},
+	{"id": "obsidian_gate", "name": "Obsidian Gate"},
+	{"id": "wrens_rest", "name": "Wren's Rest"},
+	{"id": "solace", "name": "Solace"},
 ]
 
 
@@ -40,10 +44,12 @@ const PLATFORM_THICK := 3.0
 const ELEVATION := {
 	"ashgrove": 14.0, "northreach": 70.0, "helix_point": 35.0, "dunmore": 10.0, "sable_bay": 2.0,
 	"ironvale": 40.0, "kestrel_hold": 100.0, "lumen_reach": 18.0, "tidewater": 2.0, "vantage": 80.0,
+	"halcyon": 3.0, "obsidian_gate": 22.0, "wrens_rest": 28.0, "solace": 6.0,
 }
 const GRADE := {
 	"ashgrove": 0.07, "northreach": 0.14, "helix_point": 0.12, "dunmore": 0.07, "sable_bay": 0.15,
 	"ironvale": 0.12, "kestrel_hold": 0.15, "lumen_reach": 0.07, "tidewater": 0.15, "vantage": 0.14,
+	"halcyon": 0.15, "obsidian_gate": 0.09, "wrens_rest": 0.1, "solace": 0.1,
 }
 
 

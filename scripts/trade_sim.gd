@@ -49,6 +49,9 @@ const CONVOYS := [
 	{"name": "Air A-12", "kind": "plane", "a": "sable_bay", "b": "vantage", "out": "supplies", "back": "ammo", "amount": 80, "speed": 140.6, "offset": 31.0},
 	{"name": "Air A-13", "kind": "plane", "a": "ironvale", "b": "ashgrove", "out": "fuel", "back": "supplies", "amount": 100, "speed": 129.2, "offset": 18.0},
 	{"name": "Tanker T-9", "kind": "tanker", "a": "lighthouse", "b": "dunmore", "out": "fuel", "back": "supplies", "amount": 50, "speed": 70.3, "offset": 38.0},
+	{"name": "Cargo C-14", "kind": "transport", "a": "lighthouse", "b": "halcyon", "out": "supplies", "back": "fuel", "amount": 30, "speed": 84.0, "offset": 3.0},
+	{"name": "Tanker T-15", "kind": "tanker", "a": "obsidian_gate", "b": "ironvale", "out": "ammo", "back": "fuel", "amount": 45, "speed": 66.0, "offset": 26.0},
+	{"name": "Air A-17", "kind": "plane", "a": "solace", "b": "dunmore", "out": "fuel", "back": "supplies", "amount": 85, "speed": 135.0, "offset": 14.0},
 	{"name": "Hauler H-10", "kind": "hauler", "a": "lumen_reach", "b": "tidewater", "out": "supplies", "back": "ammo", "amount": 26, "speed": 77.9, "offset": 12.0},
 ]
 

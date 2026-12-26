@@ -9,7 +9,7 @@ Back to [index](README.md).
 
 ## `data/colony_data.gd`
 
-**What it is:** The ten NPC colonies. Trade partners for the Market. A fallen colony pays less when you sell and charges less when you buy.
+**What it is:** The fourteen NPC colonies (ten at first, four more added in Stage 94). Trade partners for the Market. A fallen colony pays less when you sell and charges less when you buy.
 
 **Script:** extends `RefCounted`.
 
@@ -174,6 +174,23 @@ Back to [index](README.md).
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_select.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `data/ribbon_data.gd`
+
+**What it is:** Service ribbons (Stage 94). Each is earned when a counted stat reaches `need`, and pays qubits. Stats are counted by GameManager.bump_stat: kills, kills_<type>, missions, retaken, rescues, recovered (soldiers healed in the ward).
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `count()`
+
+**Constants:** `RIBBONS`
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
 
 
 ---

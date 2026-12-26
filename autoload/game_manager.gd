@@ -8,6 +8,7 @@ const WeaponData := preload("res://data/weapon_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const Accounts := preload("res://scripts/accounts.gd")
+const RibbonData := preload("res://data/ribbon_data.gd")
 const StoryData := preload("res://data/story_data.gd")
 ## Loaded when needed, not preloaded: the loan script refers back to this autoload.
 const LOAN_SCRIPT := "res://scripts/loan_system.gd"
@@ -127,6 +128,9 @@ var raw_prices: Dictionary = {}
 var trade_orders: Dictionary = {}
 var last_trade_log: Array[String] = []
 var missions_completed: int = 0
+## Counted stats and the ribbons they earned (data/ribbon_data.gd).
+var stats: Dictionary = {}
+var ribbons: Array = []
 ## Ids of missions already won. A replay pays a quarter of the qubits and no rank points.
 var completed_missions: Array[String] = []
 const REPEAT_QUBIT_SHARE := 0.25
@@ -205,6 +209,14 @@ func _ready() -> void:
 	EventBus.survivor_rescued.connect(_on_survivor_rescued)
 	EventBus.mission_abandoned.connect(func(_id): _advance_colonies(false))
 	EventBus.rank_changed.connect(_on_rank_promoted)
+	EventBus.enemy_killed.connect(func(kind: String):
+		bump_stat("kills")
+		bump_stat("kills_" + kind))
+	EventBus.mission_completed.connect(func(_id: String, success: bool):
+		if success:
+			bump_stat("missions"))
+	EventBus.colony_retaken.connect(func(_id: String): bump_stat("retaken"))
+	EventBus.survivor_rescued.connect(func(_who: String): bump_stat("rescues"))
 
 
 # --- New game / reset ---
@@ -234,6 +246,8 @@ func new_game() -> void:
 	trade_orders = {}
 	last_trade_log.clear()
 	missions_completed = 0
+	stats = {}
+	ribbons = []
 	completed_missions.clear()
 	colony_progress = {}
 	loans.clear()
@@ -251,6 +265,18 @@ func new_game() -> void:
 
 
 # --- Qubits ---
+
+## Counts something the player did and awards any ribbon it completes.
+func bump_stat(key: String, amount: int = 1) -> void:
+	var total := int(stats.get(key, 0)) + amount
+	stats[key] = total
+	for ribbon in RibbonData.RIBBONS:
+		if str(ribbon["stat"]) != key or str(ribbon["id"]) in ribbons or total < int(ribbon["need"]):
+			continue
+		ribbons.append(str(ribbon["id"]))
+		add_qubits(int(ribbon["reward"]))
+		add_radio_entry("Service ribbon: %s" % ribbon["name"], "%s Command has added the ribbon to your record and sent %d qubits." % [ribbon["blurb"], int(ribbon["reward"])])
+
 
 func add_qubits(amount: int) -> void:
 	if amount <= 0:
@@ -366,6 +392,8 @@ func soldier_killed(soldier_name: String, colony_id: String) -> void:
 ## Soldiers who left hospital since the last call.
 func take_recovered() -> Array[String]:
 	var out: Array[String] = recovered_pending.duplicate()
+	if not out.is_empty():
+		bump_stat("recovered", out.size())
 	recovered_pending.clear()
 	return out
 
@@ -964,6 +992,8 @@ func save_game() -> void:
 		"raw_prices": raw_prices,
 		"trade_orders": trade_orders,
 		"missions_completed": missions_completed,
+		"stats": stats,
+		"ribbons": ribbons,
 		"completed_missions": completed_missions,
 		"colony_progress": colony_progress,
 		"radio_heard": radio_heard,
@@ -1059,6 +1089,10 @@ func load_game() -> bool:
 			memorials.append(colony)
 	day_count = int(data.get("day_count", 0))
 	missions_completed = int(data.get("missions_completed", 0))
+	var saved_stats: Variant = data.get("stats", {})
+	stats = saved_stats if typeof(saved_stats) == TYPE_DICTIONARY else {}
+	var saved_ribbons: Variant = data.get("ribbons", [])
+	ribbons = saved_ribbons if typeof(saved_ribbons) == TYPE_ARRAY else []
 	completed_missions.clear()
 	var saved_done: Variant = data.get("completed_missions", [])
 	if typeof(saved_done) == TYPE_ARRAY:

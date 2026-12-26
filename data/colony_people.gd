@@ -1,5 +1,5 @@
 extends RefCounted
-## The people who live in the ten colonies. `locals_for(colony)` lists who stands where in a
+## The people who live in the fourteen colonies. `locals_for(colony)` lists who stands where in a
 ## colony town (scenes/colonies/colony_town.gd); `person(id)` builds what they say, in the same
 ## format as data/dialogue_data.gd, so the normal dialogue panel runs it.
 ##
@@ -24,6 +24,10 @@ const PROFILES := {
 	"lumen_reach": {"biome": "desert", "houses": "ring", "stalls": "ring", "streets": 5, "spin": 18, "tint": Color(0.78, 0.72, 0.5), "makes": "fuel", "mayor": "Imani", "place": "fields of mirrors and bright white roofs", "worry": "the dark days when the mirrors starve", "fact": "Lumen Reach makes clean fuel from sunlight"},
 	"tidewater": {"biome": "shore", "houses": "cluster", "stalls": "line", "streets": 4, "spin": 25, "tint": Color(0.4, 0.6, 0.62), "makes": "supplies", "mayor": "Tove", "place": "stilt houses and drying racks", "worry": "the tide creeping closer each year", "fact": "Tidewater dries and packs the fish the colonies live on"},
 	"vantage": {"biome": "mountain", "houses": "scatter", "stalls": "ring", "streets": 5, "spin": 5, "tint": Color(0.7, 0.7, 0.76), "makes": "supplies", "mayor": "Cass", "place": "a relay tower and a ring of observatories", "worry": "the signal going quiet", "fact": "Vantage listens to every colony on the radio all night"},
+	"halcyon": {"biome": "shore", "houses": "rows", "stalls": "arc", "streets": 4, "spin": 12, "tint": Color(0.5, 0.68, 0.72), "makes": "supplies", "mayor": "Ioana", "place": "pale boats and a lighthouse of its own", "worry": "fog that hides the reefs", "fact": "Halcyon smokes the fish that half the colonies eat in winter"},
+	"obsidian_gate": {"biome": "rocky", "houses": "cluster", "stalls": "ring", "streets": 5, "spin": 40, "tint": Color(0.32, 0.3, 0.36), "makes": "ammo", "mayor": "Takeshi", "place": "black glass walls around a deep pass", "worry": "rockfalls on the only road in", "fact": "Obsidian Gate cuts the blades and plates the other colonies cannot make"},
+	"wrens_rest": {"biome": "mountain", "houses": "scatter", "stalls": "line", "streets": 3, "spin": 22, "tint": Color(0.62, 0.66, 0.6), "makes": "fuel", "mayor": "Ngozi", "place": "wind turbines on a quiet saddle of rock", "worry": "the gales that tear at the blades", "fact": "Wren's Rest turns wind into fuel cells when everyone else is out of oil"},
+	"solace": {"biome": "desert", "houses": "ring", "stalls": "ring", "streets": 4, "spin": 8, "tint": Color(0.82, 0.66, 0.5), "makes": "supplies", "mayor": "Yaw", "place": "a walled garden city with a cool central well", "worry": "the well running lower every year", "fact": "Solace is where the colonies send their tired and their wounded"},
 }
 
 const FEMALE := ["Mara", "Joss", "Ines", "Tali", "Reva", "Nell", "Okoye", "Sanne", "Lucia", "Hana", "Wren", "Dara", "Mina", "Eira"]

@@ -11,7 +11,7 @@ const INTRO_PAGES: Array[String] = [
 	"The lighthouse held. Not because of walls, but because a few hundred people, engineers, soldiers, cooks and schoolteachers, stayed when everyone else ran. They called themselves the Agency. It had no budget, no flag and no plan, only a rule: the light stays on.",
 	"The aliens did not come for our land, our cities or our people. They came for the Core. It is their food. Everything else is in the way.\n\nThat is the one thing the Agency knows for certain.",
 	"What it does not know is why the Core is here. Or who lit the first lamp above it. Or why the swarm, after all this time, still arrives like a tide that knows the hour.",
-	"Ten colonies stand with the lighthouse, each run by its own people, each living on whatever the land lets them grow, forge or trade. They send goods, news and prayers. In return they need the one thing only you can give: a reason to believe tomorrow will come.",
+	"Fourteen colonies stand with the lighthouse, each run by its own people, each living on whatever the land lets them grow, forge or trade. They send goods, news and prayers. In return they need the one thing only you can give: a reason to believe tomorrow will come.",
 	"Down in the lighthouse there are children learning to read by lamplight, a doctor who never sleeps, a scientist who asks too many questions of the things in his cells, and a cook who feeds all of them from one pot. They are why the light matters.",
 	"You are the newest recruit of the Agency. You carry a rifle, a rank of nothing, and a key to a jet in the hangar. The base will be attacked when you are least ready. You will have to choose between the mission and the people.\n\nThere is no right answer. Only consequences.",
 	"Keep the light on.",
