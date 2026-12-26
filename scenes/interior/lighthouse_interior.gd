@@ -3412,7 +3412,7 @@ func _door_signs(f: int, root: Node3D, tint: Color) -> void:
 	for side in ["E", "W"]:
 		if not bool(sides[side]):
 			continue
-		var east := side == "E"
+		var east: bool = side == "E"
 		var sx := 1.0 if east else -1.0
 		var strip := _b(root, Vector3(8.0, 0.02, 0.45), Vector3(sx * 8.4, 0.03, 0), tint.darkened(0.15), 0.8)
 		strip.set_meta("keep", true)
@@ -4084,7 +4084,7 @@ func _wing_memorial(w: Node3D) -> void:
 	var n := list.size()
 	for i in n:
 		var z := -6.4 + 12.8 * float(i) / float(maxi(n - 1, 1))
-		var fallen := str(list[i]["id"]) in GameManager.fallen_colonies
+		var fallen: bool = str(list[i]["id"]) in GameManager.fallen_colonies
 		var colour := Color(0.3, 0.04, 0.04) if fallen else Color(0.4, 0.9, 1.0)
 		_b(w, Vector3(0.1, 1.5, 1.1), Vector3(6.8, 2.4, z), colour, 0.0 if fallen else 0.9)
 		var name_label := _label(w, str(list[i]["name"]), Vector3(6.7, 2.4, z), 26, 0.006, Color(0.9, 0.9, 0.95) if not fallen else Color(0.7, 0.4, 0.4))

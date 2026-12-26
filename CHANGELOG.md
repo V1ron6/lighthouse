@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 90b
+Hotfix for the load errors reported from Stage 89/90 (NOT TESTED in Godot; checked with a bracket/indent scan, a new duplicate-local scan and the duplicate-const scan only).
+- `autoload/game_manager.gd`: `saved_fallen` was declared twice in `load_game()` (Stage 89 reused the name). Renamed the second to `saved_soldiers`. This one parse error stopped the GameManager autoload compiling, which caused almost every "cannot infer the type" error listed (armoury, barracks, base_defence, lighthouse_interior, login_panel, title_screen...).
+- `scenes/base/barracks_building.gd`: `var c` read from a dictionary literal now has an explicit `Color` type.
+- `scenes/interior/lighthouse_interior.gd`: `east` and `fallen` now have explicit `bool` types.
+
 ## Stage 90
 In-game calendar and realistic time spans (NOT TESTED in Godot; only the bracket/indent check and duplicate-const scan were run).
 - New `scripts/game_clock.gd`: one game day is 240 real seconds. `GameClock.span(seconds)` says "2 hours", "5 days", "3 weeks" or "2 months"; `GameClock.date_text(day)` gives a date such as "3 March, Year 1". `GameManager.day_count` counts days since the story began (saved).

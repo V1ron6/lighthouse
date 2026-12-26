@@ -1043,9 +1043,9 @@ func load_game() -> bool:
 			if typeof(w) == TYPE_DICTIONARY:
 				wounded.append({"name": str(w.get("name", "Pvt")), "colony": str(w.get("colony", "")), "left": float(w.get("left", 4.0 * DAY_SECONDS))})
 	fallen_soldiers.clear()
-	var saved_fallen: Variant = data.get("fallen_soldiers", [])
-	if typeof(saved_fallen) == TYPE_ARRAY:
-		for n in saved_fallen:
+	var saved_soldiers: Variant = data.get("fallen_soldiers", [])
+	if typeof(saved_soldiers) == TYPE_ARRAY:
+		for n in saved_soldiers:
 			fallen_soldiers.append(str(n))
 	memorials.clear()
 	var saved_memorials: Variant = data.get("memorials", [])

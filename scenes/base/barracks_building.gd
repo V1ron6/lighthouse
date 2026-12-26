@@ -91,7 +91,7 @@ func _make_materials() -> void:
 		m.roughness = 0.85
 		_mats[key] = m
 	for key in ["cyan", "amber", "red"]:
-		var c := {"cyan": Color(0.3, 0.88, 1.0), "amber": Color(1.0, 0.8, 0.4), "red": Color(1.0, 0.2, 0.15)}[key]
+		var c: Color = {"cyan": Color(0.3, 0.88, 1.0), "amber": Color(1.0, 0.8, 0.4), "red": Color(1.0, 0.2, 0.15)}[key]
 		var m := StandardMaterial3D.new()
 		m.albedo_color = c
 		m.emission_enabled = true

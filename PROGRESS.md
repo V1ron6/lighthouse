@@ -242,3 +242,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.
 - Stage 89: casualties (wounded to the hospital ward, killed on the memorial), barracks and interior raid reactions. NOT TESTED.
 - Stage 90: in-game calendar; slow timers shown in hours/days/weeks/months. NOT TESTED.
+- Stage 90b: hotfix for duplicate `saved_fallen` in game_manager.gd and three untyped locals. NOT TESTED.
