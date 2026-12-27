@@ -8,6 +8,7 @@ signal go(what: String)
 
 const WeaponData := preload("res://data/weapon_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const SlotsPanel := preload("res://scenes/ui/save_slots_panel.gd")
 
 var kind := "cheats"
 var _note: Label
@@ -141,15 +142,11 @@ func _build_saves(box: VBoxContainer) -> void:
 		int(100.0 * GameManager.base_health / GameManager.MAX_BASE_HEALTH), "found" if GameManager.has_save() else "none yet"]
 	box.add_child(stats)
 	var grid := _grid(box)
-	_button(grid, "Save now", func():
-		GameManager.save_game()
-		_say("Game saved."))
-	var load_button := _button(grid, "Load last save", func():
-		if GameManager.load_game():
-			go.emit("reload")
-		else:
-			_say("There is no save to load."))
-	load_button.disabled = not GameManager.has_save()
+	_button(grid, "Save / Load (10 slots)", func():
+		var panel := SlotsPanel.new()
+		panel.can_save = true
+		panel.loaded.connect(func(): go.emit("reload"))
+		get_tree().root.add_child(panel))
 	_button(grid, "Mission select", func(): go.emit("missions"))
 	_button(grid, "Abandon mission (counts as a loss)", func():
 		if GameManager.mission_state == GameManager.MissionState.NONE:

@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 100 - Save slots
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing is next year.
+- Ten save slots per user. Slot 1 is the autosave (written by the game, load only). Slots 2 to 10 are the player's: choose where to save, and an occupied slot asks "Overwrite?" first.
+- Every slot shows rank, points, qubits, day, missions, colonies standing and the time it was saved.
+- Load game on the title screen now opens the slot list (autosave plus all manual saves). The pause menu has a new "Save / Load" entry, and the lighthouse system screen's save buttons became "Save / Load (10 slots)".
+- Slots are encrypted like every save and each keeps a .bak. Deleting a user removes all their slots. Old saves become slot 1.
+- Cloud backup still backs up the autosave only.
+
 ## Stage 99 - Hallucination (mission rework)
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing is next year.
 - Four new objective types: rescue (walk up to survivor pods, each rescue counts for the compound), retrieve (collect cargo crates), nest (shoot brood nests that keep hatching aliens until they fall) and defend (keep a relay generator alive while aliens hit it; it is lost if it falls).

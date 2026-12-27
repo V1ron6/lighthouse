@@ -902,7 +902,10 @@ func choose_ending(choice: String) -> void:
 # --- Save / load ---
 
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path())
+	for slot in range(1, SLOT_COUNT + 1):
+		if has_slot(slot):
+			return true
+	return false
 
 
 # --- Login: the username, its own save file, and the list of users on this computer ---
@@ -999,15 +1002,71 @@ func delete_user(user: String) -> bool:
 		return false
 	known_users.erase(found)
 	Accounts.remove(found)
-	var path := "user://lighthouse_save_%s.json" % _slug(found)
-	for suffix in ["", ".bak", ".tmp"]:
-		if FileAccess.file_exists(path + suffix):
-			DirAccess.remove_absolute(path + suffix)
+	for slot in range(1, SLOT_COUNT + 1):
+		var path := "user://lighthouse_save_%s.json" % _slug(found)
+		if slot > 1:
+			path = path.trim_suffix(".json") + "_slot%d.json" % slot
+		for suffix in ["", ".bak", ".tmp"]:
+			if FileAccess.file_exists(path + suffix):
+				DirAccess.remove_absolute(path + suffix)
 	_save_profile()
 	return true
 
 
+## Slot 1 is the autosave (written by the game itself); slots 2 to 10 are the player's own.
+const SLOT_COUNT := 10
+
+
+func slot_path(slot: int) -> String:
+	if slot <= 1:
+		return save_path()
+	return save_path().trim_suffix(".json") + "_slot%d.json" % slot
+
+
+## What a slot shows: {} when empty or unreadable, else time, rank, points, qubits, day, missions, colonies.
+func slot_info(slot: int) -> Dictionary:
+	if not FileAccess.file_exists(slot_path(slot)) and not FileAccess.file_exists(slot_path(slot) + ".bak"):
+		return {}
+	var parsed: Variant = JSON.parse_string(SaveVault.read_text(slot_path(slot)))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	var meta: Variant = (parsed as Dictionary).get("_meta", {})
+	if typeof(meta) == TYPE_DICTIONARY:
+		return meta
+	return {"time": "", "points": int((parsed as Dictionary).get("points", 0)), "qubits": int((parsed as Dictionary).get("qubits", 0))}
+
+
+func has_slot(slot: int) -> bool:
+	return FileAccess.file_exists(slot_path(slot))
+
+
+## The autosave, called by the game all the time.
 func save_game() -> void:
+	_write_slot(1)
+
+
+## A manual save into slot 2 to 10. Returns false for a bad slot or a failed write.
+func save_to_slot(slot: int) -> bool:
+	if slot < 2 or slot > SLOT_COUNT:
+		return false
+	return _write_slot(slot)
+
+
+func _write_slot(slot: int) -> bool:
+	var data := _snapshot()
+	var standing := ColonyData.COLONIES.size() - fallen_colonies.size()
+	data["_meta"] = {
+		"time": Time.get_datetime_string_from_system(false, true),
+		"rank": get_rank_name(), "points": points, "qubits": qubits, "day": day_count,
+		"missions": missions_completed, "colonies": standing,
+	}
+	if not SaveVault.write_text(slot_path(slot), JSON.stringify(data)):
+		push_warning("Could not write the save file.")
+		return false
+	return true
+
+
+func _snapshot() -> Dictionary:
 	var data := {
 		"qubits": qubits,
 		"points": points,
@@ -1043,15 +1102,15 @@ func save_game() -> void:
 		"npc_flags": npc_flags,
 		"npc_bond": npc_bond,
 	}
-	if not SaveVault.write_text(save_path(), JSON.stringify(data)):
-		push_warning("Could not write the save file.")
+	return data
 
 
-## Returns true if a save was found and loaded.
-func load_game() -> bool:
-	if not FileAccess.file_exists(save_path()):
+## Returns true if a save was found and loaded. Slot 1 is the autosave.
+func load_game(slot: int = 1) -> bool:
+	var path := slot_path(slot)
+	if not FileAccess.file_exists(path):
 		return false
-	var parsed: Variant = JSON.parse_string(SaveVault.read_text(save_path()))
+	var parsed: Variant = JSON.parse_string(SaveVault.read_text(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parsed

@@ -9,6 +9,7 @@ const AudioPanel := preload("res://scenes/ui/audio_panel.gd")
 const ControlsPanel := preload("res://scenes/ui/controls_panel.gd")
 const LoginPanel := preload("res://scenes/title/login_panel.gd")
 const AccountPanel := preload("res://scenes/title/account_panel.gd")
+const SlotsPanel := preload("res://scenes/ui/save_slots_panel.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 const PICTURE := "res://assets/title/title.png"
@@ -86,7 +87,7 @@ func _build_column() -> Control:
 	box.add_child(spacer)
 
 	_new_button = _menu_item(box, "New game", "Start again from the beginning.", _on_new_game)
-	var load_button := _menu_item(box, "Load game", "Carry on from your last save.", _on_load_game)
+	var load_button := _menu_item(box, "Load game", "Pick the autosave or one of your saved slots.", _on_load_game)
 	load_button.disabled = not GameManager.has_save()
 	_menu_item(box, "Switch user", "Log in as someone else. Every user has their own save.", func(): _open_login(true))
 	_menu_item(box, "Account", "Password for this user, and optional cloud backup.", _open_account)
@@ -234,5 +235,7 @@ func _on_new_game() -> void:
 
 
 func _on_load_game() -> void:
-	if GameManager.load_game():
-		SceneLoader.go(INTERIOR)
+	var panel := SlotsPanel.new()
+	panel.can_save = false
+	panel.loaded.connect(func(): SceneLoader.go(INTERIOR))
+	get_tree().root.add_child(panel)

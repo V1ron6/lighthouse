@@ -80,4 +80,5 @@ Back to [index](README.md).
 - `scenes/ui/armoury.gd` (path reference (preload/load/scene change))
 - `scenes/ui/loans.gd` (path reference (preload/load/scene change))
 - `scenes/ui/market.gd` (path reference (preload/load/scene change))
+- `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 

@@ -9,6 +9,8 @@ signal leave
 const Keybinds := preload("res://scripts/keybinds.gd")
 const TITLE := "res://scenes/title/title_screen.tscn"
 const ACCENT := Color(0.3, 0.88, 1.0)
+const SlotsPanel := preload("res://scenes/ui/save_slots_panel.gd")
+const INTERIOR := "res://scenes/interior/lighthouse_interior.tscn"
 
 var show_leave := true
 
@@ -49,7 +51,7 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	box.add_child(gap)
-	var entries: Array = [["Resume", resume], ["Settings", _settings], ["Controls", _controls]]
+	var entries: Array = [["Resume", resume], ["Save / Load", _saves], ["Settings", _settings], ["Controls", _controls]]
 	if show_leave:
 		entries.append(["Leave", _leave])
 	entries.append(["Main menu", _main_menu])
@@ -80,6 +82,16 @@ func resume() -> void:
 	get_tree().paused = false
 	closed.emit()
 	queue_free()
+
+
+func _saves() -> void:
+	var panel := SlotsPanel.new()
+	panel.can_save = true
+	panel.loaded.connect(func():
+		get_tree().paused = false
+		SceneLoader.go(INTERIOR)
+		queue_free())
+	get_tree().root.add_child(panel)
 
 
 func _settings() -> void:

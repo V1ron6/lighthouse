@@ -241,7 +241,8 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 97: night sky (aurora, shooting stars, fireflies), hit markers and kill-streak call-outs. NOT TESTED.
 - Stage 98: encrypted saves, user list and passwords (save vault), safe swap writes with .bak. NOT TESTED.
 - Stage 99 "Hallucination": mission rework (rescue, retrieve, nest, defend; 10-mission arc; daily contracts; modifiers; events; grades). NOT TESTED.
-- Roadmap: 100 testing (next year), 101 export .exe.
+- Stage 100: ten save slots (autosave + 9 manual), slot picker on title, pause menu and system screen. NOT TESTED.
+- Roadmap: 101 testing (next year), 102 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.

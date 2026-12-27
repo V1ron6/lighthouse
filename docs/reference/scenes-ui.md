@@ -302,7 +302,7 @@ Back to [index](README.md).
 
 **Public functions:** `resume()`
 
-**Constants:** `TITLE`, `ACCENT`
+**Constants:** `TITLE`, `ACCENT`, `INTERIOR`
 
 **Used by:**
 
@@ -325,6 +325,25 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/save_slots_panel.gd`
+
+**What it is:** Save slots (Stage 99b). Ten slots: slot 1 is the autosave (the game writes it by itself and you can only load it); slots 2 to 10 are yours to save into and load from. `can_save` is false on the title screen, where there is no running game to save. Emits `loaded` after a successful load; the caller then moves to the right scene.
+
+**Script:** extends `CanvasLayer`.
+
+**Signals:** `loaded`
+
+**Constants:** `ACCENT`
+
+**Used by:**
+
+- `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
+- `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
+- `scenes/ui/room_panel.gd` (path reference (preload/load/scene change))
 
 
 ---
