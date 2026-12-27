@@ -83,7 +83,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `GameManager`.
 
-**Public functions:** `retake_after()`, `has_research()`, `is_night()`, `new_game()`, `bump_stat()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `garrisoned_total()`, `garrison_ready()`, `garrison_add()`, `garrison_arrived()`, `admit_wounded()`, `soldier_killed()`, `take_recovered()`, `garrison_remove()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `core_off()`, `core_text()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `equipped_weapons()`, `is_equipped()`, `toggle_equipped()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `is_mission_done()`, `refresh_contracts()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `display_name()`, `clean_name()`, `save_path()`, `login()`, `delete_user()`, `slot_path()`, `slot_info()`, `has_slot()`, `save_game()`, `save_to_slot()`, `load_game()`
+**Public functions:** `retake_after()`, `has_research()`, `gadget_count()`, `use_gadget()`, `add_gadget()`, `weapon_level()`, `tune_cost()`, `tune_weapon()`, `is_night()`, `new_game()`, `bump_stat()`, `add_qubits()`, `spend_qubits()`, `add_points()`, `remove_points()`, `get_rank_name()`, `points_to_next_rank()`, `rank_progress()`, `can_use()`, `usable_turrets()`, `usable_comrades()`, `garrisoned_total()`, `garrison_ready()`, `garrison_add()`, `garrison_arrived()`, `admit_wounded()`, `soldier_killed()`, `take_recovered()`, `garrison_remove()`, `max_comrades()`, `max_turrets()`, `damage_base()`, `repair_base()`, `repair_core()`, `reset_base()`, `core_off()`, `core_text()`, `damage_core()`, `trigger_base_attack()`, `preview_unattended_attack()`, `resolve_unattended_attack()`, `occupant_count()`, `fleet_rows()`, `repair_cost()`, `repair_all()`, `start_mission()`, `end_mission()`, `abandon_mission()`, `current_price()`, `roll_prices()`, `buy_price()`, `sell_price()`, `buy_item()`, `sell_item()`, `set_trade_order()`, `run_trade_cycle()`, `has_item()`, `add_item()`, `equipped_weapons()`, `is_equipped()`, `toggle_equipped()`, `remove_item()`, `mark_colony_fallen()`, `mark_colony_retaken()`, `is_mission_done()`, `refresh_contracts()`, `broadcast()`, `add_radio_entry()`, `open_story()`, `finish_story()`, `can_make_final_choice()`, `choose_ending()`, `has_save()`, `display_name()`, `clean_name()`, `save_path()`, `login()`, `delete_user()`, `slot_path()`, `slot_info()`, `has_slot()`, `save_game()`, `save_to_slot()`, `load_game()`
 
 **Constants:** `LOAN_SCRIPT`, `STORY_SCENE`, `SAVE_PATH`, `PROFILE_PATH`, `NAME_MAX`, `STARTING_QUBITS`, `MAX_BASE_HEALTH`, `MAX_CORE_INTEGRITY`, `RANK_NAMES`, `RANK_THRESHOLDS`, `DEFENDED_PER_TURRET`, `DEFENDED_PER_COMRADE`, `BASE_COMRADE_SLOTS`, `DAMAGE_PER_LEAKED`, `BASE_TURRET_SLOTS`, `SELL_SHARE`, `FALLEN_SELL_FACTOR`, `FALLEN_BUY_FACTOR`, `MAX_TRADE_ORDERS`, `PRICE_SWING`, `FALL_CHANCE_WIN`, `FALL_CHANCE_LOSS`, `MAX_FALLEN`, `RETAKE_AFTER` ...
 
@@ -130,6 +130,7 @@ Back to [index](README.md).
 - `scenes/ui/armoury.gd` (autoload `GameManager`)
 - `scenes/ui/audio_panel.gd` (autoload `GameManager`)
 - `scenes/ui/character_panel.gd` (autoload `GameManager`)
+- `scenes/ui/combat_feedback.gd` (autoload `GameManager`)
 - `scenes/ui/dialogue_panel.gd` (autoload `GameManager`)
 - `scenes/ui/game_hud.gd` (autoload `GameManager`)
 - `scenes/ui/loans.gd` (autoload `GameManager`)
@@ -139,6 +140,7 @@ Back to [index](README.md).
 - `scenes/ui/room_panel.gd` (autoload `GameManager`)
 - `scenes/ui/save_slots_panel.gd` (autoload `GameManager`)
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
+- `scenes/weapons/energy_rifle.gd` (autoload `GameManager`)
 - `scripts/cloud_backup.gd` (autoload `GameManager`)
 - `scripts/dialogue_engine.gd` (autoload `GameManager`)
 - `scripts/game_clock.gd` (autoload `GameManager`)
@@ -333,6 +335,7 @@ Back to [index](README.md).
 - `scenes/vehicles/road_bus.gd` (autoload `Sfx`)
 - `scenes/weapons/energy_rifle.gd` (autoload `Sfx`)
 - `scenes/weapons/machete.gd` (autoload `Sfx`)
+- `scripts/grenade.gd` (autoload `Sfx`)
 
 
 ---

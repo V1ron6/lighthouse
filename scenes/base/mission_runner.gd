@@ -187,7 +187,8 @@ func _on_crate_collected() -> void:
 
 
 func _on_nest_destroyed() -> void:
-	hud.show_banner("Nest destroyed.", 2.0)
+	GameManager.add_gadget("grenade", 1)
+	hud.show_banner("Nest destroyed. Alien tech salvaged: +1 grenade.", 2.5)
 	_objective_done()
 
 

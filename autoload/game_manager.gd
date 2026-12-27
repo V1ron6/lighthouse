@@ -136,6 +136,44 @@ var ribbons: Array = []
 ## Ids of missions already won. A replay pays a quarter of the qubits and no rank points.
 var completed_missions: Array[String] = []
 const REPEAT_QUBIT_SHARE := 0.25
+## Throwables (Stage 101): id -> count and the most you can carry. Refilled by winning missions,
+## destroying nests and each new game day.
+var gadgets: Dictionary = {"grenade": 3, "emp": 1}
+const GADGET_CAP := {"grenade": 6, "emp": 3}
+## Weapon tuning: weapon id -> level 0 to 3. Each level adds 15% damage.
+var weapon_levels: Dictionary = {}
+const MAX_WEAPON_LEVEL := 3
+
+
+func gadget_count(id: String) -> int:
+	return int(gadgets.get(id, 0))
+
+
+func use_gadget(id: String) -> bool:
+	if gadget_count(id) <= 0:
+		return false
+	gadgets[id] = gadget_count(id) - 1
+	return true
+
+
+func add_gadget(id: String, amount: int = 1) -> void:
+	gadgets[id] = mini(gadget_count(id) + amount, int(GADGET_CAP.get(id, 3)))
+
+
+func weapon_level(id: String) -> int:
+	return int(weapon_levels.get(id, 0))
+
+
+func tune_cost(id: String) -> int:
+	return 500 * (weapon_level(id) + 1)
+
+
+## Buys the next tuning level. Returns false at the cap or without enough qubits.
+func tune_weapon(id: String) -> bool:
+	if weapon_level(id) >= MAX_WEAPON_LEVEL or not spend_qubits(tune_cost(id)):
+		return false
+	weapon_levels[id] = weapon_level(id) + 1
+	return true
 ## Today's contracts (Stage 99): three generated missions that refresh every game day.
 var contracts: Array = []
 var contract_day := -1
@@ -185,6 +223,7 @@ func _process(delta: float) -> void:
 	day_time = fposmod(day_time + delta / DAY_SECONDS, 1.0)
 	if day_time < day_before:
 		day_count += 1
+		add_gadget("grenade", 1)
 	if not wounded.is_empty():
 		var healed: Array = []
 		for entry in wounded:
@@ -257,6 +296,8 @@ func new_game() -> void:
 	contracts = []
 	contract_day = -1
 	MissionData.extra.clear()
+	gadgets = {"grenade": 3, "emp": 1}
+	weapon_levels = {}
 	colony_progress = {}
 	loans.clear()
 	loan_requests.clear()
@@ -803,6 +844,9 @@ func _sync_contracts() -> void:
 
 func _on_mission_completed(id: String, success: bool) -> void:
 	run_trade_cycle()
+	if success:
+		add_gadget("grenade", 2)
+		add_gadget("emp", 1)
 	if success and MissionData.is_contract(id):
 		for i in range(contracts.size() - 1, -1, -1):
 			if str((contracts[i] as Dictionary).get("id", "")) == id:
@@ -1090,6 +1134,8 @@ func _snapshot() -> Dictionary:
 		"ribbons": ribbons,
 		"completed_missions": completed_missions,
 		"contracts": contracts,
+		"gadgets": gadgets,
+		"weapon_levels": weapon_levels,
 		"contract_day": contract_day,
 		"colony_progress": colony_progress,
 		"radio_heard": radio_heard,
@@ -1192,6 +1238,10 @@ func load_game(slot: int = 1) -> bool:
 	contracts = saved_contracts if typeof(saved_contracts) == TYPE_ARRAY else []
 	contract_day = int(data.get("contract_day", -1))
 	refresh_contracts()
+	var saved_gadgets: Variant = data.get("gadgets", null)
+	gadgets = (saved_gadgets as Dictionary) if typeof(saved_gadgets) == TYPE_DICTIONARY else {"grenade": 3, "emp": 1}
+	var saved_levels: Variant = data.get("weapon_levels", {})
+	weapon_levels = (saved_levels as Dictionary) if typeof(saved_levels) == TYPE_DICTIONARY else {}
 	ending = str(data.get("ending", ""))
 	colony_progress = {}
 	var saved_progress: Variant = data.get("colony_progress", {})

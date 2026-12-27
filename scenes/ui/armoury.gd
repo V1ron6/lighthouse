@@ -213,6 +213,19 @@ func _build_details() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_left.add_child(spacer)
+	if is_weapon and owned and WeaponData.STATS.has(_selected):
+		var level := GameManager.weapon_level(_selected)
+		var tune := Button.new()
+		tune.custom_minimum_size = Vector2(0, 48)
+		tune.add_theme_font_size_override("font_size", 19)
+		if level >= GameManager.MAX_WEAPON_LEVEL:
+			tune.text = "Fully tuned (level %d, +%d%% damage)" % [level, level * 15]
+			tune.disabled = true
+		else:
+			tune.text = "Tune to level %d (+15%% damage): %d qubits" % [level + 1, GameManager.tune_cost(_selected)]
+			tune.disabled = GameManager.qubits < GameManager.tune_cost(_selected)
+			tune.pressed.connect(_on_tune.bind(_selected))
+		_left.add_child(tune)
 	if is_weapon:
 		var toggle := Button.new()
 		toggle.text = "Unequip" if GameManager.is_equipped(_selected) else "Equip"
@@ -255,6 +268,12 @@ func _build_art() -> void:
 		initial.offset_left = -60.0
 		initial.offset_top = -100.0
 		_art.add_child(initial)
+
+
+func _on_tune(id: String) -> void:
+	if GameManager.tune_weapon(id):
+		GameManager.save_game()
+	_rebuild()
 
 
 func _on_toggle(id: String) -> void:

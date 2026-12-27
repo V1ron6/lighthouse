@@ -14,6 +14,7 @@ signal weapon_heat_changed(heat: float, overheated: bool)
 const RifleScript := preload("res://scenes/weapons/energy_rifle.gd")
 const MacheteScript := preload("res://scenes/weapons/machete.gd")
 const WeaponData := preload("res://data/weapon_data.gd")
+const GrenadeScript := preload("res://scripts/grenade.gd")
 const WaterKit := preload("res://scripts/water_kit.gd")
 
 const SPEED := 6.0
@@ -193,6 +194,20 @@ func next_weapon() -> void:
 	_select_weapon(_weapon_index + 1)
 
 
+## Lobs a grenade or EMP charge forward and a little up.
+func _throw(kind: String) -> void:
+	if not GameManager.use_gadget(kind):
+		Sfx.play("click", -6.0)
+		return
+	var charge: RigidBody3D = GrenadeScript.new()
+	charge.kind = kind
+	get_parent().add_child(charge)
+	var forward := -camera.global_transform.basis.z
+	charge.global_position = camera.global_position + forward * 0.8
+	charge.linear_velocity = forward * 17.0 + Vector3.UP * 3.5 + Vector3(velocity.x, 0.0, velocity.z) * 0.5
+	Sfx.play("click", -2.0)
+
+
 func _on_weapon_heat(heat: float, overheated: bool, weapon: Node) -> void:
 	if weapon == rifle:
 		weapon_heat_changed.emit(heat, overheated)
@@ -205,6 +220,10 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("swap_weapon"):
 		next_weapon()
+	if Keybinds.hit(event, "grenade"):
+		_throw("grenade")
+	if Keybinds.hit(event, "emp"):
+		_throw("emp")
 	if Keybinds.hit(event, "flashlight") and _torch != null:
 		_torch.visible = not _torch.visible
 		Sfx.play("click", -8.0)

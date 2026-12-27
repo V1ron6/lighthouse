@@ -16,6 +16,8 @@ const ACTIONS := {
 	"sprint": [KEY_SHIFT, "Sprint"],
 	"crouch": [KEY_CTRL, "Crouch"],
 	"jump": [KEY_X, "Jump (on foot)"],
+	"grenade": [KEY_H, "Throw a grenade (on foot)"],
+	"emp": [KEY_J, "Throw an EMP charge (on foot)"],
 	"flashlight": [KEY_Z, "Flashlight (on foot)"],
 	"throttle_up": [KEY_R, "Throttle up (aircraft)"],
 	"throttle_down": [KEY_F, "Throttle down / coast"],

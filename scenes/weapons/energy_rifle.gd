@@ -53,7 +53,7 @@ func configure(id: String) -> void:
 	var stats := WeaponData.stats(id)
 	weapon_id = id
 	weapon_name = String(stats["name"])
-	damage = int(stats["damage"])
+	damage = int(float(stats["damage"]) * (1.0 + 0.15 * float(GameManager.weapon_level(id))))
 	fire_interval = float(stats["interval"])
 	pellets = int(stats["pellets"])
 	spread = float(stats["spread"])

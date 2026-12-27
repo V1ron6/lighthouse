@@ -200,6 +200,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/grenade.gd`
+
+**What it is:** A thrown grenade (Stage 101). "grenade" explodes after a short fuse and hurts everything near it. "emp" freezes every alien in a wide radius for a few seconds and does light damage.
+
+**Script:** extends `RigidBody3D`.
+
+**Constants:** `FUSE`, `FRAG_RADIUS`, `FRAG_DAMAGE`, `EMP_RADIUS`, `EMP_SECONDS`, `EMP_DAMAGE`
+
+**Used by:**
+
+- `scenes/player/player.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/ground_kit.gd`
 
 **What it is:** The plains: a flat green ground with the lake and river beds dug into it (see water_kit.gd). Built as a grid of big cells. A cell with no water is one flat rectangle (long runs of them are merged into one); a cell with water is split four ways again and again, down to about 23 m, and those smallest squares take their corner heights from the bed. Every piece has its own collision, so you can walk down a bank and into the water.
@@ -260,6 +275,7 @@ Back to [index](README.md).
 - `scenes/interior/interior_player.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/player/player.gd` (path reference (preload/load/scene change))
+- `scenes/ui/combat_feedback.gd` (path reference (preload/load/scene change))
 - `scenes/ui/controls_panel.gd` (path reference (preload/load/scene change))
 - `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 - `scenes/ui/minimap.gd` (path reference (preload/load/scene change))
@@ -414,6 +430,7 @@ Back to [index](README.md).
 - `scenes/missions/hive_nest.gd` (path reference (preload/load/scene change))
 - `scenes/missions/relay_generator.gd` (path reference (preload/load/scene change))
 - `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
+- `scripts/grenade.gd` (path reference (preload/load/scene change))
 
 
 ---

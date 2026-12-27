@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 101 - Weapons and gear
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- Throwables on foot: frag grenade (H, 1.6 s fuse, 130 damage in 8 m with falloff, shoves props) and EMP charge (J, freezes every alien within 15 m for 5 s and does light damage). Counts show at the bottom right. You carry up to 6 grenades and 3 EMPs; winning a mission gives +2 and +1, each new game day +1 grenade, and each destroyed nest +1 grenade (alien tech).
+- Weapon tuning: in the Armoury every owned ranged weapon can be tuned up to level 3 (+15% damage per level, 500, 1000, 1500 qubits). Saved with the game.
+- New game resets throwables and tuning. Both new keys are rebindable on the controls screen. Aim zoom and the rail sniper's scope zoom already existed.
+
 ## Stage 100b - Hotfix
 - `turret.gd`: added the missing `Keybinds` const and typed the fire trigger (two parse errors that stopped `base_defence.gd` compiling).
 - `lighthouse_interior.gd`: animation loops (spinners, rods, crowd, equaliser bars, lab aliens) skip nodes that have already been freed; this was the "Trying to assign invalid previously freed instance" crash on entering the lighthouse.

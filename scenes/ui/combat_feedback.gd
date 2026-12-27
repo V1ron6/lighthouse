@@ -5,7 +5,10 @@ extends CanvasLayer
 const STREAK_WINDOW := 4.0
 const CALLS := {2: "DOUBLE KILL", 3: "TRIPLE KILL", 4: "MULTI KILL", 5: "RAMPAGE", 7: "UNSTOPPABLE", 10: "LEGENDARY"}
 
+const Keybinds := preload("res://scripts/keybinds.gd")
+
 var _marker: Label
+var _gadgets: Label
 var _call: Label
 var _marker_t := 0.0
 var _call_t := 0.0
@@ -42,6 +45,18 @@ func _ready() -> void:
 	_call.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_call.modulate.a = 0.0
 	add_child(_call)
+	_gadgets = Label.new()
+	_gadgets.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_gadgets.offset_left = -300.0
+	_gadgets.offset_right = -18.0
+	_gadgets.offset_top = -92.0
+	_gadgets.offset_bottom = -52.0
+	_gadgets.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_gadgets.add_theme_font_size_override("font_size", 18)
+	_gadgets.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_gadgets.add_theme_constant_override("outline_size", 5)
+	_gadgets.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_gadgets)
 	EventBus.hit_landed.connect(_on_hit)
 	EventBus.enemy_killed.connect(_on_kill)
 
@@ -63,6 +78,7 @@ func _on_kill(_enemy_type: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_gadgets.text = "[%s] Grenade x%d    [%s] EMP x%d" % [Keybinds.label("grenade"), GameManager.gadget_count("grenade"), Keybinds.label("emp"), GameManager.gadget_count("emp")]
 	_window = maxf(0.0, _window - delta)
 	if _marker_t > 0.0:
 		_marker_t -= delta
