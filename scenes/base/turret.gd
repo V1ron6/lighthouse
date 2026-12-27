@@ -7,6 +7,7 @@ extends StaticBody3D
 ## base_defence.gd handles the prompt and moves the player; this script handles the rest.
 
 const Fx := preload("res://scripts/fx.gd")
+const Keybinds := preload("res://scripts/keybinds.gd")
 
 const RANGE := 95.0
 const FIRE_INTERVAL := 0.4
@@ -304,7 +305,7 @@ func _manual(delta: float) -> void:
 	_heat = maxf(0.0, _heat - COOL_RATE * delta * (1.6 if _locked else 1.0))
 	if _locked and _heat <= 30.0:
 		_locked = false
-	var trigger := Input.is_action_pressed("fire") or (_touch != null and _touch.fire_held)
+	var trigger: bool = Input.is_action_pressed("fire") or (_touch != null and bool(_touch.fire_held))
 	if trigger and _cooldown <= 0.0 and not _locked:
 		_fire_manual()
 	var heat_pct := int(_heat)

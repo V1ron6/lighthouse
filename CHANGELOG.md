@@ -3,6 +3,10 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 100b - Hotfix
+- `turret.gd`: added the missing `Keybinds` const and typed the fire trigger (two parse errors that stopped `base_defence.gd` compiling).
+- `lighthouse_interior.gd`: animation loops (spinners, rods, crowd, equaliser bars, lab aliens) skip nodes that have already been freed; this was the "Trying to assign invalid previously freed instance" crash on entering the lighthouse.
+
 ## Stage 100 - Save slots
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing is next year.
 - Ten save slots per user. Slot 1 is the autosave (written by the game, load only). Slots 2 to 10 are the player's: choose where to save, and an occupied slot asks "Overwrite?" first.

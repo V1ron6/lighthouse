@@ -1913,7 +1913,10 @@ func _build_crowd() -> void:
 func _refresh_crowd() -> void:
 	var night := GameManager.is_night()
 	for entry in _crowd:
-		var node: Node3D = entry["node"]
+		var crowd_ref: Variant = entry["node"]
+		if not is_instance_valid(crowd_ref):
+			continue
+		var node := crowd_ref as Node3D
 		var f := int(entry["floor"])
 		var on := _host_of(f) == _host_of(_floor) and (not night or f in CROWD_NIGHT)
 		node.visible = on
@@ -2012,7 +2015,10 @@ func _animate_control(t: float) -> void:
 	if GameManager.core_off():
 		return
 	for entry in _bars:
-		var bar: MeshInstance3D = entry["node"]
+		var bar_ref: Variant = entry["node"]
+		if not is_instance_valid(bar_ref):
+			continue
+		var bar := bar_ref as MeshInstance3D
 		var h := 0.35 + 0.65 * (0.5 + 0.5 * sin(t * float(entry["speed"]) + float(entry["phase"])))
 		bar.scale.y = h * 1.5
 		bar.position.y = -1.1 + h * 0.75
@@ -2482,7 +2488,10 @@ func _furnish_lab(root: Node3D) -> void:
 func _animate_lab(t: float) -> void:
 	var lit := not GameManager.core_off()
 	for entry in _lab_aliens:
-		var node: Node3D = entry["node"]
+		var alien_ref: Variant = entry["node"]
+		if not is_instance_valid(alien_ref):
+			continue
+		var node := alien_ref as Node3D
 		var phase: float = entry["phase"]
 		if String(entry["kind"]) == "float":
 			if lit:
@@ -2931,12 +2940,18 @@ func _process(delta: float) -> void:
 			m.albedo_color = entry["color"] if lit else Color(0.04, 0.04, 0.05, Color(entry["color"]).a)
 	if lit:
 		for rod in _rods:
-			var rod_node: Node3D = rod["node"]
+			var rod_ref: Variant = rod["node"]
+			if not is_instance_valid(rod_ref):
+				continue
+			var rod_node := rod_ref as Node3D
 			rod_node.position.y = float(rod["base"]) + sin(_t * 0.5 + float(rod["phase"])) * float(rod["range"])
 	for entry in _spinners:
 		if GameManager.core_off() and bool(entry.get("core", false)):
 			continue
-		var node: Node3D = entry["node"]
+		var node_ref: Variant = entry["node"]
+		if not is_instance_valid(node_ref):
+			continue  # the node was freed (a floor rebuilt or the scene changed)
+		var node := node_ref as Node3D
 		match str(entry.get("axis", "y")):
 			"x":
 				node.rotate_object_local(Vector3.UP, delta * float(entry["speed"]))

@@ -255,6 +255,7 @@ Back to [index](README.md).
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
+- `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/interior_player.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
