@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 103 - Gun tower building
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- 16 tower pads on the perimeter ring (glowing "TOWER PAD" markers). Stand on one and press Use to build a gun tower for 800 qubits. It needs a free turret: one you own (Market) and your rank allows (slots grow with rank).
+- Upgrade the tower you stand beside with U (new rebindable key): level 2 costs 600 qubits, level 3 costs 1200. Each level adds 35% damage, 15% faster fire and 15 m of range, for the auto gun and your own manual shots. The deck plate and tag change colour per level (cyan, gold, red).
+- Towers and levels are saved. Older saves put the turrets you already owned on the first pads at level 1.
+- Towers can still be manned during raids and at any time.
+
 ## Stage 102 - Story of the Hallucination arc
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - Every Hallucination mission now has a radio briefing when it starts and a debrief when you win it (20 new transmissions, in the radio log too). The story builds across the arc: a voice on dead channels, the nests that sing at the Core's pitch, drivers who "stopped when it asked", and a signal coming from beneath the lighthouse.

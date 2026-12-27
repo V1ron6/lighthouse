@@ -80,7 +80,7 @@ const RUNWAY_START := Vector3(126, 16.5, 36)  # y = deck height (GroundsKit.DECK
 ## Gun towers stand on the perimeter, just inside the fence, at these bearings (degrees, atan2(z, x)
 ## around FENCE_CENTRE). Most useful first: north faces the hive. The runway gate (~304 deg) is skipped.
 const TURRET_RING := 178.0
-const TURRET_BEARINGS: Array[float] = [270.0, 235.0, 335.0, 200.0, 10.0, 165.0, 45.0, 130.0, 100.0, 75.0]
+const TURRET_BEARINGS: Array[float] = [270.0, 235.0, 335.0, 200.0, 10.0, 165.0, 45.0, 130.0, 100.0, 75.0, 255.0, 215.0, 350.0, 25.0, 150.0, 115.0]
 ## The hangar and its launch pad. The jet is boarded from the pad.
 const HANGAR_POS := Vector3(24, 0, 25.5)
 const PAD_POS := Vector3(24, 0, 13.5)
@@ -108,6 +108,11 @@ var _craft: Array = []
 var _current = null
 var _flying := false
 var _mounted: StaticBody3D = null
+## Stage 103: where each tower pad is (index = pad number), its yaw, the empty-pad markers and the towers.
+var _pad_spots: Array[Vector3] = []
+var _pad_yaws: Array[float] = []
+var _pad_markers: Dictionary = {}
+var _pad_towers: Dictionary = {}
 var _prompt_shown := false
 var _talk_layer: CanvasLayer = null
 var _talk_panel: Control = null
@@ -444,8 +449,7 @@ func _add_wall(pos: Vector3, wall_size: Vector3) -> void:
 
 
 func _build_turrets() -> void:
-	var owned: int = GameManager.usable_turrets()
-	for i in mini(owned, TURRET_BEARINGS.size()):
+	for i in TURRET_BEARINGS.size():
 		var bearing: float = TURRET_BEARINGS[i]
 		var spot := Vector3.ZERO
 		# Slide along the ring if the first choice is in the water.
@@ -455,10 +459,90 @@ func _build_turrets() -> void:
 			if WaterKit.water_depth(spot.x, spot.z, 0.0) <= 0.3:
 				break
 			bearing += 3.0
+		_pad_spots.append(spot)
+		_pad_yaws.append(-deg_to_rad(bearing) - PI * 0.5)  # ladder (+Z face) points at the centre
+		_place_pad(i)
+
+
+## Puts a tower on the pad if one has been built there, otherwise a glowing empty-pad marker.
+func _place_pad(pad: int) -> void:
+	if _pad_markers.has(pad):
+		(_pad_markers[pad] as Node).queue_free()
+		_pad_markers.erase(pad)
+	var level := GameManager.tower_level(pad)
+	if level > 0:
 		var turret: StaticBody3D = TurretScript.new()
-		turret.position = spot
-		turret.rotation.y = -deg_to_rad(bearing) - PI * 0.5  # ladder (+Z face) points at the centre
+		turret.pad = pad
+		turret.level = level
+		turret.position = _pad_spots[pad]
+		turret.rotation.y = _pad_yaws[pad]
 		add_child(turret)
+		_pad_towers[pad] = turret
+		return
+	var marker := Node3D.new()
+	marker.position = _pad_spots[pad]
+	var plate := CylinderMesh.new()
+	plate.top_radius = 3.2
+	plate.bottom_radius = 3.4
+	plate.height = 0.25
+	plate.radial_segments = 8
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.3, 0.88, 1.0, 0.35)
+	mat.emission_enabled = true
+	mat.emission = Color(0.3, 0.88, 1.0)
+	mat.emission_energy_multiplier = 0.8
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	plate.material = mat
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = plate
+	mesh.position.y = 0.12
+	marker.add_child(mesh)
+	var tag := Label3D.new()
+	tag.text = "TOWER PAD"
+	tag.font_size = 44
+	tag.pixel_size = 0.012
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.position.y = 2.6
+	tag.modulate = Color(0.5, 0.95, 1.0)
+	marker.add_child(tag)
+	add_child(marker)
+	_pad_markers[pad] = marker
+
+
+## The empty pad the player stands on, or -1.
+func _pad_near() -> int:
+	if _player == null or _flying or _mounted != null:
+		return -1
+	for pad in _pad_markers:
+		var spot: Vector3 = _pad_spots[pad]
+		var here := _player.global_position
+		if Vector2(here.x - spot.x, here.z - spot.z).length() < 4.5:
+			return int(pad)
+	return -1
+
+
+func _build_tower_here(pad: int) -> void:
+	if GameManager.can_build_tower() and GameManager.build_tower(pad):
+		_place_pad(pad)
+		GameManager.save_game()
+		_hud.show_banner("Gun tower built. Climb the ladder to man it.", 3.0)
+		Sfx.play("promote", -6.0)
+	else:
+		_hud.show_banner("Cannot build: needs a free turret and %d qubits." % GameManager.TOWER_BUILD_COST, 3.0)
+
+
+func _upgrade_tower_near() -> void:
+	var turret := _turret_near()
+	if turret == null:
+		return
+	var pad := int(turret.get("pad"))
+	if GameManager.upgrade_tower(pad):
+		turret.call("apply_level", GameManager.tower_level(pad))
+		GameManager.save_game()
+		_hud.show_banner("Tower upgraded to level %d." % GameManager.tower_level(pad), 3.0)
+		Sfx.play("promote", -6.0)
+	else:
+		_hud.show_banner("Cannot upgrade: max level or %d qubits needed." % GameManager.tower_upgrade_cost(pad), 3.0)
 
 
 func _turret_near() -> StaticBody3D:
@@ -844,7 +928,8 @@ func _update_prompt() -> void:
 		_prompt_shown = false
 		return
 	var turret_here := _turret_near() if _mounted == null else null
-	if _craft.is_empty() and not _peaceful and turret_here == null and _mounted == null:
+	var pad_here := _pad_near()
+	if _craft.is_empty() and not _peaceful and turret_here == null and _mounted == null and pad_here < 0:
 		return
 	var text := ""
 	if _mounted != null:
@@ -854,6 +939,13 @@ func _update_prompt() -> void:
 		return
 	if turret_here != null and not _flying:
 		text = "Man the turret [%s]" % Keybinds.label("use")
+		var tower_pad := int(turret_here.get("pad"))
+		if GameManager.tower_level(tower_pad) < GameManager.TOWER_MAX_LEVEL:
+			text += "    Upgrade to level %d, %d qubits [%s]" % [GameManager.tower_level(tower_pad) + 1, GameManager.tower_upgrade_cost(tower_pad), Keybinds.label("tower_upgrade")]
+	elif pad_here >= 0:
+		text = "Build a gun tower here, %d qubits [%s]" % [GameManager.TOWER_BUILD_COST, Keybinds.label("use")]
+		if not GameManager.can_build_tower():
+			text = "Tower pad: you need a free turret (Market, or a higher rank for more slots)"
 	elif _near_door():
 		text = "Enter the lighthouse [%s]" % Keybinds.label("use")
 	elif _flying and _current != null:
@@ -896,6 +988,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Keybinds.matches(code, "use"):
 		if _prompt_shown:
 			_on_action_pressed()
+	elif Keybinds.matches(code, "tower_upgrade"):
+		_upgrade_tower_near()
 	elif Keybinds.matches(code, "assist"):
 		_on_flight_toggle("assist")
 	elif Keybinds.matches(code, "land"):
@@ -918,6 +1012,10 @@ func _on_action_pressed() -> void:
 	var turret_here := _turret_near()
 	if turret_here != null:
 		_mount_turret(turret_here)
+		return
+	var pad_here := _pad_near()
+	if pad_here >= 0:
+		_build_tower_here(pad_here)
 		return
 	if _near_door():
 		GameManager.raid = {}

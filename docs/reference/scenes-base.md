@@ -574,7 +574,7 @@ Back to [index](README.md).
 
 **Script:** extends `StaticBody3D`.
 
-**Public functions:** `can_mount_from()`, `exit_point()`, `seat_point()`, `mount()`, `dismount()`
+**Public functions:** `damage_scale()`, `fire_interval()`, `shot_range()`, `apply_level()`, `can_mount_from()`, `exit_point()`, `seat_point()`, `mount()`, `dismount()`
 
 **Constants:** `RANGE`, `FIRE_INTERVAL`, `DAMAGE`, `BOLT_COLOR`, `TOWER_HEIGHT`, `MOUNT_REACH`, `MANUAL_RANGE`, `MANUAL_INTERVAL`, `MANUAL_DAMAGE`, `HEAT_PER_SHOT`, `COOL_RATE`, `PITCH_MIN`, `PITCH_MAX`
 

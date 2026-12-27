@@ -144,6 +144,43 @@ const GADGET_CAP := {"grenade": 6, "emp": 3}
 var weapon_levels: Dictionary = {}
 const MAX_WEAPON_LEVEL := 3
 
+## Gun towers (Stage 103): pad number (as text) -> level 1 to 3. A pad is empty until you build.
+var tower_levels: Dictionary = {}
+const TOWER_BUILD_COST := 800
+const TOWER_MAX_LEVEL := 3
+
+
+func tower_level(pad: int) -> int:
+	return int(tower_levels.get(str(pad), 0))
+
+
+func towers_built() -> int:
+	return tower_levels.size()
+
+
+## A new tower needs a free turret (one you own and your rank allows) and the qubits.
+func can_build_tower() -> bool:
+	return towers_built() < usable_turrets()
+
+
+func build_tower(pad: int) -> bool:
+	if tower_level(pad) > 0 or not can_build_tower() or not spend_qubits(TOWER_BUILD_COST):
+		return false
+	tower_levels[str(pad)] = 1
+	return true
+
+
+func tower_upgrade_cost(pad: int) -> int:
+	return 600 * tower_level(pad)
+
+
+func upgrade_tower(pad: int) -> bool:
+	var level := tower_level(pad)
+	if level < 1 or level >= TOWER_MAX_LEVEL or not spend_qubits(tower_upgrade_cost(pad)):
+		return false
+	tower_levels[str(pad)] = level + 1
+	return true
+
 
 func gadget_count(id: String) -> int:
 	return int(gadgets.get(id, 0))
@@ -298,6 +335,7 @@ func new_game() -> void:
 	MissionData.extra.clear()
 	gadgets = {"grenade": 3, "emp": 1}
 	weapon_levels = {}
+	tower_levels = {}
 	colony_progress = {}
 	loans.clear()
 	loan_requests.clear()
@@ -1140,6 +1178,7 @@ func _snapshot() -> Dictionary:
 		"completed_missions": completed_missions,
 		"contracts": contracts,
 		"gadgets": gadgets,
+		"tower_levels": tower_levels,
 		"weapon_levels": weapon_levels,
 		"contract_day": contract_day,
 		"colony_progress": colony_progress,
@@ -1245,6 +1284,14 @@ func load_game(slot: int = 1) -> bool:
 	refresh_contracts()
 	var saved_gadgets: Variant = data.get("gadgets", null)
 	gadgets = (saved_gadgets as Dictionary) if typeof(saved_gadgets) == TYPE_DICTIONARY else {"grenade": 3, "emp": 1}
+	var saved_towers: Variant = data.get("tower_levels", null)
+	if typeof(saved_towers) == TYPE_DICTIONARY:
+		tower_levels = saved_towers
+	else:
+		# An older save: the turrets you already owned stand on the first pads, level 1.
+		tower_levels = {}
+		for pad in usable_turrets():
+			tower_levels[str(pad)] = 1
 	var saved_levels: Variant = data.get("weapon_levels", {})
 	weapon_levels = (saved_levels as Dictionary) if typeof(saved_levels) == TYPE_DICTIONARY else {}
 	ending = str(data.get("ending", ""))

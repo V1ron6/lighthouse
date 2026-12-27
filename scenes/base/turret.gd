@@ -25,6 +25,12 @@ const PITCH_MIN := -0.45
 const PITCH_MAX := 1.15
 
 var mounted := false
+## Stage 103: the tower's level (1 to 3) and the pad it stands on.
+var level := 1
+var pad := -1
+var _plate: MeshInstance3D = null
+var _plate_mesh: BoxMesh = null
+var _tag: Label3D = null
 
 var _head: Node3D
 var _cam: Camera3D
@@ -55,6 +61,8 @@ func _ready() -> void:
 	add_child(shape)
 	_build_tower()
 	_build_gun()
+	_build_level_marks()
+	apply_level(level)
 
 
 # --- Building ---
@@ -178,6 +186,48 @@ func _build_gun() -> void:
 	_head.add_child(_cam)
 
 
+# --- Levels (Stage 103) ---
+
+func damage_scale() -> float:
+	return 1.0 + 0.35 * float(level - 1)
+
+
+func fire_interval() -> float:
+	return FIRE_INTERVAL * pow(0.85, float(level - 1))
+
+
+func shot_range() -> float:
+	return RANGE + 15.0 * float(level - 1)
+
+
+## A glowing plate under the deck and a level tag; both change with the level.
+func _build_level_marks() -> void:
+	_plate_mesh = BoxMesh.new()
+	_plate_mesh.size = Vector3(4.7, 0.08, 4.7)
+	_plate = MeshInstance3D.new()
+	_plate.mesh = _plate_mesh
+	_plate.position = Vector3(0.0, TOWER_HEIGHT - 0.28, 0.0)
+	add_child(_plate)
+	_tag = Label3D.new()
+	_tag.font_size = 56
+	_tag.pixel_size = 0.012
+	_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_tag.position = Vector3(0.0, TOWER_HEIGHT + 4.2, 0.0)
+	_tag.outline_size = 10
+	add_child(_tag)
+
+
+func apply_level(new_level: int) -> void:
+	level = clampi(new_level, 1, 3)
+	if _plate == null:
+		return
+	var colors := [Color(0.3, 0.88, 1.0), Color(1.0, 0.8, 0.3), Color(1.0, 0.35, 0.3)]
+	var color: Color = colors[level - 1]
+	_plate_mesh.material = Fx.glow_material(color)
+	_tag.text = "LV %d" % level
+	_tag.modulate = color
+
+
 # --- Manning the gun ---
 
 func can_mount_from(p: Vector3) -> bool:
@@ -285,8 +335,8 @@ func _auto() -> void:
 	if absf(to_target.normalized().dot(Vector3.UP)) < 0.99:
 		_head.look_at(aim_point, Vector3.UP)
 	if _cooldown <= 0.0:
-		_cooldown = FIRE_INTERVAL
-		target.take_hit(int(float(DAMAGE) * (1.3 if GameManager.has_research("turret") else 1.0)))
+		_cooldown = fire_interval()
+		target.take_hit(int(float(DAMAGE) * damage_scale() * (1.3 if GameManager.has_research("turret") else 1.0)))
 		Fx.tracer(self, _next_muzzle().global_position, aim_point, BOLT_COLOR)
 		_kick = 0.5
 		Sfx.play("turret", -7.0)
@@ -329,7 +379,7 @@ func _fire_manual() -> void:
 		end = hit["position"]
 		var collider: Object = hit["collider"]
 		if collider != null and collider.has_method("take_hit"):
-			collider.take_hit(int(float(MANUAL_DAMAGE) * (1.3 if GameManager.has_research("turret") else 1.0)))
+			collider.take_hit(int(float(MANUAL_DAMAGE) * damage_scale() * (1.3 if GameManager.has_research("turret") else 1.0)))
 			EventBus.hit_landed.emit()
 	var muzzle := _next_muzzle().global_position
 	Fx.tracer(self, muzzle, end, BOLT_COLOR)
@@ -339,7 +389,7 @@ func _fire_manual() -> void:
 
 func _nearest_enemy() -> Node3D:
 	var best: Node3D = null
-	var best_distance := RANGE
+	var best_distance := shot_range()
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		var enemy_3d := enemy as Node3D
 		if enemy_3d == null or not is_instance_valid(enemy_3d):
