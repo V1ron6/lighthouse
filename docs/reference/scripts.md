@@ -432,6 +432,26 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/save_vault.gd`
+
+**What it is:** Save-file vault (Stage 98). Saves, the user list and the password hashes are written encrypted (AES-256 with an integrity check), so editing them in a text editor does nothing: a changed or broken file simply fails to open and the game falls back to the last good copy (.bak). Old plain-text files are still read once and are encrypted the next time the game saves.  Honest limit: the key lives inside the game, so this stops casual editing and copying of values (qubits, rank, items) but not someone who takes the game apart. Real protection against cheating would need a server that owns the save. Cloud backup already sends the save over https.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `read_text()`, `write_text()`, `load_config()`, `save_config()`
+
+**Constants:** `MAGIC`
+
+**Used by:**
+
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/title/account_panel.gd` (path reference (preload/load/scene change))
+- `scripts/accounts.gd` (path reference (preload/load/scene change))
+- `scripts/cloud_backup.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/station_layout.gd`
 
 **What it is:** Stage 83b: where the compound's bus station and troop bay stand (world metres, north of the lighthouse inside the fence, in plain view of the motor pool). Shared by the coach, the troop dispatch and the props builder.

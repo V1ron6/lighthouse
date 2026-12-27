@@ -8,6 +8,7 @@ const WeaponData := preload("res://data/weapon_data.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const Accounts := preload("res://scripts/accounts.gd")
+const SaveVault := preload("res://scripts/save_vault.gd")
 const RibbonData := preload("res://data/ribbon_data.gd")
 const StoryData := preload("res://data/story_data.gd")
 ## Loaded when needed, not preloaded: the loan script refers back to this autoload.
@@ -910,7 +911,7 @@ func save_path() -> String:
 
 func _load_profile() -> void:
 	var config := ConfigFile.new()
-	if config.load(PROFILE_PATH) != OK:
+	if SaveVault.load_config(config, PROFILE_PATH) != OK:
 		return
 	player_name = clean_name(str(config.get_value("profile", "name", "")))
 	var users: Variant = config.get_value("profile", "users", [])
@@ -926,7 +927,7 @@ func _save_profile() -> void:
 	var config := ConfigFile.new()
 	config.set_value("profile", "name", player_name)
 	config.set_value("profile", "users", known_users)
-	config.save(PROFILE_PATH)
+	SaveVault.save_config(config, PROFILE_PATH)
 
 
 ## Logs in as this username (a new one starts fresh; a known one gets its own save).
@@ -966,8 +967,9 @@ func delete_user(user: String) -> bool:
 	known_users.erase(found)
 	Accounts.remove(found)
 	var path := "user://lighthouse_save_%s.json" % _slug(found)
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 	_save_profile()
 	return true
 
@@ -1006,21 +1008,15 @@ func save_game() -> void:
 		"npc_flags": npc_flags,
 		"npc_bond": npc_bond,
 	}
-	var file := FileAccess.open(save_path(), FileAccess.WRITE)
-	if file == null:
-		push_warning("Could not open save file for writing.")
-		return
-	file.store_string(JSON.stringify(data))
+	if not SaveVault.write_text(save_path(), JSON.stringify(data)):
+		push_warning("Could not write the save file.")
 
 
 ## Returns true if a save was found and loaded.
 func load_game() -> bool:
 	if not FileAccess.file_exists(save_path()):
 		return false
-	var file := FileAccess.open(save_path(), FileAccess.READ)
-	if file == null:
-		return false
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var parsed: Variant = JSON.parse_string(SaveVault.read_text(save_path()))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parsed

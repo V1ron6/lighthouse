@@ -3,6 +3,8 @@ extends Node
 ## player presses Back up or Restore. Every call returns {ok, error?, ...} and never throws,
 ## so a missing server just means "still offline". The cloud password is never stored.
 
+const SaveVault := preload("res://scripts/save_vault.gd")
+
 const TIMEOUT := 15.0
 ## Your deployed backend, built into the game, e.g. "https://lighthouse-backup.onrender.com".
 ## While this is empty, the Account screen shows an address box so players can type one.
@@ -21,16 +23,16 @@ static func saved_url() -> String:
 	if is_baked():
 		return SERVER_URL
 	var config := ConfigFile.new()
-	if config.load(GameManager.PROFILE_PATH) != OK:
+	if SaveVault.load_config(config, GameManager.PROFILE_PATH) != OK:
 		return ""
 	return str(config.get_value("cloud", "url", ""))
 
 
 static func remember_url(url: String) -> void:
 	var config := ConfigFile.new()
-	config.load(GameManager.PROFILE_PATH)
+	SaveVault.load_config(config, GameManager.PROFILE_PATH)
 	config.set_value("cloud", "url", url)
-	config.save(GameManager.PROFILE_PATH)
+	SaveVault.save_config(config, GameManager.PROFILE_PATH)
 
 
 func set_url(url: String) -> void:

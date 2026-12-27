@@ -3,6 +3,8 @@ extends RefCounted
 ## iterated SHA-256 hash in user://accounts.cfg, never as text. A user with no password (made
 ## before this stage) can still log in, and is offered the chance to set one.
 
+const SaveVault := preload("res://scripts/save_vault.gd")
+
 const PATH := "user://accounts.cfg"
 const ITERATIONS := 20000
 const MIN_LENGTH := 4
@@ -31,7 +33,7 @@ static func _hash(password: String, salt: String) -> String:
 
 static func has_password(user: String) -> bool:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK:
+	if SaveVault.load_config(config, PATH) != OK:
 		return false
 	return config.has_section_key("hash", _key(user))
 
@@ -41,17 +43,17 @@ static func set_password(user: String, password: String) -> bool:
 	if not valid_password(password):
 		return false
 	var config := ConfigFile.new()
-	config.load(PATH)
+	SaveVault.load_config(config, PATH)
 	var salt := Crypto.new().generate_random_bytes(16).hex_encode()
 	config.set_value("salt", _key(user), salt)
 	config.set_value("hash", _key(user), _hash(password, salt))
-	return config.save(PATH) == OK
+	return SaveVault.save_config(config, PATH) == OK
 
 
 ## True when the password matches. A user with no password set always passes.
 static func verify(user: String, password: String) -> bool:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK or not config.has_section_key("hash", _key(user)):
+	if SaveVault.load_config(config, PATH) != OK or not config.has_section_key("hash", _key(user)):
 		return true
 	var salt := str(config.get_value("salt", _key(user), ""))
 	var want := str(config.get_value("hash", _key(user), ""))
@@ -66,9 +68,9 @@ static func verify(user: String, password: String) -> bool:
 
 static func remove(user: String) -> void:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK:
+	if SaveVault.load_config(config, PATH) != OK:
 		return
 	if config.has_section_key("hash", _key(user)):
 		config.erase_section_key("hash", _key(user))
 		config.erase_section_key("salt", _key(user))
-		config.save(PATH)
+		SaveVault.save_config(config, PATH)

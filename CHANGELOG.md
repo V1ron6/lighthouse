@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 98 - Save vault
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing is next year.
+- New `scripts/save_vault.gd`: saves, the user list (`profile.cfg`) and the password hashes (`accounts.cfg`) are now written encrypted (AES-256 with an integrity check). Editing them in a text editor does nothing; a changed or damaged file fails to open and the game falls back to the last good copy.
+- Safer writes: each save is written to a temp file first, then swapped in, with the previous save kept as `.bak`. A crash mid-save can no longer destroy the save. Deleting a user also removes the `.bak` and `.tmp`.
+- Old plain-text saves still load once and become encrypted at the next save, so nobody loses progress. Cloud backup uploads the readable save over https and restoring writes it back encrypted.
+- Limit: the key is inside the game, so this stops casual editing, not someone who dismantles the game. Settings files (graphics, audio, keys) stay plain on purpose.
+
 ## Stage 97 - Night life and combat feedback
 Free-hand stage (NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run). Testing is next year.
 - Night sky (`scenes/base/night_life.gd`): a slow green-to-violet aurora curtain to the north over the hive, shooting stars every 7 to 16 s, and 90 fireflies drifting over the compound. All fade in only when it is properly dark.

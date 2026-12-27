@@ -5,6 +5,7 @@ extends ColorRect
 
 const Accounts := preload("res://scripts/accounts.gd")
 const CloudBackup := preload("res://scripts/cloud_backup.gd")
+const SaveVault := preload("res://scripts/save_vault.gd")
 
 signal changed
 
@@ -173,7 +174,7 @@ func _back_up() -> void:
 		return
 	_busy = true
 	_say("Uploading...")
-	var text := FileAccess.get_file_as_string(GameManager.save_path())
+	var text := SaveVault.read_text(GameManager.save_path())
 	var result: Dictionary = await _cloud.upload(text)
 	_busy = false
 	if bool(result["ok"]):
@@ -199,13 +200,8 @@ func _restore() -> void:
 		_say("The backup could not be read.", false)
 		return
 	var path := GameManager.save_path()
-	if FileAccess.file_exists(path):
-		DirAccess.copy_absolute(path, path + ".bak")
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
+	if not SaveVault.write_text(path, text):
 		_say("Could not write the save on this computer.", false)
 		return
-	file.store_string(text)
-	file.close()
 	_say("Restored. Your old save was kept as a .bak file next to it.")
 	changed.emit()
