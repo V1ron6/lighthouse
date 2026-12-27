@@ -844,6 +844,8 @@ func _sync_contracts() -> void:
 
 func _on_mission_completed(id: String, success: bool) -> void:
 	run_trade_cycle()
+	if success and id != "":
+		broadcast("done_" + id)
 	if success:
 		add_gadget("grenade", 2)
 		add_gadget("emp", 1)
@@ -936,8 +938,11 @@ func can_make_final_choice() -> bool:
 func choose_ending(choice: String) -> void:
 	ending = choice
 	save_game()
+	var ending_pages: Array = (StoryData.ENDINGS[choice] as Array).duplicate()
+	if is_mission_done("fever_dream") and StoryData.ARC_EPILOGUE.has(choice):
+		ending_pages.append(StoryData.ARC_EPILOGUE[choice])
 	pending_story = {
-		"pages": StoryData.ENDINGS[choice],
+		"pages": ending_pages,
 		"title": "ENDING",
 		"done": "",
 	}

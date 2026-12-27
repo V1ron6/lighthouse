@@ -18,6 +18,86 @@ const INTRO_PAGES: Array[String] = [
 ]
 
 const RADIO := {
+	"start_lost_patrol": {
+		"title": "Command: a patrol gone quiet",
+		"text": "Patrol Nine stopped answering four hours ago. Their last words were not a report. The operator says one of them was laughing. Find them.",
+	},
+	"done_lost_patrol": {
+		"title": "Medic: the patrol's story",
+		"text": "They are alive. All three say the same thing: they heard someone calling their names from inside the ridge, in the voice of someone they'd lost. Whitlock wants to talk to them. So do I.",
+	},
+	"start_dead_drop": {
+		"title": "Quartermaster: crates in the grass",
+		"text": "A supply drop missed the compound by two kilometres. Four crates, medical stock and ammunition, lying in open ground. The scouts have noticed too.",
+	},
+	"done_dead_drop": {
+		"title": "Quartermaster: counted twice",
+		"text": "Four of four, and every seal intact. Odd thing: the crates were warm, as if something had been sleeping against them. I have moved them indoors anyway.",
+	},
+	"start_hive_tap": {
+		"title": "Whitlock: what the scouts are fed",
+		"text": "I traced the scouts' routes on the map and they converge on two points. Please do not go near them without fire. The structures are humming at the Core's pitch. It is not a coincidence.",
+	},
+	"done_hive_tap": {
+		"title": "Whitlock: the nests were singing",
+		"text": "When the nests fell, three people in the lab stopped talking mid-sentence and started again an hour later with no memory of the gap. Something was on the air. I am calling it the Hallucination.",
+	},
+	"start_hold_the_relay": {
+		"title": "Signals: a relay to keep",
+		"text": "The relay on the hill is the only thing that still reaches the colonies. If it goes down they will not hear us and we will not hear them. Ninety seconds. Make them count.",
+	},
+	"done_hold_the_relay": {
+		"title": "Signals: the relay held",
+		"text": "Colonies are answering again. Two of them reported the same thing, an hour before the attack: a lullaby on an empty channel. Nobody was transmitting it.",
+	},
+	"start_lightning_raid": {
+		"title": "Command: no time to think",
+		"text": "Intelligence says a raiding party is massing at the ridge and will scatter by dawn. Hit it fast and hit it hard. A hundred seconds is all the dark will give you.",
+	},
+	"done_lightning_raid": {
+		"title": "Command: raiders broken",
+		"text": "They died faster than they should have, almost eager. The surviving scouts did not run. They stood and waited, facing the lighthouse, as if listening.",
+	},
+	"start_ghost_signal": {
+		"title": "Signals: five voices",
+		"text": "A dead channel has come alive. Five distinct voices, asking to be fetched. Some of the pods match no deployment on our books. Go carefully, and take nothing on trust.",
+	},
+	"done_ghost_signal": {
+		"title": "Medic: the voices were real",
+		"text": "All five are human and none of them knew each other. Every one of them says the voice told them where to wait. It spoke gently, they say. It knew their names. It was not a person.",
+	},
+	"start_burn_the_brood": {
+		"title": "Whitlock: four nests in a ring",
+		"text": "Four brood nests in a ring around the old quarry. I believe they are not nests at all but antennas. Burn every one and keep your helmet on. Please.",
+	},
+	"done_burn_the_brood": {
+		"title": "Whitlock: the ring is broken",
+		"text": "The signal drops when each nest falls. When the last one burned the entire lab felt it, like a held breath let go. The Hallucination was coming from them, and they were listening to something above them.",
+	},
+	"start_convoy_salvage": {
+		"title": "Quartermaster: what is left of the convoy",
+		"text": "A convoy was cut to pieces in the night. Seven crates still unaccounted for. The drivers are gone and nobody will say where. Bring the cargo back.",
+	},
+	"done_convoy_salvage": {
+		"title": "Quartermaster: the drivers' notes",
+		"text": "One crate held a driver's logbook. The last entry reads: 'It asked us to stop, so we stopped.' The aliens did not touch the cargo. They only wanted the road empty.",
+	},
+	"start_siege_of_the_relay": {
+		"title": "Signals: three minutes",
+		"text": "The swarm wants the relay and it wants it badly. Three minutes. If it falls, the Hallucination will have no rival on the air.",
+	},
+	"done_siege_of_the_relay": {
+		"title": "Signals: the relay stands",
+		"text": "The relay is scorched but standing. While you held it we picked up the source: one signal, one pitch, repeating. It is not coming from the swarm. It is coming from beneath us.",
+	},
+	"start_fever_dream": {
+		"title": "Command: silence it",
+		"text": "We have found the carrier. A relay, far out, repeating the signal into every mind within a day's march. Take it down. Whatever you hear on the way, it is not your name.",
+	},
+	"done_fever_dream": {
+		"title": "Command: the signal is gone",
+		"text": "It went quiet at nineteen minutes past. People across the compound woke up as if from a fever. The swarm stopped in mid-field and has not moved. Keeper, whatever speaks through the Core wanted you to hear it. Now you know it can speak.",
+	},
 	"mission_2": {
 		"title": "Command: scouts regrouping",
 		"text": "Two sorties down. The scouts are scattering, but not retreating. They are gathering somewhere. Keep your ammunition counted and your head down.",
@@ -112,6 +192,12 @@ const FINAL_PAGES: Array[String] = [
 	"There are bones in the cliff beneath the lamp room. Ninety-one of them, each with a lantern. The earliest lantern is older than any language we still speak. The last is warm.",
 	"You hold the switch.\n\nSever the Core and the swarm starves. The grid dies with it, and the colonies will have to learn the dark again.\n\nKeep the light and the Core stays. The grid stays. So does the harvest, and the next Keeper after you.",
 ]
+
+## Added after the ending pages when the Hallucination arc was finished (Fever dream won).
+const ARC_EPILOGUE := {
+	"sever": "In the quiet afterwards you remember the voice from the pods, from the nests, from the relay. It never asked for anything cruel. It only asked to be let in. You wonder, sometimes, what it was going to say.",
+	"keep": "The voice never came back. But some nights, when the lamp turns, the people of the lighthouse hum a tune together without knowing why. You have stopped asking whose it was.",
+}
 
 const ENDINGS := {
 	"sever": [

@@ -90,6 +90,8 @@ func _ready() -> void:
 			_attack_pending = true
 		_mods = (_mission.get("mods", []) as Array).duplicate()
 		_roll_modifier()
+	if saved.is_empty():
+		GameManager.broadcast("start_" + String(_mission["id"]))
 	_time_limit = float(_mission.get("time_limit", 0.0))
 	if _mods.has("blitz") and _time_limit <= 0.0:
 		_time_limit = MissionData.par_time(_mission) * 1.15

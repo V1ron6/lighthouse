@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 102 - Story of the Hallucination arc
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- Every Hallucination mission now has a radio briefing when it starts and a debrief when you win it (20 new transmissions, in the radio log too). The story builds across the arc: a voice on dead channels, the nests that sing at the Core's pitch, drivers who "stopped when it asked", and a signal coming from beneath the lighthouse.
+- Fever dream ends the arc with the signal going silent.
+- If Fever dream is won, both endings gain one extra closing page about the voice.
+- New radio keys: start_<mission id> and done_<mission id> in `data/story_data.gd`.
+
 ## Stage 101 - Weapons and gear
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - Throwables on foot: frag grenade (H, 1.6 s fuse, 130 damage in 8 m with falloff, shoves props) and EMP charge (J, freezes every alien within 15 m for 5 s and does light damage). Counts show at the bottom right. You carry up to 6 grenades and 3 EMPs; winning a mission gives +2 and +1, each new game day +1 grenade, and each destroyed nest +1 grenade (alien tech).

@@ -202,7 +202,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Constants:** `INTRO_PAGES`, `RADIO`, `FINAL_PAGES`, `ENDINGS`
+**Constants:** `INTRO_PAGES`, `RADIO`, `FINAL_PAGES`, `ARC_EPILOGUE`, `ENDINGS`
 
 **Used by:**
 
