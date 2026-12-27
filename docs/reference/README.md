@@ -8,7 +8,7 @@
 - [Event bus (who emits and listens)](events.md)
 - [Hub, test and preview scenes](scenes-levels.md) (7 files)
 - [Lighthouse interior (home screen)](scenes-interior.md) (4 files)
-- [Missions](scenes-missions.md) (4 files)
+- [Missions](scenes-missions.md) (8 files)
 - [Player](scenes-player.md) (2 files)
 - [Project settings](project-godot.md) (1 files)
 - [Shared scripts (builders, kits, helpers)](scripts.md) (31 files)

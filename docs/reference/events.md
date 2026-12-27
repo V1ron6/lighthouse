@@ -151,7 +151,7 @@ The player (on foot or flying) damaged an enemy. Drives the hit marker.
 
 A stranded survivor was reached (world events). Later stages let them move in.
 
-- **Emitted by:** `scenes/base/world_events.gd`
+- **Emitted by:** `scenes/base/mission_runner.gd`, `scenes/base/world_events.gd`
 - **Listened to by:** `autoload/game_manager.gd`
 
 

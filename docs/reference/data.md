@@ -157,18 +157,19 @@ Back to [index](README.md).
 
 ## `data/mission_data.gd`
 
-**What it is:** Mission definitions: 20 main missions. type             "eliminate" (kill `goal` aliens), "survive" (last `goal` seconds), "hunt" (kill `goal` of `target`), "boss" (destroy the Mothership) goal             kills, seconds, or number of the target type target           alien type to hunt (hunt missions only) mix              spawn weights: scout, soldier, flyer, heavy risk             1 to 3, shown to the player. Higher risk pays more. min_rank         rank index needed (0 = Recruit) attack_chance    chance (0 to 1) that the base is attacked during the mission attack_after     seconds into the mission when the attack hits (plus or minus 5) attack_strength  number of attackers in the base attack
+**What it is:** Mission definitions: 20 main missions, the 10-mission "Hallucination" arc (Stage 99) and daily contracts that are generated fresh every game day (see make_contracts). type             "eliminate" (kill `goal` aliens), "survive" (last `goal` seconds), "hunt" (kill `goal` of `target`), "boss" (destroy the Mothership) goal             kills, seconds, or number of the target type target           alien type to hunt (hunt missions only) mix              spawn weights: scout, soldier, flyer, heavy risk             1 to 3, shown to the player. Higher risk pays more. min_rank         rank index needed (0 = Recruit) attack_chance    chance (0 to 1) that the base is attacked during the mission attack_after     seconds into the mission when the attack hits (plus or minus 5) attack_strength  number of attackers in the base attack New in Stage 99 (all optional): type "rescue"    free `goal` stranded survivors (walk up to their pods) type "retrieve"  collect `goal` cargo crates lying around the site type "nest"      destroy `goal` hive nests; they keep spawning aliens until they fall type "defend"    keep the relay generator alive for `goal` seconds requires         ids of missions that must be won first time_limit       seconds inside the site before the mission is lost par              seconds for the "swift" bonus (0 or missing: no swift bonus) mods             modifiers always on for this mission (see MODS)
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `get_mission()`
+**Public functions:** `all()`, `get_mission()`, `is_contract()`, `site_index()`, `lock_reason()`, `par_time()`, `objective_text()`, `make_contracts()`
 
-**Constants:** `MISSIONS`
+**Constants:** `MISSIONS`, `MODS`, `NAMES_A`, `NAMES_B`
 
 **Notes:** To add a mission: add an entry here and an entry for its id in data/environment_data.gd (biome and time of day).
 
 **Used by:**
 
+- `autoload/game_manager.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))

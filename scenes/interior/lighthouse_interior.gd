@@ -3772,7 +3772,7 @@ func _board_text() -> String:
 	for mission in MissionData.MISSIONS:
 		if GameManager.is_mission_done(str(mission["id"])):
 			done += 1
-		elif GameManager.rank_index >= int(mission["min_rank"]):
+		elif MissionData.lock_reason(mission) == "":
 			open += 1
 			if next.is_empty():
 				next = mission

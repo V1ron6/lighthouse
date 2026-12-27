@@ -410,6 +410,8 @@ Back to [index](README.md).
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))
+- `scenes/missions/hive_nest.gd` (path reference (preload/load/scene change))
+- `scenes/missions/relay_generator.gd` (path reference (preload/load/scene change))
 - `scenes/weapons/energy_rifle.gd` (path reference (preload/load/scene change))
 
 

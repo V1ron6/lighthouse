@@ -15,5 +15,6 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scripts/phys_kit.gd` (path reference (preload/load/scene change))
 

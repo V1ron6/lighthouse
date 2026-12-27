@@ -10,6 +10,7 @@ const TradeSim := preload("res://scripts/trade_sim.gd")
 const Accounts := preload("res://scripts/accounts.gd")
 const SaveVault := preload("res://scripts/save_vault.gd")
 const RibbonData := preload("res://data/ribbon_data.gd")
+const MissionData := preload("res://data/mission_data.gd")
 const StoryData := preload("res://data/story_data.gd")
 ## Loaded when needed, not preloaded: the loan script refers back to this autoload.
 const LOAN_SCRIPT := "res://scripts/loan_system.gd"
@@ -135,6 +136,9 @@ var ribbons: Array = []
 ## Ids of missions already won. A replay pays a quarter of the qubits and no rank points.
 var completed_missions: Array[String] = []
 const REPEAT_QUBIT_SHARE := 0.25
+## Today's contracts (Stage 99): three generated missions that refresh every game day.
+var contracts: Array = []
+var contract_day := -1
 ## Fallen colony id -> missions won since it fell.
 var colony_progress: Dictionary = {}
 ## Loans (see scripts/loan_system.gd).
@@ -250,6 +254,9 @@ func new_game() -> void:
 	stats = {}
 	ribbons = []
 	completed_missions.clear()
+	contracts = []
+	contract_day = -1
+	MissionData.extra.clear()
 	colony_progress = {}
 	loans.clear()
 	loan_requests.clear()
@@ -776,9 +783,35 @@ func is_mission_done(mission_id: String) -> bool:
 	return mission_id in completed_missions
 
 
+## New contracts when the game day has changed since they were made. Finished ones are not replaced
+## until the next day.
+func refresh_contracts() -> void:
+	if contract_day != day_count:
+		contract_day = day_count
+		contracts = []
+		for mission in MissionData.make_contracts(day_count, rank_index):
+			contracts.append(mission)
+	_sync_contracts()
+
+
+func _sync_contracts() -> void:
+	MissionData.extra.clear()
+	for mission in contracts:
+		if typeof(mission) == TYPE_DICTIONARY:
+			MissionData.extra.append(mission)
+
+
 func _on_mission_completed(id: String, success: bool) -> void:
 	run_trade_cycle()
-	if success and id != "" and id not in completed_missions:
+	if success and MissionData.is_contract(id):
+		for i in range(contracts.size() - 1, -1, -1):
+			if str((contracts[i] as Dictionary).get("id", "")) == id:
+				contracts.remove_at(i)
+		_sync_contracts()
+		missions_completed += 1
+		bump_stat("contracts")
+		broadcast("mission_%d" % missions_completed)
+	elif success and id != "" and id not in completed_missions:
 		completed_missions.append(id)
 		missions_completed += 1
 		broadcast("mission_%d" % missions_completed)
@@ -997,6 +1030,8 @@ func save_game() -> void:
 		"stats": stats,
 		"ribbons": ribbons,
 		"completed_missions": completed_missions,
+		"contracts": contracts,
+		"contract_day": contract_day,
 		"colony_progress": colony_progress,
 		"radio_heard": radio_heard,
 		"radio_log": radio_log,
@@ -1094,6 +1129,10 @@ func load_game() -> bool:
 	if typeof(saved_done) == TYPE_ARRAY:
 		for done_id in saved_done:
 			completed_missions.append(str(done_id))
+	var saved_contracts: Variant = data.get("contracts", [])
+	contracts = saved_contracts if typeof(saved_contracts) == TYPE_ARRAY else []
+	contract_day = int(data.get("contract_day", -1))
+	refresh_contracts()
 	ending = str(data.get("ending", ""))
 	colony_progress = {}
 	var saved_progress: Variant = data.get("colony_progress", {})

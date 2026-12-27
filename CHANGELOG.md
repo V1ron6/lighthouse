@@ -3,6 +3,17 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 99 - Hallucination (mission rework)
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing is next year.
+- Four new objective types: rescue (walk up to survivor pods, each rescue counts for the compound), retrieve (collect cargo crates), nest (shoot brood nests that keep hatching aliens until they fall) and defend (keep a relay generator alive while aliens hit it; it is lost if it falls).
+- The Hallucination arc: ten new missions (Lost patrol, Dead drop, Hive tap, Hold the relay, Lightning raid, Ghost signal, Burn the brood, Convoy salvage, Siege of the relay, Fever dream). Some require earlier wins, and Fever dream needs four of them. 30 missions in all; the Mothership stays last.
+- Daily contracts: three generated missions per game day, scaled to your rank, always full reward, gone once done. They are saved and shown at the top of the board.
+- Modifiers (a new mission may roll one; contracts may carry one): Swarm, Ambush, Elite guard, Supply line, Blitz (time limit). Each changes the fight and the reward.
+- Mid-mission events: ambushes and supply drops while you fight at the site.
+- Time limits (Lightning raid has one) and bonus goals: Flawless (never hurt) and Swift (under par time) each add 20% to the pay. The result screen shows a grade, S, A or B.
+- Mission board shows objectives, limits, modifiers and bonuses, and why a mission is locked.
+- Old saves still load; they simply start with fresh contracts.
+
 ## Stage 98 - Save vault
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run. Testing is next year.
 - New `scripts/save_vault.gd`: saves, the user list (`profile.cfg`) and the password hashes (`accounts.cfg`) are now written encrypted (AES-256 with an integrity check). Editing them in a text editor does nothing; a changed or damaged file fails to open and the game falls back to the last good copy.

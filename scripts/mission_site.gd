@@ -15,10 +15,7 @@ const MIN_FROM_COLONY := 500.0
 static func position_of(mission_id: String) -> Vector3:
 	if mission_id == AlienNest.FINAL_MISSION:
 		return AlienNest.POS + Vector3(0.0, 0.0, 420.0 * AlienNest.HIVE_SCALE)
-	var index := 0
-	for i in MissionData.MISSIONS.size():
-		if str(MissionData.MISSIONS[i]["id"]) == mission_id:
-			index = i
+	var index := MissionData.site_index(mission_id)
 	var distance := 600.0 + 95.0 * float(index)
 	var angle := float(index) * GOLDEN_ANGLE + 0.7
 	for attempt in 30:
@@ -31,7 +28,7 @@ static func position_of(mission_id: String) -> Vector3:
 
 static func all_positions() -> Array[Vector3]:
 	var list: Array[Vector3] = []
-	for mission in MissionData.MISSIONS:
+	for mission in MissionData.all():
 		list.append(position_of(str(mission["id"])))
 	return list
 

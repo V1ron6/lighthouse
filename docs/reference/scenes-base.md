@@ -384,7 +384,7 @@ Back to [index](README.md).
 
 ## `scenes/base/mission_runner.gd`
 
-**What it is:** A mission played in the real grounds. Each mission has a marked site out in the world (a gold beacon and ring); fly or drive there, and the mission runs while you are inside the ring. Types: eliminate, survive, hunt, boss (see data/mission_data.gd).  The base may still be attacked while you are out. The game pauses and you pick: defend the base (mission lost) or carry on (the base fends for itself and you lose rank points). Progress survives a trip into a colony or the lighthouse and back.
+**What it is:** A mission played in the real grounds. Each mission has a marked site out in the world (a gold beacon and ring); fly or drive there, and the mission runs while you are inside the ring. Types: eliminate, survive, hunt, boss, and (Stage 99) rescue, retrieve, nest, defend (see data/mission_data.gd). Missions may carry modifiers, a time limit and bonus goals (flawless, swift).  The base may still be attacked while you are out. The game pauses and you pick: defend the base (mission lost) or carry on (the base fends for itself and you lose rank points). Progress survives a trip into a colony or the lighthouse and back.
 
 **Script:** extends `Node`.
 

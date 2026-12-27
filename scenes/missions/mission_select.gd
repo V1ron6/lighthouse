@@ -56,8 +56,9 @@ func _ready() -> void:
 	_side.add_theme_constant_override("separation", 10)
 	right.add_child(_side)
 
-	for mission in MissionData.MISSIONS:
-		if _selected == "" and GameManager.rank_index >= int(mission["min_rank"]):
+	GameManager.refresh_contracts()
+	for mission in MissionData.all():
+		if _selected == "" and MissionData.lock_reason(mission) == "":
 			_selected = str(mission["id"])
 	if _selected == "":
 		_selected = str(MissionData.MISSIONS[0]["id"])
@@ -84,12 +85,19 @@ func _refresh(_a: Variant = null, _b: Variant = null) -> void:
 	for child in _list.get_children():
 		child.queue_free()
 	var open := 0
-	for mission in MissionData.MISSIONS:
-		var locked: bool = GameManager.rank_index < int(mission["min_rank"])
-		if not locked:
+	var all := MissionData.all()
+	if not GameManager.contracts.is_empty():
+		_list.add_child(MenuKit.heading("DAILY CONTRACTS  (new every day)", 16, MenuKit.GOLD))
+	var shown_arc := false
+	for mission in all:
+		var locked: bool = MissionData.lock_reason(mission) != ""
+		if not locked and not GameManager.is_mission_done(str(mission["id"])):
 			open += 1
+		if not shown_arc and not MissionData.is_contract(str(mission["id"])):
+			shown_arc = true
+			_list.add_child(MenuKit.heading("MISSIONS", 16, Color(1, 1, 1, 0.6)))
 		_list.add_child(_card(mission, locked))
-	_count.text = "%d open / %d" % [open, MissionData.MISSIONS.size()]
+	_count.text = "%d open / %d" % [open, all.size()]
 	_build_detail()
 	_build_side()
 
@@ -103,7 +111,7 @@ func _card(mission: Dictionary, locked: bool) -> Button:
 	button.add_theme_font_size_override("font_size", 19)
 	var text := "%s\n%s" % [mission["name"], mission["description"]]
 	if locked:
-		text = "%s\nLocked: needs %s" % [mission["name"], GameManager.RANK_NAMES[int(mission["min_rank"])]]
+		text = "%s\n%s" % [mission["name"], MissionData.lock_reason(mission)]
 		button.modulate = Color(1, 1, 1, 0.55)
 	if GameManager.is_mission_done(str(mission["id"])):
 		text = "[DONE] " + text
@@ -121,15 +129,7 @@ func _card(mission: Dictionary, locked: bool) -> Button:
 
 
 func _objective(mission: Dictionary) -> String:
-	var goal := int(mission["goal"])
-	match str(mission["type"]):
-		"eliminate":
-			return "Eliminate %d hostiles" % goal
-		"hunt":
-			return "Hunt down %d targets" % goal
-		"survive":
-			return "Hold out until the clock reaches %d" % goal
-	return "Complete the goal (%d)" % goal
+	return MissionData.objective_text(mission)
 
 
 func _build_detail() -> void:
@@ -138,7 +138,8 @@ func _build_detail() -> void:
 	var mission := MissionData.get_mission(_selected)
 	if mission.is_empty():
 		return
-	var locked: bool = GameManager.rank_index < int(mission["min_rank"])
+	var lock_text := MissionData.lock_reason(mission)
+	var locked: bool = lock_text != ""
 	var bar := PanelContainer.new()
 	bar.add_theme_stylebox_override("panel", MenuKit.style(RISK_COLOURS[clampi(int(mission["risk"]) - 1, 0, 2)], Color(0, 0, 0, 0), 0))
 	var bar_box := VBoxContainer.new()
@@ -157,6 +158,17 @@ func _build_detail() -> void:
 	goal.add_child(box)
 	goal.add_child(MenuKit.heading("  " + _objective(mission), 20))
 	_detail.add_child(goal)
+	var extras := PackedStringArray()
+	if float(mission.get("time_limit", 0.0)) > 0.0:
+		extras.append("Time limit: %d s" % int(mission["time_limit"]))
+	for id in mission.get("mods", []):
+		extras.append("%s: %s" % [MissionData.MODS[id][0], MissionData.MODS[id][2]])
+	var par := MissionData.par_time(mission)
+	extras.append("Bonus: flawless (never hurt) +20%%%s" % ("   swift (under %d s) +20%%" % int(par) if par > 0.0 else ""))
+	extras.append("A random modifier may be added when you start.")
+	var extra_label := MenuKit.heading("\n".join(extras), 16, Color(1, 1, 1, 0.7))
+	extra_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.add_child(extra_label)
 	_detail.add_child(MenuKit.heading("REWARD", 15, Color(1, 1, 1, 0.55)))
 	_detail.add_child(MenuKit.heading("%d qubits     %d points" % [int(mission["reward_qubits"]), int(mission["reward_points"])], 20, MenuKit.GOLD))
 	if GameManager.is_mission_done(_selected):
@@ -165,7 +177,7 @@ func _build_detail() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_child(spacer)
 	var start := Button.new()
-	start.text = "Start mission" if not locked else "Locked: needs %s" % GameManager.RANK_NAMES[int(mission["min_rank"])]
+	start.text = "Start mission" if not locked else lock_text
 	start.disabled = locked
 	start.custom_minimum_size = Vector2(0, 60)
 	start.add_theme_font_size_override("font_size", 24)

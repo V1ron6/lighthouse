@@ -1,7 +1,8 @@
 extends Node
 ## A mission played in the real grounds. Each mission has a marked site out in the world (a gold
 ## beacon and ring); fly or drive there, and the mission runs while you are inside the ring.
-## Types: eliminate, survive, hunt, boss (see data/mission_data.gd).
+## Types: eliminate, survive, hunt, boss, and (Stage 99) rescue, retrieve, nest, defend
+## (see data/mission_data.gd). Missions may carry modifiers, a time limit and bonus goals (flawless, swift).
 ##
 ## The base may still be attacked while you are out. The game pauses and you pick: defend the base
 ## (mission lost) or carry on (the base fends for itself and you lose rank points).
@@ -16,6 +17,11 @@ const Builder := preload("res://scripts/level_builder.gd")
 const MissionData := preload("res://data/mission_data.gd")
 const MissionSite := preload("res://scripts/mission_site.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
+const PodScript := preload("res://scenes/missions/survivor_pod.gd")
+const CrateScript := preload("res://scenes/missions/cargo_crate.gd")
+const NestScript := preload("res://scenes/missions/hive_nest.gd")
+const RelayScript := preload("res://scenes/missions/relay_generator.gd")
+const HealthPickup := preload("res://scenes/pickups/health_pickup.gd")
 
 const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
 const BASE_SCENE := "res://scenes/base/base_defence.tscn"
@@ -50,6 +56,14 @@ var _in_zone := false
 var _on_foot := false
 var _told := false
 var _freed := false
+## Stage 99: objectives done (rescued / collected / nests), modifiers, bonus tracking, events.
+var _done := 0
+var _mods: Array = []
+var _time_limit := 0.0
+var _damaged := false
+var _last_health := -1
+var _event_t := 45.0
+var _relay = null
 
 
 func _ready() -> void:
@@ -66,14 +80,127 @@ func _ready() -> void:
 		_elapsed = float(saved.get("elapsed", 0.0))
 		_attack_time = float(saved.get("attack_time", -1.0))
 		_attack_pending = bool(saved.get("attack_pending", false))
-	elif randf() < float(_mission["attack_chance"]):
-		_attack_time = float(_mission["attack_after"]) + randf_range(-5.0, 5.0)
-		_attack_pending = true
+		_done = int(saved.get("done", 0))
+		_mods = saved.get("mods", []) as Array
+		_damaged = bool(saved.get("damaged", false))
+		_event_t = float(saved.get("event_t", 45.0))
+	else:
+		if randf() < float(_mission["attack_chance"]):
+			_attack_time = float(_mission["attack_after"]) + randf_range(-5.0, 5.0)
+			_attack_pending = true
+		_mods = (_mission.get("mods", []) as Array).duplicate()
+		_roll_modifier()
+	_time_limit = float(_mission.get("time_limit", 0.0))
+	if _mods.has("blitz") and _time_limit <= 0.0:
+		_time_limit = MissionData.par_time(_mission) * 1.15
+	_spawn_objectives()
 	hud.panel_choice.connect(_on_panel_choice)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	if player != null:
 		player.died.connect(_on_player_died)
-	hud.show_banner("%s: head for the gold beacon" % String(_mission["name"]), 3.5)
+		player.health_changed.connect(_on_player_health)
+	hud.show_banner("%s: head for the gold beacon%s" % [String(_mission["name"]), _mods_text()], 4.5)
+
+
+## A new mission may roll one random modifier (never on the boss fight).
+func _roll_modifier() -> void:
+	if String(_mission["type"]) == "boss" or not _mods.is_empty() or randf() > 0.4:
+		return
+	var picks: Array = ["swarm", "ambush", "elite", "supply"]
+	if MissionData.par_time(_mission) > 0.0 and _time_limit <= 0.0:
+		picks.append("blitz")
+	_mods.append(picks[randi() % picks.size()])
+
+
+func _mods_text() -> String:
+	if _mods.is_empty():
+		return ""
+	var names: Array[String] = []
+	for id in _mods:
+		names.append(str(MissionData.MODS[id][0]))
+	return "  [" + ", ".join(names) + "]"
+
+
+func _mod_multiplier() -> float:
+	var total := 1.0
+	for id in _mods:
+		total *= float(MissionData.MODS[id][1])
+	return total
+
+
+func _on_player_health(current: int, _maximum: int) -> void:
+	if _last_health >= 0 and current < _last_health:
+		_damaged = true
+	_last_health = current
+
+
+## Survivors, crates, nests or the relay, placed on a ring inside the site. Resumed missions only
+## place what is still left.
+func _spawn_objectives() -> void:
+	var type := String(_mission["type"])
+	if not ["rescue", "retrieve", "nest", "defend"].has(type):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(_mission["id"])) + 5
+	var goal := int(_mission["goal"])
+	if type == "defend":
+		_relay = RelayScript.new()
+		_relay.position = _site + Vector3(6.0, 0.0, 6.0)
+		_relay.destroyed.connect(_on_relay_destroyed)
+		enemy_parent.add_child(_relay)
+		return
+	for i in goal:
+		var angle := rng.randf() * TAU
+		var dist := rng.randf_range(18.0, 58.0)
+		if i < _done:
+			continue
+		var spot := _site + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
+		match type:
+			"rescue":
+				var pod = PodScript.new()
+				pod.position = spot
+				pod.rescued.connect(_on_pod_rescued)
+				enemy_parent.add_child(pod)
+			"retrieve":
+				var crate = CrateScript.new()
+				crate.position = spot
+				crate.collected.connect(_on_crate_collected)
+				enemy_parent.add_child(crate)
+			"nest":
+				var nest = NestScript.new()
+				nest.max_health = 200 + 90 * int(_mission["risk"])
+				nest.position = spot
+				nest.spawner = _spawn_near
+				nest.destroyed.connect(_on_nest_destroyed)
+				enemy_parent.add_child(nest)
+
+
+func _on_pod_rescued(survivor_name: String) -> void:
+	EventBus.survivor_rescued.emit(survivor_name)
+	hud.show_banner("%s is free." % survivor_name, 2.0)
+	_objective_done()
+
+
+func _on_crate_collected() -> void:
+	hud.show_banner("Crate secured.", 1.5)
+	_objective_done()
+
+
+func _on_nest_destroyed() -> void:
+	hud.show_banner("Nest destroyed.", 2.0)
+	_objective_done()
+
+
+func _objective_done() -> void:
+	if _ended:
+		return
+	_done += 1
+	if _done >= int(_mission["goal"]):
+		_complete()
+
+
+func _on_relay_destroyed() -> void:
+	_fail("The relay was destroyed.")
 
 
 func _exit_tree() -> void:
@@ -81,7 +208,8 @@ func _exit_tree() -> void:
 		return
 	if not _ended and GameManager.current_mission_id == str(_mission["id"]):
 		GameManager.mission_progress = {"id": str(_mission["id"]), "kills": _kills, "target": _target_kills,
-			"elapsed": _elapsed, "attack_time": _attack_time, "attack_pending": _attack_pending}
+			"elapsed": _elapsed, "attack_time": _attack_time, "attack_pending": _attack_pending,
+			"done": _done, "mods": _mods, "damaged": _damaged, "event_t": _event_t}
 	else:
 		GameManager.mission_progress = {}
 
@@ -172,17 +300,32 @@ func _process(delta: float) -> void:
 			var cap := 7
 			if type == "eliminate":
 				cap = 5 + risk * 2
-			elif type == "survive":
+			elif type == "survive" or type == "defend":
 				cap = 6 + risk * 2
+			elif type == "nest":
+				cap = 4 + risk
+			if _mods.has("swarm"):
+				cap = int(ceilf(float(cap) * 1.5))
 			var wants_more := true
 			if type == "eliminate":
 				wants_more = _kills + alive < goal
 			if alive < cap and wants_more:
-				_spawn_timer = maxf(0.8, 2.4 - 0.4 * risk)
-				_spawn_enemy(here)
-		if type == "survive" and _elapsed >= float(goal):
+				_spawn_timer = maxf(0.8, 2.4 - 0.4 * risk) * (0.7 if _mods.has("swarm") else 1.0)
+				if type == "defend" and _relay != null and is_instance_valid(_relay):
+					_spawn_enemy((_relay as Node3D).global_position)
+				else:
+					_spawn_enemy(here)
+		if (type == "survive" or type == "defend") and _elapsed >= float(goal):
 			_complete()
 			return
+		if _time_limit > 0.0 and _elapsed >= _time_limit:
+			_fail("Time ran out.")
+			return
+		if _on_foot and type != "boss":
+			_event_t -= delta
+			if _event_t <= 0.0:
+				_event_t = randf_range(35.0, 70.0)
+				_random_event(here)
 		if _attack_pending and _elapsed >= _attack_time:
 			_attack_pending = false
 			_trigger_attack()
@@ -207,6 +350,16 @@ func status(here: Vector3) -> String:
 			objective = "Survive %d/%d s" % [mini(int(_elapsed), goal), goal]
 		"hunt":
 			objective = "Hunt %ss %d/%d" % [String(_mission["target"]), _target_kills, goal]
+		"rescue":
+			objective = "Free survivors %d/%d" % [_done, goal]
+		"retrieve":
+			objective = "Collect crates %d/%d" % [_done, goal]
+		"nest":
+			objective = "Destroy nests %d/%d" % [_done, goal]
+		"defend":
+			objective = "Defend the relay %d/%d s" % [mini(int(_elapsed), goal), goal]
+			if _relay != null and is_instance_valid(_relay):
+				objective += "   relay %d%%" % int(_relay.fraction() * 100.0)
 		"boss":
 			objective = "Destroy the Mothership"
 			if _boss != null and is_instance_valid(_boss):
@@ -215,7 +368,9 @@ func status(here: Vector3) -> String:
 					", SHIELDED" if _boss.shielded else ""]
 	if not _on_foot and type != "boss":
 		objective = "Leave your vehicle to begin"
-	return "%s\n%s" % [lead, objective]
+	if _time_limit > 0.0:
+		objective += "   time left %d s" % maxi(0, int(_time_limit - _elapsed))
+	return "%s%s\n%s" % [lead, _mods_text(), objective]
 
 
 ## Weighted pick from the mission's mix. Non-scouts are held back for the first few kills.
@@ -224,7 +379,10 @@ func _pick_enemy() -> CharacterBody3D:
 	var weights := {}
 	for key in ["scout", "soldier", "flyer", "heavy"]:
 		weights[key] = float(mix.get(key, 0.0))
-	if _kills < 3:
+	if _mods.has("elite"):
+		weights["soldier"] += 0.3
+		weights["heavy"] += 0.2
+	if _kills < 3 and not _mods.has("elite"):
 		weights["soldier"] = 0.0
 		weights["flyer"] = 0.0
 		weights["heavy"] = 0.0
@@ -259,6 +417,33 @@ func _spawn_enemy(here: Vector3) -> void:
 	enemy.position = spawn
 	enemy.add_to_group("mission_enemy")
 	enemy_parent.add_child(enemy)
+
+
+## Used by nests: an alien at a point near the nest.
+func _spawn_near(centre: Vector3) -> void:
+	var enemy: CharacterBody3D = _pick_enemy()
+	enemy.set("hunt_only", true)
+	var angle := randf() * TAU
+	enemy.position = centre + Vector3(cos(angle), 0.0, sin(angle)) * 5.0
+	enemy.position.y = 0.2
+	enemy.add_to_group("mission_enemy")
+	enemy_parent.add_child(enemy)
+
+
+## Something happens mid-mission: an ambush from all sides, or a supply drop.
+func _random_event(here: Vector3) -> void:
+	var ambush_chance := 0.75 if _mods.has("ambush") else (0.15 if _mods.has("supply") else 0.4)
+	if randf() < ambush_chance:
+		hud.show_banner("Ambush! They are closing in from all sides.", 3.0)
+		Sfx.play("alert")
+		for i in 3 + int(_mission["risk"]):
+			_spawn_enemy(here)
+	else:
+		var pack := HealthPickup.new()
+		pack.heal = 40
+		enemy_parent.add_child(pack)
+		pack.global_position = here + Vector3(randf_range(-4.0, 4.0), 1.5, randf_range(-4.0, 4.0))
+		hud.show_banner("Supply drop: a health pack landed close by.", 3.0)
 
 
 # --- The choice ---
@@ -360,6 +545,17 @@ func _complete() -> void:
 		qubits = int(float(qubits) * 1.1)
 	if bool(GameManager.npc_flags.get("lab_humane", false)):
 		points = int(float(points) * 1.1)
+	# Bonus goals: flawless (never hurt) and swift (under the par time, when the mission has one).
+	var par := MissionData.par_time(_mission)
+	var flawless := not _damaged
+	var swift := par > 0.0 and _elapsed <= par
+	var available := 2 if par > 0.0 else 1
+	var earned := (1 if flawless else 0) + (1 if swift else 0)
+	var ratio := float(earned) / float(available)
+	var grade := "S" if ratio >= 1.0 else ("A" if ratio >= 0.5 else "B")
+	var multiplier := _mod_multiplier() * (1.0 + 0.2 * float(earned))
+	qubits = int(float(qubits) * multiplier)
+	points = int(float(points) * (1.0 + 0.1 * float(earned)))
 	if repeat:
 		# Already won once: a quarter of the qubits and no rank points, so replays can't farm ranks.
 		qubits = int(float(qubits) * GameManager.REPEAT_QUBIT_SHARE)
@@ -371,13 +567,29 @@ func _complete() -> void:
 		if node != _boss:
 			node.queue_free()
 
-	var text := "MISSION COMPLETE\n+%d qubits   +%d points" % [qubits, points]
+	var text := "MISSION COMPLETE   Grade %s\n+%d qubits   +%d points" % [grade, qubits, points]
+	text += "\nFlawless: %s" % ("yes (+20%)" if flawless else "no")
+	if par > 0.0:
+		text += "   Swift (under %d s): %s" % [int(par), "yes (+20%)" if swift else "no"]
+	if not _mods.is_empty():
+		text += "\nModifiers:%s" % _mods_text()
 	if repeat:
 		text += "\n(replay: reduced reward)"
 	if not _summary.is_empty():
 		text += "\n\nWhile you were away: %d attackers got through, the base lost %d health and the core lost %d. You lost %d rank points." % [
 			int(_summary["leaked"]), int(_summary["base_damage"]), int(_summary["core_damage"]), int(_summary["points_lost"])]
 	_show_result(text)
+
+
+func _fail(reason: String) -> void:
+	if _ended:
+		return
+	_ended = true
+	GameManager.end_mission(false)
+	GameManager.save_game()
+	for node in get_tree().get_nodes_in_group("mission_enemy"):
+		node.queue_free()
+	_show_result("MISSION FAILED\n%s" % reason)
 
 
 func _on_player_died() -> void:

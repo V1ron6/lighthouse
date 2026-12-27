@@ -7,6 +7,40 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/missions/cargo_crate.gd`
+
+**What it is:** A cargo crate (Stage 99). Walk onto it on foot to collect it.
+
+**Script:** extends `Node3D`.
+
+**Signals:** `collected`
+
+**Used by:**
+
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/missions/hive_nest.gd`
+
+**What it is:** A brood nest (Stage 99). Shoot it down. Until it falls it keeps hatching aliens: the runner gives it a `spawner` callable that places an alien near a point.
+
+**Script:** extends `StaticBody3D`.
+
+**Signals:** `destroyed`
+
+**Public functions:** `take_hit()`
+
+**Constants:** `SPAWN_EVERY`, `MAX_HATCHED`
+
+**Used by:**
+
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/missions/mission_level.gd`
 
 **What it is:** A mission away from the base. Types: eliminate, survive, hunt, boss. The base may be attacked while you are out. When that happens the game pauses and the player must pick: defend the base (mission lost) or carry on (the base fends for itself and the player loses rank points).
@@ -62,4 +96,40 @@ Back to [index](README.md).
 - `scenes/levels/main.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 - `scenes/ui/menu_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/missions/relay_generator.gd`
+
+**What it is:** The relay generator to defend (Stage 99). Aliens that get within reach of it damage it; the mission is lost if it falls. The runner reads `health` and listens for `destroyed`.
+
+**Script:** extends `StaticBody3D`.
+
+**Signals:** `destroyed`
+
+**Public functions:** `take_hit()`, `fraction()`
+
+**Constants:** `REACH`, `DPS_PER_ALIEN`
+
+**Used by:**
+
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/missions/survivor_pod.gd`
+
+**What it is:** A stranded survivor in a rescue pod (Stage 99). Walk up to it on foot to free them.
+
+**Script:** extends `Node3D`.
+
+**Signals:** `rescued(survivor_name: String)`
+
+**Constants:** `NAMES`
+
+**Used by:**
+
+- `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 
