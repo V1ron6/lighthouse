@@ -245,7 +245,7 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 101: grenades, EMP, weapon tuning. NOT TESTED.
 - Stage 102: story for the Hallucination arc (20 radio transmissions, ending epilogue). NOT TESTED.
 - Stage 103: gun tower pads, building and upgrading towers (levels 1-3). NOT TESTED.
-- Roadmap: 104 vehicle gameplay, 105 quality of life, 106 testing (next year), 107 export .exe.
+- Roadmap: 105 quality of life, 106 testing (next year), 107 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.
@@ -259,3 +259,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 92d: backend tables prefixed lh_; game points at the Render server. NOT TESTED in game.
 - Stage 93: Claude addons: player momentum, jump, fall damage, weapon sway, prop physics, debris, health packs, flashlight, footsteps, F12 screenshot. NOT TESTED.
 - Stage 94: Claude addons 2: 14 colonies (4 new), service ribbons, compass. NOT TESTED.
+- Stage 104: vehicle gameplay: gunner seat (mouse turret), tank splash, boost, ramming; plus base_defence.gd:518 type hotfix. NOT TESTED.

@@ -29,6 +29,15 @@ var _turret: Node3D
 var _inside_fence := true
 var _last_dry := Vector2.INF
 var _route := {}
+const BOOST_SPEED := 1.45
+const RAM_MIN_SPEED := 10.0
+const SPLASH_RADIUS := 7.0
+## Manned turret: the mouse swings it (armoured car, tank). Crouch key re-centres it.
+var _gun_yaw := 0.0
+var _boost := 1.0
+var _boosting := false
+var _ram_cd := {}
+var _ram_kills := 0
 
 
 func _build_model() -> void:
@@ -416,6 +425,70 @@ func _detail_tank(body: Material, dark: Material, accent: Color) -> void:
 		_part(_model, Vector3(0.02, 0.14, 1.4), Vector3(side * 1.12, 0.7, 0.5), _m(accent, 0.9))
 
 
+# --- Gunner seat, boost and ramming ---
+
+func _manual_gun() -> bool:
+	return item_id == "armoured_car" or item_id == "battle_tank"
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	super._unhandled_input(event)
+	if not active or not _manual_gun():
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion := event as InputEventMouseMotion
+		_gun_yaw = wrapf(_gun_yaw - motion.relative.x * 0.003, -PI, PI)
+	elif Keybinds.hit(event, "crouch"):
+		_gun_yaw = 0.0
+
+
+func _fire_dir() -> Vector3:
+	var forward := -global_transform.basis.z
+	if _manual_gun() and active:
+		return forward.rotated(Vector3.UP, _gun_yaw)
+	return forward
+
+
+## Shell burst: the tank's round hurts everything near where it lands.
+func _fire(forward: Vector3) -> void:
+	super._fire(forward)
+	if item_id != "battle_tank":
+		return
+	Fx.burst(self, _last_end, Color(1.0, 0.6, 0.25), 14, 5.0)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var node := enemy as Node3D
+		if node != null and node.has_method("take_hit") and node.global_position.distance_to(_last_end) < SPLASH_RADIUS:
+			node.take_hit(int(int(spec["cannon"]) * 0.5))
+
+
+## Run aliens down. Faster means harder; the heavy cars shrug it off, the buggy feels it.
+func _ram(delta: float) -> void:
+	for key in _ram_cd.keys():
+		_ram_cd[key] = float(_ram_cd[key]) - delta
+		if float(_ram_cd[key]) <= 0.0:
+			_ram_cd.erase(key)
+	var speed := vel.dot(-global_transform.basis.z)
+	if speed < RAM_MIN_SPEED:
+		return
+	var reach := 3.0 * _k
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var node := enemy as Node3D
+		if node == null or not node.has_method("take_hit") or _ram_cd.has(node.get_instance_id()):
+			continue
+		var rel := to_local(node.global_position)
+		if rel.z > 1.0 or rel.z < -reach or absf(rel.x) > 1.6 * _k:
+			continue
+		_ram_cd[node.get_instance_id()] = 0.6
+		var weight := 1.0 if item_id == "buggy" else (1.6 if item_id == "armoured_car" else 2.4)
+		node.take_hit(int(speed * 1.8 * weight))
+		_ram_kills += 1
+		EventBus.hit_landed.emit()
+		Fx.burst(self, node.global_position + Vector3(0.0, 0.6, 0.0), Color(0.6, 1.0, 0.7), 8, 3.0)
+		Sfx.play("slam", -8.0)
+		if item_id == "buggy":
+			take_damage(3)
+
+
 # --- Driving ---
 
 func _begin_launch() -> void:
@@ -454,13 +527,22 @@ func _flight_step(delta: float, input: Dictionary) -> void:
 		speed = move_toward(speed, clampf(speed, -crawl, crawl), 40.0 * delta)
 		top = crawl
 	var gas := float(input["throttle"])
+	_boosting = Keybinds.held("sprint") and _boost > 0.05 and gas > 0.0 and not bool(input["brake"])
+	if _boosting:
+		_boost = maxf(0.0, _boost - 0.35 * delta)
+		top *= BOOST_SPEED
+	else:
+		_boost = minf(1.0, _boost + 0.12 * delta)
 	if bool(input["brake"]):
 		if speed > 0.5:
 			speed = maxf(0.0, speed - BRAKE_RATE * delta)
 		else:
 			speed = maxf(-top * REVERSE_FACTOR, speed - top * ACCEL_FACTOR * 0.6 * delta)
 	elif gas > 0.0:
-		speed = minf(top, speed + top * ACCEL_FACTOR * gas * delta)
+		if speed > top:
+			speed = move_toward(speed, top, 14.0 * delta)
+		else:
+			speed = minf(top, speed + top * ACCEL_FACTOR * gas * (2.0 if _boosting else 1.0) * delta)
 	else:
 		speed = move_toward(speed, 0.0, COAST_DRAG * delta)
 	throttle = clampf(absf(speed) / top, 0.0, 1.0)
@@ -538,6 +620,7 @@ func _after_move(delta: float) -> void:
 		var back3 := Vector3(back.x, 0.0, back.y)
 		vel = vel.lerp(back3 * vel.length(), minf(1.0, 3.0 * delta))
 		global_position += back3 * 40.0 * delta
+	_ram(delta)
 
 
 func _animate_parts(delta: float) -> void:
@@ -551,7 +634,9 @@ func _animate_parts(delta: float) -> void:
 	_prev_fwd = fwd_speed
 	_pitch_body = lerpf(_pitch_body, clampf(accel * 0.0035, -0.05, 0.05), minf(1.0, 6.0 * delta))
 	_model.rotation.x = _pitch_body
-	if _turret != null and active and phase == "flying" and not patrolling:
+	if _turret != null and active and phase == "flying" and not patrolling and _manual_gun():
+		_turret.rotation.y = lerp_angle(_turret.rotation.y, _gun_yaw, minf(1.0, 10.0 * delta))
+	elif _turret != null and active and phase == "flying" and not patrolling:
 		# The turret swings towards the nearest alien in range, otherwise straight ahead.
 		var target_yaw := 0.0
 		var best := 60.0
@@ -632,7 +717,7 @@ func can_autoland() -> bool:
 
 
 func _camera_target() -> Vector3:
-	var forward := -global_transform.basis.z
+	var forward := _fire_dir()
 	var flat := Vector3(forward.x, 0.0, forward.z)
 	if flat.length() < 0.01:
 		flat = Vector3(0.0, 0.0, -1.0)
@@ -640,13 +725,16 @@ func _camera_target() -> Vector3:
 
 
 func _aim_camera() -> void:
-	var forward := -global_transform.basis.z
+	var forward := _fire_dir()
 	camera.look_at(global_position + forward * 10.0 + Vector3(0.0, 1.0, 0.0), Vector3.UP)
 
 
 func status_text() -> String:
 	var text := "%s   speed %d km/h   hull %d/%d" % [display_name.to_upper(), int(speed_kmh()), hull, max_hull]
 	text += "\n%s accelerate, %s brake / reverse, %s/%s steer, %s fire" % [Keybinds.label("forward"), Keybinds.label("back"), Keybinds.label("left"), Keybinds.label("right"), Keybinds.label("fire")]
+	text += "\nBOOST %s %d%%  (%s)   rams: %d" % ["ON" if _boosting else "  ", int(_boost * 100.0), Keybinds.label("sprint"), _ram_kills]
+	if _manual_gun():
+		text += "\nMouse aims the turret, %s centres it" % Keybinds.label("crouch")
 	if can_exit():
 		text += "   (stop near the base and press %s to get out)" % Keybinds.label("use")
 	if _warning != "":

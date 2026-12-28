@@ -114,6 +114,8 @@ var _cam_basis := Basis.IDENTITY
 var _cockpit: Node3D
 var _eye := Vector3.ZERO
 var _k := 1.0
+## Where the last shot landed (the tank's shell bursts there).
+var _last_end := Vector3.ZERO
 
 
 ## Call before adding to the tree.
@@ -443,7 +445,12 @@ func _fly(delta: float) -> void:
 	_after_move(delta)
 	if bool(input["fire"]) and _cooldown <= 0.0 and active:
 		_cooldown = float(spec["interval"])
-		_fire(-global_transform.basis.z)
+		_fire(_fire_dir())
+
+
+## Which way the guns point. Cars with a manned turret override this.
+func _fire_dir() -> Vector3:
+	return -global_transform.basis.z
 
 
 func _read_input() -> Dictionary:
@@ -614,6 +621,7 @@ func _fire(forward: Vector3) -> void:
 	if victim != null and victim.has_method("take_hit"):
 		victim.take_hit(int(spec["cannon"]))
 		EventBus.hit_landed.emit()
+	_last_end = end
 	Fx.tracer(self, nose, end, BOLT_COLOR, 0.08)
 	Sfx.play("cannon", -6.0)
 

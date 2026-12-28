@@ -71,6 +71,7 @@ Back to [index](README.md).
 - `scenes/ui/game_hud.gd` (autoload `EventBus`)
 - `scenes/ui/loans.gd` (autoload `EventBus`)
 - `scenes/vehicles/aircraft.gd` (autoload `EventBus`)
+- `scenes/vehicles/ground_vehicle.gd` (autoload `EventBus`)
 - `scenes/weapons/energy_rifle.gd` (autoload `EventBus`)
 - `scenes/weapons/machete.gd` (autoload `EventBus`)
 
@@ -332,6 +333,7 @@ Back to [index](README.md).
 - `scenes/ui/dialogue_panel.gd` (autoload `Sfx`)
 - `scenes/ui/game_hud.gd` (autoload `Sfx`)
 - `scenes/vehicles/aircraft.gd` (autoload `Sfx`)
+- `scenes/vehicles/ground_vehicle.gd` (autoload `Sfx`)
 - `scenes/vehicles/road_bus.gd` (autoload `Sfx`)
 - `scenes/weapons/energy_rifle.gd` (autoload `Sfx`)
 - `scenes/weapons/machete.gd` (autoload `Sfx`)

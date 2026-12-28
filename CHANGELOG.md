@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 104 - Vehicle gameplay
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- Gunner seat: in the armoured car and battle tank the mouse swings the turret independently of the hull (full 360 degrees); the chase camera and shots follow it. The Crouch key re-centres it. The mouse is captured while you drive these and released when you get out.
+- Tank shell splash: the tank's round also hurts everything within 7 m of where it lands (half damage).
+- Boost: hold Sprint while accelerating for 45% more speed and faster acceleration. It drains in about 3 s and recharges when released.
+- Ramming: driving into aliens above 10 m/s damages them by speed (buggy x1, armoured car x1.6, tank x2.4). The buggy takes 3 hull damage per hit. The status line shows boost and ram count.
+- aircraft.gd: `_fire_dir()` hook and stored shot impact point; base_defence.gd: mouse capture on board and exit.
+
 ## Stage 103 - Gun tower building
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - 16 tower pads on the perimeter ring (glowing "TOWER PAD" markers). Stand on one and press Use to build a gun tower for 800 qubits. It needs a free turret: one you own (Market) and your rank allows (slots grow with rank).

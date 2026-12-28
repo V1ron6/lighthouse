@@ -515,7 +515,7 @@ func _pad_near() -> int:
 		return -1
 	for pad in _pad_markers:
 		var spot: Vector3 = _pad_spots[pad]
-		var here := _player.global_position
+		var here: Vector3 = _player.global_position
 		if Vector2(here.x - spot.x, here.z - spot.z).length() < 4.5:
 			return int(pad)
 	return -1
@@ -1094,7 +1094,9 @@ func _board(craft, launch_pad := Vector3.INF, launch_dir := Vector3.ZERO) -> voi
 		return
 	_flying = true
 	_current = craft
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Armoured car and tank: the mouse swings the turret, so it is captured while driving.
+	var gunner: bool = String(craft.spec["kind"]) == "car" and (craft.item_id == "armoured_car" or craft.item_id == "battle_tank")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if gunner else Input.MOUSE_MODE_VISIBLE
 	_player.remove_from_group("player")
 	_player.visible = false
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
@@ -1185,6 +1187,7 @@ func _exit_craft() -> void:
 	var result: Dictionary = craft.park(pad, away)
 	_flying = false
 	_current = null
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if String(craft.spec["kind"]) == "car":
 		# Step out beside the vehicle where it stopped; it drives itself back to its bay.
 		_player.global_position = drive_stop - drive_side * 3.0 + Vector3(0.0, 0.1, 0.0)
