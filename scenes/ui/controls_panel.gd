@@ -26,6 +26,9 @@ const FIXED := [
 	["Nose down / up (aircraft)", "Up / Down arrows"],
 	["Release the mouse", "Esc"],
 	["Fullscreen", "F11"],
+	["Screenshot", "F12"],
+	["Photo mode (free camera, no interface)", "F10"],
+	["Error log (screenshot it to report a bug)", "F9"],
 ]
 
 var _waiting_action := ""

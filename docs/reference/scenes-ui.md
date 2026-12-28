@@ -146,6 +146,21 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/ui/error_log_panel.gd`
+
+**What it is:** In-game error log (Stage 105, F9). Shows the errors and warnings from the engine's log file so you can screenshot them without opening the Godot editor. "Open folder" shows the log file itself. Godot 4.3 has no script hook for errors, so this reads the log file.
+
+**Script:** extends `CanvasLayer`.
+
+**Constants:** `LOG_PATH`, `MAX_LINES`, `MAX_BYTES`
+
+**Used by:**
+
+- `autoload/quality.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/ui/game_hud.gd`
 
 **What it is:** Shared in-game HUD: rank and qubits, a status line, heat bar, damage flash, banner messages, Back button and a game-over panel. Keeps working while the game is paused.
@@ -344,6 +359,21 @@ Back to [index](README.md).
 - `scenes/title/title_screen.gd` (path reference (preload/load/scene change))
 - `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 - `scenes/ui/room_panel.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/ui/stats_panel.gd`
+
+**What it is:** Service record (Stage 105): rank, counted stats and every service ribbon with its progress. Opens from the pause menu. Works while the tree is paused.
+
+**Script:** extends `CanvasLayer`.
+
+**Constants:** `ACCENT`, `GOLD`, `KILL_KINDS`
+
+**Used by:**
+
+- `scenes/ui/pause_menu.gd` (path reference (preload/load/scene change))
 
 
 ---

@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 105 - Quality of life
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- Service record screen (pause menu > Service record): rank, points, qubits, day, kills by alien type, missions won, colonies retaken, survivors, soldiers healed, and every service ribbon with EARNED or progress (for example 12 / 25).
+- Photo mode (F10): pauses the game, hides the interface and gives you a free camera (mouse look, move keys, jump/crouch for up/down, Sprint for fast, mouse wheel for zoom). F12 saves a clean picture (the hint text is hidden for it), H hides the hint, F10 or Esc exits. Gamepad cannot use it.
+- In-game error log (F9, press again or Esc to close): shows the latest errors and warnings from the engine log file with their locations, so you can screenshot them. Buttons: Copy, Open folder. Godot 4.3 has no script hook for errors, so it reads `user://logs/godot.log`; file logging is now switched on in project.godot.
+- Controls screen lists F9, F10 and F12.
+
 ## Stage 104 - Vehicle gameplay
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - Gunner seat: in the armoured car and battle tank the mouse swings the turret independently of the hull (full 360 degrees); the chase camera and shots follow it. The Crouch key re-centres it. The mouse is captured while you drive these and released when you get out.

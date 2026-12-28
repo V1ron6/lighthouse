@@ -8,6 +8,8 @@ extends Node
 ## Open the Settings panel (title screen or Audio console) to change it.
 
 const PATH := "user://graphics.cfg"
+const Keybinds := preload("res://scripts/keybinds.gd")
+const ErrorLogPanel := preload("res://scenes/ui/error_log_panel.gd")
 const PRESETS := {
 	"Minimal": {"scale": 0.5, "msaa": Viewport.MSAA_DISABLED},
 	"Low": {"scale": 0.6, "msaa": Viewport.MSAA_DISABLED},
@@ -41,6 +43,14 @@ var _scene_age := 0.0
 var _low_for := 0.0
 var _toast: Label = null
 var _toast_left := 0.0
+## Photo mode (Stage 105, F10): the game pauses, the interface hides and a free camera takes over.
+var _photo: Camera3D = null
+var _photo_prev: Camera3D = null
+var _photo_hidden: Array = []
+var _photo_hint: Label = null
+var _photo_mouse := Input.MOUSE_MODE_VISIBLE
+var _photo_yaw := 0.0
+var _photo_pitch := 0.0
 
 
 ## 1.0 on Medium/High, less on weak presets: scales tree counts and actor draw distance.
@@ -54,10 +64,19 @@ func detail() -> float:
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	add_child(layer)
+	_photo_hint = Label.new()
+	_photo_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_photo_hint.position = Vector2(14.0, -64.0)
+	_photo_hint.add_theme_font_size_override("font_size", 16)
+	_photo_hint.modulate = Color(0.8, 0.95, 1.0)
+	_photo_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_photo_hint.visible = false
+	layer.add_child(_photo_hint)
 	_label = Label.new()
 	_label.position = Vector2(8, 4)
 	_label.add_theme_font_size_override("font_size", 16)
@@ -90,10 +109,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
 			set_window_mode("Windowed" if window_mode != "Windowed" else "Fullscreen")
 			get_viewport().set_input_as_handled()
+		if key.keycode == KEY_F10:
+			_toggle_photo()
+			get_viewport().set_input_as_handled()
+		if key.keycode == KEY_F9:
+			_toggle_error_log()
+			get_viewport().set_input_as_handled()
+		if _photo != null and key.keycode == KEY_H:
+			_photo_hint.visible = not _photo_hint.visible
+		if _photo != null and key.keycode == KEY_ESCAPE:
+			_end_photo()
+			get_viewport().set_input_as_handled()
+	if _photo != null and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion := event as InputEventMouseMotion
+		_photo_yaw -= motion.relative.x * 0.003 * mouse_sens
+		_photo_pitch = clampf(_photo_pitch - motion.relative.y * 0.003 * mouse_sens, -1.5, 1.5)
+		_photo.rotation = Vector3(_photo_pitch, _photo_yaw, 0.0)
+	if _photo != null and event is InputEventMouseButton and event.pressed:
+		var wheel := event as InputEventMouseButton
+		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_photo.fov = clampf(_photo.fov - 4.0, 15.0, 110.0)
+		elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_photo.fov = clampf(_photo.fov + 4.0, 15.0, 110.0)
 
 
 ## F12: saves the screen as a PNG in user://screenshots/ (Settings shows where user:// is).
 func _screenshot() -> void:
+	# Photo mode: the hint text stays out of the picture.
+	var hint_was := _photo_hint != null and _photo_hint.visible
+	if hint_was:
+		_photo_hint.visible = false
+		await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute("user://screenshots")
 	var image := get_viewport().get_texture().get_image()
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
@@ -101,9 +147,98 @@ func _screenshot() -> void:
 	if image.save_png(path) == OK:
 		Sfx.play("click", -6.0)
 		print("Screenshot saved: ", ProjectSettings.globalize_path(path))
+	if hint_was and _photo_hint != null:
+		_photo_hint.visible = true
+
+
+## F9: the in-game error log; press again to close it.
+func _toggle_error_log() -> void:
+	var existing := get_tree().root.get_node_or_null("ErrorLogPanel")
+	if existing != null:
+		existing.queue_free()
+		return
+	var panel := ErrorLogPanel.new()
+	panel.name = "ErrorLogPanel"
+	get_tree().root.add_child(panel)
+
+
+func _toggle_photo() -> void:
+	if _photo != null:
+		_end_photo()
+		return
+	var cam := get_viewport().get_camera_3d()
+	var scene := get_tree().current_scene
+	if cam == null or scene == null or get_tree().paused:
+		return
+	_photo_prev = cam
+	_photo = Camera3D.new()
+	_photo.process_mode = Node.PROCESS_MODE_ALWAYS
+	_photo.far = cam.far
+	_photo.fov = cam.fov
+	scene.add_child(_photo)
+	_photo.global_transform = cam.global_transform
+	_photo_yaw = _photo.rotation.y
+	_photo_pitch = _photo.rotation.x
+	_photo.make_current()
+	_photo_hidden.clear()
+	_hide_layers(scene)
+	_photo_mouse = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().paused = true
+	_photo_hint.text = "PHOTO MODE   mouse look   %s/%s/%s/%s move   %s up   %s down   Sprint fast   wheel zoom\nF12 take picture   H hide this text   F10 or Esc exit" % [
+		Keybinds.label("forward"), Keybinds.label("left"), Keybinds.label("back"), Keybinds.label("right"), Keybinds.label("jump"), Keybinds.label("crouch")]
+	_photo_hint.visible = true
+
+
+func _hide_layers(node: Node) -> void:
+	for child in node.get_children():
+		if child is CanvasLayer and (child as CanvasLayer).visible:
+			(child as CanvasLayer).visible = false
+			_photo_hidden.append(child)
+		else:
+			_hide_layers(child)
+
+
+func _end_photo() -> void:
+	for layer in _photo_hidden:
+		if is_instance_valid(layer):
+			(layer as CanvasLayer).visible = true
+	_photo_hidden.clear()
+	if _photo != null and is_instance_valid(_photo):
+		_photo.queue_free()
+	_photo = null
+	if _photo_prev != null and is_instance_valid(_photo_prev):
+		_photo_prev.make_current()
+	_photo_prev = null
+	_photo_hint.visible = false
+	Input.mouse_mode = _photo_mouse
+	get_tree().paused = false
+
+
+func _photo_move(delta: float) -> void:
+	var dir := Vector3.ZERO
+	if Keybinds.held("forward"):
+		dir.z -= 1.0
+	if Keybinds.held("back"):
+		dir.z += 1.0
+	if Keybinds.held("left"):
+		dir.x -= 1.0
+	if Keybinds.held("right"):
+		dir.x += 1.0
+	var lift := 0.0
+	if Keybinds.held("jump"):
+		lift += 1.0
+	if Keybinds.held("crouch"):
+		lift -= 1.0
+	var speed := 30.0 if Keybinds.held("sprint") else 8.0
+	_photo.global_position += _photo.global_transform.basis * dir * speed * delta + Vector3(0.0, lift * speed * delta, 0.0)
 
 
 func _process(delta: float) -> void:
+	if _photo != null and is_instance_valid(_photo):
+		_photo_move(delta)
+	elif _photo != null:
+		_end_photo()
 	_auto_quality(delta)
 	_label.visible = show_fps
 	if show_fps:

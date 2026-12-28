@@ -140,6 +140,7 @@ Back to [index](README.md).
 - `scenes/ui/pause_menu.gd` (autoload `GameManager`)
 - `scenes/ui/room_panel.gd` (autoload `GameManager`)
 - `scenes/ui/save_slots_panel.gd` (autoload `GameManager`)
+- `scenes/ui/stats_panel.gd` (autoload `GameManager`)
 - `scenes/vehicles/aircraft.gd` (autoload `GameManager`)
 - `scenes/weapons/energy_rifle.gd` (autoload `GameManager`)
 - `scripts/cloud_backup.gd` (autoload `GameManager`)

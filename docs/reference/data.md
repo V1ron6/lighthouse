@@ -192,6 +192,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `autoload/game_manager.gd` (path reference (preload/load/scene change))
+- `scenes/ui/stats_panel.gd` (path reference (preload/load/scene change))
 
 
 ---
