@@ -239,3 +239,246 @@ static func detail_wing(w: Node3D, depth: float, whz: float, height: float, wall
 		box(d, Vector3(0.03, 0.012, whz * 2.0), Vector3(float(sx) * 2.5, 0.006, 0), seam)
 	for sz2 in range(-2, 3):
 		box(d, Vector3(depth, 0.012, 0.03), Vector3(0, 0.007, float(sz2) * 2.5), seam)
+
+
+# --- Furniture (Stage 107) ---
+# Every piece is built around its own origin, facing +Z, standing on y = 0. The lighthouse
+# interior's `_table_at`, `_chair_at`, ... wrappers place them; collision matches the old
+# simple boxes, so nobody gets stuck on the extra detail.
+
+static func solid(parent: Node3D, size: Vector3, pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var shape := CollisionShape3D.new()
+	var shape_box := BoxShape3D.new()
+	shape_box.size = size
+	shape.shape = shape_box
+	body.add_child(shape)
+	parent.add_child(body)
+
+
+static func blob(parent: Node, radius: float, pos: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 1.7
+	mesh.radial_segments = 7
+	mesh.rings = 3
+	mesh.material = mat(color)
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = pos
+	parent.add_child(instance)
+	return instance
+
+
+## Table: top with an apron under it, four legs, a stretcher on long tables and small things on top.
+static func table(parent: Node3D, size: Vector3, color: Color, clutter: bool = true) -> void:
+	var top := mat(color, 0.0, 0.1, 0.55)
+	var edge := mat(color.darkened(0.2), 0.0, 0.1, 0.5)
+	var leg := mat(color.darkened(0.45), 0.0, 0.5)
+	var h := size.y
+	box(parent, Vector3(size.x, 0.07, size.z), Vector3(0, h, 0), top)
+	solid(parent, Vector3(size.x, 0.08, size.z), Vector3(0, h, 0))
+	box(parent, Vector3(size.x - 0.12, 0.07, size.z - 0.12), Vector3(0, h - 0.07, 0), edge)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			box(parent, Vector3(0.07, h, 0.07), Vector3(sx * (size.x * 0.5 - 0.1), h * 0.5, sz * (size.z * 0.5 - 0.1)), leg)
+	if size.x > 1.2 and h > 0.5:
+		for sz in [-1.0, 1.0]:
+			box(parent, Vector3(size.x - 0.3, 0.04, 0.05), Vector3(0, h * 0.3, sz * (size.z * 0.5 - 0.1)), leg)
+	if clutter and h > 0.6 and size.x > 1.0:
+		var sets := clampi(floori(size.x / 1.6), 1, 3)
+		for i in sets:
+			var x := (float(i) - float(sets - 1) * 0.5) * (size.x / float(sets)) * 0.8
+			var kind := (i + int(size.x * 3.0)) % 3
+			if kind == 0:
+				pipe(parent, 0.045, 0.1, Vector3(x, h + 0.09, 0.12), mat(Color(0.9, 0.9, 0.92)), "y")
+				box(parent, Vector3(0.3, 0.012, 0.22), Vector3(x - 0.25, h + 0.04, -0.1), mat(Color(0.92, 0.92, 0.88)), 0.3)
+			elif kind == 1:
+				box(parent, Vector3(0.26, 0.016, 0.18), Vector3(x, h + 0.044, 0.0), mat(Color(0.12, 0.14, 0.18), 0.0, 0.5))
+				box(parent, Vector3(0.23, 0.004, 0.15), Vector3(x, h + 0.054, 0.0), mat(Color(0.3, 0.85, 1.0), 0.9))
+			else:
+				box(parent, Vector3(0.2, 0.05, 0.28), Vector3(x, h + 0.065, 0.0), mat(Color(0.5, 0.35, 0.25)), 0.2)
+				box(parent, Vector3(0.18, 0.03, 0.26), Vector3(x, h + 0.095, 0.0), mat(Color(0.25, 0.4, 0.6)), -0.15)
+
+
+## Chair: cushioned seat, four legs, backrest with a top rail. The back is at -Z.
+static func chair(parent: Node3D, color: Color) -> void:
+	var frame := mat(color.darkened(0.4), 0.0, 0.5)
+	box(parent, Vector3(0.55, 0.05, 0.55), Vector3(0, 0.46, 0), frame)
+	box(parent, Vector3(0.52, 0.08, 0.52), Vector3(0, 0.52, 0), mat(color, 0.0, 0.0, 0.8))
+	solid(parent, Vector3(0.55, 0.08, 0.55), Vector3(0, 0.5, 0))
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			box(parent, Vector3(0.05, 0.44, 0.05), Vector3(sx * 0.23, 0.22, sz * 0.23), frame)
+		box(parent, Vector3(0.05, 0.6, 0.05), Vector3(sx * 0.23, 0.8, -0.25), frame)
+	box(parent, Vector3(0.44, 0.34, 0.06), Vector3(0, 0.82, -0.25), mat(color.darkened(0.15), 0.0, 0.0, 0.8))
+	box(parent, Vector3(0.52, 0.06, 0.07), Vector3(0, 1.1, -0.25), frame)
+
+
+## Open shelving: uprights, boards, a back panel and rows of books and boxes. Front is +Z.
+static func shelf(parent: Node3D, length: float, tiers: int, hue: float) -> void:
+	var height := float(tiers) * 0.55 + 0.2
+	var wood := mat(Color(0.22, 0.17, 0.14), 0.0, 0.1)
+	var dark := mat(Color(0.14, 0.11, 0.1), 0.0, 0.1)
+	solid(parent, Vector3(length, height, 0.5), Vector3(0, height * 0.5, 0))
+	box(parent, Vector3(length, height, 0.04), Vector3(0, height * 0.5, -0.23), dark)
+	for sx in [-1.0, 1.0]:
+		box(parent, Vector3(0.05, height, 0.5), Vector3(sx * (length * 0.5 - 0.025), height * 0.5, 0), wood)
+	for t in tiers + 1:
+		box(parent, Vector3(length - 0.08, 0.04, 0.5), Vector3(0, 0.1 + 0.55 * float(t), 0), wood)
+	for t in tiers:
+		var base := 0.14 + 0.55 * float(t)
+		var cursor := -length * 0.5 + 0.1
+		var n := 0
+		while cursor < length * 0.5 - 0.2:
+			var w := 0.09 + 0.03 * float((n + t) % 3)
+			var bh := 0.3 + 0.1 * float((n * 2 + t) % 3)
+			if n % 7 == 6:
+				# A box or jar instead of a book.
+				box(parent, Vector3(0.22, 0.24, 0.26), Vector3(cursor + 0.11, base + 0.12, 0.02), mat(Color(0.5, 0.4, 0.3)))
+				cursor += 0.26
+			else:
+				box(parent, Vector3(w, bh, 0.3), Vector3(cursor + w * 0.5, base + bh * 0.5, 0.04), mat(Color.from_hsv(fmod(hue + 0.07 * float((n * 3 + t) % 7), 1.0), 0.5, 0.72), 0.12))
+				cursor += w + 0.012
+			n += 1
+
+
+## Bed: frame on legs, headboard and footboard, mattress, folded blanket and pillows. Head at -Z.
+static func bed(parent: Node3D, sheet: Color) -> void:
+	var wood := mat(Color(0.32, 0.24, 0.18), 0.0, 0.1)
+	solid(parent, Vector3(1.0, 0.6, 2.0), Vector3(0, 0.3, 0))
+	box(parent, Vector3(1.0, 0.16, 2.0), Vector3(0, 0.28, 0), wood)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			box(parent, Vector3(0.08, 0.2, 0.08), Vector3(sx * 0.46, 0.1, sz * 0.96), wood)
+	box(parent, Vector3(1.04, 0.7, 0.08), Vector3(0, 0.62, -1.0), wood)
+	box(parent, Vector3(1.04, 0.32, 0.06), Vector3(0, 0.44, 1.0), wood)
+	box(parent, Vector3(0.92, 0.16, 1.86), Vector3(0, 0.44, 0), mat(Color(0.88, 0.9, 0.92)))
+	box(parent, Vector3(0.96, 0.08, 1.2), Vector3(0, 0.55, 0.3), mat(sheet))
+	box(parent, Vector3(0.96, 0.1, 0.18), Vector3(0, 0.57, -0.28), mat(sheet.lightened(0.25)))
+	box(parent, Vector3(0.55, 0.12, 0.3), Vector3(-0.17, 0.58, -0.76), mat(Color(0.95, 0.95, 1.0)))
+	box(parent, Vector3(0.4, 0.1, 0.26), Vector3(0.2, 0.57, -0.72), mat(Color(0.9, 0.92, 1.0)), 0.2)
+
+
+## Lockers: plinth, carcass, doors with vent slits, handles and name plates, a cap. Doors face +Z.
+static func lockers(parent: Node3D, count: int, color: Color, glow: float = 0.0) -> void:
+	var width := 0.6 * float(count)
+	var steel := mat(Color(0.8, 0.8, 0.85), 0.0, 0.7)
+	solid(parent, Vector3(width, 2.0, 0.5), Vector3(0, 1.0, 0))
+	box(parent, Vector3(width, 0.1, 0.52), Vector3(0, 0.05, 0), mat(color.darkened(0.6)))
+	box(parent, Vector3(width, 1.9, 0.48), Vector3(0, 1.05, 0), mat(color.darkened(0.3)))
+	box(parent, Vector3(width + 0.04, 0.05, 0.54), Vector3(0, 2.02, 0), mat(color.darkened(0.5), 0.0, 0.4))
+	for k in count:
+		var x := -width * 0.5 + 0.3 + 0.6 * float(k)
+		box(parent, Vector3(0.54, 1.8, 0.04), Vector3(x, 1.05, 0.26), mat(color.lightened(0.08 if k % 2 == 0 else 0.0), glow))
+		for s in 3:
+			box(parent, Vector3(0.3, 0.02, 0.01), Vector3(x, 1.78 + 0.05 * float(s), 0.285), mat(Color(0.03, 0.04, 0.05)))
+		box(parent, Vector3(0.04, 0.22, 0.05), Vector3(x + 0.19, 1.0, 0.3), steel)
+		box(parent, Vector3(0.18, 0.07, 0.01), Vector3(x, 1.55, 0.285), mat(Color(0.9, 0.95, 1.0), 0.3))
+
+
+## Stacked crates with corner posts, slat bands and a lid on each.
+static func crates(parent: Node3D, rows: int) -> void:
+	for r in rows:
+		var y := 0.4 + 0.8 * float(r)
+		var wood := mat(Color(0.5, 0.38, 0.24).darkened(0.08 * float(r)))
+		var post := mat(Color(0.34, 0.25, 0.16))
+		if r == 0:
+			solid(parent, Vector3(1.1, 0.8, 1.1), Vector3(0, y, 0))
+		box(parent, Vector3(1.08, 0.78, 1.08), Vector3(0, y, 0), wood)
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				box(parent, Vector3(0.1, 0.8, 0.1), Vector3(sx * 0.5, y, sz * 0.5), post)
+		for band in [-0.2, 0.2]:
+			for sz2 in [-1.0, 1.0]:
+				box(parent, Vector3(1.1, 0.1, 0.03), Vector3(0, y + band, sz2 * 0.55), post)
+				box(parent, Vector3(0.03, 0.1, 1.1), Vector3(sz2 * 0.55, y + band, 0), post)
+		box(parent, Vector3(1.14, 0.06, 1.14), Vector3(0, y + 0.4, 0), mat(Color(0.3, 0.22, 0.14)))
+
+
+## Sofa: legs, base, seat and back cushions, arms with caps and a throw pillow. Back at -Z.
+static func sofa(parent: Node3D, length: float, color: Color) -> void:
+	var w := 2.6 * length + 0.4
+	var cloth := mat(color, 0.0, 0.0, 0.85)
+	var deep := mat(color.darkened(0.2), 0.0, 0.0, 0.85)
+	solid(parent, Vector3(w, 0.5, 0.9), Vector3(0, 0.25, 0))
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			box(parent, Vector3(0.08, 0.12, 0.08), Vector3(sx * (w * 0.5 - 0.1), 0.06, sz * 0.38), mat(Color(0.12, 0.1, 0.1)))
+	box(parent, Vector3(w, 0.26, 0.9), Vector3(0, 0.25, 0), deep)
+	box(parent, Vector3(w, 0.7, 0.22), Vector3(0, 0.62, -0.34), deep)
+	var n := maxi(2, roundi(w / 1.1))
+	var cw := (w - 0.5) / float(n)
+	for i in n:
+		var x := -(w - 0.5) * 0.5 + cw * (float(i) + 0.5)
+		box(parent, Vector3(cw - 0.03, 0.16, 0.66), Vector3(x, 0.46, 0.1), cloth)
+		box(parent, Vector3(cw - 0.05, 0.46, 0.17), Vector3(x, 0.8, -0.22), cloth)
+	for sx in [-1.0, 1.0]:
+		box(parent, Vector3(0.25, 0.62, 0.9), Vector3(sx * (w * 0.5 - 0.125), 0.45, 0), deep)
+		box(parent, Vector3(0.3, 0.07, 0.95), Vector3(sx * (w * 0.5 - 0.125), 0.78, 0), cloth)
+	box(parent, Vector3(0.36, 0.34, 0.12), Vector3(-w * 0.5 + 0.6, 0.7, -0.05), mat(color.lightened(0.3)), 0.35)
+
+
+## Potted plant: pot with rim and soil, six leaf clumps.
+static func plant(parent: Node3D) -> void:
+	var pot := mat(Color(0.4, 0.28, 0.24))
+	solid(parent, Vector3(0.6, 0.5, 0.6), Vector3(0, 0.25, 0))
+	pipe(parent, 0.28, 0.5, Vector3(0, 0.25, 0), pot, "y")
+	pipe(parent, 0.33, 0.07, Vector3(0, 0.52, 0), mat(Color(0.3, 0.2, 0.17)), "y")
+	pipe(parent, 0.27, 0.04, Vector3(0, 0.55, 0), mat(Color(0.14, 0.1, 0.07)), "y")
+	box(parent, Vector3(0.04, 0.5, 0.04), Vector3(0, 0.8, 0), mat(Color(0.2, 0.4, 0.2)))
+	blob(parent, 0.38, Vector3(0, 0.9, 0), Color(0.2, 0.6, 0.3))
+	blob(parent, 0.28, Vector3(0.18, 1.25, 0.05), Color(0.25, 0.7, 0.35))
+	blob(parent, 0.26, Vector3(-0.2, 1.1, -0.1), Color(0.18, 0.5, 0.28))
+	blob(parent, 0.22, Vector3(0.05, 1.45, -0.05), Color(0.3, 0.75, 0.4))
+	blob(parent, 0.2, Vector3(-0.1, 0.75, 0.22), Color(0.22, 0.62, 0.3))
+	blob(parent, 0.2, Vector3(0.22, 0.8, -0.18), Color(0.18, 0.55, 0.26))
+
+
+## Camp cot: tubular side rails, canvas, legs, blanket with a folded top and a pillow. Head at +Z.
+static func cot(parent: Node3D, blanket: Color) -> void:
+	var rail := mat(Color(0.5, 0.52, 0.56), 0.0, 0.7)
+	for sx in [-1.0, 1.0]:
+		box(parent, Vector3(0.05, 0.06, 1.9), Vector3(sx * 0.36, 0.17, 0), rail)
+		for sz in [-1.0, 1.0]:
+			box(parent, Vector3(0.05, 0.14, 0.05), Vector3(sx * 0.36, 0.07, sz * 0.85), rail)
+	box(parent, Vector3(0.68, 0.05, 1.86), Vector3(0, 0.17, 0), mat(Color(0.3, 0.38, 0.55)))
+	box(parent, Vector3(0.74, 0.07, 1.1), Vector3(0, 0.24, -0.4), mat(blanket))
+	box(parent, Vector3(0.74, 0.09, 0.14), Vector3(0, 0.25, 0.17), mat(blanket.lightened(0.25)))
+	box(parent, Vector3(0.5, 0.1, 0.34), Vector3(0, 0.26, 0.7), mat(Color(0.95, 0.95, 0.95)))
+
+
+## Barrel: staves, two steel bands, lid with a bung.
+static func barrel(parent: Node3D, color: Color) -> void:
+	solid(parent, Vector3(0.7, 0.9, 0.7), Vector3(0, 0.45, 0))
+	pipe(parent, 0.34, 0.9, Vector3(0, 0.45, 0), mat(color), "y")
+	for y in [0.2, 0.7]:
+		pipe(parent, 0.355, 0.06, Vector3(0, y, 0), mat(Color(0.3, 0.32, 0.36), 0.0, 0.7), "y")
+	pipe(parent, 0.3, 0.03, Vector3(0, 0.91, 0), mat(color.darkened(0.25)), "y")
+	pipe(parent, 0.05, 0.04, Vector3(0.12, 0.94, 0.05), mat(Color(0.25, 0.26, 0.3), 0.0, 0.6), "y")
+
+
+## Storage tank: body, glowing bands, domed cap, gauge and feet.
+static func tank(parent: Node3D, tint: Color) -> void:
+	var body := mat(tint.darkened(0.55), 0.35)
+	solid(parent, Vector3(1.4, 2.2, 1.4), Vector3(0, 1.1, 0))
+	pipe(parent, 0.7, 2.0, Vector3(0, 1.2, 0), body, "y")
+	for y in [0.5, 1.2, 1.9]:
+		pipe(parent, 0.72, 0.07, Vector3(0, y, 0), mat(tint, 0.9), "y")
+	pipe(parent, 0.5, 0.2, Vector3(0, 2.3, 0), mat(Color(0.3, 0.33, 0.38), 0.0, 0.7), "y")
+	pipe(parent, 0.72, 0.1, Vector3(0, 0.08, 0), mat(Color(0.2, 0.22, 0.26), 0.0, 0.6), "y")
+	box(parent, Vector3(0.16, 0.16, 0.05), Vector3(0, 1.5, 0.7), mat(Color(0.05, 0.1, 0.1), 0.0, 0.5))
+	box(parent, Vector3(0.12, 0.12, 0.02), Vector3(0, 1.5, 0.73), mat(tint, 1.2))
+
+
+## Desk terminal: monitor on a stand with a keyboard in front, facing +Z.
+static func monitor(parent: Node3D, y: float, tint: Color) -> void:
+	var dark := mat(Color(0.08, 0.1, 0.13), 0.0, 0.5)
+	box(parent, Vector3(0.9, 0.55, 0.05), Vector3(0, y + 0.45, -0.2), dark)
+	box(parent, Vector3(0.82, 0.47, 0.02), Vector3(0, y + 0.45, -0.17), mat(tint, 1.1))
+	box(parent, Vector3(0.08, 0.2, 0.06), Vector3(0, y + 0.1, -0.2), dark)
+	box(parent, Vector3(0.3, 0.02, 0.16), Vector3(0, y + 0.01, -0.2), dark)
+	box(parent, Vector3(0.5, 0.025, 0.18), Vector3(0, y + 0.015, 0.1), mat(Color(0.14, 0.16, 0.2), 0.0, 0.4))
+	for k in 3:
+		box(parent, Vector3(0.36, 0.008, 0.025), Vector3(0, y + 0.03, 0.05 + 0.05 * float(k)), mat(tint.darkened(0.3), 0.4))

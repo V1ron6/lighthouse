@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 107 - Interior remodel 2: furniture and props
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- `scripts/interior_kit.gd` gained detailed furniture builders. The interior's shared helpers now call them, so every room that uses them is upgraded at once (dorms, wings, family quarters, dressed rooms, cots, props). Collision matches the old boxes, so movement and sitting are unchanged.
+- Table: top, apron, legs, stretchers on long tables, and mugs, papers, tablets and files on top.
+- Chair: cushioned seat, legs, backrest and top rail. Bed: frame, legs, headboard and footboard, mattress, blanket with a folded top, two pillows.
+- Shelf: uprights, boards, back panel, rows of varied books and boxes. Lockers: plinth, doors with vent slits, handles, name plates, cap.
+- Crates: corner posts, slat bands, lids. Sofa: legs, base, seat and back cushions, arms with caps, throw pillow. Plant: pot with rim and soil, six leaf clumps. Camp cot: rails, canvas, legs, blanket, fold, pillow.
+- Props: barrels (staves, steel bands, bung), storage tanks (glowing bands, dome, gauge), desk terminals (monitor, stand, keyboard).
+- Rooms that build their furniture by hand (reactor, hospital, lab, armoury, worship centre, mess hall and others) are not changed yet; that is Stage 108.
+
 ## Stage 106 - Interior remodel 1: shell and corridors
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - New `scripts/interior_kit.gd`: detail pieces laid over the bare walls of every interior room (no collision, so movement is unchanged).

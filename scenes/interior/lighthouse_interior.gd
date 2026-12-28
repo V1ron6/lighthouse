@@ -997,10 +997,7 @@ func _furnish_command(root: Node3D) -> void:
 
 
 func _plant(root: Node3D, pos: Vector3) -> void:
-	_c(root, 0.3, 0.5, pos + Vector3(0, 0.25, 0), Color(0.35, 0.28, 0.25), 0.0, true, 10)
-	_blob(root, 0.38, pos + Vector3(0, 0.85, 0), Color(0.2, 0.6, 0.3))
-	_blob(root, 0.28, pos + Vector3(0.18, 1.2, 0.05), Color(0.25, 0.7, 0.35))
-	_blob(root, 0.24, pos + Vector3(-0.15, 1.05, -0.1), Color(0.18, 0.5, 0.28))
+	InteriorKit.plant(_holder(root, pos))
 
 
 # --- Floor 3: Family quarters ---
@@ -1069,21 +1066,12 @@ func _build_cots(root: Node3D) -> void:
 		cot.position = pos
 		cot.rotation.y = atan2(out.x, out.z)
 		_cot_root.add_child(cot)
-		_b(cot, Vector3(0.75, 0.14, 1.9), Vector3(0, 0.12, 0), Color(0.3, 0.38, 0.55))
-		_b(cot, Vector3(0.8, 0.06, 1.1), Vector3(0, 0.2, -0.4), Color(0.75, 0.45, 0.35))
-		_b(cot, Vector3(0.5, 0.1, 0.35), Vector3(0, 0.22, 0.7), Color(0.95, 0.95, 0.95))
+		InteriorKit.cot(cot, Color(0.75, 0.45, 0.35))
 		_cots.append(cot)
 
 
 func _sofa(root: Node3D, pos: Vector3, length: float = 1.0) -> void:
-	var sofa := Node3D.new()
-	sofa.position = pos
-	sofa.rotation.y = _yaw_in(pos)
-	root.add_child(sofa)
-	_b(sofa, Vector3(2.6 * length + 0.4, 0.5, 0.9), Vector3(0, 0.25, 0), Color(0.3, 0.45, 0.55), 0.0, true)
-	_b(sofa, Vector3(2.6 * length + 0.4, 0.7, 0.25), Vector3(0, 0.8, -0.35), Color(0.3, 0.45, 0.55))
-	_b(sofa, Vector3(0.25, 0.65, 0.9), Vector3(-1.3 * length - 0.1, 0.5, 0), Color(0.25, 0.38, 0.48))
-	_b(sofa, Vector3(0.25, 0.65, 0.9), Vector3(1.3 * length + 0.1, 0.5, 0), Color(0.25, 0.38, 0.48))
+	InteriorKit.sofa(_holder(root, pos, _yaw_in(pos)), length, Color(0.3, 0.45, 0.55))
 
 
 # --- Floor 4: Galley and garden ---
@@ -3541,15 +3529,13 @@ func _dress_prop(root: Node3D, kind: String, pos: Vector3, yaw: float, tint: Col
 			_table_at(root, pos, Vector3(2.2, 0.45, 0.6), Color(0.3, 0.3, 0.34), yaw)
 		"terminal":
 			_table_at(root, pos, Vector3(1.6, 0.8, 0.7), Color(0.22, 0.25, 0.3), yaw)
-			var h := _holder(root, pos, yaw)
-			_b(h, Vector3(0.9, 0.55, 0.06), Vector3(0, 1.25, -0.2), tint, 1.1)
+			InteriorKit.monitor(_holder(root, pos, yaw), 0.84, tint)
 		"tank":
-			_c(root, 0.7, 2.2, pos + Vector3(0, 1.1, 0), tint.darkened(0.55), 0.35, true, 16)
-			_c(root, 0.72, 0.1, pos + Vector3(0, 2.25, 0), tint, 0.9, false, 16)
+			InteriorKit.tank(_holder(root, pos, yaw), tint)
 		"barrels":
 			for k in 3:
 				var off := Vector3(0.75 * float(k) - 0.75, 0.0, 0.25 * float(k % 2))
-				_c(root, 0.34, 0.9, pos + off + Vector3(0, 0.45, 0), Color(0.45, 0.3, 0.2).darkened(0.1 * float(k)), 0.0, true, 12)
+				InteriorKit.barrel(_holder(root, pos + off), Color(0.45, 0.3, 0.2).darkened(0.1 * float(k)))
 		"pipes":
 			_c(root, 0.13, 6.4, pos + Vector3(0.3, 3.2, 0), Color(0.35, 0.4, 0.46), 0.0, false, 8)
 			_c(root, 0.1, 6.4, pos + Vector3(-0.1, 3.2, 0.1), tint.darkened(0.3), 0.3, false, 8)
@@ -3679,52 +3665,27 @@ func _holder(parent: Node3D, pos: Vector3, yaw: float = 0.0) -> Node3D:
 
 
 func _table_at(parent: Node3D, pos: Vector3, size: Vector3, color: Color, yaw: float = 0.0) -> void:
-	var h := _holder(parent, pos, yaw)
-	_b(h, Vector3(size.x, 0.08, size.z), Vector3(0, size.y, 0), color, 0.0, true)
-	for sx in [-1.0, 1.0]:
-		for sz in [-1.0, 1.0]:
-			_b(h, Vector3(0.08, size.y, 0.08), Vector3(sx * (size.x * 0.5 - 0.1), size.y * 0.5, sz * (size.z * 0.5 - 0.1)), color.darkened(0.3))
+	InteriorKit.table(_holder(parent, pos, yaw), size, color)
 
 
 func _chair_at(parent: Node3D, pos: Vector3, yaw: float, color: Color) -> void:
-	var h := _holder(parent, pos, yaw)
-	_b(h, Vector3(0.55, 0.08, 0.55), Vector3(0, 0.5, 0), color, 0.0, true)
-	_b(h, Vector3(0.55, 0.6, 0.08), Vector3(0, 0.85, -0.25), color.darkened(0.2))
-	_b(h, Vector3(0.08, 0.5, 0.08), Vector3(0, 0.25, 0), color.darkened(0.4))
+	InteriorKit.chair(_holder(parent, pos, yaw), color)
 
 
 func _shelf_at(parent: Node3D, pos: Vector3, yaw: float, length: float, tiers: int, hue: float) -> void:
-	var h := _holder(parent, pos, yaw)
-	var height := float(tiers) * 0.55 + 0.2
-	_b(h, Vector3(length, height, 0.5), Vector3(0, height * 0.5, 0), Color(0.2, 0.16, 0.14), 0.0, true)
-	var count := floori(length / 0.45)
-	for t in tiers:
-		for k in count:
-			_b(h, Vector3(0.3, 0.4, 0.1), Vector3(-length * 0.5 + 0.3 + 0.45 * float(k), 0.4 + 0.55 * float(t), 0.28), Color.from_hsv(fmod(hue + 0.11 * float(k + t), 1.0), 0.5, 0.8), 0.25)
+	InteriorKit.shelf(_holder(parent, pos, yaw), length, tiers, hue)
 
 
 func _bed_at(parent: Node3D, pos: Vector3, yaw: float, sheet: Color) -> void:
-	var h := _holder(parent, pos, yaw)
-	_b(h, Vector3(1.0, 0.4, 2.0), Vector3(0, 0.3, 0), Color(0.75, 0.78, 0.8), 0.0, true)
-	_b(h, Vector3(0.9, 0.15, 1.4), Vector3(0, 0.55, 0.2), sheet)
-	_b(h, Vector3(0.6, 0.12, 0.4), Vector3(0, 0.55, -0.7), Color(0.95, 0.95, 1.0))
+	InteriorKit.bed(_holder(parent, pos, yaw), sheet)
 
 
 func _lockers_at(parent: Node3D, pos: Vector3, yaw: float, count: int, color: Color, glow: float = 0.0) -> void:
-	var h := _holder(parent, pos, yaw)
-	var width := 0.6 * float(count)
-	_b(h, Vector3(width, 2.0, 0.5), Vector3(0, 1.0, 0), color.darkened(0.3), 0.0, true)
-	for k in count:
-		var x := -width * 0.5 + 0.3 + 0.6 * float(k)
-		_b(h, Vector3(0.52, 1.9, 0.04), Vector3(x, 1.0, 0.27), color.lightened(0.08 if k % 2 == 0 else 0.0), glow)
-		_b(h, Vector3(0.05, 0.25, 0.05), Vector3(x + 0.18, 1.0, 0.31), Color(0.8, 0.8, 0.85))
+	InteriorKit.lockers(_holder(parent, pos, yaw), count, color, glow)
 
 
 func _crates_at(parent: Node3D, pos: Vector3, yaw: float, rows: int) -> void:
-	var h := _holder(parent, pos, yaw)
-	for r in rows:
-		_b(h, Vector3(1.1, 0.8, 1.1), Vector3(0, 0.4 + 0.8 * float(r), 0), Color(0.5, 0.38, 0.24).darkened(0.08 * float(r)), 0.0, r == 0)
-		_b(h, Vector3(1.14, 0.08, 1.14), Vector3(0, 0.8 + 0.8 * float(r), 0), Color(0.3, 0.22, 0.14))
+	InteriorKit.crates(_holder(parent, pos, yaw), rows)
 
 
 # --- Wing furniture ---
