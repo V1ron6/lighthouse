@@ -482,3 +482,150 @@ static func monitor(parent: Node3D, y: float, tint: Color) -> void:
 	box(parent, Vector3(0.5, 0.025, 0.18), Vector3(0, y + 0.015, 0.1), mat(Color(0.14, 0.16, 0.2), 0.0, 0.4))
 	for k in 3:
 		box(parent, Vector3(0.36, 0.008, 0.025), Vector3(0, y + 0.03, 0.05 + 0.05 * float(k)), mat(tint.darkened(0.3), 0.4))
+
+
+# --- Key room details (Stage 108) ---
+
+## Extra detail for a ward bed built at the bed node's origin (head at -Z, IV stand at x +0.8).
+static func ward_bed_extras(bed: Node3D) -> void:
+	var steel := mat(Color(0.7, 0.72, 0.78), 0.0, 0.7)
+	var dark := mat(Color(0.12, 0.13, 0.16), 0.0, 0.4)
+	for sx in [-1.0, 1.0]:
+		box(bed, Vector3(0.04, 0.3, 1.3), Vector3(sx * 0.53, 1.0, 0.45), steel)
+		for sz in [-1.0, 1.0]:
+			pipe(bed, 0.09, 0.05, Vector3(sx * 0.42, 0.1, sz * 0.85 + 0.2), dark, "x")
+			box(bed, Vector3(0.05, 0.24, 0.05), Vector3(sx * 0.42, 0.22, sz * 0.85 + 0.2), steel)
+	box(bed, Vector3(0.1, 0.2, 0.04), Vector3(0.8, 1.62, -0.3), mat(Color(0.7, 0.9, 1.0), 0.6))
+	box(bed, Vector3(0.012, 0.5, 0.012), Vector3(0.8, 1.35, -0.3), mat(Color(0.8, 0.9, 1.0)))
+	box(bed, Vector3(0.5, 0.7, 0.5), Vector3(0.9, 0.35, -0.9), mat(Color(0.85, 0.88, 0.9), 0.0, 0.3))
+	box(bed, Vector3(0.46, 0.02, 0.01), Vector3(0.9, 0.5, -0.64), dark)
+	pipe(bed, 0.07, 0.16, Vector3(0.9, 0.78, -0.9), mat(Color(0.6, 0.85, 1.0), 0.2), "y")
+	box(bed, Vector3(0.36, 0.2, 0.02), Vector3(0, 0.62, 0.0), mat(Color(0.95, 0.96, 1.0)), 0.0)
+
+
+## A place at a table: plate, cup and cutlery, facing +Z.
+static func place_setting(parent: Node3D, pos: Vector3, plate: Color) -> void:
+	pipe(parent, 0.13, 0.02, pos + Vector3(0, 0.01, 0), mat(plate, 0.0, 0.2), "y")
+	pipe(parent, 0.04, 0.08, pos + Vector3(0.2, 0.04, -0.1), mat(Color(0.9, 0.9, 0.95)), "y")
+	box(parent, Vector3(0.015, 0.008, 0.16), pos + Vector3(-0.19, 0.005, 0.02), mat(Color(0.75, 0.77, 0.82), 0.0, 0.8))
+	box(parent, Vector3(0.015, 0.008, 0.16), pos + Vector3(0.0, 0.005, 0.2), mat(Color(0.75, 0.77, 0.82), 0.0, 0.8))
+
+
+## Serving counter dressing (counter built facing +Z, its top at y 1.06): sneeze guard, trays,
+## a bread basket, and a fridge, an oven and an extractor hood on the wall behind.
+static func serving_extras(counter: Node3D) -> void:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.7, 0.9, 1.0, 0.18)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	box(counter, Vector3(4.6, 0.5, 0.03), Vector3(0, 1.75, 0.42), glass)
+	for sx in [-2.3, 2.3]:
+		box(counter, Vector3(0.04, 0.7, 0.04), Vector3(sx, 1.4, 0.42), mat(Color(0.6, 0.62, 0.68), 0.0, 0.7))
+	for k in 5:
+		box(counter, Vector3(0.5, 0.03, 0.38), Vector3(2.1, 1.1 + 0.035 * float(k), 0.1), mat(Color(0.7, 0.72, 0.76), 0.0, 0.6))
+	box(counter, Vector3(0.42, 0.12, 0.3), Vector3(-2.25, 1.12, 0.1), mat(Color(0.65, 0.45, 0.25)))
+	for k in 3:
+		blob(counter, 0.07, Vector3(-2.35 + 0.1 * float(k), 1.2, 0.1), Color(0.85, 0.65, 0.35))
+	# Behind the counter.
+	solid(counter, Vector3(1.0, 2.0, 0.7), Vector3(-3.3, 1.0, -0.55))
+	box(counter, Vector3(1.0, 2.0, 0.7), Vector3(-3.3, 1.0, -0.55), mat(Color(0.85, 0.88, 0.9), 0.0, 0.5))
+	box(counter, Vector3(0.04, 0.6, 0.05), Vector3(-2.88, 1.3, -0.17), mat(Color(0.3, 0.32, 0.36), 0.0, 0.7))
+	box(counter, Vector3(0.9, 0.02, 0.02), Vector3(-3.3, 1.55, -0.2), mat(Color(0.5, 0.52, 0.58)))
+	solid(counter, Vector3(1.2, 1.0, 0.7), Vector3(3.3, 0.5, -0.55))
+	box(counter, Vector3(1.2, 1.0, 0.7), Vector3(3.3, 0.5, -0.55), mat(Color(0.25, 0.27, 0.32), 0.0, 0.5))
+	box(counter, Vector3(0.9, 0.5, 0.03), Vector3(3.3, 0.55, -0.19), mat(Color(1.0, 0.55, 0.2), 0.9))
+	for k in 4:
+		pipe(counter, 0.05, 0.05, Vector3(2.85 + 0.3 * float(k), 0.92, -0.2), mat(Color(0.6, 0.62, 0.68), 0.0, 0.7), "z")
+	box(counter, Vector3(1.4, 0.5, 0.7), Vector3(3.3, 2.7, -0.55), mat(Color(0.5, 0.52, 0.58), 0.0, 0.7))
+	box(counter, Vector3(0.4, 1.5, 0.4), Vector3(3.3, 3.7, -0.55), mat(Color(0.4, 0.42, 0.48), 0.0, 0.6))
+
+
+## A long gun lying along local X, muzzle toward +X: stock, receiver, barrel, scope, magazine, power cell.
+static func rifle(parent: Node3D, pos: Vector3, tint: Color) -> void:
+	var holder := Node3D.new()
+	holder.position = pos
+	parent.add_child(holder)
+	var steel := mat(Color(0.14, 0.15, 0.18), 0.0, 0.6)
+	box(holder, Vector3(0.3, 0.09, 0.05), Vector3(-0.38, -0.01, 0), mat(Color(0.34, 0.25, 0.18)))
+	box(holder, Vector3(0.36, 0.08, 0.06), Vector3(-0.05, 0.0, 0), steel)
+	box(holder, Vector3(0.5, 0.032, 0.032), Vector3(0.38, 0.01, 0), steel)
+	box(holder, Vector3(0.16, 0.045, 0.045), Vector3(0.0, 0.07, 0), mat(Color(0.2, 0.22, 0.26), 0.0, 0.5))
+	box(holder, Vector3(0.07, 0.15, 0.05), Vector3(-0.1, -0.11, 0), steel)
+	box(holder, Vector3(0.06, 0.1, 0.045), Vector3(-0.22, -0.09, 0), steel)
+	box(holder, Vector3(0.07, 0.045, 0.07), Vector3(0.12, 0.01, 0), mat(tint, 1.4))
+
+
+static func helmet(parent: Node3D, pos: Vector3, color: Color) -> void:
+	blob(parent, 0.17, pos, color)
+	box(parent, Vector3(0.22, 0.06, 0.1), pos + Vector3(0, -0.01, 0.12), mat(Color(0.3, 0.9, 1.0), 1.2))
+
+
+## A pew's extras: end panels, a kneeler for the row behind and a hymn rack with books on its back.
+static func pew_extras(parent: Node3D, cx: float, z: float) -> void:
+	var wood := mat(Color(0.34, 0.22, 0.15))
+	for sx in [-1.0, 1.0]:
+		box(parent, Vector3(0.1, 1.05, 0.74), Vector3(cx + sx * 1.55, 0.52, z), wood)
+		box(parent, Vector3(0.14, 0.06, 0.78), Vector3(cx + sx * 1.55, 1.06, z), mat(Color(0.28, 0.18, 0.12)))
+	box(parent, Vector3(2.8, 0.1, 0.26), Vector3(cx, 0.1, z - 0.6), mat(Color(0.42, 0.1, 0.14)))
+	box(parent, Vector3(2.6, 0.06, 0.1), Vector3(cx, 0.98, z - 0.22), wood)
+	for k in 6:
+		box(parent, Vector3(0.18, 0.1, 0.08), Vector3(cx - 1.0 + 0.4 * float(k), 1.04, z - 0.22), mat(Color.from_hsv(0.02 * float(k), 0.6, 0.55)))
+
+
+static func altar_dress(parent: Node3D, pos: Vector3) -> void:
+	box(parent, Vector3(2.7, 0.04, 1.0), pos + Vector3(0, 0.52, 0), mat(Color(0.95, 0.92, 0.85)))
+	box(parent, Vector3(2.74, 0.04, 0.06), pos + Vector3(0, 0.5, 0.5), mat(Color(0.9, 0.7, 0.2), 0.5))
+	for sx in [-1.0, 1.0]:
+		pipe(parent, 0.04, 0.5, pos + Vector3(sx * 0.9, 0.8, 0), mat(Color(0.9, 0.75, 0.3), 0.0, 0.8), "y")
+		pipe(parent, 0.035, 0.12, pos + Vector3(sx * 0.9, 1.1, 0), mat(Color(1.0, 0.85, 0.5), 2.0), "y")
+	box(parent, Vector3(0.5, 0.05, 0.35), pos + Vector3(0, 0.57, 0), mat(Color(0.5, 0.12, 0.14)), 0.2)
+	box(parent, Vector3(0.44, 0.02, 0.3), pos + Vector3(0, 0.6, 0), mat(Color(0.96, 0.95, 0.9)), 0.2)
+
+
+static func glass_frame(parent: Node3D, pos: Vector3) -> void:
+	var dark := mat(Color(0.16, 0.13, 0.12), 0.0, 0.4)
+	box(parent, Vector3(0.1, 3.8, 1.5), pos + Vector3(0, 0, 0), dark)
+	box(parent, Vector3(0.06, 0.05, 1.2), pos + Vector3(-0.0, 1.1, 0), dark)
+	box(parent, Vector3(0.06, 0.05, 1.2), pos + Vector3(-0.0, 0.0, 0), dark)
+	box(parent, Vector3(0.06, 3.4, 0.05), pos + Vector3(-0.0, 0.0, 0), dark)
+
+
+static func chandelier(parent: Node3D, pos: Vector3, radius: float) -> void:
+	var gold := mat(Color(0.8, 0.65, 0.3), 0.0, 0.8)
+	pipe(parent, 0.02, 1.4, pos + Vector3(0, 0.7, 0), gold, "y")
+	ring(parent, radius, 0.04, pos, gold, 1.0)
+	for k in 8:
+		var a := TAU * float(k) / 8.0
+		var p := pos + Vector3(cos(a) * radius, 0.09, sin(a) * radius)
+		pipe(parent, 0.025, 0.12, p, mat(Color(0.95, 0.92, 0.85)), "y")
+		blob(parent, 0.035, p + Vector3(0, 0.1, 0), Color(1.0, 0.8, 0.4)).material_override = mat(Color(1.0, 0.8, 0.4), 2.4)
+
+
+static func microscope(parent: Node3D, pos: Vector3) -> void:
+	var body := mat(Color(0.12, 0.14, 0.2), 0.0, 0.5)
+	box(parent, Vector3(0.2, 0.03, 0.26), pos + Vector3(0, 0.015, 0), body)
+	box(parent, Vector3(0.04, 0.3, 0.05), pos + Vector3(0, 0.18, -0.08), body)
+	pipe(parent, 0.03, 0.16, pos + Vector3(0, 0.3, 0.0), mat(Color(0.7, 0.72, 0.78), 0.0, 0.8), "y")
+	box(parent, Vector3(0.12, 0.012, 0.1), pos + Vector3(0, 0.1, 0.02), mat(Color(0.5, 0.55, 0.6)))
+
+
+static func beaker(parent: Node3D, pos: Vector3, liquid: Color, height: float = 0.16) -> void:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.8, 0.95, 1.0, 0.25)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pipe(parent, 0.05, height, pos + Vector3(0, height * 0.5, 0), glass, "y")
+	pipe(parent, 0.045, height * 0.6, pos + Vector3(0, height * 0.3, 0), mat(liquid, 0.9), "y")
+
+
+static func valve_wheel(parent: Node3D, pos: Vector3, yaw: float, color: Color) -> void:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 0.22
+	mesh.outer_radius = 0.29
+	mesh.rings = 14
+	mesh.ring_segments = 5
+	mesh.material = mat(color, 0.0, 0.5)
+	var wheel := MeshInstance3D.new()
+	wheel.mesh = mesh
+	wheel.position = pos
+	wheel.rotation = Vector3(PI * 0.5, yaw, 0)
+	parent.add_child(wheel)
+	box(parent, Vector3(0.5, 0.06, 0.06), pos, mat(color, 0.0, 0.5), yaw + PI * 0.5)

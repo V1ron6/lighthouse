@@ -1633,10 +1633,27 @@ func _furnish_core(root: Node3D) -> void:
 		if absf(wrapf(deg - 270.0, -180.0, 180.0)) < 8.0 or absf(wrapf(deg - 90.0, -180.0, 180.0)) < 8.0:
 			continue
 		_cyl(root, 0.03, 1.0, _polar(4.5, deg, 0.5), _mat(Color(0.95, 0.75, 0.1)), 6)
+	# Handrails between the posts, pool-edge lights, and the crane hook on its cable.
+	for k in 24:
+		var deg_a := 15.0 * float(k)
+		var deg_b := deg_a + 15.0
+		var mid := deg_a + 7.5
+		if absf(wrapf(mid - 270.0, -180.0, 180.0)) < 16.0 or absf(wrapf(mid - 90.0, -180.0, 180.0)) < 16.0:
+			continue
+		for rail_y in [0.55, 1.0]:
+			InteriorKit.box(root, Vector3(1.2, 0.04, 0.04), _polar(4.5 * cos(deg_to_rad(7.5)), mid, rail_y), _mat(Color(0.95, 0.75, 0.1)), -deg_to_rad(mid) + PI * 0.5)
+		if deg_b > 0.0:
+			InteriorKit.box(root, Vector3(0.12, 0.03, 0.12), _polar(4.5, deg_a, 0.015), _mat(Color(0.3, 0.3, 0.34)))
+	for k in 16:
+		var ring_deg := 22.5 * float(k)
+		_b(root, Vector3(0.14, 0.06, 0.14), _polar(3.6, ring_deg, 0.93), Color(0.3, 0.9, 1.0), 1.8)
+	InteriorKit.pipe(root, 0.025, 1.7, Vector3(0, 5.25, 0), _mat(Color(0.2, 0.2, 0.22)), "y")
+	InteriorKit.box(root, Vector3(0.3, 0.18, 0.3), Vector3(0, 4.3, 0), _mat(Color(0.7, 0.55, 0.1)))
 	# Coolant pipes from the vessel to the walls, each with a pump and flywheel.
 	for k in 4:
 		var deg := 22.5 + 90.0 * float(k)
 		_pipe(root, deg, 3.4, 2.3, 9.2, 0.2, Color(0.35, 0.37, 0.42), true)
+		InteriorKit.valve_wheel(root, _polar(5.6, deg, 3.4) + Vector3(0, 0.45, 0), -deg_to_rad(deg), Color(0.9, 0.2, 0.15))
 		var pump := _polar(7.4, deg)
 		_c(root, 0.7, 1.4, pump + Vector3(0, 0.7, 0), Color(0.22, 0.24, 0.3), 0.0, true, 14)
 		var wheel := MeshInstance3D.new()
@@ -1656,6 +1673,9 @@ func _furnish_core(root: Node3D) -> void:
 		_c(root, 0.55, 5.0, pos + Vector3(0, 2.5, 0), Color(0.14, 0.14, 0.2), 0.0, true, 12)
 		for y in [1.0, 2.5, 4.0]:
 			_cyl(root, 0.58, 0.12, pos + Vector3(0, y, 0), _off_mat(AMBER, 1.1), 12)
+		var gauge_dir := _polar(1.0, deg + 180.0)
+		InteriorKit.box(root, Vector3(0.34, 0.34, 0.05), pos + gauge_dir * 0.56 + Vector3(0, 1.7, 0), _mat(Color(0.05, 0.08, 0.1), 0.0, 0.5), -deg_to_rad(deg) - PI * 0.5)
+		InteriorKit.box(root, Vector3(0.26, 0.26, 0.05), pos + gauge_dir * 0.58 + Vector3(0, 1.7, 0), _mat(AMBER, 1.0), -deg_to_rad(deg) - PI * 0.5)
 	# Radiation warning sign on the wall.
 	var sign_pos := _polar(9.7, 180.0)
 	var warn := Node3D.new()
@@ -2134,6 +2154,9 @@ func _furnish_mess(root: Node3D) -> void:
 		_cyl(table, 0.07, 0.1, Vector3(0.5, 0.88, 0), _mat(Color(0.85, 0.85, 0.9)), 8)
 		_cyl(table, 0.02, 2.4, Vector3(0, 3.4, 0), _mat(Color(0.2, 0.2, 0.22)), 6)
 		_cyl(table, 0.35, 0.2, Vector3(0, 2.1, 0), _off_mat(Color(1.0, 0.85, 0.55), 2.0), 10)
+		for tx in [-1.0, 0.0, 1.0]:
+			InteriorKit.place_setting(table, Vector3(tx, 0.82, -0.27), Color(0.95, 0.95, 0.92))
+			InteriorKit.place_setting(table, Vector3(tx, 0.82, 0.27), Color(0.9, 0.93, 0.98))
 	# The serving counter with hot pots, a tray stack and a steam pipe.
 	var counter_pos := _polar(8.9, 90.0)
 	var counter := Node3D.new()
@@ -2147,6 +2170,7 @@ func _furnish_mess(root: Node3D) -> void:
 		_cyl(counter, 0.29, 0.06, Vector3(-1.8 + 1.2 * float(k), 1.47, 0.0), _mat(Color(0.6, 0.62, 0.68), 0.0, 0.6), 10)
 	_b(counter, Vector3(5.0, 0.12, 0.5), Vector3(0, 3.0, -0.4), Color(0.4, 0.42, 0.48))
 	_label(counter, "HOT MEALS: SOUP, FLATBREAD, TEA", Vector3(0, 2.4, -0.38), 40, 0.007, Color(1.0, 0.9, 0.6))
+	InteriorKit.serving_extras(counter)
 	# Jukebox, vending machine and a notice board.
 	var juke_pos := _polar(9.3, 200.0)
 	var juke := Node3D.new()
@@ -2251,6 +2275,10 @@ func _furnish_armoury(root: Node3D) -> void:
 		for g in 4:
 			_b(rack, Vector3(0.3, 0.2, 0.18), Vector3(-0.7 + 0.45 * float(g), 0.9, 0.18), Color(0.3, 0.38, 0.3))
 		_box(rack, Vector3(1.8, 0.05, 0.05), Vector3(0, 2.4, 0.08), _off_mat(Color(1.0, 0.5, 0.3), 1.2))
+		for g in 3:
+			InteriorKit.rifle(rack, Vector3(-0.45 + 0.45 * float(g), 2.05, 0.15), Color(0.3, 0.95, 1.0))
+		for g in 4:
+			InteriorKit.helmet(rack, Vector3(-0.7 + 0.45 * float(g), 0.58, 0.2), Color(0.28, 0.34, 0.3))
 	# Central display case with a glowing rifle and two armour stands.
 	_b(root, Vector3(1.6, 0.9, 0.8), Vector3(0, 0.45, 0), Color(0.15, 0.17, 0.2), 0.0, true)
 	var glass := StandardMaterial3D.new()
@@ -2323,6 +2351,7 @@ func _furnish_hospital(root: Node3D) -> void:
 		curtain.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		curtain.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_box(bed, Vector3(0.05, 1.9, 1.7), Vector3(-0.6, 1.2, 0.35), curtain)
+		InteriorKit.ward_bed_extras(bed)
 	# Operating theatre in the middle: table, big lamp, instrument tray and monitor.
 	_b(root, Vector3(1.0, 0.12, 2.2), Vector3(0, 0.95, 0), Color(0.85, 0.9, 0.95), 0.0, true)
 	_c(root, 0.25, 0.9, Vector3(0, 0.45, 0), Color(0.5, 0.52, 0.6), 0.0, false, 8)
@@ -2466,6 +2495,9 @@ func _furnish_lab(root: Node3D) -> void:
 		_b(bench, Vector3(0.1, 0.1, 0.35), Vector3(-0.5, 1.35, 0.4), Color(0.15, 0.15, 0.2))
 		for f in 3:
 			_cyl(bench, 0.1, 0.25, Vector3(0.2 + 0.25 * float(f), 1.02, 0.3), _off_mat(Color.from_hsv(0.3 + 0.2 * float(f), 0.8, 0.9), 1.2), 8)
+		InteriorKit.microscope(bench, Vector3(-0.85, 0.9, 0.3))
+		InteriorKit.beaker(bench, Vector3(0.88, 0.9, 0.55), Color(0.4, 1.0, 0.6))
+		InteriorKit.beaker(bench, Vector3(0.78, 0.9, 0.1), Color(1.0, 0.6, 0.3), 0.2)
 	var sign_pos := _polar(9.75, 180.0)
 	var warn := Node3D.new()
 	warn.position = sign_pos + Vector3(0, 3.5, 0)
@@ -4265,14 +4297,20 @@ func _furnish_worship(root: Node3D) -> void:
 			var z := -3.2 + 1.45 * float(row)
 			_b(root, Vector3(3.0, 0.45, 0.6), Vector3(sx * 3.4, 0.25, z), Color(0.45, 0.3, 0.2), 0.0, true)
 			_b(root, Vector3(3.0, 0.9, 0.12), Vector3(sx * 3.4, 0.75, z - 0.3), Color(0.4, 0.27, 0.18))
+			InteriorKit.pew_extras(root, sx * 3.4, z)
 	# Stained glass in the side walls, each lit from behind.
 	for k in 4:
 		var zz := 4.0 + 2.2 * float(k)
 		_b(root, Vector3(0.08, 3.4, 1.2), Vector3(12.4, 3.3, zz), Color.from_hsv(0.12 * float(k) + 0.02, 0.7, 1.0), 1.1)
 		_b(root, Vector3(0.08, 3.4, 1.2), Vector3(-12.4, 3.3, zz), Color.from_hsv(0.12 * float(k) + 0.55, 0.7, 1.0), 1.1)
+		InteriorKit.glass_frame(root, Vector3(12.45, 3.3, zz))
+		InteriorKit.glass_frame(root, Vector3(-12.45, 3.3, zz))
 	_omni(root, Vector3(10.0, 3.5, 7.0), Color(0.9, 0.6, 1.0), 0.8, 10.0)
 	_omni(root, Vector3(-10.0, 3.5, 7.0), Color(0.5, 0.8, 1.0), 0.8, 10.0)
 	_omni(root, Vector3(0, 4.5, 8.0), Color(1.0, 0.85, 0.55), 0.9, 10.0)
+	InteriorKit.altar_dress(root, Vector3(0, 1.0, 9.8))
+	for k in 3:
+		InteriorKit.chandelier(root, Vector3(0, 4.3, -2.0 + 3.0 * float(k)), 0.7)
 	# Candle stands.
 	for pos in [Vector3(-6.0, 0, 6.5), Vector3(6.0, 0, 6.5), Vector3(-1.4, 0, 7.4), Vector3(1.4, 0, 7.4)]:
 		_c(root, 0.05, 1.2, pos + Vector3(0, 0.6, 0), Color(0.8, 0.7, 0.4), 0.0, false, 6)

@@ -260,7 +260,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `mat()`, `box()`, `pipe()`, `ring()`, `fixture()`, `vent()`, `detail_round()`, `detail_rect()`, `detail_wing()`, `solid()`, `blob()`, `table()`, `chair()`, `shelf()`, `bed()`, `lockers()`, `crates()`, `sofa()`, `plant()`, `cot()`, `barrel()`, `tank()`, `monitor()`
+**Public functions:** `mat()`, `box()`, `pipe()`, `ring()`, `fixture()`, `vent()`, `detail_round()`, `detail_rect()`, `detail_wing()`, `solid()`, `blob()`, `table()`, `chair()`, `shelf()`, `bed()`, `lockers()`, `crates()`, `sofa()`, `plant()`, `cot()`, `barrel()`, `tank()`, `monitor()`, `ward_bed_extras()`, `place_setting()`, `serving_extras()`, `rifle()`, `helmet()`, `pew_extras()`, `altar_dress()`, `glass_frame()`, `chandelier()`, `microscope()`, `beaker()`, `valve_wheel()`
 
 **Used by:**
 

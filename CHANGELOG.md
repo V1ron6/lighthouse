@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 108 - Interior remodel 3: key rooms
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- Hospital: every ward bed gets side rails, wheels, a drip bag and tube, and a bedside cabinet with a water jug.
+- Mess hall: place settings (plate, cup, cutlery) on every table, a sneeze guard, tray stack and bread basket on the counter, and a fridge, oven and extractor hood behind it.
+- Armoury: every weapon rack gets three detailed rifles (stock, receiver, barrel, scope, magazine, glowing cell) and a row of helmets.
+- Worship centre: pew end panels, kneelers and hymn racks with books; an altar cloth with gold trim, candlesticks and an open book; frames and mullions round the stained glass; three chandeliers over the nave.
+- Laboratory: microscopes and glass beakers with glowing liquids on the three benches.
+- Reactor core: yellow handrails between the posts round the pool (the lift and door gaps stay open), pool-edge lights, the crane cable and hook, red valve wheels on the coolant pipes, and gauge panels on the generator pillars.
+- Reactor control, server hall and the Command Centre already had hand-built detail and are unchanged.
+
 ## Stage 107 - Interior remodel 2: furniture and props
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - `scripts/interior_kit.gd` gained detailed furniture builders. The interior's shared helpers now call them, so every room that uses them is upgraded at once (dorms, wings, family quarters, dressed rooms, cots, props). Collision matches the old boxes, so movement and sitting are unchanged.
