@@ -254,6 +254,21 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/interior_kit.gd`
+
+**What it is:** Lighthouse interior detailing (Stage 106). A leaf script (no dependencies): everything is plain boxes, cylinders and torus strips with no collision, laid over the bare shell so the walls, floors and ceilings read as built rooms: skirting, wainscot band, cornice, pilasters, ceiling beams, light fixtures, vents, pipe runs and floor tiles.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `mat()`, `box()`, `pipe()`, `ring()`, `fixture()`, `vent()`, `detail_round()`, `detail_rect()`, `detail_wing()`
+
+**Used by:**
+
+- `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/keybinds.gd`
 
 **What it is:** Remappable keys. A leaf script (no dependencies) so anything can preload it. Keys are stored in user://keybinds.cfg; arrow keys, the mouse and Esc stay fixed.

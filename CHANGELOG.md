@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 106 - Interior remodel 1: shell and corridors
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- New `scripts/interior_kit.gd`: detail pieces laid over the bare walls of every interior room (no collision, so movement is unchanged).
+- Round floors (Command Centre, Airlock): skirting, wainscot band, cornice, pilasters between the windows, four crossing ceiling beams, a ceiling pipe ring, eight light fixtures, floor tile rings and four vents. The lift wall (and the big screen in the Command Centre) stay clear.
+- Square underground rooms: skirting, band and cornice on all four walls (stopping at doorways), pilasters, a coffer grid of ceiling beams, six light fixtures, two pipe runs with brackets, floor tile seams every 2.5 m and four wall vents.
+- Wings (the joint rooms behind doorways): the same skirting, band, cornice, pilasters, beams, fixtures, pipe, vents and floor seams.
+- Next in the overhaul: 107 furniture and props, 108 key rooms, 109 human life, 110 interior movement and objectives.
+
 ## Stage 105 - Quality of life
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - Service record screen (pause menu > Service record): rank, points, qubits, day, kills by alien type, missions won, colonies retaken, survivors, soldiers healed, and every service ribbon with EARNED or progress (for example 12 / 25).

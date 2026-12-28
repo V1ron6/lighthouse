@@ -35,6 +35,7 @@ const Icons := preload("res://scripts/icons.gd")
 const RoomPanel := preload("res://scenes/ui/room_panel.gd")
 const MenuKit := preload("res://scenes/ui/menu_kit.gd")
 const CharacterPanel := preload("res://scenes/ui/character_panel.gd")
+const InteriorKit := preload("res://scripts/interior_kit.gd")
 
 const ROOM_RADIUS := 10.0
 const ROOM_HEIGHT := 7.0
@@ -479,6 +480,8 @@ func _build_shell(f: int, root: Node3D) -> void:
 	_omni(root, Vector3(-4.5, 5.5, 0), tint, 0.9)
 	_label(root, "FLOOR %d" % _level(f), Vector3(0, 6.3, -9.6), 56, 0.012, tint)
 	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -9.6), 36, 0.008, Color(1, 1, 1, 0.8))
+	# Lift on the 270 degree wall; the Command Centre also keeps the big screen clear.
+	InteriorKit.detail_round(root, ROOM_RADIUS, ROOM_HEIGHT, info["wall"], info["floor"], tint, [LIFT_ANGLE, 90.0] if f == 1 else [LIFT_ANGLE])
 
 	if f == 1:
 		_beam = Node3D.new()
@@ -545,6 +548,8 @@ func _build_rect_shell(f: int, root: Node3D, body: StaticBody3D, info: Dictionar
 	_omni(root, Vector3(-hx + 3.0, 5.5, -hz + 3.0), tint, 0.5)
 	_label(root, "FLOOR %d" % _level(f), Vector3(0, 6.3, -hz + 0.2), 56, 0.012, tint)
 	_label(root, str(info["name"]).to_upper(), Vector3(0, 5.7, -hz + 0.2), 36, 0.008, Color(1, 1, 1, 0.8))
+	var detail_sides := _wing_sides(f)
+	InteriorKit.detail_rect(root, hx, hz, ROOM_HEIGHT, DOOR_HALF, info["wall"], info["floor"], tint, bool(detail_sides["E"]), bool(detail_sides["W"]))
 	_build_wings(f, root, body, info, tint)
 	_door_signs(f, root, tint)
 	if f == 1:
@@ -3659,6 +3664,7 @@ func _build_wings(f: int, root: Node3D, body: StaticBody3D, info: Dictionary, ti
 		hall_sign.rotation.y = FACE_DOOR if east else -FACE_DOOR
 		var inner := _label(w, str(wg["name"]).to_upper(), Vector3(depth * 0.5 - 0.2, 5.5, 0), 56, 0.01, Color(1, 1, 1, 0.85))
 		inner.rotation.y = FACE_DOOR
+		InteriorKit.detail_wing(w, depth, whz, ROOM_HEIGHT, info["wall"], info["floor"], tint, has_next)
 		_furnish_wing(str(wg["kind"]), w)
 
 
