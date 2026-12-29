@@ -9,6 +9,8 @@ const EYE_HEIGHT := 1.6
 
 var touch = null
 var enabled := true
+## Stage 109: sitting in a chair or on a bench. You can look round but not walk.
+var seated := false
 var head: Node3D
 var camera: Camera3D
 var _has_touchscreen := false
@@ -49,12 +51,23 @@ func _look(delta: Vector2) -> void:
 	head.rotation.x = clampf(head.rotation.x - delta.y, -1.3, 1.3)
 
 
+## Sit down (the camera drops) or stand up again.
+func set_seated(on: bool) -> void:
+	seated = on
+	if head != null:
+		head.position.y = 1.1 if on else EYE_HEIGHT
+	velocity = Vector3.ZERO
+
+
 func _physics_process(delta: float) -> void:
 	if not enabled:
 		velocity = Vector3.ZERO
 		return
 	if touch != null:
 		_look(touch.consume_look() * 0.004)
+	if seated:
+		velocity = Vector3.ZERO
+		return
 	var input := Vector2.ZERO
 	input.x = float(Keybinds.held("right") or Input.is_key_pressed(KEY_RIGHT)) - float(Keybinds.held("left") or Input.is_key_pressed(KEY_LEFT))
 	input.y = float(Keybinds.held("back") or Input.is_key_pressed(KEY_DOWN)) - float(Keybinds.held("forward") or Input.is_key_pressed(KEY_UP))

@@ -277,6 +277,30 @@ func _process(delta: float) -> void:
 			save_game()
 
 
+## Stage 109: sleep until it is light. The clock jumps to the morning (a new day if it wraps),
+## wounded soldiers heal for the time skipped, and the game saves. Returns the hours slept.
+func sleep_until_morning() -> int:
+	var target := 0.3
+	var gap := target - day_time
+	if gap <= 0.0:
+		gap += 1.0
+		day_count += 1
+		add_gadget("grenade", 1)
+	var skip := gap * DAY_SECONDS
+	day_time = target
+	var healed: Array = []
+	for entry in wounded:
+		entry["left"] = float(entry["left"]) - skip
+		if float(entry["left"]) <= 0.0:
+			healed.append(entry)
+	for entry in healed:
+		wounded.erase(entry)
+		recovered_pending.append(str(entry["name"]))
+	bump_stat("sleeps")
+	save_game()
+	return maxi(1, roundi(gap * 24.0))
+
+
 ## True while the sky is dark (matches the grounds' night).
 func is_night() -> bool:
 	return sin(deg_to_rad((day_time - 0.25) * 360.0)) < 0.0

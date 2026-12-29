@@ -162,9 +162,13 @@ var _target: Dictionary = {}  # {"kind": "station"/"npc", "index": int}
 var _touch: Control
 var _fire_was_held := false
 var _travelling := false
+## Stage 109: the player sitting down (a seat from NpcScript.seats).
+var _sitting := false
+var _sitting_seat: Dictionary = {}
 
 
 func _ready() -> void:
+	NpcScript.seats.clear()
 	# First launch: the intro story, then back here.
 	if not GameManager.has_seen_intro:
 		GameManager.call_deferred("open_story", StoryData.INTRO_PAGES, "HOW IT CAME TO THIS", "intro")
@@ -1071,7 +1075,10 @@ func _build_cots(root: Node3D) -> void:
 
 
 func _sofa(root: Node3D, pos: Vector3, length: float = 1.0) -> void:
-	InteriorKit.sofa(_holder(root, pos, _yaw_in(pos)), length, Color(0.3, 0.45, 0.55))
+	var holder := _holder(root, pos, _yaw_in(pos))
+	InteriorKit.sofa(holder, length, Color(0.3, 0.45, 0.55))
+	for side in [-1.0, 1.0]:
+		_register_seat(holder, Vector3((2.6 * length + 0.4) * 0.25 * side, 0, 0.1), Vector3(0, 0, 1), "sofa")
 
 
 # --- Floor 4: Galley and garden ---
@@ -1919,6 +1926,7 @@ func _build_crowd() -> void:
 			var look := _random_look(int(rng.randi() % 100000))
 			npc.setup(str(CROWD_NAMES[rng.randi() % CROWD_NAMES.size()]), deg_to_rad(angle), ring, body, rng.randi_range(0, 7), look)
 			npc.configure("", 1.0, deg_to_rad(rng.randf_range(30.0, 80.0)), _crowd_acts(f), false)
+			npc.seat_chance = 0.25
 			_crowd.append({"node": npc, "floor": f})
 
 
@@ -2154,6 +2162,9 @@ func _furnish_mess(root: Node3D) -> void:
 		_cyl(table, 0.07, 0.1, Vector3(0.5, 0.88, 0), _mat(Color(0.85, 0.85, 0.9)), 8)
 		_cyl(table, 0.02, 2.4, Vector3(0, 3.4, 0), _mat(Color(0.2, 0.2, 0.22)), 6)
 		_cyl(table, 0.35, 0.2, Vector3(0, 2.1, 0), _off_mat(Color(1.0, 0.85, 0.55), 2.0), 10)
+		for bench_z in [-0.8, 0.8]:
+			for bench_x in [-0.9, 0.0, 0.9]:
+				_register_seat(table, Vector3(bench_x, 0, bench_z), Vector3(0, 0, -signf(bench_z)), "bench")
 		for tx in [-1.0, 0.0, 1.0]:
 			InteriorKit.place_setting(table, Vector3(tx, 0.82, -0.27), Color(0.95, 0.95, 0.92))
 			InteriorKit.place_setting(table, Vector3(tx, 0.82, 0.27), Color(0.9, 0.93, 0.98))
@@ -2544,6 +2555,7 @@ func _build_npcs() -> void:
 		if not busy.is_empty():
 			acts = busy
 		npc.configure(id, float(data["scale"]), deg_to_rad(float(data["arc"])), acts)
+		npc.seat_chance = 0.3
 		_npcs.append({"node": npc, "id": id, "floor": f, "home_floor": f})
 
 
@@ -2903,6 +2915,8 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
+	if _sitting and (Keybinds.held("forward") or Keybinds.held("back") or Keybinds.held("left") or Keybinds.held("right")):
+		_stand_player()
 	_tick_fleet(delta)
 	_patient_tick -= delta
 	if _patient_tick <= 0.0:
@@ -3032,11 +3046,23 @@ func _update_target() -> void:
 			best = -1.0
 			_target = {"kind": "npc", "index": i}
 	if _target.is_empty():
+		if _sitting:
+			_target = {"kind": "stand"}
+		else:
+			var near_seat := _nearest_seat(here)
+			if not near_seat.is_empty():
+				_target = {"kind": "seat", "seat": near_seat}
+	if _target.is_empty():
 		_set_prompt("")
 		return
 	var label := ""
 	if _target["kind"] == "station":
 		label = _stations[_target["index"]]["label"]
+	elif _target["kind"] == "stand":
+		label = "Stand up"
+	elif _target["kind"] == "seat":
+		var seat_kind := str(_target["seat"]["kind"])
+		label = "Sleep until morning" if seat_kind == "bed" else ("Work out" if seat_kind == "gym" else "Sit down")
 	else:
 		var npc: Dictionary = _npcs[_target["index"]]
 		label = "Talk to %s" % npc["node"].display_name
@@ -3066,11 +3092,129 @@ func _interact() -> void:
 		last_station_id = str(station["id"])
 		var action: Callable = station["action"]
 		action.call()
+	elif _target["kind"] == "stand":
+		_stand_player()
+	elif _target["kind"] == "seat":
+		_use_seat(_target["seat"])
 	else:
 		var entry: Dictionary = _npcs[int(_target["index"])]
 		entry["node"].face(_player.global_position)
 		var panel := DialoguePanel.create(str(entry["id"]))
 		_open_overlay(panel)
+
+
+# --- Sitting, sleeping and working out (Stage 109) ---
+
+## The nearest free seat, bed or machine in reach on this floor ({} when there is none).
+func _nearest_seat(here: Vector3) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d := 1.7
+	var root: Node3D = _roots.get(_floor)
+	if root == null:
+		return best
+	for entry in NpcScript.seats:
+		var holder_ref: Variant = entry["node"]
+		if not is_instance_valid(holder_ref):
+			continue
+		var user_ref: Variant = entry["user"]
+		if user_ref != null and is_instance_valid(user_ref):
+			continue
+		var holder := holder_ref as Node3D
+		if not root.is_ancestor_of(holder):
+			continue
+		var local: Vector3 = entry["local"]
+		var spot := holder.to_global(local)
+		if absf(spot.y - here.y) > 1.5:
+			continue
+		var d := Vector2(spot.x - here.x, spot.z - here.z).length()
+		if d < best_d:
+			best_d = d
+			best = entry
+	return best
+
+
+func _use_seat(seat: Dictionary) -> void:
+	var kind := str(seat["kind"])
+	if kind == "bed":
+		_sleep_in_bed(seat)
+	elif kind == "gym":
+		_work_out()
+	else:
+		_sit_player(seat)
+
+
+func _sit_player(seat: Dictionary) -> void:
+	var holder := seat["node"] as Node3D
+	var local: Vector3 = seat["local"]
+	var face: Vector3 = seat["face"]
+	var spot := holder.to_global(local)
+	var dir: Vector3 = holder.global_transform.basis * face
+	_player.global_position = Vector3(spot.x, _player.global_position.y, spot.z)
+	_player.rotation.y = atan2(-dir.x, -dir.z)
+	_player.call("set_seated", true)
+	seat["user"] = _player
+	_sitting_seat = seat
+	_sitting = true
+
+
+func _stand_player() -> void:
+	if not _sitting:
+		return
+	_sitting = false
+	if not _sitting_seat.is_empty():
+		var holder_ref: Variant = _sitting_seat["node"]
+		if is_instance_valid(holder_ref):
+			# Step out backwards, away from the way you were facing.
+			var holder := holder_ref as Node3D
+			var local: Vector3 = _sitting_seat["local"]
+			var face: Vector3 = _sitting_seat["face"]
+			var back: Vector3 = holder.global_transform.basis * face
+			var spot := holder.to_global(local) - back.normalized() * 0.9
+			_player.global_position = Vector3(spot.x, _player.global_position.y, spot.z)
+		_sitting_seat["user"] = null
+	_sitting_seat = {}
+	_player.call("set_seated", false)
+
+
+## Lie down: the clock jumps to the morning, wounded soldiers heal for the time skipped, the game saves.
+func _sleep_in_bed(seat: Dictionary) -> void:
+	if _travelling:
+		return
+	_travelling = true
+	_player.enabled = false
+	var holder := seat["node"] as Node3D
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", 1.0, 0.6)
+	tween.tween_interval(0.6)
+	tween.tween_callback(func():
+		var hours := GameManager.sleep_until_morning()
+		var foot := holder.to_global(Vector3(0.0, 0.0, 1.5))
+		_player.global_position = Vector3(foot.x, _player.global_position.y, foot.z)
+		_refresh_stats()
+		_say("You slept %d hours. Game saved." % hours, 4.0))
+	tween.tween_property(_fade, "color:a", 0.0, 0.8)
+	tween.tween_callback(func():
+		_travelling = false
+		_player.enabled = true)
+
+
+## A short workout at a treadmill: half an hour passes.
+func _work_out() -> void:
+	if _travelling:
+		return
+	_travelling = true
+	_player.enabled = false
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", 1.0, 0.4)
+	tween.tween_interval(0.5)
+	tween.tween_callback(func():
+		GameManager.day_time = minf(0.999, GameManager.day_time + 0.02)
+		GameManager.bump_stat("workouts")
+		_say("You push through a workout. Half an hour gone, and you feel good.", 4.0))
+	tween.tween_property(_fade, "color:a", 0.0, 0.5)
+	tween.tween_callback(func():
+		_travelling = false
+		_player.enabled = true)
 
 
 # --- First-time tips (shown once per save) ---
@@ -3701,7 +3845,9 @@ func _table_at(parent: Node3D, pos: Vector3, size: Vector3, color: Color, yaw: f
 
 
 func _chair_at(parent: Node3D, pos: Vector3, yaw: float, color: Color) -> void:
-	InteriorKit.chair(_holder(parent, pos, yaw), color)
+	var holder := _holder(parent, pos, yaw)
+	InteriorKit.chair(holder, color)
+	_register_seat(holder, Vector3.ZERO, Vector3(0, 0, 1), "chair")
 
 
 func _shelf_at(parent: Node3D, pos: Vector3, yaw: float, length: float, tiers: int, hue: float) -> void:
@@ -3709,7 +3855,14 @@ func _shelf_at(parent: Node3D, pos: Vector3, yaw: float, length: float, tiers: i
 
 
 func _bed_at(parent: Node3D, pos: Vector3, yaw: float, sheet: Color) -> void:
-	InteriorKit.bed(_holder(parent, pos, yaw), sheet)
+	var holder := _holder(parent, pos, yaw)
+	InteriorKit.bed(holder, sheet)
+	_register_seat(holder, Vector3(0, 0, 0), Vector3(0, 0, 1), "bed")
+
+
+## Stage 109: a place someone can sit, sleep or work out.
+func _register_seat(holder: Node3D, local: Vector3, face: Vector3, kind: String) -> void:
+	NpcScript.seats.append({"node": holder, "local": local, "face": face, "kind": kind, "user": null})
 
 
 func _lockers_at(parent: Node3D, pos: Vector3, yaw: float, count: int, color: Color, glow: float = 0.0) -> void:
@@ -4298,6 +4451,8 @@ func _furnish_worship(root: Node3D) -> void:
 			_b(root, Vector3(3.0, 0.45, 0.6), Vector3(sx * 3.4, 0.25, z), Color(0.45, 0.3, 0.2), 0.0, true)
 			_b(root, Vector3(3.0, 0.9, 0.12), Vector3(sx * 3.4, 0.75, z - 0.3), Color(0.4, 0.27, 0.18))
 			InteriorKit.pew_extras(root, sx * 3.4, z)
+			for pew_k in 3:
+				_register_seat(root, Vector3(sx * 3.4 - 1.0 + float(pew_k), 0, z + 0.05), Vector3(0, 0, 1), "pew")
 	# Stained glass in the side walls, each lit from behind.
 	for k in 4:
 		var zz := 4.0 + 2.2 * float(k)
@@ -4333,6 +4488,7 @@ func _furnish_gym(root: Node3D) -> void:
 		_b(h, Vector3(0.9, 0.25, 2.0), Vector3(0, 0.15, 0), Color(0.15, 0.15, 0.18), 0.0, true)
 		_b(h, Vector3(0.9, 1.2, 0.15), Vector3(0, 1.0, 0.9), Color(0.2, 0.2, 0.24))
 		_b(h, Vector3(0.7, 0.4, 0.05), Vector3(0, 1.5, 0.8), Color(0.3, 1.0, 0.6), 1.3)
+		_register_seat(h, Vector3(0, 0, -0.2), Vector3(0, 0, 1), "gym")
 	# Bench presses.
 	for deg in [40.0, 140.0]:
 		var pos := _polar(6.5, deg)

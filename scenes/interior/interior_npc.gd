@@ -74,6 +74,23 @@ const RUN_SPEED := 3.3
 const STORM_LINES := ["Wind's getting wild.", "That storm looks nasty.", "Hold onto your hat.", "Nobody fly in this."]
 
 static var _all: Array = []
+## Stage 109: places to sit. The lighthouse interior fills this: {"node": Node3D holder,
+## "local": Vector3 seat point, "face": Vector3 (the way a sitter looks, in the holder's space),
+## "kind": "chair"/"sofa"/"bench"/"pew" (or "bed"/"gym", which only the player uses), "user"}.
+static var seats: Array = []
+const SIT_DROP := 0.4
+const SEAT_ACTS := {
+	"chair": ["work", "think", "read", "look"],
+	"sofa": ["read", "think", "look", "stretch"],
+	"bench": ["eat", "eat", "talk", "look"],
+	"pew": ["pray", "think", "look"],
+}
+## Chance, each time this person is idle, to wander over and sit for a while.
+var seat_chance := 0.0
+var _seat: Dictionary = {}
+var _seat_state := ""  # "", "going", "sitting" or "leaving"
+var _seat_left := 0.0
+var _base_ring := 0.0
 static var _alert_until := 0.0
 static var _last_script := -1
 
@@ -168,6 +185,7 @@ func sit(yaw: float) -> void:
 func sleep_at(cot: Node3D) -> void:
 	if sleeping:
 		return
+	_cancel_seat()
 	sleeping = true
 	hold = false
 	_stop_action()
@@ -210,6 +228,16 @@ func _move(delta: float) -> void:
 	_t += delta
 	if sleeping:
 		return
+	if _seat_state != "":
+		if _cowering or _route_kind == "shelter" or seated:
+			_cancel_seat()
+		else:
+			# Talk to someone and they stand up; they head back to their rounds afterwards.
+			if hold and _seat_state == "sitting":
+				_begin_leave()
+			if not hold:
+				_seat_step(delta)
+				return
 	if seated:
 		if hold:
 			face(_player_pos)
@@ -276,6 +304,8 @@ func _move(delta: float) -> void:
 			if _wait <= 0.0:
 				if _start_errand():
 					return
+				if _try_seat():
+					return
 				if _try_chat():
 					return
 				if randf() < 0.6:
@@ -283,6 +313,134 @@ func _move(delta: float) -> void:
 				else:
 					_start_walk()
 	_apply_pose(delta)
+
+
+# --- Sitting (Stage 109) ---
+
+func _seat_point() -> Vector3:
+	var holder := _seat["node"] as Node3D
+	var local: Vector3 = _seat["local"]
+	return holder.to_global(local)
+
+
+func _seat_yaw() -> float:
+	var holder := _seat["node"] as Node3D
+	var face: Vector3 = _seat["face"]
+	var dir: Vector3 = holder.global_transform.basis * face
+	return atan2(-dir.x, -dir.z)
+
+
+## Maybe pick a free seat nearby on this floor and walk to it.
+func _try_seat() -> bool:
+	if seat_chance <= 0.0 or seats.is_empty() or randf() > seat_chance:
+		return false
+	if NpcNav.raid_on() or WeatherKit.storm > 0.2 or _cowering or sleeping:
+		return false
+	var parent := get_parent()
+	if parent == null:
+		return false
+	var options: Array = []
+	for entry in seats:
+		var holder_ref: Variant = entry["node"]
+		if not is_instance_valid(holder_ref) or not SEAT_ACTS.has(str(entry["kind"])):
+			continue
+		var user_ref: Variant = entry["user"]
+		if user_ref != null and is_instance_valid(user_ref):
+			continue
+		var holder := holder_ref as Node3D
+		if not parent.is_ancestor_of(holder):
+			continue
+		var local: Vector3 = entry["local"]
+		var spot := holder.to_global(local)
+		if Vector2(spot.x - global_position.x, spot.z - global_position.z).length() < 11.0:
+			options.append(entry)
+	if options.is_empty():
+		return false
+	_seat = options.pick_random()
+	_seat["user"] = self
+	_seat_state = "going"
+	_base_ring = ring_radius
+	_walking = false
+	_stop_action()
+	return true
+
+
+func _seat_step(delta: float) -> void:
+	var holder_ref: Variant = _seat.get("node")
+	if not is_instance_valid(holder_ref):
+		_cancel_seat()
+		return
+	match _seat_state:
+		"going":
+			if _walk_flat(_seat_point(), delta):
+				_seat_state = "sitting"
+				_seat_left = randf_range(14.0, 40.0)
+				_action_left = 0.0
+				var spot := _seat_point()
+				global_position = Vector3(spot.x, global_position.y, spot.z)
+				rotation.y = _seat_yaw()
+				angle = atan2(position.z, position.x)
+		"sitting":
+			rotation.y = _seat_yaw()
+			Kit.animate(_rig, delta, 0.0)
+			_action_left -= delta
+			if _action_left <= 0.0:
+				var list: Array = SEAT_ACTS[str(_seat["kind"])]
+				_action = str(list.pick_random())
+				_pose_action = _action
+				_action_left = randf_range(4.0, 9.0)
+			_apply_pose(delta)
+			_rig.position.y = -SIT_DROP
+			_seat_left -= delta
+			if _seat_left <= 0.0:
+				_begin_leave()
+		"leaving":
+			var parent := get_parent() as Node3D
+			var goal := Vector3(cos(angle) * _base_ring, 0.0, sin(angle) * _base_ring)
+			if parent != null:
+				goal = parent.to_global(goal)
+			if _walk_flat(goal, delta):
+				_seat_state = ""
+				_seat = {}
+				ring_radius = _base_ring
+				_place()
+				_wait = randf_range(1.5, 4.0)
+
+
+func _begin_leave() -> void:
+	_seat_state = "leaving"
+	_seat["user"] = null
+	_stop_action()
+
+
+func _cancel_seat() -> void:
+	if _seat_state == "":
+		return
+	if not _seat.is_empty() and _seat.get("user") == self:
+		_seat["user"] = null
+	_seat = {}
+	_seat_state = ""
+	_stop_action()
+	if _rig != null:
+		_rig.position.y = 0.0
+	if _base_ring > 0.0:
+		ring_radius = _base_ring
+
+
+## Walk in a straight line to a point on this floor. True on arrival.
+func _walk_flat(goal: Vector3, delta: float) -> bool:
+	var to := goal - global_position
+	to.y = 0.0
+	var dist := to.length()
+	var step := SPEED * 1.15 * _unit() * delta
+	if dist <= maxf(step, 0.08):
+		return true
+	var dir := to / dist
+	global_position += dir * step
+	rotation.y = atan2(-dir.x, -dir.z)
+	Kit.animate(_rig, delta, SPEED * 3.45)
+	_apply_pose(delta)
+	return false
 
 
 func _start_walk() -> void:
@@ -358,6 +516,21 @@ func _apply_pose(delta: float) -> void:
 			left = Vector3(1.2 + 0.35 * sin(t * 4.0), 0.0, 0.25)
 			right = Vector3(1.0 + 0.35 * sin(t * 4.6 + 1.0), 0.0, -0.25)
 			head = Vector3(0.08 * sin(t * 6.0), 0.18 * sin(t * 2.2), 0.0)
+		"eat":
+			left = Vector3(1.0, 0.0, 0.1)
+			right = Vector3(2.0 + 0.45 * maxf(0.0, sin(t * 2.2)), 0.0, -0.2)
+			upper = Vector3(0.1, 0.0, 0.0)
+			head = Vector3(0.18 + 0.12 * maxf(0.0, sin(t * 2.2)), 0.0, 0.0)
+		"read":
+			left = Vector3(1.3, 0.0, 0.3)
+			right = Vector3(1.3, 0.0, -0.3)
+			upper = Vector3(0.08, 0.0, 0.0)
+			head = Vector3(0.5, sin(t * 0.5) * 0.12, 0.0)
+		"pray":
+			left = Vector3(1.6, 0.0, 0.15)
+			right = Vector3(1.6, 0.0, -0.15)
+			upper = Vector3(0.1, 0.0, 0.0)
+			head = Vector3(0.6, 0.0, 0.0)
 		"cower":
 			left = Vector3(2.5, 0.0, 0.35)
 			right = Vector3(2.5, 0.0, -0.35)
@@ -678,6 +851,8 @@ func _idle_spot(delta: float) -> void:
 
 ## What this person is doing right now, in their own words ("" = just their usual work).
 func status_line() -> String:
+	if _seat_state == "sitting":
+		return "Just taking the weight off my feet."
 	if _route_kind == "shelter":
 		return "Getting to cover!"
 	if _sheltered:

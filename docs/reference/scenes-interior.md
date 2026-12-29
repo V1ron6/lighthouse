@@ -15,7 +15,7 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `configure()`, `set_hold()`, `sit()`, `sleep_at()`, `wake()`, `face()`, `status_line()`, `pick_talk()`
 
-**Constants:** `SPEED`, `DEFAULT_ACTS`, `ARM_REST`, `GREET_RANGE`, `LOOK_RANGE`, `CHAT_RANGE`, `SMALL_TALK`, `COWER_LINES`, `RELIEF_LINES`, `BARRACKS_LINES`, `GUARD_LINES`, `STORM_SHELTER_LINES`, `ERRAND_ACTS`, `RUN_SPEED`, `STORM_LINES`
+**Constants:** `SPEED`, `DEFAULT_ACTS`, `ARM_REST`, `GREET_RANGE`, `LOOK_RANGE`, `CHAT_RANGE`, `SMALL_TALK`, `COWER_LINES`, `RELIEF_LINES`, `BARRACKS_LINES`, `GUARD_LINES`, `STORM_SHELTER_LINES`, `ERRAND_ACTS`, `RUN_SPEED`, `STORM_LINES`, `SIT_DROP`, `SEAT_ACTS`
 
 **Notes:** To add an action: add a case in _apply_pose and use its name in someone's acts list.
 
@@ -35,6 +35,8 @@ Back to [index](README.md).
 **What it is:** First-person walker for the lighthouse interior. WASD or arrows to move, mouse to look (click to capture, Esc to release). On a phone, `touch` (joystick and look area) is used.
 
 **Script:** extends `CharacterBody3D`.
+
+**Public functions:** `set_seated()`
 
 **Constants:** `SPEED`, `EYE_HEIGHT`
 

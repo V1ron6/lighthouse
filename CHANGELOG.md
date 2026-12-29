@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 109 - Human life
+NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
+- NPCs sit. About a quarter to a third of the time a free crew member or resident gets up from their rounds, walks to a nearby chair, sofa, mess-hall bench or pew on their own floor, sits for 15 to 40 seconds and then walks back. While sitting they act it out: working, thinking, reading, eating at the mess benches, talking, stretching, or praying in the worship centre. New poses: eat, read, pray.
+- Talk to a seated person and they stand up and face you. Raids and storms make them drop everything and run for cover as before. Night routines (cots) are unchanged.
+- You can sit too: walk up to a chair, sofa, bench or pew and press Use to sit (the camera drops, you can look round), then Use again or any move key to stand.
+- You can sleep: press Use at any bed to sleep until morning. The clock jumps to dawn (a new day if it wraps, with the daily grenade), wounded soldiers heal for the time skipped, and the game saves.
+- You can work out on the gym treadmills: half an hour passes and the "workouts" stat counts up.
+- Seats are registered in one list (`NpcScript.seats`), so new furniture only needs one `_register_seat` call to become usable.
+
 ## Stage 108 - Interior remodel 3: key rooms
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - Hospital: every ward bed gets side rails, wheels, a drip bag and tube, and a bedside cabinet with a water jug.
