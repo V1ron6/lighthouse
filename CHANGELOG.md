@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 110 - Interior movement, feel and duties
+
+- Walking feel (`interior_player.gd`): Sprint (Shift) with a stamina bar (about 4.5 s, then a short winded lockout), Crouch (Ctrl, slow and low), head bob, sway, footstep sounds that match your pace, sprint FOV kick, and camera shake.
+- Camera shakes when the base is attacked and hard when the core is destroyed.
+- Daily duties (`lighthouse_interior.gd`): five per game day, listed on the HUD. Share a meal, sit in the worship centre, work out, talk with 3 crew, visit 4 floors. Each pays 40 qubits, all five pay a 150 bonus. They reset every day.
+- New ribbons: Dutiful (3 full days), Steady Hand (25 duties).
+- Not tested in Godot.
+
 ## Stage 109 - Human life
 NOT TESTED in Godot; only the bracket/indent, duplicate-local and duplicate-const scans were run.
 - NPCs sit. About a quarter to a third of the time a free crew member or resident gets up from their rounds, walks to a nearby chair, sofa, mess-hall bench or pew on their own floor, sits for 15 to 40 seconds and then walks back. While sitting they act it out: working, thinking, reading, eating at the mess benches, talking, stretching, or praying in the worship centre. New poses: eat, read, pray.

@@ -4,6 +4,8 @@ extends RefCounted
 ## recovered (soldiers healed in the ward).
 
 const RIBBONS: Array[Dictionary] = [
+	{"id": "dutiful", "name": "Dutiful", "stat": "duty_days", "need": 3, "reward": 300, "blurb": "Finished a full day of duties three times."},
+	{"id": "steady_hand", "name": "Steady Hand", "stat": "duties", "need": 25, "reward": 400, "blurb": "25 daily duties done."},
 	{"id": "first_blood", "name": "First Blood", "stat": "kills", "need": 1, "reward": 50, "blurb": "Your first alien."},
 	{"id": "hunter", "name": "Alien Hunter", "stat": "kills", "need": 25, "reward": 150, "blurb": "25 aliens down."},
 	{"id": "exterminator", "name": "Exterminator", "stat": "kills", "need": 100, "reward": 400, "blurb": "100 aliens down."},

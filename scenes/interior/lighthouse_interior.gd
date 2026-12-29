@@ -162,6 +162,21 @@ var _target: Dictionary = {}  # {"kind": "station"/"npc", "index": int}
 var _touch: Control
 var _fire_was_held := false
 var _travelling := false
+## Stage 110: daily duties (reset each game day) and the stamina bar.
+const DUTIES := [
+	{"id": "eat", "text": "Share a meal at the mess hall", "need": 1},
+	{"id": "pray", "text": "Sit quietly in the worship centre", "need": 1},
+	{"id": "train", "text": "Work out in the gym", "need": 1},
+	{"id": "talk", "text": "Talk with the crew", "need": 3},
+	{"id": "tour", "text": "Visit different floors", "need": 4},
+]
+const DUTY_REWARD := 40
+const DUTY_BONUS := 150
+var _duty_day := -1
+var _duty_prog: Dictionary = {}
+var _duty_floors: Dictionary = {}
+var _duty_label: Label
+var _stam_bar: ProgressBar
 ## Stage 109: the player sitting down (a seat from NpcScript.seats).
 var _sitting := false
 var _sitting_seat: Dictionary = {}
@@ -218,6 +233,8 @@ func _ready() -> void:
 	_build_player()
 	_build_ui()
 	EventBus.qubits_changed.connect(func(_q): _refresh_stats())
+	EventBus.base_attacked.connect(func(strength: int): _player.call("shake", 0.3 + 0.1 * float(strength)))
+	EventBus.core_destroyed.connect(func(): _player.call("shake", 1.0))
 	EventBus.points_changed.connect(func(_p): _refresh_stats())
 	EventBus.rank_changed.connect(func(_a, _b): _refresh_stats())
 	_refresh_stats()
@@ -2656,6 +2673,17 @@ func _build_ui() -> void:
 	_qubit_label = Label.new()
 	_qubit_label.add_theme_font_size_override("font_size", 22)
 	box.add_child(_qubit_label)
+	_stam_bar = ProgressBar.new()
+	_stam_bar.min_value = 0.0
+	_stam_bar.max_value = 1.0
+	_stam_bar.value = 1.0
+	_stam_bar.show_percentage = false
+	_stam_bar.custom_minimum_size = Vector2(170, 8)
+	box.add_child(_stam_bar)
+	_duty_label = Label.new()
+	_duty_label.add_theme_font_size_override("font_size", 16)
+	_duty_label.modulate = Color(0.75, 0.95, 1.0)
+	box.add_child(_duty_label)
 
 	var dot := ColorRect.new()
 	dot.color = Color(1, 1, 1, 0.55)
@@ -2746,6 +2774,7 @@ func _show_floor(f: int, announce: bool = true) -> void:
 		_roots[key].visible = (_host_of(int(key)) == _host_of(f))
 	_refresh_crowd()
 	_set_floor_label(f)
+	_duty_floor(f)
 	if _world_env != null:
 		_world_env.environment = _env_deck if f == 0 else _env_in
 		if f == 0:
@@ -2776,6 +2805,7 @@ func _track_room() -> void:
 		_set_floor_label(best)
 		_refresh_crowd()
 		_say(str(_floor_name(best)), 2.0)
+		_duty_floor(best)
 
 
 func _travel_to(f: int) -> void:
@@ -2915,6 +2945,10 @@ func _process(delta: float) -> void:
 	if _player == null:
 		return
 	_t += delta
+	_duty_tick()
+	if _stam_bar != null:
+		_stam_bar.value = float(_player.get("stamina"))
+		_stam_bar.modulate = Color(1.0, 0.45, 0.35) if _stam_bar.value < 0.25 else Color(0.5, 0.95, 1.0)
 	if _sitting and (Keybinds.held("forward") or Keybinds.held("back") or Keybinds.held("left") or Keybinds.held("right")):
 		_stand_player()
 	_tick_fleet(delta)
@@ -3101,6 +3135,7 @@ func _interact() -> void:
 		entry["node"].face(_player.global_position)
 		var panel := DialoguePanel.create(str(entry["id"]))
 		_open_overlay(panel)
+		_duty_event("talk")
 
 
 # --- Sitting, sleeping and working out (Stage 109) ---
@@ -3144,6 +3179,11 @@ func _use_seat(seat: Dictionary) -> void:
 
 
 func _sit_player(seat: Dictionary) -> void:
+	var seat_kind := str(seat.get("kind", ""))
+	if seat_kind == "bench":
+		_duty_event("eat")
+	elif seat_kind == "pew":
+		_duty_event("pray")
 	var holder := seat["node"] as Node3D
 	var local: Vector3 = seat["local"]
 	var face: Vector3 = seat["face"]
@@ -3210,11 +3250,82 @@ func _work_out() -> void:
 	tween.tween_callback(func():
 		GameManager.day_time = minf(0.999, GameManager.day_time + 0.02)
 		GameManager.bump_stat("workouts")
+		_duty_event("train")
 		_say("You push through a workout. Half an hour gone, and you feel good.", 4.0))
 	tween.tween_property(_fade, "color:a", 0.0, 0.5)
 	tween.tween_callback(func():
 		_travelling = false
 		_player.enabled = true)
+
+
+# --- Daily duties (Stage 110) ---
+
+func _duty_tick() -> void:
+	if _duty_day == GameManager.day_count:
+		return
+	_duty_day = GameManager.day_count
+	_duty_prog.clear()
+	_duty_floors.clear()
+	_duty_text()
+
+
+func _duty_floor(f: int) -> void:
+	if _duty_label == null:
+		return
+	_duty_floors[f] = true
+	_duty_prog["tour"] = mini(_duty_floors.size(), 4)
+	_duty_check("tour")
+	_duty_text()
+
+
+func _duty_event(id: String) -> void:
+	var need := 1
+	for d in DUTIES:
+		if str(d["id"]) == id:
+			need = int(d["need"])
+	if int(_duty_prog.get(id, 0)) >= need:
+		return
+	_duty_prog[id] = int(_duty_prog.get(id, 0)) + 1
+	_duty_check(id)
+	_duty_text()
+
+
+func _duty_check(id: String) -> void:
+	var need := 1
+	var title := ""
+	for d in DUTIES:
+		if str(d["id"]) == id:
+			need = int(d["need"])
+			title = str(d["text"])
+	if int(_duty_prog.get(id, 0)) < need or _duty_prog.has(id + "_paid"):
+		return
+	_duty_prog[id + "_paid"] = true
+	GameManager.add_qubits(DUTY_REWARD)
+	GameManager.bump_stat("duties")
+	var all_done := true
+	for other in DUTIES:
+		if not _duty_prog.has(str(other["id"]) + "_paid"):
+			all_done = false
+	if all_done:
+		GameManager.add_qubits(DUTY_BONUS)
+		GameManager.bump_stat("duty_days")
+		_say("Duty done: %s. That was the last of today's duties: +%d qubits." % [title, DUTY_REWARD + DUTY_BONUS], 5.0)
+	else:
+		_say("Duty done: %s. +%d qubits." % [title, DUTY_REWARD], 3.5)
+
+
+func _duty_text() -> void:
+	if _duty_label == null:
+		return
+	var lines: Array[String] = ["TODAY'S DUTIES"]
+	for d in DUTIES:
+		var id := str(d["id"])
+		var need := int(d["need"])
+		var done := _duty_prog.has(id + "_paid")
+		var mark := "[x] " if done else "[ ] "
+		var count := "" if need <= 1 else " (%d/%d)" % [int(_duty_prog.get(id, 0)), need]
+		lines.append(mark + str(d["text"]) + count)
+	_duty_label.text = "\n".join(lines)
 
 
 # --- First-time tips (shown once per save) ---

@@ -50,13 +50,13 @@ Back to [index](README.md).
 ## `core_destroyed`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `scenes/base/base_defence.gd`
+- **Listened to by:** `scenes/base/base_defence.gd`, `scenes/interior/lighthouse_interior.gd`
 
 
 ## `base_attacked(strength: int)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/radio_chatter.gd`
+- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/radio_chatter.gd`, `scenes/interior/lighthouse_interior.gd`
 
 
 ## `hive_pulse(strength: int)`

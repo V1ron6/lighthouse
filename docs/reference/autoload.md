@@ -321,6 +321,7 @@ Back to [index](README.md).
 - `scenes/enemies/scout.gd` (autoload `Sfx`)
 - `scenes/enemies/soldier.gd` (autoload `Sfx`)
 - `scenes/interior/interior_npc.gd` (autoload `Sfx`)
+- `scenes/interior/interior_player.gd` (autoload `Sfx`)
 - `scenes/interior/lighthouse_interior.gd` (autoload `Sfx`)
 - `scenes/levels/main.gd` (autoload `Sfx`)
 - `scenes/missions/cargo_crate.gd` (autoload `Sfx`)
