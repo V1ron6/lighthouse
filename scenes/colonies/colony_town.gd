@@ -8,6 +8,7 @@ extends Node3D
 ## are rigid bodies that fall, stack and slide; trucks are moving solid bodies on the same
 ## road schedule you see from the air, so a convoy you watched leave the lighthouse arrives here.
 
+const DetailKit := preload("res://scripts/detail_kit.gd")
 const GameClock := preload("res://scripts/game_clock.gd")
 const Keybinds := preload("res://scripts/keybinds.gd")
 
@@ -693,6 +694,7 @@ func _build_hall() -> void:
 	_visual(root, Vector3(3.8, 1.1, 1.6), Vector3(0.6, 0.4, 0.1), Color(0.5, 1.0, 1.0), 1.2)
 	_visual(root, Vector3(5.8, 1.9, 1.0), Vector3(0.08, 1.6, 2.6), Color(0.6, 0.45, 0.25))
 	_visual(root, Vector3(2.0, 1.9, d * 0.5 - 0.2), Vector3(3.0, 1.8, 0.06), Color(0.15, 0.3, 0.45), 0.5)
+	DetailKit.hall(root, w + 0.3, d + 0.3, h, door, _paint(wall.darkened(0.35), 0.0), _paint(wall.darkened(0.55), 0.0), Color(1.0, 0.85, 0.5))
 	if exterior:
 		return
 	var light := OmniLight3D.new()
@@ -780,6 +782,8 @@ func _build_houses() -> void:
 			_chimney(root, Vector3(w * 0.25, h + 0.3, d * 0.2))
 		_visual(root, Vector3(-w * 0.22, 1.7, -d * 0.5 - 0.03), Vector3(w * 0.3, 0.8, 0.06), Color(1.0, 0.85, 0.5), 0.9)
 		_visual(root, Vector3(w * 0.22, 1.2, -d * 0.5 - 0.03), Vector3(1.0, 2.2, 0.08), Color(0.18, 0.15, 0.13))
+		var variant := absi(int(pos.x * 7.0 + pos.z * 13.0)) % 3
+		DetailKit.house(root, w, d, h, _paint(wall_col.darkened(0.35), 0.0), _paint(wall_col.darkened(0.55), 0.0), Color(1.0, 0.85, 0.5), variant)
 
 
 ## A chimney with a slow plume of smoke drifting off downwind.

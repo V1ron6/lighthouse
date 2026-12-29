@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 111 - Detailing part 1 (outdoors)
+
+- New `scripts/detail_kit.gd`: a `Batch` that merges all boxes, cylinders, prisms, rings and balls of one material into one mesh, plus builders for framed windows, door frames, houses, halls and the lighthouse tower. No collision; the plain solid underneath stays the physical shape. One fixed look (no quality scaling).
+- Lighthouse tower: stepped plinth, 8 tapered ribs, 5 bands, 6 framed slit windows, a door, a flared gallery with posts and two rails, lantern mullions and rims, finial, lightning rod and 4 floodlights.
+- Colony houses: plinth, corner posts, framed windows on every wall and storey, door frame with porch awning and lamp, and one of three roofs (steep gable, flat with parapet and rooftop gear, low gable). The roof is picked from the house position, so town layouts are unchanged.
+- Colony town hall: plinth, cornice, parapet, portico with columns, pilasters, framed door and windows on all four walls, roof lantern.
+- Compound: lamps get a base, tapered pole, arm and hood; watchtowers get bracing, ladder rungs, a cabin rail, a pyramid roof and a searchlight; water tower bands, catwalk, bracing, pipe and pump roof; radio mast plinth, platforms, antennas and strobe; bus station canopy ribs, post plates and post lamps.
+- Vehicles, aircraft, weapons, towers and characters follow in Stage 112.
+- Not tested in Godot.
+
 ## Stage 110 - Interior movement, feel and duties
 
 - Walking feel (`interior_player.gd`): Sprint (Shift) with a stamina bar (about 4.5 s, then a short winded lockout), Crouch (Ctrl, slow and low), head bob, sway, footstep sounds that match your pace, sprint FOV kick, and camera shake.

@@ -134,6 +134,22 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/detail_kit.gd`
+
+**What it is:** Stage 111: detailed geometry for the outdoors. A leaf script (no dependencies). Everything a building or structure is dressed with (frames, mullions, sills, roofs, railings, ribs, bands) is collected in a `Batch`, which merges all the boxes and cylinders of one material into a single mesh, so a fully detailed house or tower costs only a handful of draw calls. None of it has collision; the plain solid body underneath stays the physical shape.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `mat()`, `wall_box()`, `window()`, `door_frame()`, `house()`, `hall()`, `lighthouse()`
+
+**Used by:**
+
+- `scenes/base/lighthouse_base.gd` (path reference (preload/load/scene change))
+- `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/dialogue_engine.gd`
 
 **What it is:** Evaluates dialogue conditions, applies effects (flags, bond, qubits, points) and fills {placeholders}. State lives in GameManager.npc_flags and npc_bond.

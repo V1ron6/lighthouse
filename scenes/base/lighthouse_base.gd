@@ -3,6 +3,8 @@ extends StaticBody3D
 ## first. Once that is gone, damage goes to the power core. Core at 0 is game over.
 ## Built at unit size; the base scene scales the node (2x).
 
+const DetailKit := preload("res://scripts/detail_kit.gd")
+
 const ATTACK_RADIUS := 3.2
 ## Enemy bites are scaled down against the lighthouse so it can take a beating.
 const DAMAGE_FACTOR := 0.4
@@ -42,6 +44,8 @@ func _ready() -> void:
 	_add_cylinder(Vector3(0.0, 10.2, 0.0), 2.3, 2.3, 0.3, DARK, false)
 	_lamp = _add_cylinder(Vector3(0.0, 11.1, 0.0), 0.9, 0.9, 1.5, AMBER, true)
 	_add_cylinder(Vector3(0.0, 12.4, 0.0), 0.0, 1.3, 1.2, DARK, false)
+
+	DetailKit.lighthouse(self)  # Stage 111: plinth, ribs, bands, slits, door, gallery rail, lantern frame
 
 	var light := OmniLight3D.new()
 	light.light_color = AMBER

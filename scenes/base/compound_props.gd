@@ -178,6 +178,13 @@ func _station() -> void:
 	for i in 3:
 		_box("white", c + Vector3(-12.0 + float(i) * 12.0, 0.11, 11.0), Vector3(0.3, 0.02, 8.0))
 	_box("white", c + Vector3(24.0, 0.11, 11.0), Vector3(0.3, 0.02, 8.0))
+	# Canopy ribs, post base plates and post lamps.
+	for i in 8:
+		_box("steel", c + Vector3(-21.0 + float(i) * 6.0, 4.35, -2.0), Vector3(0.2, 0.25, 10.0))
+	for i in 6:
+		var px := -17.5 + float(i) * 7.0
+		_cyl("concrete", c + Vector3(px, 0.4, 1.8), 0.35, 0.3, 6)
+		_box("glow_amber", c + Vector3(px, 4.0, 1.5), Vector3(0.4, 0.15, 0.4))
 	# Beacon column and big sign.
 	_cyl("steel", c + Vector3(-26.0, 0.0, -2.0), 0.5, 30.0, 6)
 	_cyl("glow_cyan", c + Vector3(-26.0, 30.0, -2.0), 1.4, 2.0, 8)
@@ -244,12 +251,28 @@ func _watchtower(p: Vector3, a: float) -> void:
 	_box("olive", p + Vector3(0.0, 11.0, 0.0), Vector3(5.6, 2.2, 5.6), a)
 	_box("glass", p + Vector3(0.0, 11.8, 0.0), Vector3(5.7, 0.9, 5.7), a)
 	_box("dark", p + Vector3(0.0, 13.2, 0.0), Vector3(6.4, 0.4, 6.4), a)
-	_box("glow_amber", p + Vector3(0.0, 13.6, 0.0), Vector3(0.6, 0.5, 0.6))
+	_cyl("dark", p + Vector3(0.0, 13.6, 0.0), 3.4, 0.9, 8, 0.5)
+	_box("glow_amber", p + Vector3(0.0, 14.5, 0.0), Vector3(0.6, 0.5, 0.6))
 	_box("steel", p + Vector3(0.0, 0.0, 2.6), Vector3(0.8, 11.0, 0.15), a)  # ladder
+	# Cross bracing between the legs, ladder rungs, a cabin rail and a searchlight.
+	for level in [3.0, 8.0]:
+		for edge in [-2.0, 2.0]:
+			_box("steel", p + Vector3(0.0, level, edge), Vector3(4.2, 0.15, 0.15), a)
+			_box("steel", p + Vector3(edge, level, 0.0), Vector3(0.15, 0.15, 4.2), a)
+	for rung in 10:
+		_box("steel", p + Vector3(0.0, 0.5 + float(rung), 2.55), Vector3(0.8, 0.07, 0.07), a)
+	for edge2 in [-2.9, 2.9]:
+		_box("steel", p + Vector3(0.0, 12.9, edge2), Vector3(5.8, 0.1, 0.1), a)
+		_box("steel", p + Vector3(edge2, 12.9, 0.0), Vector3(0.1, 0.1, 5.8), a)
+	_box("steel", p + Vector3(0.0, 11.4, -3.0), Vector3(0.7, 0.5, 0.6), a)
+	_box("glow_amber", p + Vector3(0.0, 11.5, -3.35), Vector3(0.45, 0.3, 0.1), a)
 
 
 func _lamp(p: Vector3, height: float = 6.0) -> void:
-	_cyl("steel", p, 0.12, height, 6)
+	_cyl("concrete", p, 0.3, 0.5, 8, 0.2)
+	_cyl("steel", p + Vector3(0.0, 0.5, 0.0), 0.12, height - 0.5, 6, 0.08)
+	_box("steel", p + Vector3(0.35, height - 0.15, 0.0), Vector3(0.8, 0.1, 0.1))
+	_box("dark", p + Vector3(0.0, height + 0.2, 0.0), Vector3(1.1, 0.12, 1.1))
 	_box("glow_amber", p + Vector3(0.0, height, 0.0), Vector3(0.9, 0.18, 0.9))
 
 
@@ -281,6 +304,17 @@ func _water_tower() -> void:
 	_cyl("blue", c + Vector3(0.0, 20.0, 0.0), 5.0, 3.0, 12, 0.2)
 	_cyl("glow_red", c + Vector3(0.0, 23.0, 0.0), 0.3, 0.6, 6)
 	_box("concrete", c + Vector3(7.0, 0.0, 0.0), Vector3(3.0, 1.8, 3.0))
+	# Bands, a catwalk ring, cross bracing, a down pipe and a pump house roof.
+	for band in [16.0, 19.0]:
+		_cyl("steel", c + Vector3(0.0, band, 0.0), 5.1, 0.2, 12)
+	_cyl("steel", c + Vector3(0.0, 13.9, 0.0), 5.8, 0.15, 12)
+	for level in [4.0, 9.0]:
+		for edge in [-2.5, 2.5]:
+			_box("steel", c + Vector3(0.0, level, edge), Vector3(5.0, 0.15, 0.15))
+			_box("steel", c + Vector3(edge, level, 0.0), Vector3(0.15, 0.15, 5.0))
+	_cyl("steel", c + Vector3(0.0, 0.0, 5.2), 0.22, 14.0, 6)
+	_box("dark", c + Vector3(7.0, 1.8, 0.0), Vector3(3.4, 0.25, 3.4))
+	_cyl("steel", c + Vector3(7.0, 2.05, 0.0), 0.3, 0.7, 8)
 
 
 func _fuel_depot() -> void:
@@ -345,6 +379,15 @@ func _radio_mast() -> void:
 		_box("steel", c + Vector3(0.0, h, 0.0), Vector3(0.12, 0.12, 6.0 - h * 0.12))
 	_cyl("glow_red", c + Vector3(0.0, 40.0, 0.0), 0.5, 0.8, 6)
 	_box("olive", c + Vector3(4.0, 0.0, 3.0), Vector3(4.0, 2.6, 3.0))
+	# A plinth, platforms with antennas, a strobe and a hut roof.
+	_cyl("concrete", c, 1.3, 0.6, 8)
+	for level in [10.0, 20.0, 30.0]:
+		_cyl("steel", c + Vector3(0.0, level, 0.0), 1.0, 0.12, 8)
+		for edge in [-1.0, 1.0]:
+			_cyl("steel", c + Vector3(edge * (2.8 - level * 0.06), level, 0.0), 0.05, 2.6, 4)
+	_cyl("glow_red", c + Vector3(0.0, 20.2, 0.0), 0.2, 0.3, 6)
+	_box("dark", c + Vector3(4.0, 2.6, 3.0), Vector3(4.4, 0.2, 3.4))
+	_cyl("steel", c + Vector3(5.5, 2.8, 3.0), 0.25, 0.8, 8)
 
 
 func _wind_turbines() -> void:
