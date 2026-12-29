@@ -258,6 +258,7 @@ func _build_environment() -> void:
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_env_in = env
+	InteriorKit.polish_env(env)
 	_world_env = WorldEnvironment.new()
 	_world_env.environment = env
 	add_child(_world_env)
@@ -682,6 +683,7 @@ func _build_deck(root: Node3D) -> void:
 	_env_deck.fog_enabled = true
 	_env_deck.fog_density = 0.0035
 	_env_deck.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	InteriorKit.polish_env(_env_deck)
 
 
 ## The grounds seen from far above: the tower below, ground, fence ring, stands and trees.

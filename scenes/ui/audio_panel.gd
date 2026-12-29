@@ -130,6 +130,7 @@ func _show_tab(tab: String) -> void:
 			_heading("QUALITY PRESETS")
 			_stepper("Overall quality", Quality.ORDER, Quality.preset, func(v): Quality.set_preset(v))
 			_toggle("Fog", Quality.fog, func(on): Quality.set_fog(on))
+			_toggle("Glow (bloom on lights)", Quality.glow, func(on): Quality.set_glow(on))
 			_toggle("Shadows (slow)", Quality.shadows, func(on): Quality.set_shadows(on))
 			_toggle("Ground cover (grass, pebbles)", Quality.ground_cover, func(on): Quality.set_ground_cover(on))
 			_toggle("Auto quality (lower graphics if the game lags)", Quality.auto_quality, func(on): Quality.set_auto_quality(on))

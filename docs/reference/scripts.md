@@ -140,14 +140,16 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `mat()`, `wall_box()`, `window()`, `door_frame()`, `house()`, `hall()`, `lighthouse()`
+**Public functions:** `mat()`, `lit()`, `pool()`, `set_night()`, `polish()`, `wall_box()`, `window()`, `door_frame()`, `house()`, `hall()`, `lighthouse()`
 
 **Used by:**
 
+- `scenes/base/compound_props.gd` (path reference (preload/load/scene change))
 - `scenes/base/lighthouse_base.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scripts/world_env.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -278,7 +280,7 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `mat()`, `box()`, `pipe()`, `ring()`, `fixture()`, `vent()`, `detail_round()`, `detail_rect()`, `detail_wing()`, `solid()`, `blob()`, `table()`, `chair()`, `shelf()`, `bed()`, `lockers()`, `crates()`, `sofa()`, `plant()`, `cot()`, `barrel()`, `tank()`, `monitor()`, `ward_bed_extras()`, `place_setting()`, `serving_extras()`, `rifle()`, `helmet()`, `pew_extras()`, `altar_dress()`, `glass_frame()`, `chandelier()`, `microscope()`, `beaker()`, `valve_wheel()`
+**Public functions:** `polish_env()`, `mat()`, `box()`, `pipe()`, `ring()`, `fixture()`, `vent()`, `detail_round()`, `detail_rect()`, `detail_wing()`, `solid()`, `blob()`, `table()`, `chair()`, `shelf()`, `bed()`, `lockers()`, `crates()`, `sofa()`, `plant()`, `cot()`, `barrel()`, `tank()`, `monitor()`, `ward_bed_extras()`, `place_setting()`, `serving_extras()`, `rifle()`, `helmet()`, `pew_extras()`, `altar_dress()`, `glass_frame()`, `chandelier()`, `microscope()`, `beaker()`, `valve_wheel()`
 
 **Used by:**
 

@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 113 - Lighting and atmosphere
+
+- Bloom (`glow`) and colour grading on every environment: outdoors (`world_env.gd`), the lighthouse interior and the roof deck. Contrast rises and saturation drops a little at night. Soft aerial-perspective fog. New "Glow (bloom on lights)" switch in Settings, saved with the other graphics options (`Quality.glow`).
+- Day and night lights (`detail_kit.gd`): `lit()` materials are dim by day and bright at night, driven by the world's time of day. Used for colony house and hall windows, door lamps, the lighthouse slits and floodlights, and the compound's amber and cyan lamps and signs.
+- Light pools: `pool()` makes a soft additive disc on the ground, invisible by day and fading in at night. Under every compound lamp, in front of each house door and the town hall, and around the lighthouse floodlights.
+- Glass reads as dark glass by day (the colour is darkened; only the glow shows the colour).
+- Not tested in Godot. Bloom needs Godot 4.3 Compatibility glow support; if it is missing, the switch does nothing and nothing else changes.
+
 ## Stage 112 - Detailing part 2 (machines and people)
 
 - `detail_kit.gd`: `Batch.tube_z` and `tube_x` for barrels, axles and tyres.

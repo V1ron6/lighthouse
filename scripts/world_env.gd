@@ -4,6 +4,7 @@ extends Node3D
 ## Night is darker AND shortens vision through denser fog. Set `cycle_speed` > 0 for a slow
 ## day/night cycle (the hub); missions keep a fixed time.
 
+const DetailKit := preload("res://scripts/detail_kit.gd")
 const DAY_TOP := Color(0.28, 0.5, 0.85)
 const DAY_HORIZON := Color(0.7, 0.82, 0.92)
 const NIGHT_TOP := Color(0.01, 0.02, 0.07)
@@ -36,6 +37,8 @@ func setup(start_time: float, speed: float = 0.0, biome_tint: Color = Color(1, 1
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.fog_enabled = true
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	DetailKit.polish(_env, Quality.glow)
+	_env.fog_aerial_perspective = 0.35
 	var world_env := WorldEnvironment.new()
 	world_env.environment = _env
 	add_child(world_env)
@@ -97,6 +100,11 @@ func _apply() -> void:
 	_sun.shadow_enabled = Quality.shadows
 	_sun.directional_shadow_max_distance = 90.0
 	_env.fog_density = lerpf(0.035, 0.006, day) * fog_scale
+	# Stage 113: bloom, grading, and windows, lamps and light pools that come on at night.
+	_env.glow_enabled = Quality.glow
+	_env.adjustment_contrast = lerpf(1.08, 1.14, night)
+	_env.adjustment_saturation = lerpf(1.12, 0.92, night)
+	DetailKit.set_night(night)
 	_stars.visible = night > 0.3
 
 

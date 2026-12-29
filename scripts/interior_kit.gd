@@ -7,6 +7,19 @@ extends RefCounted
 static var _mats: Dictionary = {}
 
 
+## Stage 113: bloom and grading for the interior environments (follows the Glow setting).
+static func polish_env(env: Environment) -> void:
+	env.glow_enabled = Quality.glow
+	env.glow_intensity = 0.8
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.0
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.08
+
+
 static func mat(color: Color, glow: float = 0.0, metallic: float = 0.0, rough: float = 0.7) -> StandardMaterial3D:
 	var key := "%s_%s_%s_%s" % [color.to_html(true), glow, metallic, rough]
 	if _mats.has(key):

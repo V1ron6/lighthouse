@@ -28,6 +28,7 @@ var window_mode := "Windowed"
 var resolution := Vector2i(1280, 720)
 var vsync := true
 var fog := true  ## distance fog
+var glow := true  ## bloom around lights and glowing panels (Stage 113)
 var shadows := false  ## sun shadows (slow on weak GPUs)
 var mouse_sens := 1.0  ## multiplier on the mouse look speed
 var _label: Label
@@ -331,6 +332,11 @@ func set_fog(on: bool) -> void:
 	save()
 
 
+func set_glow(on: bool) -> void:
+	glow = on
+	save()
+
+
 func set_shadows(on: bool) -> void:
 	shadows = on
 	save()
@@ -391,6 +397,7 @@ func save() -> void:
 	config.set_value("display", "resolution", resolution)
 	config.set_value("display", "vsync", vsync)
 	config.set_value("display", "fog", fog)
+	config.set_value("display", "glow", glow)
 	config.set_value("display", "shadows", shadows)
 	config.set_value("input", "mouse_sens", mouse_sens)
 	config.set_value("graphics", "auto_quality", auto_quality)
@@ -412,6 +419,7 @@ func _load() -> void:
 		resolution = res
 	vsync = bool(config.get_value("display", "vsync", true))
 	fog = bool(config.get_value("display", "fog", true))
+	glow = bool(config.get_value("display", "glow", true))
 	shadows = bool(config.get_value("display", "shadows", false))
 	mouse_sens = clampf(float(config.get_value("input", "mouse_sens", 1.0)), 0.3, 3.0)
 	auto_quality = bool(config.get_value("graphics", "auto_quality", true))

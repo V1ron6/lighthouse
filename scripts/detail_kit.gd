@@ -6,6 +6,10 @@ extends RefCounted
 ## None of it has collision; the plain solid body underneath stays the physical shape.
 
 static var _mats: Dictionary = {}
+## Stage 113: glowing materials that follow the time of day (windows, lamps) and the soft light
+## pools lamps throw on the ground. `set_night` is called by the world environment.
+static var _lit: Array = []
+static var _pools: Array = []
 
 
 static func mat(color: Color, glow: float = 0.0, metallic: float = 0.0, rough: float = 0.75) -> StandardMaterial3D:
@@ -22,6 +26,63 @@ static func mat(color: Color, glow: float = 0.0, metallic: float = 0.0, rough: f
 		m.emission_energy_multiplier = glow
 	_mats[key] = m
 	return m
+
+
+## A glowing material that is dim by day and bright at night.
+static func lit(color: Color, day_energy: float = 0.1, night_energy: float = 1.6) -> StandardMaterial3D:
+	var key := "lit_%s_%s_%s" % [color.to_html(true), day_energy, night_energy]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color.darkened(0.55)
+	m.roughness = 0.5
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = day_energy
+	_mats[key] = m
+	_lit.append({"m": m, "day": day_energy, "night": night_energy})
+	return m
+
+
+## A soft additive pool of light for the ground under a lamp. Invisible by day.
+static func pool(color: Color, max_alpha: float = 0.2) -> StandardMaterial3D:
+	var key := "pool_%s_%s" % [color.to_html(true), max_alpha]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(color.r, color.g, color.b, 0.0)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_mats[key] = m
+	_pools.append({"m": m, "color": color, "alpha": max_alpha})
+	return m
+
+
+## 0 in daylight to 1 at night: brightens windows and lamps and fades the light pools in.
+static func set_night(amount: float) -> void:
+	var n := clampf(amount, 0.0, 1.0)
+	for entry in _lit:
+		var m: StandardMaterial3D = entry["m"]
+		m.emission_energy_multiplier = lerpf(float(entry["day"]), float(entry["night"]), n)
+	for entry2 in _pools:
+		var pm: StandardMaterial3D = entry2["m"]
+		var c: Color = entry2["color"]
+		pm.albedo_color = Color(c.r, c.g, c.b, float(entry2["alpha"]) * n)
+
+
+## Bloom and colour grading for an environment (the same look indoors and out).
+static func polish(env: Environment, glow_on: bool, night: float = 0.0) -> void:
+	env.glow_enabled = glow_on
+	env.glow_intensity = 0.9
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.0
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_contrast = lerpf(1.08, 1.14, night)
+	env.adjustment_saturation = lerpf(1.12, 0.92, night)
 
 
 ## Collects primitives per material and turns them into one mesh per material.
@@ -140,9 +201,11 @@ static func house(parent: Node3D, w: float, d: float, h: float, trim_col: Color,
 	var b := Batch.new()
 	var trim := mat(trim_col, 0.0, 0.2, 0.6)
 	var roof := mat(roof_col, 0.0, 0.1, 0.8)
-	var glass := mat(lit_col, 0.9)
+	var glass := lit(lit_col, 0.1, 1.3)
 	var dim := mat(Color(0.1, 0.18, 0.25), 0.25)
-	var lamp := mat(Color(1.0, 0.8, 0.4), 1.6)
+	var lamp := lit(Color(1.0, 0.8, 0.4), 0.15, 2.0)
+	var spill := pool(Color(1.0, 0.8, 0.4), 0.22)
+	b.cyl(spill, Vector3(w * 0.22, 0.06, -d * 0.5 - 1.3), 1.5, 0.02, 14)
 	b.box(trim, Vector3(0.0, 0.25, 0.0), Vector3(w + 0.2, 0.5, d + 0.2))
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
@@ -194,8 +257,10 @@ static func hall(parent: Node3D, w: float, d: float, h: float, door: float, trim
 	var b := Batch.new()
 	var trim := mat(trim_col, 0.0, 0.2, 0.6)
 	var roof := mat(roof_col, 0.0, 0.1, 0.8)
-	var glass := mat(lit_col, 0.9)
-	var lamp := mat(Color(1.0, 0.8, 0.4), 1.6)
+	var glass := lit(lit_col, 0.1, 1.3)
+	var lamp := lit(Color(1.0, 0.8, 0.4), 0.15, 2.0)
+	var spill := pool(Color(1.0, 0.8, 0.4), 0.22)
+	b.cyl(spill, Vector3(0.0, 0.06, -d * 0.5 - 2.2), 2.6, 0.02, 16)
 	b.box(trim, Vector3(0.0, 0.2, 0.0), Vector3(w + 0.3, 0.4, d + 0.3))
 	b.box(trim, Vector3(0.0, h - 0.15, 0.0), Vector3(w + 0.45, 0.3, d + 0.45))
 	for edge in [-1.0, 1.0]:
@@ -225,8 +290,9 @@ static func lighthouse(parent: Node3D) -> void:
 	var b := Batch.new()
 	var dark := mat(Color(0.07, 0.11, 0.2), 0.0, 0.3, 0.6)
 	var trim := mat(Color(0.14, 0.24, 0.4), 0.0, 0.4, 0.5)
-	var slit := mat(Color(0.3, 0.88, 1.0), 0.9)
-	var warm := mat(Color(1.0, 0.8, 0.4), 1.6)
+	var slit := lit(Color(0.3, 0.88, 1.0), 0.8, 1.6)
+	var warm := lit(Color(1.0, 0.8, 0.4), 0.3, 2.0)
+	var spill := pool(Color(1.0, 0.8, 0.4), 0.2)
 	b.cyl(trim, Vector3(0.0, 0.25, 0.0), 3.4, 0.3, 24)
 	b.cyl(dark, Vector3(0.0, 0.5, 0.0), 2.9, 0.2, 24)
 	var tilt := atan(0.8 / 10.0)
@@ -273,4 +339,5 @@ static func lighthouse(parent: Node3D) -> void:
 		var a5 := PI * 0.25 + PI * 0.5 * float(k5)
 		b.cyl(trim, Vector3(sin(a5) * 4.2, 1.0, cos(a5) * 4.2), 0.06, 2.0, 6)
 		b.box(warm, Vector3(sin(a5) * 4.2, 2.05, cos(a5) * 4.2), Vector3(0.3, 0.12, 0.3), Basis(Vector3.UP, a5))
+		b.cyl(spill, Vector3(sin(a5) * 4.2, 0.11, cos(a5) * 4.2), 2.4, 0.02, 14)
 	b.flush(parent)

@@ -7,6 +7,7 @@ extends Node3D
 ##   radio mast, wind turbines, container stacks, a rest garden and scattered trees and rocks.
 ## Nothing here is solid (you walk through it); the existing structures are left alone.
 
+const DetailKit := preload("res://scripts/detail_kit.gd")
 const Layout := preload("res://scripts/station_layout.gd")
 
 const FENCE_CENTRE := Vector3(21.0, 0.0, 0.0)
@@ -99,6 +100,10 @@ func _make_materials() -> void:
 			m.emission = table[key][0]
 			m.emission_energy_multiplier = glow
 		_mats[key] = m
+	# Stage 113: lamps and signs that follow the time of day, and a light pool under each lamp.
+	_mats["glow_amber"] = DetailKit.lit(Color(1.0, 0.8, 0.4), 0.2, 2.2)
+	_mats["glow_cyan"] = DetailKit.lit(Color(0.3, 0.88, 1.0), 0.8, 2.0)
+	_mats["pool"] = DetailKit.pool(Color(1.0, 0.8, 0.4), 0.2)
 
 
 func _add(key: String, mesh: Mesh, xf: Transform3D) -> void:
@@ -269,6 +274,7 @@ func _watchtower(p: Vector3, a: float) -> void:
 
 
 func _lamp(p: Vector3, height: float = 6.0) -> void:
+	_cyl("pool", p + Vector3(0.0, 0.06, 0.0), 3.6, 0.02, 14)
 	_cyl("concrete", p, 0.3, 0.5, 8, 0.2)
 	_cyl("steel", p + Vector3(0.0, 0.5, 0.0), 0.12, height - 0.5, 6, 0.08)
 	_box("steel", p + Vector3(0.35, height - 0.15, 0.0), Vector3(0.8, 0.1, 0.1))

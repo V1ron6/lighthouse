@@ -202,7 +202,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node`, **autoload** as `Quality`.
 
-**Public functions:** `detail()`, `set_auto_quality()`, `set_ground_cover()`, `set_ui_scale()`, `apply_ui_scale()`, `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_fog()`, `set_shadows()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
+**Public functions:** `detail()`, `set_auto_quality()`, `set_ground_cover()`, `set_ui_scale()`, `apply_ui_scale()`, `set_preset()`, `set_window_mode()`, `set_resolution()`, `set_fog()`, `set_glow()`, `set_shadows()`, `set_vsync()`, `set_mouse_sens()`, `apply_vsync()`, `apply_display()`, `set_show_fps()`, `apply()`, `save()`
 
 **Constants:** `PATH`, `PRESETS`, `ORDER`, `WINDOW_MODES`, `RESOLUTIONS`
 
@@ -224,6 +224,7 @@ Back to [index](README.md).
 - `scenes/ui/audio_panel.gd` (autoload `Quality`)
 - `scripts/animal_kit.gd` (autoload `Quality`)
 - `scripts/bird_kit.gd` (autoload `Quality`)
+- `scripts/interior_kit.gd` (autoload `Quality`)
 - `scripts/landscape_kit.gd` (autoload `Quality`)
 - `scripts/weather_kit.gd` (autoload `Quality`)
 - `scripts/world_env.gd` (autoload `Quality`)
