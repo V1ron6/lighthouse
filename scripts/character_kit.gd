@@ -431,7 +431,23 @@ static func _biped(cfg: Dictionary) -> Node3D:
 	rig.set_meta("arm_r", right)
 	_part(upper, _box(Vector3(0.34, 0.4, 0.16)), armour, Vector3(0.0, 0.4, 0.24))
 	_part(upper, _box(Vector3(0.06, 0.06, 0.04)), glow, Vector3(0.0, 0.52, 0.33))
+	_gear(rig, upper, head, left, right, glow, sw)
 	return rig
+
+
+## Stage 112: belt and buckle, hip pouches, gloves, a chin strap, a shoulder lamp
+## and a radio antenna, so a person reads as kitted out rather than a set of blocks.
+static func _gear(rig: Node3D, upper: Node3D, head: Node3D, left: Node3D, right: Node3D, glow: Material, sw: float) -> void:
+	var strap := _mat(Color(0.08, 0.09, 0.11), 0.1)
+	_part(rig, _box(Vector3(0.58 * sw, 0.07, 0.34)), strap, Vector3(0.0, 0.96, 0.0))
+	_part(rig, _box(Vector3(0.08, 0.06, 0.04)), glow, Vector3(0.0, 0.96, -0.18))
+	for side in [-1.0, 1.0]:
+		_part(rig, _box(Vector3(0.1, 0.14, 0.1)), strap, Vector3(side * 0.28 * sw, 0.84, -0.1))
+	_part(left, _box(Vector3(0.16, 0.14, 0.16)), strap, Vector3(0.0, -0.66, 0.0))
+	_part(right, _box(Vector3(0.16, 0.14, 0.16)), strap, Vector3(0.0, -0.66, 0.0))
+	_part(head, _box(Vector3(0.3, 0.025, 0.2)), strap, Vector3(0.0, -0.1, 0.0))
+	_part(upper, _box(Vector3(0.07, 0.05, 0.07)), glow, Vector3(-0.4 * sw, 0.7, -0.02))
+	_part(upper, _box(Vector3(0.02, 0.5, 0.02)), strap, Vector3(0.14, 0.9, 0.3))
 
 
 ## Hair and beard so people read as different individuals and genders.

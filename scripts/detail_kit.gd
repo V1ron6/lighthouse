@@ -52,6 +52,25 @@ class Batch extends RefCounted:
 		mesh.rings = 1
 		_put(material, mesh, Transform3D(Basis.IDENTITY, pos))
 
+	## A cylinder lying along Z (a barrel, an axle) or along X (a wheel's tyre), centred on `pos`.
+	func tube_z(material: Material, pos: Vector3, radius: float, length: float, sides: int = 8) -> void:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = radius
+		mesh.bottom_radius = radius
+		mesh.height = length
+		mesh.radial_segments = sides
+		mesh.rings = 1
+		_put(material, mesh, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), pos))
+
+	func tube_x(material: Material, pos: Vector3, radius: float, length: float, sides: int = 8) -> void:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = radius
+		mesh.bottom_radius = radius
+		mesh.height = length
+		mesh.radial_segments = sides
+		mesh.rings = 1
+		_put(material, mesh, Transform3D(Basis(Vector3.BACK, PI * 0.5), pos))
+
 	## A gable prism: ridge along Z, cross-section `size.x` wide and `size.y` tall.
 	func prism(material: Material, pos: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> void:
 		var mesh := PrismMesh.new()

@@ -193,7 +193,26 @@ static func build(parent: Node3D, id: String, color: Color, out: Dictionary) -> 
 			for k in 3:
 				_bx(rig, Vector3(0.122, 0.015, 0.03), Vector3(0, -0.03, -0.2 - 0.05 * float(k)), dark)
 			_muzzle(rig, Vector3(0, 0.02, -0.8), color, out)
+	_hands(rig, id, glow)
 	return rig
+
+
+## Stage 112: a gloved right hand on the grip with a sleeve running back to the camera, and a
+## support hand under the handguard on two-handed weapons.
+static func _hands(rig: Node3D, id: String, glow: Material) -> void:
+	var glove := _mat(Color(0.09, 0.1, 0.13), 0.1)
+	var sleeve := _mat(Color(0.14, 0.2, 0.3), 0.1)
+	var grip_z := 0.06 if id == "plasma_pistol" else 0.09
+	_bx(rig, Vector3(0.095, 0.11, 0.12), Vector3(0.0, -0.17, grip_z), glove)
+	for k in 3:
+		_bx(rig, Vector3(0.1, 0.022, 0.03), Vector3(0.0, -0.14 - 0.03 * float(k), grip_z - 0.07), glove)
+	_bx(rig, Vector3(0.1, 0.03, 0.04), Vector3(0.0, -0.19, grip_z + 0.07), glove)
+	_bx(rig, Vector3(0.11, 0.11, 0.42), Vector3(0.05, -0.27, grip_z + 0.3), sleeve, Vector3(0.45, 0.0, 0.0))
+	_bx(rig, Vector3(0.115, 0.02, 0.1), Vector3(0.05, -0.22, grip_z + 0.12), glow)
+	if id != "plasma_pistol":
+		var reach := -0.42 if id != "rail_sniper" else -0.5
+		_bx(rig, Vector3(0.1, 0.09, 0.13), Vector3(-0.03, -0.1, reach), glove)
+		_bx(rig, Vector3(0.1, 0.09, 0.3), Vector3(-0.1, -0.22, reach + 0.28), sleeve, Vector3(0.5, 0.3, 0.0))
 
 
 ## Builds the melee weapon `id`. Returns the swinging blade pivot.

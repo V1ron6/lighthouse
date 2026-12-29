@@ -7,6 +7,7 @@ extends "res://scenes/vehicles/aircraft.gd"
 ## Vehicles stay on the ground, are pushed round the lighthouse, the hangar and the tower,
 ## and can drive all the way out to the colonies (press E near one to dock).
 
+const DetailKit := preload("res://scripts/detail_kit.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const WaterKit := preload("res://scripts/water_kit.gd")
 
@@ -153,6 +154,7 @@ func _build_buggy(hull_color: Color, accent: Color) -> void:
 		_wheel(Vector3(sx, -0.25, 1.2), 0.5, 0.45)
 	_lights(-1.8, 0.2, 0.55, accent)
 	_detail_buggy(body, dark, accent)
+	_detail112("buggy")
 
 
 func _build_armoured_car(hull_color: Color, accent: Color) -> void:
@@ -180,6 +182,7 @@ func _build_armoured_car(hull_color: Color, accent: Color) -> void:
 		_wheel(Vector3(sx, -0.1, 1.9), 0.55, 0.5)
 	_lights(-2.8, 0.45, 0.8, accent)
 	_detail_armoured(body, dark, accent)
+	_detail112("armoured_car")
 
 
 func _build_tank(hull_color: Color, accent: Color) -> void:
@@ -207,6 +210,7 @@ func _build_tank(hull_color: Color, accent: Color) -> void:
 	_part(_turret, Vector3(0.5, 0.06, 0.06), Vector3(0, 0.15, -1.5), _m(accent, 1.5))
 	_lights(-3.0, 0.2, 0.7, accent)
 	_detail_tank(body, dark, accent)
+	_detail112("battle_tank")
 
 
 # --- Extra detail (stage 70): every vehicle carries fittings, markings and stowage ---
@@ -740,3 +744,78 @@ func status_text() -> String:
 	if _warning != "":
 		text += "\n!! " + _warning
 	return text
+
+# --- Stage 112: realistic detail, merged into a few meshes (the turret one rotates with the turret) ---
+
+func _detail112(kind: String) -> void:
+	var hull := DetailKit.Batch.new()
+	var top := DetailKit.Batch.new()
+	var body_dark := DetailKit.mat(Color(0.1, 0.11, 0.14), 0.0, 0.5, 0.6)
+	var steel := DetailKit.mat(Color(0.32, 0.34, 0.4), 0.0, 0.7, 0.5)
+	var rubber := DetailKit.mat(Color(0.05, 0.05, 0.06), 0.0, 0.0, 0.9)
+	var link := DetailKit.mat(Color(0.2, 0.2, 0.23), 0.0, 0.4, 0.7)
+	var lamp := DetailKit.mat(Color(1.0, 0.95, 0.8), 2.0)
+	match kind:
+		"buggy":
+			for side in [-1.0, 1.0]:
+				hull.box(body_dark, Vector3(side * 0.95, 0.28, -1.2), Vector3(0.55, 0.06, 1.1))
+				hull.box(body_dark, Vector3(side * 0.95, 0.33, 1.2), Vector3(0.55, 0.06, 1.2))
+				hull.box(steel, Vector3(side * 0.5, 0.1, -1.95), Vector3(0.06, 0.5, 0.06))
+				hull.box(steel, Vector3(side * 0.8, 0.6, -0.9), Vector3(0.18, 0.12, 0.04))
+				hull.box(lamp, Vector3(side * 0.55, 0.18, -1.84), Vector3(0.1, 0.1, 0.05))
+			hull.box(steel, Vector3(0.0, 0.3, -1.95), Vector3(1.1, 0.06, 0.06))
+			hull.box(steel, Vector3(0.0, 0.0, -1.95), Vector3(1.1, 0.05, 0.05))
+			for k in 3:
+				hull.box(body_dark, Vector3(0.0, 0.3, -1.0 - 0.14 * float(k)), Vector3(0.5, 0.02, 0.05))
+			hull.box(steel, Vector3(0.0, 0.62, -0.15), Vector3(0.05, 0.3, 0.05))
+			hull.ring(rubber, Vector3(0.0, 0.78, -0.15), 0.15, 0.022, 14)
+			hull.tube_z(rubber, Vector3(0.0, 0.3, 1.95), 0.34, 0.2, 10)
+			hull.tube_z(steel, Vector3(0.0, 0.3, 2.06), 0.12, 0.05, 8)
+			hull.box(body_dark, Vector3(0.0, 0.35, 1.85), Vector3(0.7, 0.5, 0.1))
+		"armoured_car":
+			for side in [-1.0, 1.0]:
+				for z in [-1.9, 0.0, 1.9]:
+					hull.box(body_dark, Vector3(side * 1.25, 0.62, z), Vector3(0.75, 0.07, 1.3))
+				hull.box(steel, Vector3(side * 0.7, 0.4, -2.88), Vector3(0.12, 0.1, 0.08))
+				for k in 3:
+					top.tube_z(steel, Vector3(side * 0.72, 0.18, -0.3 + 0.14 * float(k)), 0.04, 0.2, 6)
+			hull.box(body_dark, Vector3(0.0, -0.2, -2.88), Vector3(2.2, 0.2, 0.15))
+			hull.tube_x(steel, Vector3(-0.7, -0.2, -2.98), 0.06, 0.14, 8)
+			hull.tube_x(steel, Vector3(0.7, -0.2, -2.98), 0.06, 0.14, 8)
+			for k in 5:
+				hull.box(body_dark, Vector3(0.0, 0.62, 1.9 + 0.16 * float(k)), Vector3(1.4, 0.03, 0.08))
+			hull.box(steel, Vector3(0.0, 0.7, 2.55), Vector3(1.6, 0.06, 0.9))
+			for side in [-1.0, 1.0]:
+				hull.box(body_dark, Vector3(side * 0.6, 0.85, 2.55), Vector3(0.5, 0.3, 0.5))
+			top.cyl(steel, Vector3(0.35, 0.32, 0.2), 0.28, 0.12, 10)
+			top.cyl(body_dark, Vector3(-0.35, 0.34, 0.45), 0.2, 0.2, 8)
+			top.box(body_dark, Vector3(-0.35, 0.46, 0.45), Vector3(0.2, 0.06, 0.12))
+			top.box(steel, Vector3(0.0, 0.0, -0.8), Vector3(0.6, 0.42, 0.08))
+			top.tube_z(steel, Vector3(0.0, 0.0, -2.55), 0.13, 0.5, 8)
+		_:
+			for side in [-1.0, 1.0]:
+				for k in 5:
+					hull.box(body_dark, Vector3(side * 1.95, 0.15, -2.0 + 1.0 * float(k)), Vector3(0.1, 0.5, 0.82))
+				for k in 14:
+					hull.box(link, Vector3(side * 1.45, 0.37, -2.7 + 0.42 * float(k)), Vector3(0.8, 0.05, 0.14))
+				hull.box(steel, Vector3(side * 1.45, 0.45, -3.2), Vector3(0.9, 0.08, 0.7), Basis(Vector3.RIGHT, 0.4))
+				hull.tube_x(steel, Vector3(side * 0.9, 0.0, -3.0), 0.07, 0.2, 8)
+			for k in 6:
+				hull.box(body_dark, Vector3(0.0, 0.66, 1.3 + 0.22 * float(k)), Vector3(1.4, 0.03, 0.1))
+			hull.tube_z(steel, Vector3(0.6, 0.35, 3.0), 0.09, 0.3, 8)
+			hull.tube_z(steel, Vector3(-0.6, 0.35, 3.0), 0.09, 0.3, 8)
+			hull.box(body_dark, Vector3(0.0, 0.2, -2.95), Vector3(1.8, 0.4, 0.12))
+			top.box(body_dark, Vector3(0.0, 0.1, -1.75), Vector3(1.1, 0.7, 0.3))
+			top.tube_z(steel, Vector3(0.0, 0.1, -3.4), 0.18, 0.7, 10)
+			top.tube_z(steel, Vector3(0.0, 0.1, -5.0), 0.2, 0.4, 8)
+			for k in 3:
+				top.box(body_dark, Vector3(0.0, 0.1, -4.95 + 0.12 * float(k)), Vector3(0.42, 0.06, 0.04))
+			top.box(body_dark, Vector3(0.0, 0.0, 1.6), Vector3(1.8, 0.6, 0.7))
+			top.cyl(steel, Vector3(-0.55, 0.45, 0.6), 0.3, 0.12, 10)
+			top.cyl(body_dark, Vector3(-0.55, 0.55, 0.6), 0.22, 0.12, 8)
+			top.cyl(steel, Vector3(0.65, 0.45, 0.9), 0.24, 0.1, 10)
+			for side in [-1.0, 1.0]:
+				for k in 4:
+					top.tube_z(steel, Vector3(side * 1.05, 0.2, -0.5 + 0.13 * float(k)), 0.04, 0.2, 6)
+	hull.flush(_model)
+	top.flush(_turret if _turret != null else _model)

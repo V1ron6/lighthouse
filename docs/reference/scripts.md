@@ -145,7 +145,9 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/lighthouse_base.gd` (path reference (preload/load/scene change))
+- `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
+- `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
 
 
 ---

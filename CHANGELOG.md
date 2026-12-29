@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 112 - Detailing part 2 (machines and people)
+
+- `detail_kit.gd`: `Batch.tube_z` and `tube_x` for barrels, axles and tyres.
+- Ground vehicles (`ground_vehicle.gd`, `_detail112`): buggy gets mudguards, bull bar, bonnet slats, mirrors, a steering wheel, a spare wheel and a rear panel. Armoured car gets fenders, bumper and tow pins, rear deck slats, a stowage rack, turret hatches, smoke dischargers, a mantlet and gun sleeve. Tank gets track skirts, track links, engine grilles, exhausts, a bore evacuator, mantlet, muzzle brake with slots, a turret bustle, hatches and smoke dischargers. Turret parts are merged under the turret so they rotate with it.
+- Aircraft (`aircraft_kit.gd`): jet gets a canopy frame, pilot helmet and headrest, intake rings, nozzle petals, gear legs with tyres, hubs and doors, flap and slat lines, a tailhook and a refuelling probe. Helicopter gets engine cowlings and exhausts, canopy frame, fuel pods, skid crossbars, a tail gearbox and a chin cannon on the gunship.
+- First-person weapons (`weapon_models.gd`): gloved right hand on the grip, a sleeve back to the camera, and a support hand under the handguard on two-handed weapons.
+- Gun towers (`turret.gd`): X bracing, foot plates with anchor bolts, deck joists, ladder cage hoops, corner floodlights; on the gun, cooling fins, muzzle brakes, ammo boxes, a front armour wedge, hatch, sensor eye, exhaust slats and a counterweight.
+- People (`character_kit.gd`): belt and buckle, hip pouches, gloves, chin strap, shoulder lamp and a radio antenna on every biped (aliens unchanged).
+- Not tested in Godot.
+
 ## Stage 111 - Detailing part 1 (outdoors)
 
 - New `scripts/detail_kit.gd`: a `Batch` that merges all boxes, cylinders, prisms, rings and balls of one material into one mesh, plus builders for framed windows, door frames, houses, halls and the lighthouse tower. No collision; the plain solid underneath stays the physical shape. One fixed look (no quality scaling).

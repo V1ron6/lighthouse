@@ -6,6 +6,7 @@ extends StaticBody3D
 ## heats up and locks briefly if you hold the trigger too long.
 ## base_defence.gd handles the prompt and moves the player; this script handles the rest.
 
+const DetailKit := preload("res://scripts/detail_kit.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Keybinds := preload("res://scripts/keybinds.gd")
 
@@ -133,6 +134,7 @@ func _build_tower() -> void:
 	# A blinking beacon on a corner mast.
 	_box(self, Vector3(1.95, TOWER_HEIGHT + 1.2, 1.95), Vector3(0.08, 2.4, 0.08), steel)
 	_beacon = _box(self, Vector3(1.95, TOWER_HEIGHT + 2.5, 1.95), Vector3(0.24, 0.24, 0.24), Fx.glow_material(Color(1.0, 0.2, 0.2)))
+	_detail_tower()
 
 
 func _build_gun() -> void:
@@ -178,6 +180,7 @@ func _build_gun() -> void:
 	dish.mesh = dish_mesh
 	dish.rotation.x = deg_to_rad(70.0)
 	_dish.add_child(dish)
+	_detail_gun()
 	# The gunner's camera sits behind and above the barrels.
 	_cam = Camera3D.new()
 	_cam.position = Vector3(0.0, 0.8, 0.9)
@@ -399,3 +402,66 @@ func _nearest_enemy() -> Node3D:
 			best_distance = distance
 			best = enemy_3d
 	return best
+
+# --- Stage 112: realistic detail (merged meshes, no collision) ---
+
+func _detail_tower() -> void:
+	var b := DetailKit.Batch.new()
+	var steel := DetailKit.mat(Color(0.22, 0.28, 0.38), 0.0, 0.6, 0.55)
+	var dark := DetailKit.mat(Color(0.12, 0.15, 0.2), 0.0, 0.6, 0.55)
+	var warm := DetailKit.mat(Color(1.0, 0.95, 0.8), 2.0)
+	# X bracing on all four faces, between the cross-bars.
+	var rise := 2.0
+	var run := 2.6
+	var diag := sqrt(run * run + rise * rise)
+	var ang := atan2(rise, run)
+	for y0 in [1.4, 3.4]:
+		var mid := float(y0) + rise * 0.5
+		for edge in [-1.3, 1.3]:
+			b.box(steel, Vector3(0.0, mid, edge), Vector3(diag, 0.07, 0.07), Basis(Vector3.BACK, ang))
+			b.box(steel, Vector3(0.0, mid, edge), Vector3(diag, 0.07, 0.07), Basis(Vector3.BACK, -ang))
+			b.box(steel, Vector3(edge, mid, 0.0), Vector3(0.07, 0.07, diag), Basis(Vector3.RIGHT, -ang))
+			b.box(steel, Vector3(edge, mid, 0.0), Vector3(0.07, 0.07, diag), Basis(Vector3.RIGHT, ang))
+	# Foot plates and anchor bolts, deck joists, ladder cage hoops.
+	for sx in [-1.3, 1.3]:
+		for sz in [-1.3, 1.3]:
+			b.box(dark, Vector3(sx, 0.48, sz), Vector3(0.65, 0.08, 0.65))
+			for bx in [-0.22, 0.22]:
+				for bz in [-0.22, 0.22]:
+					b.cyl(steel, Vector3(sx + bx, 0.56, sz + bz), 0.04, 0.08, 6)
+	for k in 5:
+		b.box(dark, Vector3(-1.8 + 0.9 * float(k), TOWER_HEIGHT - 0.3, 0.0), Vector3(0.1, 0.2, 4.2))
+	for hoop in [2.0, 3.2, 4.4, 5.6]:
+		b.box(steel, Vector3(0.0, float(hoop), 1.95), Vector3(0.9, 0.05, 0.05))
+		b.box(steel, Vector3(-0.45, float(hoop), 1.78), Vector3(0.05, 0.05, 0.35))
+		b.box(steel, Vector3(0.45, float(hoop), 1.78), Vector3(0.05, 0.05, 0.35))
+	# Corner floodlights on the rail.
+	for fx in [-2.2, 2.2]:
+		for fz in [-2.2, 2.2]:
+			b.box(steel, Vector3(fx, TOWER_HEIGHT + 1.0, fz), Vector3(0.06, 0.5, 0.06))
+			b.box(warm, Vector3(fx, TOWER_HEIGHT + 1.3, fz), Vector3(0.22, 0.12, 0.22))
+	b.flush(self)
+
+
+func _detail_gun() -> void:
+	var b := DetailKit.Batch.new()
+	var steel := DetailKit.mat(Color(0.22, 0.28, 0.38), 0.0, 0.6, 0.55)
+	var dark := DetailKit.mat(Color(0.12, 0.15, 0.2), 0.0, 0.6, 0.55)
+	var glow := DetailKit.mat(Color(0.3, 0.88, 1.0), 1.6)
+	for sx in [-0.45, 0.45]:
+		for k in 6:
+			b.box(dark, Vector3(sx, 0.0, -1.5 - 0.3 * float(k)), Vector3(0.28, 0.28, 0.05))
+		b.tube_z(steel, Vector3(sx, 0.0, -3.72), 0.14, 0.26, 8)
+		b.box(glow, Vector3(sx, 0.0, -3.5), Vector3(0.2, 0.2, 0.03))
+	for side in [-1.0, 1.0]:
+		b.box(dark, Vector3(side * 1.15, -0.15, 0.3), Vector3(0.35, 0.4, 0.55))
+		b.box(steel, Vector3(side * 0.95, -0.05, 0.55), Vector3(0.5, 0.06, 0.06))
+	b.box(steel, Vector3(0.0, 0.5, -1.05), Vector3(1.6, 0.1, 0.5), Basis(Vector3.RIGHT, 0.3))
+	b.box(dark, Vector3(0.0, 0.0, 1.25), Vector3(1.4, 0.5, 0.5))
+	b.cyl(steel, Vector3(0.5, 0.55, 0.5), 0.25, 0.1, 10)
+	b.cyl(dark, Vector3(0.5, 0.63, 0.5), 0.18, 0.08, 8)
+	b.box(steel, Vector3(-0.6, 0.52, 0.3), Vector3(0.05, 0.12, 0.05))
+	b.ball(glow, Vector3(-0.6, 0.62, 0.3), 0.1)
+	for k in 5:
+		b.box(dark, Vector3(0.0, 0.47, 0.6 + 0.12 * float(k)), Vector3(0.5, 0.02, 0.05))
+	b.flush(_head)

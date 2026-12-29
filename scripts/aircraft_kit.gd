@@ -76,6 +76,7 @@ static func jet(hull_color: Color, accent: Color, interceptor: bool = false) -> 
 		# Wheels.
 		Kit._part(rig, Kit._blob(0.11), dark, Vector3(side * 0.6, -0.68, 0.9), Vector3.ZERO, Vector3(0.5, 1.0, 1.0))
 	Kit._part(rig, Kit._blob(0.09), dark, Vector3(0.0, -0.68, -1.2), Vector3.ZERO, Vector3(0.5, 1.0, 1.0))
+	_jet_extra(rig, dark, interceptor)
 	return rig
 
 
@@ -159,4 +160,72 @@ static func helicopter(hull_color: Color, accent: Color, gunship: bool = false) 
 		for x in ([1.25, 1.8] if gunship else [1.3]):
 			Kit._part(rig, Kit._box(Vector3(0.05, 0.14, 0.3)), dark, Vector3(side * x, -0.08, 0.3))
 			Kit._part(rig, Kit._blob(0.06), missile, Vector3(side * x, -0.2, 0.3), Vector3.ZERO, Vector3(1.0, 1.0, 5.0))
+	_heli_extra(rig, hull, dark, glow, gunship)
 	return rig
+
+
+static func _tube(rig: Node3D, material: Material, pos: Vector3, radius: float, length: float, rot: Vector3 = Vector3.ZERO, sides: int = 8) -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = length
+	mesh.radial_segments = sides
+	mesh.rings = 1
+	Kit._part(rig, mesh, material, pos, rot)
+
+
+## Stage 112: canopy frame and pilot, intake rings, nozzle petals, real gear legs with wheels and
+## doors, control surface lines, a tailhook and refuelling probe.
+static func _jet_extra(rig: Node3D, dark: Material, interceptor: bool) -> void:
+	var rubber := Kit._mat(Color(0.05, 0.05, 0.06))
+	var steel := Kit._mat(Color(0.55, 0.58, 0.64), 0.7)
+	# Canopy frame, a pilot's helmet and a headrest.
+	for side in [-1.0, 1.0]:
+		Kit._part(rig, Kit._box(Vector3(0.04, 0.04, 1.9)), dark, Vector3(side * 0.3, 0.5, -0.9), Vector3(0.0, 0.0, -side * 0.5))
+	for z in [-1.7, -0.9, -0.1]:
+		Kit._part(rig, Kit._box(Vector3(0.5, 0.04, 0.04)), dark, Vector3(0.0, 0.64, z))
+	Kit._part(rig, Kit._blob(0.11), steel, Vector3(0.0, 0.42, -0.85))
+	Kit._part(rig, Kit._box(Vector3(0.2, 0.3, 0.06)), dark, Vector3(0.0, 0.42, -0.55))
+	# Intake rings and engine nozzle petals.
+	for side in [-1.0, 1.0]:
+		_tube(rig, dark, Vector3(side * 0.55, -0.12, -1.0), 0.2, 0.12, Vector3(PI * 0.5, 0.0, 0.0), 10)
+		_tube(rig, steel, Vector3(side * 0.55, -0.12, -1.07), 0.15, 0.05, Vector3(PI * 0.5, 0.0, 0.0), 10)
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			Kit._part(rig, Kit._box(Vector3(0.05, 0.12, 0.3)), dark, Vector3(side * 0.3 + cos(a) * 0.24, -0.05 + sin(a) * 0.24, 3.0), Vector3(0.0, 0.0, a - PI * 0.5))
+		# Main gear: a leg, a hub, a tyre and a door.
+		Kit._part(rig, Kit._box(Vector3(0.05, 0.3, 0.05)), steel, Vector3(side * 0.6, -0.45, 0.9))
+		_tube(rig, rubber, Vector3(side * 0.6, -0.68, 0.9), 0.13, 0.1, Vector3(0.0, 0.0, PI * 0.5), 10)
+		_tube(rig, steel, Vector3(side * 0.6, -0.68, 0.9), 0.06, 0.12, Vector3(0.0, 0.0, PI * 0.5), 8)
+		Kit._part(rig, Kit._box(Vector3(0.03, 0.3, 0.5)), dark, Vector3(side * 0.42, -0.3, 0.9))
+		# Flaps and ailerons on the trailing edge, and a leading-edge slat line.
+		Kit._part(rig, Kit._box(Vector3(1.1, 0.014, 0.05)), dark, Vector3(side * 1.85, 0.0, 1.3), Vector3(0.0, -side * 0.5, 0.0))
+		Kit._part(rig, Kit._box(Vector3(2.4, 0.014, 0.04)), dark, Vector3(side * 1.8, 0.0, 0.1), Vector3(0.0, -side * 0.5, 0.0))
+		Kit._part(rig, Kit._box(Vector3(0.05, 0.5, 0.04)), dark, Vector3(side * 0.56, 0.7, 2.55), Vector3(0.0, 0.0, -side * 0.3))
+	_tube(rig, rubber, Vector3(0.0, -0.68, -1.2), 0.1, 0.08, Vector3(0.0, 0.0, PI * 0.5), 8)
+	Kit._part(rig, Kit._box(Vector3(0.04, 0.04, 0.7)), steel, Vector3(0.0, -0.25, 2.8), Vector3(-0.2, 0.0, 0.0))
+	_tube(rig, steel, Vector3(0.0, 0.1, -3.55), 0.025, 0.6, Vector3(PI * 0.5, 0.0, 0.0), 5)
+	if interceptor:
+		Kit._part(rig, Kit._box(Vector3(0.9, 0.012, 0.04)), dark, Vector3(0.0, 0.2, -1.6))
+
+
+## Stage 112: engine cowlings and exhausts, canopy frame, a chin cannon on the gunship, skid
+## crossbars, fuel pods and a tail gearbox.
+static func _heli_extra(rig: Node3D, hull: Material, dark: Material, glow: Material, gunship: bool) -> void:
+	var steel := Kit._mat(Color(0.55, 0.58, 0.64), 0.7)
+	for side in [-1.0, 1.0]:
+		Kit._part(rig, Kit._blob(0.2), hull, Vector3(side * 0.22, 0.82, 0.55), Vector3.ZERO, Vector3(1.0, 0.8, 2.2))
+		_tube(rig, steel, Vector3(side * 0.24, 0.86, 1.1), 0.08, 0.22, Vector3(PI * 0.5, 0.0, 0.0), 8)
+		Kit._part(rig, Kit._blob(0.2), hull, Vector3(side * 0.56, 0.05, 0.4), Vector3.ZERO, Vector3(0.6, 0.7, 1.8))
+		Kit._part(rig, Kit._box(Vector3(0.04, 0.04, 0.5)), dark, Vector3(side * 0.34, 0.6, -0.85), Vector3(0.0, 0.0, -side * 0.6))
+	for zc in [-1.0, -0.6, -0.2]:
+		Kit._part(rig, Kit._box(Vector3(0.62, 0.04, 0.04)), dark, Vector3(0.0, 0.7, zc))
+	for zs in [-0.6, 0.6]:
+		Kit._part(rig, Kit._box(Vector3(1.5, 0.05, 0.05)), dark, Vector3(0.0, -0.5, zs))
+	Kit._part(rig, Kit._blob(0.1), dark, Vector3(0.0, 0.5, 4.0), Vector3.ZERO, Vector3(1.0, 1.0, 1.4))
+	Kit._part(rig, Kit._box(Vector3(0.05, 0.05, 0.05)), glow, Vector3(0.0, 1.26, 4.0))
+	if gunship:
+		Kit._part(rig, Kit._blob(0.16), dark, Vector3(0.0, -0.34, -1.1))
+		_tube(rig, steel, Vector3(0.0, -0.36, -1.5), 0.035, 0.7, Vector3(PI * 0.5, 0.0, 0.0), 6)
+		for k in 3:
+			Kit._part(rig, Kit._box(Vector3(0.12, 0.02, 0.02)), glow, Vector3(0.0, 0.55 - 0.1 * float(k), -1.1 - 0.12 * float(k)))
