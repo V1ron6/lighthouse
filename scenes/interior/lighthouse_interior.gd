@@ -137,6 +137,7 @@ var _deck_lamp: Array = []  # materials that glow only at night
 var _crowd: Array = []  # {"node", "floor"}: people with no lines, who just live here
 var _blink_mats: Array = []  # {"mat", "speed", "phase"}: server lights
 var _server_board: Dictionary = {}
+var _board_label: Label3D  ## Stage 115: briefing-room mission board text, refreshed on every visit
 var _board_timer := 0.0
 var _bars: Array = []  # rod position bars in the reactor control room
 var _spinners: Array = []  # {"node": Node3D, "speed": float}
@@ -370,7 +371,7 @@ func _label(parent: Node, text: String, pos: Vector3, size: int, pixel: float, c
 	label.font_size = size
 	label.pixel_size = pixel
 	label.position = pos
-	label.outline_size = 10
+	label.outline_size = 6
 	label.modulate = color
 	_apply_font(label)
 	parent.add_child(label)
@@ -1775,18 +1776,19 @@ func _furnish_servers(root: Node3D) -> void:
 			_crowd.append({"node": npc, "floor": SERVER_FLOOR})
 			index += 1
 	# Big boards on the side walls, above the racks.
-	var specs := [[180.0, "LIVE CONVOYS"], [0.0, "MARKET SWING"]]
+	# Stage 115: boards sit 30 degrees off the wing doors so they no longer cover the door labels.
+	var specs := [[150.0, "LIVE CONVOYS"], [30.0, "MARKET SWING"]]
 	for spec in specs:
 		var bpos := _polar(9.75, float(spec[0]))
 		var board := Node3D.new()
 		board.position = bpos + Vector3(0, 4.7, 0)
 		board.rotation.y = _yaw_in(bpos)
 		root.add_child(board)
-		_b(board, Vector3(6.0, 2.5, 0.1), Vector3.ZERO, Color(0.04, 0.07, 0.11))
-		_box(board, Vector3(6.1, 0.06, 0.12), Vector3(0, 1.28, 0.0), _mat(ACCENT, 1.4))
-		var title := _label(board, str(spec[1]), Vector3(0, 1.0, 0.07), 40, 0.007, ACCENT)
+		_b(board, Vector3(6.0, 3.4, 0.1), Vector3.ZERO, Color(0.04, 0.07, 0.11))
+		_box(board, Vector3(6.1, 0.06, 0.12), Vector3(0, 1.73, 0.0), _mat(ACCENT, 0.8))
+		var title := _label(board, str(spec[1]), Vector3(0, 1.4, 0.07), 36, 0.007, ACCENT)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var body := _label(board, "", Vector3(-2.85, 0.35, 0.07), 26, 0.0055, Color(0.8, 0.95, 1.0))
+		var body := _label(board, "", Vector3(-2.85, 1.0, 0.07), 26, 0.0055, Color(0.8, 0.95, 1.0))
 		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		body.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		_server_board["convoys" if float(spec[0]) > 90.0 else "prices"] = body
@@ -2772,6 +2774,8 @@ func _say(text: String, seconds: float = 4.0) -> void:
 
 func _show_floor(f: int, announce: bool = true) -> void:
 	_floor = f
+	if is_instance_valid(_board_label):
+		_board_label.text = _board_text()
 	for key in _roots:
 		_roots[key].visible = (_host_of(int(key)) == _host_of(f))
 	_refresh_crowd()
@@ -4085,9 +4089,11 @@ func _wrap(text: String, width: int) -> String:
 
 
 func _wing_briefing(w: Node3D) -> void:
-	_b(w, Vector3(0.1, 3.0, 7.0), Vector3(6.8, 3.0, 0), Color(0.04, 0.2, 0.3), 1.0)
-	var title := _label(w, _board_text(), Vector3(6.7, 3.0, 0), 40, 0.008, Color(0.6, 1.0, 1.0))
+	# Stage 115: panel taller and text smaller so the whole board fits (it ran off the panel).
+	_b(w, Vector3(0.1, 3.6, 7.6), Vector3(6.8, 3.2, 0), Color(0.04, 0.2, 0.3), 0.35)
+	var title := _label(w, _board_text(), Vector3(6.7, 3.2, 0), 28, 0.0075, Color(0.75, 1.0, 1.0))
 	title.rotation.y = FACE_DOOR
+	_board_label = title
 	for row in 3:
 		for col in 4:
 			_chair_at(w, Vector3(-1.0 + 2.2 * float(row), 0, -4.5 + 3.0 * float(col)), FACE_FAR, Color(0.25, 0.32, 0.45))

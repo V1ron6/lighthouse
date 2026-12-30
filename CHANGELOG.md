@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 115 - First-run fixes
+
+First fixes from the user's first run in Godot (screenshots).
+
+- Silo moved from (-45, 0, 20), which was inside the freight depot, to (-10, 0, -60) north of the garden.
+- First-person gloves: the right sleeve ran back through the camera and filled the screen with a black block. It is now short and stops in front of the lens.
+- Interior: the briefing-room board is taller with smaller text so it fits, and it refreshes its text every floor change (it showed "Rank: Recruit" at max rank). Server-hall boards are taller, with a smaller body, and moved 30 degrees off the wing doors so they no longer cover the "Cold Aisle" label. 3D label outlines thinned from 10 to 6.
+- Missile model: segmented body with panel rings, seeker band and tip, stripes, canards, bigger tail fins with strakes, nozzle lip and cable fairings.
+- Not fixed (need a clearer screenshot): HUD text overlapping near "Base / Shield" at the top left.
+
 ## Stage 114 - Missile silo
 
 - New `scenes/base/missile_silo.gd`: a buried silo on the compound at (-45, 0, 20): flush concrete apron, two sliding hatch doors with chevrons, a dark pit, hazard stripes, glowing rim lights and a console with a status lamp and label (LOCKED / RELOADING / READY). The hatch opens during a launch.

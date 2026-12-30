@@ -69,7 +69,7 @@ const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
 const WS := preload("res://scripts/world_scale.gd")
 const PLAYER_START := Vector3(0, 1, 24)
 ## Peaceful visits start at the lighthouse door.
-const SILO_POS := Vector3(-45, 0, 20)  # Stage 114: the buried missile silo
+const SILO_POS := Vector3(-10, 0, -60)  # Stage 115: moved off the freight depot (x -62..-22, z 8..42), north of the garden
 const DOOR_POS := Vector3(0, 0, 7.8)
 const DOOR_RANGE := 6.75
 ## The fenced perimeter: a ring around the grounds. Ground aliens break it before the tower.

@@ -61,14 +61,37 @@ func _build_model() -> void:
 	var grey := DetailKit.mat(Color(0.22, 0.24, 0.28), 0.0, 0.5, 0.5)
 	var red := DetailKit.mat(Color(0.8, 0.12, 0.1), 0.0, 0.2, 0.6)
 	var yellow := DetailKit.mat(Color(0.95, 0.75, 0.1), 0.0, 0.0, 0.8)
-	b.tube_z(white, Vector3(0.0, 0.0, 0.0), 0.35, 5.0, 12)
-	b.cone_z(red, Vector3(0.0, 0.0, -2.5), 0.35, 1.6, 12)
-	b.tube_z(yellow, Vector3(0.0, 0.0, -0.8), 0.36, 0.18, 12)
-	b.tube_z(yellow, Vector3(0.0, 0.0, 0.6), 0.36, 0.18, 12)
-	b.tube_z(grey, Vector3(0.0, 0.0, 2.55), 0.3, 0.2, 10)
+	var black := DetailKit.mat(Color(0.05, 0.05, 0.06), 0.0, 0.3, 0.7)
+	var steel := DetailKit.mat(Color(0.5, 0.53, 0.58), 0.0, 0.9, 0.35)
+	var olive := DetailKit.mat(Color(0.3, 0.36, 0.26), 0.0, 0.3, 0.6)
+	# Stage 115: more detail. Segmented body with panel rings, a seeker window, stripes,
+	# canards, bigger tail fins with root strakes, a nozzle with a lip, and a few fairings.
+	b.tube_z(white, Vector3(0.0, 0.0, 0.2), 0.35, 4.6, 14)
+	b.tube_z(olive, Vector3(0.0, 0.0, 1.2), 0.352, 1.1, 14)
+	b.cone_z(red, Vector3(0.0, 0.0, -2.5), 0.35, 1.6, 14)
+	b.cone_z(black, Vector3(0.0, 0.0, -3.35), 0.09, 0.5, 8)
+	b.tube_z(steel, Vector3(0.0, 0.0, -1.75), 0.355, 0.1, 14)
+	b.tube_z(black, Vector3(0.0, 0.0, -2.0), 0.343, 0.22, 14)  # seeker band
+	for ring_z in [-1.1, -0.4, 0.3, 0.75, 2.2]:
+		b.tube_z(grey, Vector3(0.0, 0.0, ring_z), 0.358, 0.05, 14)
+	b.tube_z(yellow, Vector3(0.0, 0.0, -0.8), 0.362, 0.18, 14)
+	b.tube_z(yellow, Vector3(0.0, 0.0, 0.52), 0.362, 0.18, 14)
+	b.tube_z(red, Vector3(0.0, 0.0, 0.52 + 0.3), 0.36, 0.08, 14)
+	b.tube_z(grey, Vector3(0.0, 0.0, 2.6), 0.32, 0.3, 12)
+	b.tube_z(black, Vector3(0.0, 0.0, 2.78), 0.24, 0.12, 12)
+	b.tube_z(steel, Vector3(0.0, 0.0, 2.86), 0.27, 0.05, 12)  # nozzle lip
 	for k in 4:
 		var a := PI * 0.25 + PI * 0.5 * float(k)
-		b.box(grey, Vector3(cos(a) * 0.55, sin(a) * 0.55, 1.9), Vector3(0.05, 0.9, 0.8), Basis(Vector3.BACK, a - PI * 0.5))
+		var fin_basis := Basis(Vector3.BACK, a - PI * 0.5)
+		b.box(grey, Vector3(cos(a) * 0.6, sin(a) * 0.6, 2.0), Vector3(0.06, 0.95, 0.9), fin_basis)
+		b.box(steel, Vector3(cos(a) * 0.9, sin(a) * 0.9, 2.25), Vector3(0.07, 0.2, 0.45), fin_basis)
+		b.box(red, Vector3(cos(a) * 0.45, sin(a) * 0.45, 1.9), Vector3(0.07, 0.22, 0.5), fin_basis)
+		# small canards behind the seeker
+		var ca := a + PI * 0.25 + PI * 0.25
+		b.box(grey, Vector3(cos(ca) * 0.5, sin(ca) * 0.5, -1.35), Vector3(0.04, 0.4, 0.34), Basis(Vector3.BACK, ca - PI * 0.5))
+	for k in 3:  # cable fairings along the body
+		var ra := float(k) * TAU / 3.0 + 0.4
+		b.box(black, Vector3(cos(ra) * 0.37, sin(ra) * 0.37, 0.9), Vector3(0.07, 0.07, 2.2), Basis(Vector3.BACK, ra))
 	b.flush(_body)
 	var flame_mat := DetailKit.mat(Color(1.0, 0.6, 0.2), 3.0)
 	var flame_mesh := CylinderMesh.new()

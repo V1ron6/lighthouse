@@ -207,8 +207,10 @@ static func _hands(rig: Node3D, id: String, glow: Material) -> void:
 	for k in 3:
 		_bx(rig, Vector3(0.1, 0.022, 0.03), Vector3(0.0, -0.14 - 0.03 * float(k), grip_z - 0.07), glove)
 	_bx(rig, Vector3(0.1, 0.03, 0.04), Vector3(0.0, -0.19, grip_z + 0.07), glove)
-	_bx(rig, Vector3(0.11, 0.11, 0.42), Vector3(0.05, -0.27, grip_z + 0.3), sleeve, Vector3(0.45, 0.0, 0.0))
-	_bx(rig, Vector3(0.115, 0.02, 0.1), Vector3(0.05, -0.22, grip_z + 0.12), glow)
+	# Stage 115: the sleeve used to run back through the camera (rig sits 0.5 m ahead of it) and
+	# filled the screen. It now stops about 0.3 m in front of the lens.
+	_bx(rig, Vector3(0.09, 0.08, 0.16), Vector3(0.06, -0.25, grip_z + 0.15), sleeve, Vector3(0.35, 0.0, 0.0))
+	_bx(rig, Vector3(0.095, 0.016, 0.07), Vector3(0.06, -0.205, grip_z + 0.1), glow)
 	if id != "plasma_pistol":
 		var reach := -0.42 if id != "rail_sniper" else -0.5
 		_bx(rig, Vector3(0.1, 0.09, 0.13), Vector3(-0.03, -0.1, reach), glove)
