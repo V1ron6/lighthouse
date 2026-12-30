@@ -146,6 +146,8 @@ Back to [index](README.md).
 
 - `scenes/base/compound_props.gd` (path reference (preload/load/scene change))
 - `scenes/base/lighthouse_base.gd` (path reference (preload/load/scene change))
+- `scenes/base/missile.gd` (path reference (preload/load/scene change))
+- `scenes/base/missile_silo.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
@@ -305,6 +307,7 @@ Back to [index](README.md).
 - `autoload/quality.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
+- `scenes/base/missile.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
@@ -460,6 +463,7 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/missile.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/flyer.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/scout.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/soldier.gd` (path reference (preload/load/scene change))

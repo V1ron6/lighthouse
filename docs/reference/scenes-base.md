@@ -71,7 +71,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `WS`, `PLAYER_START`, `DOOR_POS`, `DOOR_RANGE`, `DAY_LENGTH`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `RUNWAY_START`, `TURRET_RING`, `TURRET_BEARINGS`, `HANGAR_POS`, `PAD_POS`, `DECK_Y`, `DECK_PAD_X`, `PAD_X`, `VEHICLE_ORDER`, `GROUND_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`, `FLIGHT_RADIUS`, `DOCK_RANGE` ...
+**Constants:** `MAIN_SCENE`, `SELECT_SCENE`, `WS`, `PLAYER_START`, `SILO_POS`, `DOOR_POS`, `DOOR_RANGE`, `DAY_LENGTH`, `FENCE_CENTRE`, `FENCE_RADIUS`, `RUNWAY_GATE`, `RUNWAY_START`, `TURRET_RING`, `TURRET_BEARINGS`, `HANGAR_POS`, `PAD_POS`, `DECK_Y`, `DECK_PAD_X`, `PAD_X`, `VEHICLE_ORDER`, `GROUND_ORDER`, `BOARD_DISTANCE`, `WAVE_REPAIR`, `FLIGHT_RADIUS` ...
 
 **Used by:**
 
@@ -374,6 +374,42 @@ Back to [index](README.md).
 **Public functions:** `get_attack_radius()`, `take_damage()`
 
 **Constants:** `ATTACK_RADIUS`, `DAMAGE_FACTOR`, `STEEL`, `DARK`, `CYAN`, `AMBER`, `CORE_LOW`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/missile.gd`
+
+**What it is:** Stage 114: the guided missile. It is ejected upward from the silo, the motor lights, and from then on you steer it with the mouse from the nose camera. It flies a ballistic arc: the motor burns for a few seconds, then gravity takes over and it falls. Steering needs airspeed and costs speed, so over-correcting shortens the range. Left click (or Fire) detonates it early; otherwise it explodes on whatever it hits.
+
+**Script:** extends `Node3D`.
+
+**Signals:** `finished(impact: Vector3)`
+
+**Public functions:** `launch()`
+
+**Constants:** `GRAVITY`, `EJECT_TIME`, `BURN_TIME`, `THRUST`, `MAX_SPEED`, `TURN_RATE`, `SPEED_LOSS`, `LIFE`, `BLAST_RADIUS`, `BLAST_DAMAGE`, `BOSS_DAMAGE`, `ARM_TIME`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/missile_silo.gd`
+
+**What it is:** Stage 114: the buried missile silo. A flush concrete pad in the compound with two sliding hatch doors, a pit, warning stripes, rim lights and a console that shows whether the silo is locked (rank), reloading (one missile per game day) or ready. The base scene decides what E does here; this script is only the model and its status.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `open_doors()`, `is_open()`, `launch_point()`, `near()`, `refresh()`
+
+**Constants:** `HALF_X`, `HALF_Z`, `REACH`, `DOOR_SLIDE`
 
 **Used by:**
 

@@ -146,6 +146,8 @@ const MAX_WEAPON_LEVEL := 3
 
 ## Gun towers (Stage 103): pad number (as text) -> level 1 to 3. A pad is empty until you build.
 var tower_levels: Dictionary = {}
+## Stage 114: the missile silo. Only the top rank can use it, and only once per game day.
+var missile_day := -1
 const TOWER_BUILD_COST := 800
 const TOWER_MAX_LEVEL := 3
 
@@ -360,6 +362,7 @@ func new_game() -> void:
 	gadgets = {"grenade": 3, "emp": 1}
 	weapon_levels = {}
 	tower_levels = {}
+	missile_day = -1
 	colony_progress = {}
 	loans.clear()
 	loan_requests.clear()
@@ -373,6 +376,32 @@ func new_game() -> void:
 	pending_story = {}
 	_reset_prices()
 	_emit_all()
+
+
+# --- Missile silo (Stage 114) ---
+
+## The silo only answers to the highest rank.
+func missile_unlocked() -> bool:
+	return rank_index >= RANK_NAMES.size() - 1
+
+
+## One missile per game day: reloading takes the rest of the day.
+func missile_ready() -> bool:
+	return missile_unlocked() and missile_day != day_count
+
+
+func missile_status() -> String:
+	if not missile_unlocked():
+		return "LOCKED  needs rank %s" % RANK_NAMES[RANK_NAMES.size() - 1]
+	if missile_day == day_count:
+		return "RELOADING  ready at dawn"
+	return "READY"
+
+
+func use_missile() -> void:
+	missile_day = day_count
+	bump_stat("missiles")
+	save_game()
 
 
 # --- Qubits ---
@@ -1203,6 +1232,7 @@ func _snapshot() -> Dictionary:
 		"contracts": contracts,
 		"gadgets": gadgets,
 		"tower_levels": tower_levels,
+		"missile_day": missile_day,
 		"weapon_levels": weapon_levels,
 		"contract_day": contract_day,
 		"colony_progress": colony_progress,
@@ -1316,6 +1346,7 @@ func load_game(slot: int = 1) -> bool:
 		tower_levels = {}
 		for pad in usable_turrets():
 			tower_levels[str(pad)] = 1
+	missile_day = int(data.get("missile_day", -1))
 	var saved_levels: Variant = data.get("weapon_levels", {})
 	weapon_levels = (saved_levels as Dictionary) if typeof(saved_levels) == TYPE_DICTIONARY else {}
 	ending = str(data.get("ending", ""))

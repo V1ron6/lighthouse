@@ -10,6 +10,8 @@ const MinimapScript := preload("res://scenes/ui/minimap.gd")
 const VehicleHud := preload("res://scenes/ui/vehicle_hud.gd")
 const BaseScript := preload("res://scenes/base/lighthouse_base.gd")
 const TurretScript := preload("res://scenes/base/turret.gd")
+const SiloScript := preload("res://scenes/base/missile_silo.gd")
+const MissileScript := preload("res://scenes/base/missile.gd")
 const FeedbackScript := preload("res://scenes/ui/combat_feedback.gd")
 const NightLifeScript := preload("res://scenes/base/night_life.gd")
 const ComradeScript := preload("res://scenes/base/comrade.gd")
@@ -67,6 +69,7 @@ const SELECT_SCENE := "res://scenes/missions/mission_select.tscn"
 const WS := preload("res://scripts/world_scale.gd")
 const PLAYER_START := Vector3(0, 1, 24)
 ## Peaceful visits start at the lighthouse door.
+const SILO_POS := Vector3(-45, 0, 20)  # Stage 114: the buried missile silo
 const DOOR_POS := Vector3(0, 0, 7.8)
 const DOOR_RANGE := 6.75
 ## The fenced perimeter: a ring around the grounds. Ground aliens break it before the tower.
@@ -108,6 +111,8 @@ var _craft: Array = []
 var _current = null
 var _flying := false
 var _mounted: StaticBody3D = null
+var _silo = null  # MissileSilo
+var _missile = null  # Missile in flight, or null
 ## Stage 103: where each tower pad is (index = pad number), its yaw, the empty-pad markers and the towers.
 var _pad_spots: Array[Vector3] = []
 var _pad_yaws: Array[float] = []
@@ -180,6 +185,7 @@ func _ready() -> void:
 	lighthouse.scale = Vector3.ONE * 2.0 * WS.S  # three times the original size
 	add_child(lighthouse)
 	_build_turrets()
+	_build_silo()
 	_build_comrades()
 	_build_hangar()
 	_build_motor_pool()
@@ -446,6 +452,53 @@ func _add_wall(pos: Vector3, wall_size: Vector3) -> void:
 	shape.shape = box
 	wall.add_child(shape)
 	add_child(wall)
+
+
+func _build_silo() -> void:
+	_silo = SiloScript.new()
+	_silo.position = SILO_POS
+	add_child(_silo)
+
+
+func _silo_near() -> bool:
+	return _silo != null and _player != null and not _flying and _mounted == null and _missile == null and _silo.near(_player.global_position)
+
+
+## E at the silo: launch, or explain why not. The player's body stays put and the camera rides the missile.
+func _launch_missile() -> void:
+	if not GameManager.missile_unlocked():
+		_hud.show_alert("The silo is locked. Only the Keeper of the Light may launch.", 3.5)
+		return
+	if not GameManager.missile_ready():
+		_hud.show_alert("Reloading. The next missile is ready at dawn.", 3.5)
+		return
+	GameManager.use_missile()
+	_player.remove_from_group("player")
+	_player.visible = false
+	_player.velocity = Vector3.ZERO
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_missile = MissileScript.new()
+	add_child(_missile)
+	_missile.finished.connect(_on_missile_finished)
+	_silo.open_doors(true)
+	_hud.hide_action()
+	_hud.show_banner("Missile away. Steer with the mouse.", 3.0)
+	_missile.launch(_silo.launch_point(), -_player.global_transform.basis.z)
+
+
+func _on_missile_finished(impact: Vector3) -> void:
+	_missile = null
+	_silo.open_doors(false)
+	_silo.refresh()
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_player.visible = true
+	_player.add_to_group("player")
+	_player.camera.make_current()
+	if impact.length() < 30.0:
+		GameManager.damage_base(80)
+		_hud.show_alert("The missile came down on the lighthouse grounds!", 3.5)
+	else:
+		_hud.show_banner("Missile detonated.", 2.5)
 
 
 func _build_turrets() -> void:
@@ -924,12 +977,15 @@ func _colony_near() -> Dictionary:
 
 
 func _update_prompt() -> void:
-	if _talk_panel != null:
+	if _talk_panel != null or _missile != null:
+		if _missile != null:
+			_hud.hide_action()
 		_prompt_shown = false
 		return
 	var turret_here := _turret_near() if _mounted == null else null
 	var pad_here := _pad_near()
-	if _craft.is_empty() and not _peaceful and turret_here == null and _mounted == null and pad_here < 0:
+	var silo_here := _silo_near()
+	if _craft.is_empty() and not _peaceful and turret_here == null and _mounted == null and pad_here < 0 and not silo_here:
 		return
 	var text := ""
 	if _mounted != null:
@@ -946,6 +1002,11 @@ func _update_prompt() -> void:
 		text = "Build a gun tower here, %d qubits [%s]" % [GameManager.TOWER_BUILD_COST, Keybinds.label("use")]
 		if not GameManager.can_build_tower():
 			text = "Tower pad: you need a free turret (Market, or a higher rank for more slots)"
+	elif silo_here:
+		if GameManager.missile_ready():
+			text = "Launch the missile [%s]" % Keybinds.label("use")
+		else:
+			text = "Missile silo: %s" % GameManager.missile_status()
 	elif _near_door():
 		text = "Enter the lighthouse [%s]" % Keybinds.label("use")
 	elif _flying and _current != null:
@@ -1004,6 +1065,8 @@ func _on_flight_toggle(which: String) -> void:
 
 
 func _on_action_pressed() -> void:
+	if _missile != null:
+		return
 	if _mounted != null:
 		_leave_turret()
 		return
@@ -1016,6 +1079,9 @@ func _on_action_pressed() -> void:
 	var pad_here := _pad_near()
 	if pad_here >= 0:
 		_build_tower_here(pad_here)
+		return
+	if _silo_near():
+		_launch_missile()
 		return
 	if _near_door():
 		GameManager.raid = {}

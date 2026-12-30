@@ -132,6 +132,16 @@ class Batch extends RefCounted:
 		mesh.rings = 1
 		_put(material, mesh, Transform3D(Basis(Vector3.BACK, PI * 0.5), pos))
 
+	## A cone along Z with its point toward -Z (a missile nose), base centred on `pos`.
+	func cone_z(material: Material, pos: Vector3, radius: float, length: float, sides: int = 8) -> void:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.0
+		mesh.bottom_radius = radius
+		mesh.height = length
+		mesh.radial_segments = sides
+		mesh.rings = 1
+		_put(material, mesh, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), pos + Vector3(0.0, 0.0, -length * 0.5)))
+
 	## A gable prism: ridge along Z, cross-section `size.x` wide and `size.y` tall.
 	func prism(material: Material, pos: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> void:
 		var mesh := PrismMesh.new()

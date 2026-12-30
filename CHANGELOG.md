@@ -3,6 +3,16 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 114 - Missile silo
+
+- New `scenes/base/missile_silo.gd`: a buried silo on the compound at (-45, 0, 20): flush concrete apron, two sliding hatch doors with chevrons, a dark pit, hazard stripes, glowing rim lights and a console with a status lamp and label (LOCKED / RELOADING / READY). The hatch opens during a launch.
+- New `scenes/base/missile.gd`: the guided missile. Cold launch straight up for 1.3 s, then the motor burns until 7 s while you steer with the mouse from the nose camera. After burnout gravity takes over, so it flies a ballistic arc. Steering needs airspeed, is rate limited and bleeds speed. A red ring on the ground shows where it would land if the motor cut now. Left click or Fire detonates early; it also explodes on impact, after 60 s, or below the ground. Smoke trail, exhaust flame and light, and a fireball with a flash; the view holds in the blast for 1.8 s.
+- Damage: 42 m radius, 620 at the centre falling to half at the edge. The Mothership takes 380 at most, so one missile never kills it.
+- Rules (`game_manager.gd`): only rank Keeper of the Light can launch (`missile_unlocked`); one launch per game day (`missile_day`, saved; reloading ends at dawn, so sleeping until morning reloads). Works in raids and between waves, and the target is wherever you steer it. A missile that lands within 30 m of the lighthouse costs 80 base health.
+- `base_defence.gd`: silo prompt and launch (E). The player's body stays put and is removed from the "player" group, like the turrets, while the camera rides the missile.
+- New ribbon: Long Reach (5 launches). `Batch.cone_z` added to `detail_kit.gd`.
+- Mouse only; no gamepad steering yet. Not tested in Godot.
+
 ## Stage 113 - Lighting and atmosphere
 
 - Bloom (`glow`) and colour grading on every environment: outdoors (`world_env.gd`), the lighthouse interior and the roof deck. Contrast rises and saturation drops a little at night. Soft aerial-perspective fog. New "Glow (bloom on lights)" switch in Settings, saved with the other graphics options (`Quality.glow`).
