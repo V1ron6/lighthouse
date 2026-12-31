@@ -31,12 +31,12 @@ const FenceScript := preload("res://scenes/base/perimeter_fence.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const LandscapeKit := preload("res://scripts/landscape_kit.gd")
 const WeatherKit := preload("res://scripts/weather_kit.gd")
-const WristMap := preload("res://scenes/ui/wrist_map.gd")
 const WorldEvents := preload("res://scenes/base/world_events.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
 const CoachService := preload("res://scenes/base/coach_service.gd")
 const Layout := preload("res://scripts/station_layout.gd")
 const Coast := preload("res://scenes/base/coast.gd")
+const Ocean := preload("res://scenes/base/ocean.gd")
 const ColonyLandmarks := preload("res://scenes/base/colony_landmarks.gd")
 const RoadFurniture := preload("res://scenes/base/road_furniture.gd")
 const GroundDetail := preload("res://scenes/base/ground_detail.gd")
@@ -403,6 +403,7 @@ func _build_environment() -> void:
 	add_child(_chatter)
 	add_child(LandscapeKit.new())
 	add_child(Coast.new())
+	add_child(Ocean.new())
 	add_child(ColonyLandmarks.new())
 	var herds := AnimalKit.new()
 	herds.fence_centre = FENCE_CENTRE
@@ -1318,16 +1319,15 @@ func _exit_craft() -> void:
 		_hud.show_banner("Landed", 1.5)
 
 
-## On foot the map lives on the player's wrist; in a vehicle it is the HUD minimap again.
+## Stage 118: the wrist map is gone (its slab covered the screen). The HUD minimap is shown on
+## foot (docked at the top) and in vehicles (docked at the bottom) again.
 func _wrist_on(on: bool) -> void:
-	if _wrist == null and on and _player != null:
-		_wrist = WristMap.new()
-		_player.camera.add_child(_wrist)
-		_wrist.call("setup", _minimap)
 	if _wrist != null:
-		_wrist.call("set_active", on, _player)
+		_wrist.call("set_active", false, _player)
+		_wrist.queue_free()
+		_wrist = null
 	if on:
-		_minimap.visible = false
+		_minimap.visible = true
 
 
 func _spawn_player() -> void:

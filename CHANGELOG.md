@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 118 - Coast and shore colonies
+
+- Wrist map removed (`base_defence.gd`): the dark slab on the player's left hand filled the screen. `_wrist_on` now just frees any wrist map and shows the HUD minimap (docked top on foot, bottom in vehicles). `wrist_map.gd` is left in the project, unused.
+- New `scripts/coast_ring.gd`: the map is an island. A wavy shoreline (about 17.5 to 18.7 km from the lighthouse) runs all round it. Every non-coastal colony has at least 700 m of land between its mound and the water (Vantage is the tightest, about 940 m).
+- Shore colonies: Tidewater (300 degrees), Sable Bay (330) and Halcyon (355) are placed 850, 900 and 800 m inland of the shoreline along their bearings, so they now stand on the coast (Tidewater moved from 12.9 km to about 17.1 km). Roads, convoys, minimap and the bus route follow automatically because they read the colony positions.
+- New `scenes/base/ocean.gd`, added in the base scene: an ocean sheet from the shoreline to 46 km (same water shader as the lakes and the south sea, visual only), a sand beach and foam line along the whole coast, 260 shoreline rocks, rock stacks in the water off each shore colony, and nine fishing boats (lofted hull, cabin, mast and lamp) anchored off each.
+- The south sea from Stage 84 is unchanged.
+- NOT TESTED. Things to check: Tidewater's platform and the lake round it, the beach edges, and whether hills beyond the shore show as islands (intended).
+
 ## Stage 117 - Bus station and coach rides
 
 - Findable station (`coach_service.gd`): a 90 m cyan beacon column and light over the station, a big lit "BUS STATION" sign on two posts, a "BUS" painted on the road at the bay, a live departures board (coach at the platform / out on its route, next stop, seconds to departure) and an always-on pointer at the top right of the screen ("Bus station 135 m NE") while you are outside and more than 14 m away.

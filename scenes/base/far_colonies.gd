@@ -6,6 +6,7 @@ extends RefCounted
 ## build(parent, fallen_ids) returns [{id, name, pos, fallen}] for the base scene.
 
 const ColonyData := preload("res://data/colony_data.gd")
+const CoastRing := preload("res://scripts/coast_ring.gd")
 
 ## Distance from the lighthouse in metres, in the order of ColonyData.COLONIES.
 const DISTANCES := [4940.0, 8360.0, 11780.0, 6840.0, 10260.0, 14060.0, 6080.0, 9500.0, 12920.0, 16340.0, 8200.0, 13400.0, 10800.0, 15600.0]
@@ -38,8 +39,14 @@ static func build(parent: Node3D, fallen_ids: Array) -> Array:
 
 ## Where colony number `i` (in ColonyData order) stands.
 static func position_of(i: int) -> Vector3:
-	var angle := deg_to_rad(float(ANGLES[i % ANGLES.size()]))
-	return Vector3(cos(angle), 0.0, sin(angle)) * float(DISTANCES[i % DISTANCES.size()])
+	var angle_deg := float(ANGLES[i % ANGLES.size()])
+	var angle := deg_to_rad(angle_deg)
+	var dist := float(DISTANCES[i % DISTANCES.size()])
+	# Stage 118: the shore colonies stand on the coast instead of the middle of the plains.
+	var colony_id: String = str(ColonyData.COLONIES[i % ColonyData.COLONIES.size()]["id"])
+	if CoastRing.COASTAL.has(colony_id):
+		dist = CoastRing.shore_radius(angle_deg) - float(CoastRing.COASTAL[colony_id])
+	return Vector3(cos(angle), 0.0, sin(angle)) * dist
 
 
 ## Builds the real walkable town's outer shell when the eye is close, and frees it when far, so

@@ -119,6 +119,24 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/coast_ring.gd`
+
+**What it is:** Stage 118: the map is an island. A wavy shoreline runs round it at about 18 km from the lighthouse and the ocean lies beyond. The three shore colonies (Tidewater, Sable Bay, Halcyon) stand on that coast, a few hundred metres from the water, so their stilt houses, drying racks and harbours make sense. Every other colony has at least 700 m of land between its mound and the sea.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `shore_radius()`, `is_coastal()`
+
+**Constants:** `BASE`, `OUTER`, `COASTAL`
+
+**Used by:**
+
+- `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
+- `scenes/base/ocean.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/cockpit_kit.gd`
 
 **What it is:** First-person interiors for aircraft and ground vehicles (Stage 74). Everything is simple boxes in the craft's own model units; the aircraft scales the result like its exterior. The returned node carries metadata: eye       Vector3  where the pilot's head is readout   Label3D  speed / altitude / hull text, filled in by the aircraft bar       Node3D   throttle bar (scale.x is set 0..1) control   Node3D   stick or steering wheel that moves with the input control_kind  "stick" or "wheel"
@@ -148,6 +166,7 @@ Back to [index](README.md).
 - `scenes/base/lighthouse_base.gd` (path reference (preload/load/scene change))
 - `scenes/base/missile.gd` (path reference (preload/load/scene change))
 - `scenes/base/missile_silo.gd` (path reference (preload/load/scene change))
+- `scenes/base/ocean.gd` (path reference (preload/load/scene change))
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
@@ -489,6 +508,7 @@ Back to [index](README.md).
 
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
 - `scenes/base/colony_landmarks.gd` (path reference (preload/load/scene change))
+- `scenes/base/ocean.gd` (path reference (preload/load/scene change))
 - `scenes/base/road_furniture.gd` (path reference (preload/load/scene change))
 
 

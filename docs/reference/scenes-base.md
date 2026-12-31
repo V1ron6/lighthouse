@@ -257,6 +257,7 @@ Back to [index](README.md).
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
 - `scenes/base/colony_landmarks.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
+- `scenes/base/ocean.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
@@ -444,6 +445,23 @@ Back to [index](README.md).
 **Script:** extends `Node3D`.
 
 **Constants:** `FIREFLIES`, `AURORA_SHADER`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/ocean.gd`
+
+**What it is:** Stage 118: the ocean round the island. A water sheet from the shoreline (scripts/coast_ring.gd) out to 46 km, a sand beach and a foam line along the whole coast, rocks along the shore and round the three shore colonies, and fishing boats anchored off them. Like the south sea (coast.gd) the sheet is visual, 0.3 m above the plains, and not solid.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `at()`
+
+**Constants:** `SEA_Y`, `STEP`
 
 **Used by:**
 

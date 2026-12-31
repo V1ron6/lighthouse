@@ -418,7 +418,5 @@ Back to [index](README.md).
 
 **Public functions:** `setup()`, `set_active()`
 
-**Used by:**
-
-- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+**Used by:** nothing found in code (entry point, attached in the editor, or unused).
 
