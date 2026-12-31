@@ -307,6 +307,7 @@ Back to [index](README.md).
 - `autoload/gamepad.gd` (path reference (preload/load/scene change))
 - `autoload/quality.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/missile.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))

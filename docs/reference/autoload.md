@@ -47,6 +47,7 @@ Back to [index](README.md).
 - `project.godot` (project setting (autoload or main scene))
 - `scenes/base/alien_nest.gd` (autoload `EventBus`)
 - `scenes/base/base_defence.gd` (autoload `EventBus`)
+- `scenes/base/coach_service.gd` (autoload `EventBus`)
 - `scenes/base/colony_landmarks.gd` (autoload `EventBus`)
 - `scenes/base/compound_life.gd` (autoload `EventBus`)
 - `scenes/base/dispatch_service.gd` (autoload `EventBus`)

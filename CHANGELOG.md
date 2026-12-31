@@ -3,6 +3,15 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 117 - Bus station and coach rides
+
+- Findable station (`coach_service.gd`): a 90 m cyan beacon column and light over the station, a big lit "BUS STATION" sign on two posts, a "BUS" painted on the road at the bay, a live departures board (coach at the platform / out on its route, next stop, seconds to departure) and an always-on pointer at the top right of the screen ("Bus station 135 m NE") while you are outside and more than 14 m away.
+- Call the coach: stand at the departures board while the coach is away and press Use to recall it to the platform.
+- Ride as a passenger: Use at the parked coach boards you. Your body is parked and hidden (like on a turret) and the camera sits in a window seat of the coach with mouse look. The coach drives its loop; the screen shows the next stop, distance and the stops after it. While it is halted at a colony stop, Use gets you off and takes you into that colony. At Central Station it drops you at the platform. Boarding makes the coach leave about 3 s later.
+- A raid recalls you: if the base is attacked while you ride, you are put back at the station with an alert.
+- Fix: coming back from a colony by coach never moved the player (the branch in `_resume_dock` was unreachable); you now step off at the station.
+- Known limits: the bus is solid, so from the seat you see the world through its walls, with no interior yet; you can only board at the station, not at colony stops.
+
 ## Stage 116 - Jet and buggy remodel
 
 - `detail_kit.gd`: new `Batch.loft(material, sections, sides, x)` builds a flat-shaded lofted body along Z from cross-sections (z, half width, half height, centre y).

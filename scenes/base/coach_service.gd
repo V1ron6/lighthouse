@@ -3,19 +3,26 @@ extends Node
 ## every standing colony's bus stop and back, so ordinary people can travel between colonies.
 ## It halts 20 s at each stop: waiting passengers walk to the door and board, others step off and
 ## walk to the shelter. Fallen colonies are skipped (the route is rebuilt every lap), and the
-## tower radio calls departures and arrivals. Pure scenery; nothing to board.
+## tower radio calls departures and arrivals.
+## Stage 117: the station has a beacon, a sign and a live departures board; the player can call the
+## coach, board it as a passenger (window seat), ride the loop and get off at any stop.
 
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const ColonyData := preload("res://data/colony_data.gd")
 const RoadBus := preload("res://scenes/vehicles/road_bus.gd")
 const DispatchService := preload("res://scenes/base/dispatch_service.gd")
 const Layout := preload("res://scripts/station_layout.gd")
+const Keybinds := preload("res://scripts/keybinds.gd")
+
+signal rider_exit(colony_id: String, forced: bool)
 
 const COACH_SPEED := 30.0
 const HALT_TIME := 20.0
 const FIRST_DEPARTURE := 25.0
 const PASSENGER_SPEED := 2.2
 const SHELTER_OFFSET := 9.0
+const SEAT := Vector3(-0.9, 2.1, -1.5)  ## window seat, bus-local (the bus faces -Z)
+const LOOK_SPEED := 0.003
 
 const COATS := [Color(0.8, 0.3, 0.25), Color(0.25, 0.5, 0.8), Color(0.9, 0.75, 0.2), Color(0.3, 0.65, 0.4), Color(0.6, 0.4, 0.7), Color(0.9, 0.9, 0.85)]
 
@@ -33,6 +40,16 @@ var _shelter_mat: StandardMaterial3D = null
 var _body_mat: Array = []
 var _skin: StandardMaterial3D = null
 var _from := "Central Station"
+var _rider: Node3D = null
+var _cam: Camera3D = null
+var _ride_layer: CanvasLayer = null
+var _ride_label: Label = null
+var _guide_layer: CanvasLayer = null
+var _guide: Label = null
+var _board: Label3D = null
+var _here := {}  ## the stop the coach is halted at ("" id = the station), empty while moving
+var _look := Vector2.ZERO
+var _tick := 0.0
 const NAMES := ["Ama", "Kwame", "Elena", "Marcus", "Priya", "Tomas", "Akosua", "Yuki", "Sofia", "Dmitri", "Nadia", "Kofi", "Lars", "Mei", "Ingrid", "Mateo"]
 
 
@@ -58,6 +75,9 @@ func setup(colonies: Array, chatter: Node) -> void:
 	_bus.rotation.y = PI * 0.5
 	_bus.arrived.connect(_on_arrived)
 	_plan_route()
+	_build_landmark()
+	_build_guide()
+	EventBus.base_attacked.connect(_on_base_attacked)
 
 
 func _gate() -> Vector3:
@@ -92,6 +112,13 @@ func _plan_route() -> void:
 
 func _process(delta: float) -> void:
 	_move_walkers(delta)
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = 0.5
+		_refresh_board()
+		_refresh_guide()
+	if _rider != null:
+		_refresh_ride()
 	if _bus == null or _bus.moving:
 		return
 	if _halting:
@@ -112,6 +139,7 @@ func _depart() -> void:
 		_wait = 30.0
 		_plan_route()
 		return
+	_here = {}
 	var stop: Dictionary = _route[_leg]
 	_say("Coach leaving for %s with %d passenger%s." % [str(stop["name"]), _riders, "" if _riders == 1 else "s"])
 	_bus.goto(stop["pos"])
@@ -119,6 +147,7 @@ func _depart() -> void:
 
 func _on_arrived() -> void:
 	var stop: Dictionary = _route[_leg]
+	_here = stop
 	_leg += 1
 	_halting = true
 	_wait = HALT_TIME
@@ -164,6 +193,286 @@ func ride_offer(p: Vector3) -> Dictionary:
 	if str(stop["id"]) == "":
 		return {}
 	return {"id": str(stop["id"]), "name": str(stop["name"])}
+
+
+## The player is at the kiosk and the coach is away: it can be called back.
+func call_offer(p: Vector3) -> bool:
+	if _bus == null or _rider != null or _route.is_empty():
+		return false
+	if Vector2(p.x - kiosk_position().x, p.z - kiosk_position().z).length() > 5.0:
+		return false
+	var at_station := Vector2(_bus.global_position.x - Layout.COACH_BAY.x, _bus.global_position.z - Layout.COACH_BAY.z).length() < 6.0
+	return _bus.moving or not at_station
+
+
+func call_coach() -> void:
+	if _bus == null:
+		return
+	_here = {}
+	_halting = false
+	_wait = 9999.0
+	_leg = _route.size() - 1
+	_bus.goto(_gate())
+	_say("Coach recalled to Central Station.")
+
+
+func kiosk_position() -> Vector3:
+	return Layout.STATION + Vector3(7.0, 0.0, 0.0)
+
+
+func riding() -> bool:
+	return _rider != null
+
+
+## Gets the player aboard at the station. The caller hides and parks the player's body.
+func board(player: Node3D) -> void:
+	if _rider != null or _bus == null:
+		return
+	_rider = player
+	_riders += 1
+	_look = Vector2.ZERO
+	_cam = Camera3D.new()
+	_cam.position = SEAT
+	_cam.fov = 80.0
+	_cam.far = 3000.0
+	_bus.add_child(_cam)
+	_cam.make_current()
+	_ride_layer = CanvasLayer.new()
+	_ride_layer.layer = 40
+	add_child(_ride_layer)
+	_ride_label = Label.new()
+	_ride_label.position = Vector2(40.0, 40.0)
+	_ride_label.add_theme_font_size_override("font_size", 22)
+	_ride_label.add_theme_constant_override("outline_size", 8)
+	_ride_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	_ride_layer.add_child(_ride_label)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_wait = minf(_wait, 3.0)
+	_say("Passenger boarded the coach at Central Station.")
+	_refresh_ride()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _rider == null:
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_look.x = clampf(_look.x - motion.relative.x * LOOK_SPEED, -2.2, 2.2)
+		_look.y = clampf(_look.y - motion.relative.y * LOOK_SPEED, -0.9, 0.9)
+		_cam.rotation = Vector3(_look.y, _look.x, 0.0)
+		return
+	if Keybinds.hit(event, "use"):
+		_try_exit()
+
+
+func _try_exit() -> void:
+	if _bus.moving or _here.is_empty():
+		_ride_label.text = "The coach is moving. Wait for the next stop.\n" + _ride_text()
+		return
+	_leave(str(_here["id"]), false)
+
+
+func _leave(colony_id: String, forced: bool) -> void:
+	if _rider == null:
+		return
+	_rider = null
+	_riders = maxi(0, _riders - 1)
+	if _cam != null:
+		_cam.queue_free()
+		_cam = null
+	if _ride_layer != null:
+		_ride_layer.queue_free()
+		_ride_layer = null
+	rider_exit.emit(colony_id, forced)
+
+
+func _on_base_attacked(_strength: int) -> void:
+	if _rider != null:
+		_say("Passenger recalled to the lighthouse: the base is under attack.")
+		_leave("", true)
+
+
+func _ride_text() -> String:
+	var lines := PackedStringArray()
+	if _bus.moving and not _route.is_empty() and _leg < _route.size():
+		var next: Dictionary = _route[_leg]
+		var d := Vector2(_bus.global_position.x - (next["pos"] as Vector3).x, _bus.global_position.z - (next["pos"] as Vector3).z).length()
+		lines.append("ON THE COACH   next stop: %s   %d m" % [str(next["name"]), int(d)])
+		var rest := PackedStringArray()
+		for i in range(_leg + 1, _route.size()):
+			rest.append(str((_route[i] as Dictionary)["name"]))
+		if not rest.is_empty():
+			lines.append("then: " + ", ".join(rest))
+	elif not _here.is_empty():
+		var id := str(_here["id"])
+		if id == "":
+			lines.append("CENTRAL STATION   [%s] get off" % Keybinds.label("use"))
+		else:
+			lines.append("%s   [%s] get off and visit the colony   (coach leaves in %d s)" % [str(_here["name"]), Keybinds.label("use"), maxi(0, int(_wait))])
+	return "\n".join(lines)
+
+
+func _refresh_ride() -> void:
+	if _ride_label != null:
+		_ride_label.text = _ride_text()
+
+
+# --- Station landmark: sign, beacon, departures board, pointer ---
+
+func _build_landmark() -> void:
+	var root := Node3D.new()
+	add_child(root)
+	var st := Layout.STATION
+	var ground := TradeSim.terrain_height(st.x, st.z)
+	root.global_position = Vector3(st.x, ground, st.z)
+	# A tall cyan column of light that can be seen across the whole compound.
+	var beam := MeshInstance3D.new()
+	var beam_mesh := CylinderMesh.new()
+	beam_mesh.top_radius = 0.35
+	beam_mesh.bottom_radius = 0.6
+	beam_mesh.height = 90.0
+	beam_mesh.radial_segments = 8
+	beam_mesh.rings = 1
+	beam.mesh = beam_mesh
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.albedo_color = Color(0.3, 0.88, 1.0, 0.3)
+	beam_mat.emission_enabled = true
+	beam_mat.emission = Color(0.3, 0.88, 1.0)
+	beam_mat.emission_energy_multiplier = 1.8
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.material_override = beam_mat
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = Vector3(0.0, 45.0, -6.0)
+	root.add_child(beam)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.3, 0.88, 1.0)
+	light.light_energy = 1.4
+	light.omni_range = 24.0
+	light.position = Vector3(0.0, 5.0, -3.0)
+	root.add_child(light)
+	# A big lit sign on two posts behind the shelter.
+	var post_mat := _mat(Color(0.2, 0.22, 0.26))
+	for x in [-5.0, 5.0]:
+		var post := MeshInstance3D.new()
+		var post_mesh := BoxMesh.new()
+		post_mesh.size = Vector3(0.3, 8.0, 0.3)
+		post.mesh = post_mesh
+		post.material_override = post_mat
+		post.position = Vector3(x, 4.0, -6.5)
+		root.add_child(post)
+	var panel := MeshInstance3D.new()
+	var panel_mesh := BoxMesh.new()
+	panel_mesh.size = Vector3(11.0, 2.6, 0.3)
+	panel.mesh = panel_mesh
+	var panel_mat := _mat(Color(0.04, 0.12, 0.18))
+	panel_mat.emission_enabled = true
+	panel_mat.emission = Color(0.05, 0.3, 0.4)
+	panel_mat.emission_energy_multiplier = 0.8
+	panel.material_override = panel_mat
+	panel.position = Vector3(0.0, 7.4, -6.5)
+	root.add_child(panel)
+	for side in [-1.0, 1.0]:
+		var title := Label3D.new()
+		title.text = "BUS STATION"
+		title.font_size = 150
+		title.pixel_size = 0.012
+		title.outline_size = 10
+		title.modulate = Color(0.5, 1.0, 1.0)
+		title.position = Vector3(0.0, 7.5, -6.5 + side * 0.2)
+		title.rotation.y = 0.0 if side > 0.0 else PI
+		root.add_child(title)
+	# Departures board on a stand next to the kiosk, and the call button.
+	var stand := MeshInstance3D.new()
+	var stand_mesh := BoxMesh.new()
+	stand_mesh.size = Vector3(4.2, 2.6, 0.2)
+	stand.mesh = stand_mesh
+	stand.material_override = _mat(Color(0.05, 0.08, 0.12))
+	stand.position = Vector3(7.0, 2.2, 0.0)
+	root.add_child(stand)
+	var leg := MeshInstance3D.new()
+	var leg_mesh := BoxMesh.new()
+	leg_mesh.size = Vector3(0.25, 1.0, 0.25)
+	leg.mesh = leg_mesh
+	leg.material_override = post_mat
+	leg.position = Vector3(7.0, 0.5, 0.0)
+	root.add_child(leg)
+	_board = Label3D.new()
+	_board.font_size = 40
+	_board.pixel_size = 0.0085
+	_board.outline_size = 6
+	_board.modulate = Color(0.7, 1.0, 1.0)
+	_board.position = Vector3(7.0, 2.2, 0.13)
+	root.add_child(_board)
+	# Painted bay on the road where the coach halts.
+	var bay := Label3D.new()
+	bay.text = "BUS"
+	bay.font_size = 200
+	bay.pixel_size = 0.02
+	bay.modulate = Color(0.95, 0.75, 0.2)
+	bay.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	bay.global_position = Vector3(Layout.COACH_BAY.x + 2.5, TradeSim.terrain_height(Layout.COACH_BAY.x, Layout.COACH_BAY.z) + 0.35, Layout.COACH_BAY.z)
+	add_child(bay)
+	_refresh_board()
+
+
+func _refresh_board() -> void:
+	if _board == null:
+		return
+	var lines := PackedStringArray(["DEPARTURES"])
+	if _bus != null and not _route.is_empty():
+		var idx := 0 if _leg >= _route.size() else _leg
+		var next: Dictionary = _route[idx]
+		var at_station := Vector2(_bus.global_position.x - Layout.COACH_BAY.x, _bus.global_position.z - Layout.COACH_BAY.z).length() < 6.0
+		if at_station and not _bus.moving:
+			lines.append("Coach at the platform")
+			lines.append("Next stop: %s" % str(next["name"]))
+			lines.append("Leaves in %d s" % maxi(0, int(_wait)))
+			lines.append("[%s] board" % Keybinds.label("use"))
+		else:
+			lines.append("Coach is out on its route")
+			lines.append("Heading to: %s" % str(next["name"]))
+			lines.append("[%s] here: call the coach" % Keybinds.label("use"))
+	_board.text = "\n".join(lines)
+
+
+## A small pointer for the player: where the bus station is, while they are outside.
+func _build_guide() -> void:
+	_guide_layer = CanvasLayer.new()
+	_guide_layer.layer = 5
+	add_child(_guide_layer)
+	_guide = Label.new()
+	_guide.anchor_left = 1.0
+	_guide.anchor_right = 1.0
+	_guide.offset_left = -300.0
+	_guide.offset_right = -20.0
+	_guide.offset_top = 150.0
+	_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_guide.add_theme_font_size_override("font_size", 16)
+	_guide.add_theme_constant_override("outline_size", 6)
+	_guide.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	_guide.add_theme_color_override("font_color", Color(0.5, 1.0, 1.0, 0.85))
+	_guide_layer.add_child(_guide)
+
+
+func _refresh_guide() -> void:
+	if _guide == null:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null or not player.visible or _rider != null:
+		_guide.text = ""
+		return
+	var to := Layout.STATION - player.global_position
+	var dist := Vector2(to.x, to.z).length()
+	if dist < 14.0:
+		_guide.text = ""
+		return
+	# Compass direction (north is -Z).
+	var names := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var bearing := fposmod(rad_to_deg(atan2(to.x, -to.z)), 360.0)
+	var dir_name: String = names[int(roundf(bearing / 45.0)) % 8]
+	_guide.text = "Bus station  %d m  %s" % [int(dist), dir_name]
 
 
 func _entry_for(stop_name: String) -> Dictionary:

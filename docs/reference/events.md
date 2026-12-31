@@ -56,7 +56,7 @@ Back to [index](README.md).
 ## `base_attacked(strength: int)`
 
 - **Emitted by:** `autoload/game_manager.gd`
-- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/radio_chatter.gd`, `scenes/interior/lighthouse_interior.gd`
+- **Listened to by:** `autoload/music.gd`, `autoload/sfx.gd`, `scenes/base/coach_service.gd`, `scenes/base/radio_chatter.gd`, `scenes/interior/lighthouse_interior.gd`
 
 
 ## `hive_pulse(strength: int)`

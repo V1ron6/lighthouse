@@ -279,6 +279,7 @@ func _ready() -> void:
 		add_child(coaches)
 		coaches.setup(_colonies, _chatter)
 		_coaches = coaches
+		coaches.rider_exit.connect(_on_coach_exit)
 		if _events != null:
 			_events.markers.append({"pos": Layout.STATION, "colour": Color(0.3, 0.88, 1.0), "label": "Bus station"})
 			_events.markers.append({"pos": Layout.BARRACKS, "colour": Color(0.5, 1.0, 0.6), "label": "Barracks"})
@@ -499,6 +500,25 @@ func _on_missile_finished(impact: Vector3) -> void:
 		_hud.show_alert("The missile came down on the lighthouse grounds!", 3.5)
 	else:
 		_hud.show_banner("Missile detonated.", 2.5)
+
+
+## Stage 117: the passenger gets off the coach, at the station or at a colony's stop.
+func _on_coach_exit(colony_id: String, forced: bool) -> void:
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_player.visible = true
+	_player.add_to_group("player")
+	_player.camera.make_current()
+	if colony_id == "" or forced:
+		_player.global_position = Layout.COACH_BAY + Vector3(4.0, 1.0, -6.0)
+		if forced:
+			_hud.show_alert("Recalled to the lighthouse. The base is under attack!", 3.5)
+		else:
+			_hud.show_banner("Central Station.", 2.5)
+		return
+	TownScript.pending = colony_id
+	GameManager.dock = {"craft": -1, "colony": colony_id, "name": "Coach", "pad": Vector3.INF}
+	GameManager.save_game()
+	SceneLoader.go("res://scenes/colonies/colony_town.tscn")
 
 
 func _build_turrets() -> void:
@@ -977,6 +997,10 @@ func _colony_near() -> Dictionary:
 
 
 func _update_prompt() -> void:
+	if _coaches != null and _coaches.riding():
+		_hud.hide_action()
+		_prompt_shown = false
+		return
 	if _talk_panel != null or _missile != null:
 		if _missile != null:
 			_hud.hide_action()
@@ -1024,7 +1048,10 @@ func _update_prompt() -> void:
 			text = "Command table: direct the soldiers [%s]" % Keybinds.label("use")
 			_hud.show_flight_bar(0)
 		elif _coaches != null and _player != null and not _coaches.ride_offer(_player.global_position).is_empty():
-			text = "Ride the coach to %s [%s]" % [_coaches.ride_offer(_player.global_position)["name"], Keybinds.label("use")]
+			text = "Board the coach to %s [%s]" % [_coaches.ride_offer(_player.global_position)["name"], Keybinds.label("use")]
+			_hud.show_flight_bar(0)
+		elif _coaches != null and _player != null and _coaches.call_offer(_player.global_position):
+			text = "Call the coach to the station [%s]" % Keybinds.label("use")
 			_hud.show_flight_bar(0)
 		elif not tower.is_empty():
 			text = "%s [%s]" % [tower["text"], Keybinds.label("use")]
@@ -1112,10 +1139,18 @@ func _on_action_pressed() -> void:
 		if _coaches != null and _player != null:
 			var ride: Dictionary = _coaches.ride_offer(_player.global_position)
 			if not ride.is_empty():
-				TownScript.pending = str(ride["id"])
-				GameManager.dock = {"craft": -1, "colony": str(ride["id"]), "name": "Coach", "pad": Vector3.INF}
-				GameManager.save_game()
-				SceneLoader.go("res://scenes/colonies/colony_town.tscn")
+				# Stage 117: board as a passenger; the body stays here, hidden, like on a turret.
+				_player.remove_from_group("player")
+				_player.visible = false
+				_player.velocity = Vector3.ZERO
+				_player.process_mode = Node.PROCESS_MODE_DISABLED
+				_hud.hide_action()
+				_coaches.board(_player)
+				_hud.show_banner("You are on the coach.", 2.5)
+				return
+			if _coaches.call_offer(_player.global_position):
+				_coaches.call_coach()
+				_hud.show_banner("The coach is on its way.", 2.5)
 				return
 		var tower := _tower_target()
 		if not tower.is_empty():
@@ -1131,13 +1166,17 @@ func _on_action_pressed() -> void:
 func _resume_dock() -> void:
 	var dock: Dictionary = GameManager.dock
 	GameManager.dock = {}
-	if dock.is_empty() or dock.get("pad", Vector3.INF) == Vector3.INF:
+	if dock.is_empty():
+		return
+	if str(dock.get("name", "")) == "Coach":
+		# Stage 117: back from a colony by coach (this branch used to be unreachable): step
+		# off at the bus station.
+		if _player != null:
+			_player.global_position = Layout.COACH_BAY + Vector3(4.0, 1.0, -6.0)
+		return
+	if dock.get("pad", Vector3.INF) == Vector3.INF:
 		return
 	var index := int(dock["craft"])
-	if index == -1 and _player != null:
-		# Back from a colony by coach: step off at the bus station.
-		_player.global_position = Layout.COACH_BAY + Vector3(7.0, 1.0, 6.0)
-		return
 	if index < 0 or index >= _craft.size():
 		return
 	var colony := {}

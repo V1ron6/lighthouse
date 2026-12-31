@@ -100,13 +100,15 @@ Back to [index](README.md).
 
 ## `scenes/base/coach_service.gd`
 
-**What it is:** Stage 83: the civilian coach. A white-and-amber coach runs a loop from the lighthouse gate to every standing colony's bus stop and back, so ordinary people can travel between colonies. It halts 20 s at each stop: waiting passengers walk to the door and board, others step off and walk to the shelter. Fallen colonies are skipped (the route is rebuilt every lap), and the tower radio calls departures and arrivals. Pure scenery; nothing to board.
+**What it is:** Stage 83: the civilian coach. A white-and-amber coach runs a loop from the lighthouse gate to every standing colony's bus stop and back, so ordinary people can travel between colonies. It halts 20 s at each stop: waiting passengers walk to the door and board, others step off and walk to the shelter. Fallen colonies are skipped (the route is rebuilt every lap), and the tower radio calls departures and arrivals. Stage 117: the station has a beacon, a sign and a live departures board; the player can call the coach, board it as a passenger (window seat), ride the loop and get off at any stop.
 
 **Script:** extends `Node`.
 
-**Public functions:** `setup()`, `ride_offer()`
+**Signals:** `rider_exit(colony_id: String, forced: bool)`
 
-**Constants:** `COACH_SPEED`, `HALT_TIME`, `FIRST_DEPARTURE`, `PASSENGER_SPEED`, `SHELTER_OFFSET`, `COATS`, `NAMES`
+**Public functions:** `setup()`, `ride_offer()`, `call_offer()`, `call_coach()`, `kiosk_position()`, `riding()`, `board()`
+
+**Constants:** `COACH_SPEED`, `HALT_TIME`, `FIRST_DEPARTURE`, `PASSENGER_SPEED`, `SHELTER_OFFSET`, `SEAT`, `LOOK_SPEED`, `COATS`, `NAMES`
 
 **Used by:**
 
