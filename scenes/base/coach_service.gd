@@ -21,7 +21,7 @@ const HALT_TIME := 20.0
 const FIRST_DEPARTURE := 25.0
 const PASSENGER_SPEED := 2.2
 const SHELTER_OFFSET := 9.0
-const SEAT := Vector3(-0.9, 2.1, -1.5)  ## window seat, bus-local (the bus faces -Z)
+const SEAT := Vector3(-0.85, 2.6, -1.2)  ## window seat, bus-local (the bus faces -Z)
 const LOOK_SPEED := 0.003
 
 const COATS := [Color(0.8, 0.3, 0.25), Color(0.25, 0.5, 0.8), Color(0.9, 0.75, 0.2), Color(0.3, 0.65, 0.4), Color(0.6, 0.4, 0.7), Color(0.9, 0.9, 0.85)]
@@ -418,6 +418,12 @@ func _build_landmark() -> void:
 
 
 func _refresh_board() -> void:
+	if _bus != null:
+		_bus.set_passengers(_riders)
+		if _bus.moving and _leg < _route.size():
+			_bus.set_display("NEXT: %s" % str((_route[_leg] as Dictionary)["name"]).to_upper())
+		elif not _here.is_empty():
+			_bus.set_display("%s" % str(_here["name"]).to_upper())
 	if _board == null:
 		return
 	var lines := PackedStringArray(["DEPARTURES"])

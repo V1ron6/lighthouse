@@ -10,7 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - Ride as a passenger: Use at the parked coach boards you. Your body is parked and hidden (like on a turret) and the camera sits in a window seat of the coach with mouse look. The coach drives its loop; the screen shows the next stop, distance and the stops after it. While it is halted at a colony stop, Use gets you off and takes you into that colony. At Central Station it drops you at the platform. Boarding makes the coach leave about 3 s later.
 - A raid recalls you: if the base is attacked while you ride, you are put back at the station with an alert.
 - Fix: coming back from a colony by coach never moved the player (the branch in `_resume_dock` was unreachable); you now step off at the station.
-- Known limits: the bus is solid, so from the seat you see the world through its walls, with no interior yet; you can only board at the station, not at colony stops.
+- Stage 117b, coach interior (`road_bus.gd`): the coach body is now a hollow shell (side walls with window openings, front and rear walls, roof, floor) with see-through glass. Inside: five rows of paired seats either side of an aisle runner, yellow grab poles and a ceiling rail, stop buttons, ceiling light strips with a soft light, a cab with dash, glowing gauges, steering wheel and driver's seat, and a "NEXT: stop" display over the windscreen that the coach service keeps up to date. Up to 16 seated passengers appear, matching the rider count. The window seat camera moved to (-0.85, 2.6, -1.2). The troop bus is still solid.
+- Known limit: you can only board at the station, not at colony stops.
 
 ## Stage 116 - Jet and buggy remodel
 

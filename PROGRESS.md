@@ -273,3 +273,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 115: first-run fixes (silo off depot, glove block, interior boards, detailed missile). NOT TESTED.
 - Stage 116: jet and buggy remodel (lofted fuselage, cockpit, finer buggy). NOT TESTED.
 - Stage 117: bus station landmark, call the coach, ride as a passenger to any colony. NOT TESTED.
+- Stage 117b: coach interior (hollow shell, seats, cab, display, passengers). NOT TESTED.

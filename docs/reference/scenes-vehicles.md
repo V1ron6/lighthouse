@@ -113,9 +113,9 @@ Back to [index](README.md).
 
 **Signals:** `arrived`
 
-**Public functions:** `setup()`, `door_position()`, `goto()`
+**Public functions:** `setup()`, `door_position()`, `goto()`, `set_passengers()`, `set_display()`
 
-**Constants:** `LENGTH`, `WIDTH`, `HIDE_DISTANCE`
+**Constants:** `LENGTH`, `WIDTH`, `HIDE_DISTANCE`, `SEAT_ROWS`
 
 **Used by:**
 
