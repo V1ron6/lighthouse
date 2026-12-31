@@ -151,6 +151,7 @@ Back to [index](README.md).
 - `scenes/base/turret.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/vehicles/ground_vehicle.gd` (path reference (preload/load/scene change))
+- `scripts/aircraft_kit.gd` (path reference (preload/load/scene change))
 - `scripts/world_env.gd` (path reference (preload/load/scene change))
 
 

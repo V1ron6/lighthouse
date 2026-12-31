@@ -245,7 +245,7 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 101: grenades, EMP, weapon tuning. NOT TESTED.
 - Stage 102: story for the Hallucination arc (20 radio transmissions, ending epilogue). NOT TESTED.
 - Stage 103: gun tower pads, building and upgrading towers (levels 1-3). NOT TESTED.
-- Roadmap: 116 export .exe, more fixes from testing.
+- Roadmap: 117 bus drop-off and rides, 118 coast and colony surroundings, 119 hive aliens, 120 expeditions and caves, 121 environment overhaul, 122 testing (next year), 123 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.
@@ -271,3 +271,4 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 113: lighting and atmosphere (bloom, grading, night lights, light pools, Glow setting). NOT TESTED.
 - Stage 114: missile silo (rank-locked, one a day, mouse-guided ballistic missile with nose camera). NOT TESTED.
 - Stage 115: first-run fixes (silo off depot, glove block, interior boards, detailed missile). NOT TESTED.
+- Stage 116: jet and buggy remodel (lofted fuselage, cockpit, finer buggy). NOT TESTED.

@@ -110,6 +110,13 @@ func _wheel(pos: Vector3, radius: float, width: float) -> void:
 	_tube(holder, radius, width, Vector3.ZERO, _m(Color(0.07, 0.07, 0.08), 0.0, 0.0), Vector3(0, 0, PI * 0.5), 10)
 	_tube(holder, radius * 0.5, width * 1.05, Vector3.ZERO, _m(Color(0.6, 0.62, 0.68), 0.0, 0.7), Vector3(0, 0, PI * 0.5), 8)
 	_part(holder, Vector3(width * 1.1, radius * 1.5, radius * 0.18), Vector3.ZERO, _m(Color(0.3, 0.3, 0.34)))
+	if radius >= 0.45:
+		# Stage 116: tread blocks round the tyre (they show the spin) and a drilled brake disc.
+		var tread := _m(Color(0.03, 0.03, 0.035), 0.0, 0.0)
+		for lug in 8:
+			var ang := TAU * float(lug) / 8.0
+			_part(holder, Vector3(width * 1.04, radius * 0.16, radius * 0.34), Vector3(0.0, cos(ang) * radius, sin(ang) * radius), tread, Vector3(-ang, 0.0, 0.0))
+		_tube(holder, radius * 0.4, width * 0.3, Vector3.ZERO, _m(Color(0.45, 0.46, 0.5), 0.0, 0.9), Vector3(0, 0, PI * 0.5), 12)
 	_wheels.append(holder)
 	_wheel_radius = radius
 
@@ -155,6 +162,7 @@ func _build_buggy(hull_color: Color, accent: Color) -> void:
 	_lights(-1.8, 0.2, 0.55, accent)
 	_detail_buggy(body, dark, accent)
 	_detail112("buggy")
+	_detail116_buggy(hull_color, accent)
 
 
 func _build_armoured_car(hull_color: Color, accent: Color) -> void:
@@ -819,3 +827,75 @@ func _detail112(kind: String) -> void:
 					top.tube_z(steel, Vector3(side * 1.05, 0.2, -0.5 + 0.13 * float(k)), 0.04, 0.2, 6)
 	hull.flush(_model)
 	top.flush(_turret if _turret != null else _model)
+
+
+## Stage 116: the buggy rebuilt with finer parts: a tube roll cage with cross braces, bucket seats
+## with harnesses, dash and steering wheel, a rear engine bay with finned block, air filter and
+## twin pipes, coil-over springs on the dampers, a lofted bonnet and fuel cell, LED bar, spare
+## tyre, tow hooks, mud flaps and a sump guard.
+func _detail116_buggy(hull_color: Color, accent: Color) -> void:
+	var b := DetailKit.Batch.new()
+	var body := DetailKit.mat(hull_color, 0.0, 0.4, 0.55)
+	var tube := DetailKit.mat(Color(0.12, 0.13, 0.16), 0.0, 0.6, 0.5)
+	var steel := DetailKit.mat(Color(0.55, 0.58, 0.64), 0.0, 0.9, 0.35)
+	var rubber := DetailKit.mat(Color(0.05, 0.05, 0.06), 0.0, 0.0, 0.9)
+	var seat := DetailKit.mat(Color(0.16, 0.16, 0.2), 0.0, 0.0, 0.9)
+	var harness := DetailKit.mat(Color(0.85, 0.35, 0.1), 0.0, 0.0, 0.8)
+	var spring := DetailKit.mat(Color(0.9, 0.7, 0.1), 0.0, 0.5, 0.5)
+	var lamp := DetailKit.mat(Color(1.0, 0.97, 0.85), 2.4)
+	var glow := DetailKit.mat(accent, 1.6)
+	var dial := DetailKit.mat(Color(0.3, 1.0, 0.8), 1.5)
+	# Roll cage: a front hoop, a main hoop and diagonal braces, all in round tube.
+	for side in [-1.0, 1.0]:
+		b.cyl(tube, Vector3(side * 0.7, 0.9, -0.2), 0.035, 0.9, 6)
+		b.cyl(tube, Vector3(side * 0.7, 0.85, 0.85), 0.035, 0.95, 6)
+		b.tube_z(tube, Vector3(side * 0.7, 1.28, 0.3), 0.035, 1.1, 6)
+		b.box(tube, Vector3(side * 0.7, 0.95, 0.3), Vector3(0.05, 0.05, 1.3), Basis(Vector3.RIGHT, 0.0))
+		b.box(tube, Vector3(side * 0.5, 0.95, -0.6), Vector3(0.05, 0.05, 0.9), Basis(Vector3.RIGHT, -0.28))
+	b.tube_x(tube, Vector3(0.0, 1.28, 0.9), 0.035, 1.4, 6)
+	b.tube_x(tube, Vector3(0.0, 0.7, 0.9), 0.03, 1.4, 6)
+	b.box(tube, Vector3(0.0, 1.0, 0.9), Vector3(1.3, 0.04, 0.04), Basis(Vector3.BACK, 0.7))
+	b.box(tube, Vector3(0.0, 1.0, 0.9), Vector3(1.3, 0.04, 0.04), Basis(Vector3.BACK, -0.7))
+	# Bucket seats with side bolsters, headrests and harness straps; dash with dials and wheel.
+	for side in [-0.34, 0.34]:
+		b.box(seat, Vector3(side, 0.32, 0.5), Vector3(0.5, 0.1, 0.5))
+		b.box(seat, Vector3(side, 0.62, 0.74), Vector3(0.46, 0.55, 0.1), Basis(Vector3.RIGHT, -0.12))
+		b.box(seat, Vector3(side - signf(side) * 0.22, 0.5, 0.55), Vector3(0.08, 0.3, 0.4))
+		b.box(seat, Vector3(side, 0.95, 0.78), Vector3(0.26, 0.14, 0.08))
+		b.box(harness, Vector3(side - 0.1, 0.72, 0.66), Vector3(0.05, 0.5, 0.015), Basis(Vector3.BACK, 0.25))
+		b.box(harness, Vector3(side + 0.1, 0.72, 0.66), Vector3(0.05, 0.5, 0.015), Basis(Vector3.BACK, -0.25))
+	b.box(tube, Vector3(0.0, 0.42, -0.45), Vector3(1.3, 0.22, 0.4))
+	b.box(dial, Vector3(-0.3, 0.55, -0.27), Vector3(0.2, 0.1, 0.01))
+	b.box(dial, Vector3(0.3, 0.55, -0.27), Vector3(0.12, 0.08, 0.01))
+	b.cyl(steel, Vector3(-0.34, 0.5, -0.12), 0.02, 0.4, 6, -1.0)
+	b.ring(rubber, Vector3(-0.34, 0.68, -0.05), 0.15, 0.02, 14)
+	# Rear engine bay: finned block, air filter, intake snorkel and twin exhaust pipes.
+	b.box(tube, Vector3(0.0, 0.28, 1.65), Vector3(0.9, 0.4, 0.7))
+	for k in 6:
+		b.box(steel, Vector3(0.0, 0.5, 1.4 + 0.12 * float(k)), Vector3(0.84, 0.03, 0.06))
+	b.cyl(steel, Vector3(-0.28, 0.62, 1.7), 0.14, 0.2, 10)
+	b.cyl(tube, Vector3(-0.28, 0.76, 1.7), 0.1, 0.08, 8)
+	b.cyl(rubber, Vector3(-0.72, 0.9, 1.0), 0.06, 1.1, 6)
+	for side in [-1.0, 1.0]:
+		b.tube_z(steel, Vector3(side * 0.32, 0.12, 2.15), 0.07, 0.6, 8)
+		b.tube_z(rubber, Vector3(side * 0.32, 0.12, 2.46), 0.045, 0.06, 8)
+	# Coil springs round each damper, with spring seats.
+	for side in [-1.0, 1.0]:
+		for z in [-1.2, 1.2]:
+			for k in 5:
+				b.ring(spring, Vector3(side * 0.78 - side * 0.03 * float(k - 2), -0.1 + 0.1 * float(k), z), 0.06, 0.012, 8)
+	# Lofted bonnet and a fuel cell behind the seats.
+	b.loft(body, [Vector4(-1.9, 0.5, 0.04, 0.18), Vector4(-1.4, 0.68, 0.1, 0.24), Vector4(-0.7, 0.7, 0.08, 0.32)], 8)
+	b.loft(tube, [Vector4(0.95, 0.3, 0.14, 0.25), Vector4(1.2, 0.36, 0.2, 0.28), Vector4(1.45, 0.3, 0.14, 0.25)], 8)
+	# LED bar on the cage, tow hooks, spare tyre, mud flaps and a sump guard.
+	b.box(lamp, Vector3(0.0, 1.36, -0.22), Vector3(1.1, 0.07, 0.07))
+	for k in 8:
+		b.box(glow, Vector3(-0.49 + 0.14 * float(k), 1.36, -0.26), Vector3(0.03, 0.05, 0.02))
+	for side in [-1.0, 1.0]:
+		b.ring(steel, Vector3(side * 0.4, -0.12, -2.0), 0.06, 0.012, 8)
+		b.box(rubber, Vector3(side * 1.0, -0.35, 1.7), Vector3(0.04, 0.3, 0.4))
+		b.box(rubber, Vector3(side * 1.0, -0.35, -1.5), Vector3(0.04, 0.3, 0.35))
+	b.tube_z(rubber, Vector3(0.0, 0.62, 2.28), 0.3, 0.2, 12)
+	b.tube_z(steel, Vector3(0.0, 0.62, 2.39), 0.12, 0.04, 8)
+	b.box(steel, Vector3(0.0, -0.32, -0.2), Vector3(1.1, 0.04, 2.4))
+	b.flush(_model)

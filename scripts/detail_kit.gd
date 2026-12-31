@@ -165,6 +165,44 @@ class Batch extends RefCounted:
 		mesh.rings = 4
 		_put(material, mesh, Transform3D(Basis.IDENTITY, pos))
 
+	## Stage 116: a lofted body along Z (a fuselage, a canopy, a pod). Each section is
+	## Vector4(z, half_width, half_height, centre_y); neighbouring sections are joined by
+	## flat-shaded quads around an n-sided ring. `x` shifts the whole body sideways.
+	func loft(material: Material, sections: Array, sides: int = 10, x: float = 0.0) -> void:
+		if sections.size() < 2:
+			return
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in sections.size() - 1:
+			var s0: Vector4 = sections[i]
+			var s1: Vector4 = sections[i + 1]
+			for k in sides:
+				var a0 := TAU * float(k) / float(sides)
+				var a1 := TAU * float(k + 1) / float(sides)
+				var p00 := Vector3(x + cos(a0) * s0.y, s0.w + sin(a0) * s0.z, s0.x)
+				var p01 := Vector3(x + cos(a1) * s0.y, s0.w + sin(a1) * s0.z, s0.x)
+				var p10 := Vector3(x + cos(a0) * s1.y, s1.w + sin(a0) * s1.z, s1.x)
+				var p11 := Vector3(x + cos(a1) * s1.y, s1.w + sin(a1) * s1.z, s1.x)
+				var centre := Vector3(x, (s0.w + s1.w) * 0.5, (s0.x + s1.x) * 0.5)
+				_tri(st, p00, p10, p11, centre)
+				_tri(st, p00, p11, p01, centre)
+		st.generate_normals()
+		_put(material, st.commit(), Transform3D.IDENTITY)
+
+	## One triangle wound so that its front face points away from `centre`.
+	func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, centre: Vector3) -> void:
+		var n := (b - a).cross(c - a)
+		if n.length_squared() < 0.0000001:
+			return
+		var out := ((a + b + c) / 3.0 - centre)
+		if n.dot(out) > 0.0:
+			var t := b
+			b = c
+			c = t
+		st.add_vertex(a)
+		st.add_vertex(b)
+		st.add_vertex(c)
+
 	## Builds one mesh per material under `parent`.
 	func flush(parent: Node) -> void:
 		for material in _parts:

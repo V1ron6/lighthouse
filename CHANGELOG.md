@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 116 - Jet and buggy remodel
+
+- `detail_kit.gd`: new `Batch.loft(material, sections, sides, x)` builds a flat-shaded lofted body along Z from cross-sections (z, half width, half height, centre y).
+- Jet (`aircraft_kit.gd`): the stretched-blob fuselage, prism nose and blob canopy are replaced by lofted shapes (pointed nose, chined forward body, wide waist, tapering tail, glass canopy). Added a cockpit tub with ejection seat, harness, stick and HUD glass; IRST ball and chin sensor; nose strakes and wing-root fairings; intake splitter plates and ramps; nozzle liner rings with glowing cores; flare dispensers; fin tip lights; a lofted drop tank on the centreline with fins; wingtip missiles; leading-edge rivet rows; and canard strakes on the interceptor.
+- Buggy (`ground_vehicle.gd`, `_detail116_buggy`): round-tube roll cage with hoops and cross braces, bucket seats with bolsters, headrests and harnesses, dash with dials and steering wheel, rear engine bay with finned block, air filter, snorkel and twin exhausts, coil-over springs, a lofted bonnet and fuel cell, LED bar, tow hooks, spare tyre, mud flaps and a sump guard. Wheels with radius 0.45 or more (buggy, armoured car) get eight tread blocks and a brake disc.
+- NOT TESTED in Godot. Loft winding is chosen per triangle (front face away from the section centre), so if a lofted part looks inside-out or missing, report it.
+
 ## Stage 115 - First-run fixes
 
 First fixes from the user's first run in Godot (screenshots).

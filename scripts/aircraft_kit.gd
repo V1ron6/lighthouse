@@ -6,6 +6,7 @@ extends RefCounted
 
 const Kit := preload("res://scripts/character_kit.gd")
 const Fx := preload("res://scripts/fx.gd")
+const DetailKit := preload("res://scripts/detail_kit.gd")
 
 
 static func jet(hull_color: Color, accent: Color, interceptor: bool = false) -> Node3D:
@@ -18,11 +19,8 @@ static func jet(hull_color: Color, accent: Color, interceptor: bool = false) -> 
 	burner.emission_energy_multiplier = 1.0
 	rig.set_meta("afterburner", burner)
 
-	# Fuselage, nose and canopy.
-	Kit._part(rig, Kit._blob(0.5), hull, Vector3(0.0, 0.0, 0.2), Vector3.ZERO, Vector3(1.0, 0.85, 5.5))
-	var nose_length := 2.0 if interceptor else 1.5
-	Kit._part(rig, Kit._prism(Vector3(0.75, nose_length, 0.65)), hull, Vector3(0.0, 0.0, -2.6 - nose_length * 0.3), Vector3(-PI * 0.5, 0.0, 0.0))
-	Kit._part(rig, Kit._blob(0.4), canopy, Vector3(0.0, 0.38, -0.9), Vector3.ZERO, Vector3(0.8, 0.7, 2.1))
+	# Fuselage, nose and canopy (Stage 116: lofted instead of a stretched blob).
+	_jet_body(rig, hull, canopy, interceptor)
 
 	for side in [-1.0, 1.0]:
 		# Swept wings with glowing tips.
@@ -77,6 +75,7 @@ static func jet(hull_color: Color, accent: Color, interceptor: bool = false) -> 
 		Kit._part(rig, Kit._blob(0.11), dark, Vector3(side * 0.6, -0.68, 0.9), Vector3.ZERO, Vector3(0.5, 1.0, 1.0))
 	Kit._part(rig, Kit._blob(0.09), dark, Vector3(0.0, -0.68, -1.2), Vector3.ZERO, Vector3(0.5, 1.0, 1.0))
 	_jet_extra(rig, dark, interceptor)
+	_jet116(rig, hull_color, accent, interceptor)
 	return rig
 
 
@@ -229,3 +228,99 @@ static func _heli_extra(rig: Node3D, hull: Material, dark: Material, glow: Mater
 		_tube(rig, steel, Vector3(0.0, -0.36, -1.5), 0.035, 0.7, Vector3(PI * 0.5, 0.0, 0.0), 6)
 		for k in 3:
 			Kit._part(rig, Kit._box(Vector3(0.12, 0.02, 0.02)), glow, Vector3(0.0, 0.55 - 0.1 * float(k), -1.1 - 0.12 * float(k)))
+
+
+## Stage 116: the fuselage, nose and canopy as lofted shapes with a proper cross-section:
+## a pointed nose, a chined forward body, a wide waist and a tapering tail.
+static func _jet_body(rig: Node3D, hull: Material, canopy: Material, interceptor: bool) -> void:
+	var b := DetailKit.Batch.new()
+	var tip := -4.6 if interceptor else -4.1
+	var body: Array = [
+		Vector4(tip, 0.02, 0.02, -0.02),
+		Vector4(tip + 0.7, 0.12, 0.1, -0.03),
+		Vector4(tip + 1.6, 0.28, 0.22, -0.02),
+		Vector4(-2.0, 0.46, 0.36, 0.0),
+		Vector4(-0.9, 0.58, 0.44, 0.04),
+		Vector4(0.4, 0.62, 0.47, 0.05),
+		Vector4(1.6, 0.56, 0.42, 0.03),
+		Vector4(2.6, 0.46, 0.36, 0.0),
+		Vector4(3.1, 0.4, 0.32, -0.02),
+	]
+	b.loft(hull, body, 12)
+	var glass: Array = [
+		Vector4(-2.35, 0.02, 0.02, 0.3),
+		Vector4(-1.95, 0.18, 0.12, 0.38),
+		Vector4(-1.3, 0.3, 0.24, 0.42),
+		Vector4(-0.2, 0.3, 0.22, 0.43),
+		Vector4(0.6, 0.18, 0.12, 0.4),
+		Vector4(1.0, 0.02, 0.02, 0.36),
+	]
+	b.loft(canopy, glass, 10)
+	b.flush(rig)
+
+
+## Stage 116: cockpit tub with ejection seat and HUD glass, intake splitters, chined strakes
+## along the nose, wing root fairings, a lofted weapon pod and drop tanks, cannon port, IRST
+## ball, flare dispensers, a ribbed nozzle liner and tail fin caps.
+static func _jet116(rig: Node3D, hull_color: Color, accent: Color, interceptor: bool) -> void:
+	var hull := DetailKit.mat(hull_color, 0.0, 0.5, 0.5)
+	var dark := DetailKit.mat(hull_color.darkened(0.5), 0.0, 0.4, 0.6)
+	var steel := DetailKit.mat(Color(0.6, 0.63, 0.7), 0.0, 0.9, 0.35)
+	var seat := DetailKit.mat(Color(0.12, 0.12, 0.14), 0.0, 0.1, 0.9)
+	var strap := DetailKit.mat(Color(0.8, 0.5, 0.1), 0.0, 0.0, 0.8)
+	var hud := DetailKit.mat(Color(0.3, 1.0, 0.7), 1.6)
+	var lamp := DetailKit.mat(accent, 1.4)
+	var missile := DetailKit.mat(Color(0.85, 0.86, 0.9), 0.0, 0.4, 0.5)
+	var red := DetailKit.mat(Color(0.85, 0.15, 0.1), 0.0, 0.2, 0.6)
+	var b := DetailKit.Batch.new()
+	# Cockpit: tub, ejection seat with harness, stick and a HUD combiner glass.
+	b.box(dark, Vector3(0.0, 0.3, -0.8), Vector3(0.5, 0.06, 1.4))
+	b.box(seat, Vector3(0.0, 0.42, -0.5), Vector3(0.3, 0.26, 0.08))
+	b.box(seat, Vector3(0.0, 0.3, -0.7), Vector3(0.28, 0.06, 0.3))
+	b.box(strap, Vector3(0.0, 0.46, -0.45), Vector3(0.22, 0.04, 0.03))
+	b.box(strap, Vector3(0.1, 0.4, -0.46), Vector3(0.025, 0.2, 0.02))
+	b.box(strap, Vector3(-0.1, 0.4, -0.46), Vector3(0.025, 0.2, 0.02))
+	b.box(seat, Vector3(0.0, 0.36, -1.15), Vector3(0.025, 0.2, 0.025), Basis(Vector3.RIGHT, -0.3))
+	b.box(dark, Vector3(0.0, 0.34, -1.5), Vector3(0.4, 0.1, 0.35))
+	b.box(hud, Vector3(0.0, 0.5, -1.6), Vector3(0.22, 0.14, 0.012), Basis(Vector3.RIGHT, 0.5))
+	# Nose: chin sensor, IRST ball ahead of the canopy, cannon port and pitot boom.
+	b.ball(dark, Vector3(0.0, 0.12, -2.9), 0.1)
+	b.ball(lamp, Vector3(0.0, 0.2, -2.55), 0.06)
+	b.tube_z(steel, Vector3(0.22, -0.15, -2.95), 0.035, 0.5, 6)
+	# Chined strakes either side of the nose, and wing-root fairings.
+	for side in [-1.0, 1.0]:
+		b.box(hull, Vector3(side * 0.55, 0.0, -1.9), Vector3(0.5, 0.025, 1.8), Basis(Vector3.UP, -side * 0.12))
+		b.box(hull, Vector3(side * 0.75, 0.0, 0.3), Vector3(0.45, 0.2, 1.8), Basis(Vector3.UP, -side * 0.1))
+		# Intake splitter plates and an inner ramp in each intake.
+		b.box(dark, Vector3(side * 0.7, -0.12, -0.8), Vector3(0.02, 0.34, 0.8))
+		b.box(steel, Vector3(side * 0.55, -0.03, -1.0), Vector3(0.28, 0.02, 0.2), Basis(Vector3.RIGHT, 0.4))
+		# Nozzle liner rings and glowing inner core.
+		b.tube_z(steel, Vector3(side * 0.3, -0.05, 2.75), 0.27, 0.06, 12)
+		b.tube_z(dark, Vector3(side * 0.3, -0.05, 2.97), 0.25, 0.04, 12)
+		b.tube_z(lamp, Vector3(side * 0.3, -0.05, 3.03), 0.15, 0.03, 10)
+		# Flare dispensers and fin tip lights.
+		b.box(dark, Vector3(side * 0.7, 0.2, 2.1), Vector3(0.18, 0.1, 0.5))
+		b.box(lamp, Vector3(side * 0.7, 0.2, 2.36), Vector3(0.14, 0.06, 0.02))
+		b.box(steel, Vector3(side * 0.85, 1.22, 2.5), Vector3(0.05, 0.05, 0.3), Basis(Vector3.BACK, -side * 0.3))
+		# Wingtip rail with an extra missile, plus rivet rows along the leading edge.
+		b.tube_z(missile, Vector3(side * 3.18, -0.05, 0.85), 0.055, 1.0, 8)
+		b.cone_z(red, Vector3(side * 3.18, -0.05, 0.35), 0.055, 0.28, 8)
+		for k in 6:
+			b.box(dark, Vector3(side * (0.9 + 0.4 * float(k)), 0.04, -0.15 + 0.2 * float(k) * 0.55), Vector3(0.04, 0.012, 0.04))
+	# Drop tanks / weapon pod on the centreline: a lofted teardrop.
+	var pod: Array = [
+		Vector4(-0.5, 0.02, 0.02, -0.5),
+		Vector4(-0.2, 0.12, 0.1, -0.5),
+		Vector4(0.5, 0.15, 0.13, -0.5),
+		Vector4(1.1, 0.12, 0.1, -0.5),
+		Vector4(1.4, 0.03, 0.03, -0.5),
+	]
+	b.loft(hull, pod, 8)
+	b.box(dark, Vector3(0.0, -0.34, 0.5), Vector3(0.05, 0.12, 0.6))
+	for k in 4:
+		var fa := PI * 0.25 + PI * 0.5 * float(k)
+		b.box(dark, Vector3(cos(fa) * 0.14, -0.5 + sin(fa) * 0.14, 1.25), Vector3(0.02, 0.14, 0.2), Basis(Vector3.BACK, fa - PI * 0.5))
+	if interceptor:
+		for side in [-1.0, 1.0]:
+			b.loft(hull, [Vector4(-2.7, 0.02, 0.02, 0.0), Vector4(-2.3, 0.1, 0.05, 0.0), Vector4(-1.6, 0.14, 0.04, 0.0)], 6, side * 0.35)
+	b.flush(rig)
