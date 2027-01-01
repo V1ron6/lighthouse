@@ -131,6 +131,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
+- `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))

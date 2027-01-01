@@ -38,6 +38,7 @@ Back to [index](README.md).
 
 - `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/radio_chatter.gd` (path reference (preload/load/scene change))
@@ -235,6 +236,23 @@ Back to [index](README.md).
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/coach_service.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/expedition_service.gd`
+
+**What it is:** Stage 120: expeditions and caves. Twelve hidden sites are scattered over the island (six caves, three ore veins, three ruins, fixed for every game by a seed). Every game day a party of two soldiers and a scientist drives out from the lighthouse to the nearest site nobody has found, digs in for a few seconds and reports what they found (radio, points, qubits). You can find a site yourself by walking within 150 m of it. Found sites get a marker beam: - Ore veins pay 25 qubits every game day. - Ruins pay points and a scrap of history. - Caves can be entered (E at the mouth): a tunnel and a crystal chamber built out of sight above the map, with hive guards and a chest (once per cave). Found and looted sites are saved in GameManager.expedition.
+
+**Script:** extends `Node`.
+
+**Public functions:** `prompt()`, `act()`, `inside()`
+
+**Constants:** `SITE_COUNT`, `PARTY_SPEED`, `DISCOVER_RANGE`, `ENTER_RANGE`, `ORE_INCOME`, `CAVE_BASE`, `NAMES`, `SOLDIERS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 
 
 ---

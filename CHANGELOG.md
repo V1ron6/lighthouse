@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 120 - Expeditions and caves
+
+- New `scenes/base/expedition_service.gd` (free roam): twelve hidden sites fixed by a seed (six caves, three ore veins, three ruins), 2.5 to 15 km out, away from the coast, the south bay, colonies and the hive.
+- Every game day (and once, 45 s after load) an expedition jeep (two soldiers and a scientist: speleologist, geologist, anthropologist or archaeologist, names from Ghana and elsewhere) drives from the lighthouse to the nearest undiscovered site at 28 m/s, digs in for 20 s and reports by radio. Found sites get a beam marker. You can find a site yourself by walking within 150 m of it (bonus points).
+- Ore veins pay 25 qubits per day each. Ruins pay points and a line of history. Caves can be entered.
+- Caves: E at the mouth teleports you into a tunnel (40 m) and crystal chamber (28 x 30 m, pillars, glowing crystals, two lights) built out of sight at y 3000 when you enter and freed when you leave. Three hive soldiers guard it. A chest holds 150 to 400 qubits (once per cave). E on the glowing ring leaves.
+- `GameManager.expedition` (found and looted ids) is saved. Prompts hook into `base_defence.gd` (`_expedition_prompt`, action handler).
+
 ## Stage 119 - The hive
 
 - New `scenes/enemies/queen.gd` (extends the heavy): the Queen replaces the floating Mothership as the boss. 2.4 times man size, 1200 hp, intelligence 3, bone crown and glowing brood sac, calls two guard soldiers every 16 s (12 s under half health). The boss mission (`the_mothership` id kept, now named "The Queen") uses her in `mission_runner.gd` and `mission_level.gd`; kill credit is `queen`; ribbon "Queen Slayer" (`kills_queen`); texts, dialogue and story updated; the missile treats her as a boss. `mothership.gd` is left in the project, unused.

@@ -107,6 +107,7 @@ Back to [index](README.md).
 - `scenes/base/compound_life.gd` (autoload `GameManager`)
 - `scenes/base/comrade.gd` (autoload `GameManager`)
 - `scenes/base/dispatch_service.gd` (autoload `GameManager`)
+- `scenes/base/expedition_service.gd` (autoload `GameManager`)
 - `scenes/base/grounds_kit.gd` (autoload `GameManager`)
 - `scenes/base/hive_assault.gd` (autoload `GameManager`)
 - `scenes/base/hive_mind.gd` (autoload `GameManager`)

@@ -38,6 +38,7 @@ const Layout := preload("res://scripts/station_layout.gd")
 const Coast := preload("res://scenes/base/coast.gd")
 const Ocean := preload("res://scenes/base/ocean.gd")
 const HiveMind := preload("res://scenes/base/hive_mind.gd")
+const ExpeditionService := preload("res://scenes/base/expedition_service.gd")
 const ColonyLandmarks := preload("res://scenes/base/colony_landmarks.gd")
 const RoadFurniture := preload("res://scenes/base/road_furniture.gd")
 const GroundDetail := preload("res://scenes/base/ground_detail.gd")
@@ -113,6 +114,7 @@ var _current = null
 var _flying := false
 var _mounted: StaticBody3D = null
 var _silo = null  # MissileSilo
+var _expedition = null  # ExpeditionService (free roam only)
 var _missile = null  # Missile in flight, or null
 ## Stage 103: where each tower pad is (index = pad number), its yaw, the empty-pad markers and the towers.
 var _pad_spots: Array[Vector3] = []
@@ -267,6 +269,12 @@ func _ready() -> void:
 		hive_mind.enemy_parent = self
 		hive_mind.chatter = _chatter
 		add_child(hive_mind)
+		var exped := ExpeditionService.new()
+		exped.colonies = _colonies
+		exped.enemy_parent = self
+		exped.chatter = _chatter
+		add_child(exped)
+		_expedition = exped
 		var dispatch := DispatchService.new()
 		add_child(dispatch)
 		dispatch.setup(_colonies, _chatter, _hud, _player)
@@ -466,6 +474,13 @@ func _build_silo() -> void:
 	_silo = SiloScript.new()
 	_silo.position = SILO_POS
 	add_child(_silo)
+
+
+## Stage 120: "Enter the cave", "Leave the cave" or "Open the chest" when one applies here.
+func _expedition_prompt() -> String:
+	if _expedition == null or _player == null or _flying or _mounted != null:
+		return ""
+	return str(_expedition.prompt(_player.global_position))
 
 
 func _silo_near() -> bool:
@@ -1016,6 +1031,7 @@ func _update_prompt() -> void:
 	var turret_here := _turret_near() if _mounted == null else null
 	var pad_here := _pad_near()
 	var silo_here := _silo_near()
+	var exped_text := _expedition_prompt()
 	if _craft.is_empty() and not _peaceful and turret_here == null and _mounted == null and pad_here < 0 and not silo_here:
 		return
 	var text := ""
@@ -1038,6 +1054,8 @@ func _update_prompt() -> void:
 			text = "Launch the missile [%s]" % Keybinds.label("use")
 		else:
 			text = "Missile silo: %s" % GameManager.missile_status()
+	elif exped_text != "":
+		text = "%s [%s]" % [exped_text, Keybinds.label("use")]
 	elif _near_door():
 		text = "Enter the lighthouse [%s]" % Keybinds.label("use")
 	elif _flying and _current != null:
@@ -1116,6 +1134,8 @@ func _on_action_pressed() -> void:
 		return
 	if _silo_near():
 		_launch_missile()
+		return
+	if _expedition_prompt() != "" and _expedition.act(_player):
 		return
 	if _near_door():
 		GameManager.raid = {}

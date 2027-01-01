@@ -150,6 +150,8 @@ var tower_levels: Dictionary = {}
 var missile_day := -1
 ## Stage 119: the alien hive society (see scripts/hive_state.gd). Saved with the game.
 var hive := {}
+## Stage 120: found and looted expedition sites (scenes/base/expedition_service.gd).
+var expedition := {}
 const TOWER_BUILD_COST := 800
 const TOWER_MAX_LEVEL := 3
 
@@ -366,6 +368,7 @@ func new_game() -> void:
 	tower_levels = {}
 	missile_day = -1
 	hive = {}
+	expedition = {}
 	colony_progress = {}
 	loans.clear()
 	loan_requests.clear()
@@ -1237,6 +1240,7 @@ func _snapshot() -> Dictionary:
 		"tower_levels": tower_levels,
 		"missile_day": missile_day,
 		"hive": hive,
+		"expedition": expedition,
 		"weapon_levels": weapon_levels,
 		"contract_day": contract_day,
 		"colony_progress": colony_progress,
@@ -1352,6 +1356,7 @@ func load_game(slot: int = 1) -> bool:
 			tower_levels[str(pad)] = 1
 	missile_day = int(data.get("missile_day", -1))
 	hive = (data.get("hive", {}) as Dictionary).duplicate(true)
+	expedition = (data.get("expedition", {}) as Dictionary).duplicate(true)
 	var saved_levels: Variant = data.get("weapon_levels", {})
 	weapon_levels = (saved_levels as Dictionary) if typeof(saved_levels) == TYPE_DICTIONARY else {}
 	ending = str(data.get("ending", ""))

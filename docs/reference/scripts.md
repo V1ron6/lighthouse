@@ -132,6 +132,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
+- `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/ocean.gd` (path reference (preload/load/scene change))
