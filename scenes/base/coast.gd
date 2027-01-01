@@ -8,6 +8,7 @@ extends Node3D
 
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const PropBatch := preload("res://scripts/prop_batch.gd")
+const CoastRing := preload("res://scripts/coast_ring.gd")
 
 const A0 := 72.0
 const A1 := 94.0
@@ -45,20 +46,34 @@ func _start_sounds() -> void:
 	add_child(gulls)
 
 
+## Stage 119: a bay, not a wedge. The water starts at the harbour beach and widens, with wandering
+## banks, until it runs out into the ocean at the shoreline (ocean.gd).
+func _bay_point(r: float, u: float, extra: float = 0.0, y: float = SEA_Y) -> Vector3:
+	var w := CoastRing.bay_width(r) + extra * signf(u)
+	var half := rad_to_deg(asin(clampf(w / r, 0.0, 0.95)))
+	var a := CoastRing.BAY_C + u * half
+	var rr := minf(r, CoastRing.shore_radius(a))
+	return at(a, rr, y)
+
+
 func _sea() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var steps := int(A1 - A0)
-	for i in steps:
-		var a0 := A0 + float(i)
-		var a1 := a0 + 1.0
-		var p00 := at(a0, SHORE, SEA_Y)
-		var p01 := at(a1, SHORE, SEA_Y)
-		var p10 := at(a0, FAR, SEA_Y)
-		var p11 := at(a1, FAR, SEA_Y)
-		for v in [p00, p10, p11, p00, p11, p01]:
-			st.set_normal(Vector3.UP)
-			st.add_vertex(v)
+	var rings := 130
+	var cols := 24
+	for k in rings:
+		var r0 := lerpf(SHORE, CoastRing.BAY_END, float(k) / float(rings))
+		var r1 := lerpf(SHORE, CoastRing.BAY_END, float(k + 1) / float(rings))
+		for c in cols:
+			var u0 := -1.0 + 2.0 * float(c) / float(cols)
+			var u1 := -1.0 + 2.0 * float(c + 1) / float(cols)
+			var p00 := _bay_point(r0, u0)
+			var p01 := _bay_point(r0, u1)
+			var p10 := _bay_point(r1, u0)
+			var p11 := _bay_point(r1, u1)
+			for v in [p00, p10, p11, p00, p11, p01]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
 	var shader := Shader.new()
 	shader.code = FarColonies.WATER_SHADER
 	var material := ShaderMaterial.new()
@@ -67,8 +82,46 @@ func _sea() -> void:
 	mi.mesh = st.commit()
 	mi.material_override = material
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 16000.0
+	mi.visibility_range_end = 40000.0
 	add_child(mi)
+	_bay_banks()
+
+
+## Sand and foam along both banks of the bay, and rocks scattered on them.
+func _bay_banks() -> void:
+	var sand := SurfaceTool.new()
+	sand.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var foam := SurfaceTool.new()
+	foam.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 260
+	for side in [-1.0, 1.0]:
+		for k in rings:
+			var r0 := lerpf(SHORE, CoastRing.BAY_END, float(k) / float(rings))
+			var r1 := lerpf(SHORE, CoastRing.BAY_END, float(k + 1) / float(rings))
+			if r1 > CoastRing.shore_radius(CoastRing.BAY_C + side * CoastRing.bay_half_angle(r1)) - 30.0:
+				break
+			_quad(sand, _bay_point(r0, side, 26.0, 0.06), _bay_point(r0, side, -2.0, 0.06), _bay_point(r1, side, 26.0, 0.06), _bay_point(r1, side, -2.0, 0.06))
+			_quad(foam, _bay_point(r0, side, 2.0, SEA_Y + 0.03), _bay_point(r0, side, -6.0, SEA_Y + 0.03), _bay_point(r1, side, 2.0, SEA_Y + 0.03), _bay_point(r1, side, -6.0, SEA_Y + 0.03))
+	_flat(sand, Color(0.72, 0.64, 0.45), "sand", 30000.0)
+	_flat(foam, Color(0.9, 0.97, 1.0), "foam", 30000.0)
+	var b := PropBatch.new()
+	b.colour("rock", Color(0.38, 0.38, 0.42))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8383
+	for i in 160:
+		var r := rng.randf_range(SHORE + 300.0, 17500.0)
+		var side := 1.0 if rng.randf() < 0.5 else -1.0
+		var p := _bay_point(r, side, rng.randf_range(-20.0, 60.0), 0.0)
+		var size := rng.randf_range(2.0, 8.0)
+		b.sphere("rock", p + Vector3(0.0, size * 0.15, 0.0), size, Vector3(1.0, rng.randf_range(0.4, 0.8), rng.randf_range(0.7, 1.2)), 6)
+	b.flush(self, 20000.0)
+
+
+## A strip between two polylines' worth of points: (a0, b0) at the near ring, (a1, b1) at the far one.
+func _quad(st: SurfaceTool, a0: Vector3, b0: Vector3, a1: Vector3, b1: Vector3) -> void:
+	for v in [a0, a1, b1, a0, b1, b0]:
+		st.set_normal(Vector3.UP)
+		st.add_vertex(v)
 
 
 func _beach() -> void:
@@ -113,7 +166,7 @@ func _strip(st: SurfaceTool, a0: float, a1: float, r0: float, r1: float, y: floa
 		st.add_vertex(v)
 
 
-func _flat(st: SurfaceTool, color: Color, kind: String) -> void:
+func _flat(st: SurfaceTool, color: Color, kind: String, far: float = 12000.0) -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = 1.0
@@ -128,7 +181,7 @@ func _flat(st: SurfaceTool, color: Color, kind: String) -> void:
 	mi.mesh = st.commit()
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 12000.0
+	mi.visibility_range_end = far
 	add_child(mi)
 
 

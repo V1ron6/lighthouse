@@ -61,6 +61,9 @@ func _beach() -> void:
 	for i in n:
 		var a0 := STEP * float(i)
 		var a1 := a0 + STEP
+		# The south bay opens into the ocean here: no beach across its mouth.
+		if absf(a0 + STEP * 0.5 - CoastRing.BAY_C) < CoastRing.bay_mouth_deg():
+			continue
 		_strip(sand, a0, a1, -160.0, 6.0, 0.06)
 		_strip(sand, a0, a1, -20.0, 6.0, 0.09)
 		_strip(foam, a0, a1, 1.0, 7.0, SEA_Y + 0.03)

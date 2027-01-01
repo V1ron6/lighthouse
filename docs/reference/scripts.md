@@ -125,12 +125,13 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `shore_radius()`, `is_coastal()`
+**Public functions:** `shore_radius()`, `is_coastal()`, `bay_width()`, `bay_half_angle()`, `bay_mouth_deg()`
 
-**Constants:** `BASE`, `OUTER`, `COASTAL`
+**Constants:** `BASE`, `OUTER`, `COASTAL`, `BAY_C`, `BAY_W0`, `BAY_START`, `BAY_END`
 
 **Used by:**
 
+- `scenes/base/coast.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/base/ocean.gd` (path reference (preload/load/scene change))
 

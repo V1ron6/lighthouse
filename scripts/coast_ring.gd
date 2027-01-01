@@ -18,3 +18,28 @@ static func shore_radius(angle_deg: float) -> float:
 
 static func is_coastal(colony_id: String) -> bool:
 	return COASTAL.has(colony_id)
+
+
+## Stage 119: the south bay (scenes/base/coast.gd). It starts as the old 22 degree harbour beach
+## 2.4 km from the lighthouse and widens and wanders as it runs south until it opens into the ocean.
+const BAY_C := 83.0
+const BAY_W0 := 458.0
+const BAY_START := 2400.0
+const BAY_END := 19500.0
+
+
+## Half width of the bay in metres at distance r from the lighthouse.
+static func bay_width(r: float) -> float:
+	var t := maxf(r - BAY_START, 0.0)
+	var wiggle := 90.0 * sin(r / 520.0 + 0.8) * smoothstep(0.0, 1500.0, t)
+	return BAY_W0 + 0.27 * t + 1500.0 * smoothstep(13000.0, 18500.0, r) + wiggle
+
+
+## Half angle of the bay in degrees at distance r.
+static func bay_half_angle(r: float) -> float:
+	return rad_to_deg(asin(clampf(bay_width(r) / r, 0.0, 0.95)))
+
+
+## Half angle of the bay where it meets the ocean; the beach skips these bearings.
+static func bay_mouth_deg() -> float:
+	return bay_half_angle(shore_radius(BAY_C))

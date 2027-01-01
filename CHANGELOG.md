@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 118b - South bay opens into the ocean, curved aurora
+
+- The south sea (Stage 84) was a narrow wedge between two bearings that just stopped at 10 km. It is now a bay (`coast.gd`, `_sea`, `_bay_point`, `_bay_banks`): it starts as the old harbour beach and widens with wandering banks (`CoastRing.bay_width`, `bay_half_angle`, `bay_mouth_deg`) until it runs straight into the ocean sheet at the shoreline, about 19.7 degrees either side of the pier bearing at the mouth. Sand and foam strips and rocks follow both banks. The ocean's beach skips the bay mouth so the two waters join with no sand wall.
+- Colonies kept out of the bay: Vantage moved from bearing 80 to 48 degrees and the one at 100 to 112 degrees (`far_colonies.gd` ANGLES). Every colony near the bay now has at least 1.7 km of land to the bank.
+- Aurora (`night_life.gd`): the flat sheet is replaced by a curved curtain (150 degree arc, 1200 m out, north side) with a ray shader that sways, fades at the sides and top and shifts green to violet.
+- `GameManager.hive` dictionary added with save and load (for Stage 119, not used yet).
+
 ## Stage 118 - Coast and shore colonies
 
 - Wrist map removed (`base_defence.gd`): the dark slab on the player's left hand filled the screen. `_wrist_on` now just frees any wrist map and shows the HUD minimap (docked top on foot, bottom in vehicles). `wrist_map.gd` is left in the project, unused.

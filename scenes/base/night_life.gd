@@ -10,12 +10,17 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 uniform float strength = 0.0;
 void fragment() {
-	float v = 1.0 - UV.y;
-	float x = UV.x * 6.0;
-	float band = 0.5 + 0.5 * sin(x * 3.0 + TIME * 0.35 + sin(x * 1.7 + TIME * 0.2) * 2.0);
-	float fade = smoothstep(0.0, 0.08, v) * (1.0 - smoothstep(0.3, 1.0, v));
-	vec3 col = mix(vec3(0.1, 1.0, 0.5), vec3(0.45, 0.3, 1.0), v);
-	ALBEDO = col * band * fade * strength;
+	// UV.x runs along the arc, UV.y from the bright lower hem (0) up to the faded top (1).
+	float x = UV.x;
+	float v = UV.y;
+	// Vertical rays that sway slowly, like a curtain hanging in the sky.
+	float rays = 0.5 + 0.5 * sin(x * 170.0 + sin(x * 21.0 + TIME * 0.35) * 3.0 + TIME * 0.4);
+	rays = rays * rays;
+	float drift = 0.35 + 0.65 * (0.5 + 0.5 * sin(x * 9.0 + TIME * 0.22 + sin(x * 4.0 + TIME * 0.13) * 2.0));
+	float edge = smoothstep(0.0, 0.2, x) * (1.0 - smoothstep(0.8, 1.0, x));
+	float vert = smoothstep(0.0, 0.05, v) * pow(1.0 - v, 1.8);
+	vec3 col = mix(vec3(0.1, 1.0, 0.5), vec3(0.5, 0.3, 1.0), smoothstep(0.3, 0.95, v));
+	ALBEDO = col * (0.3 + 0.7 * rays) * drift * edge * vert * strength * 1.5;
 }
 """
 
@@ -39,12 +44,11 @@ func _ready() -> void:
 	shader.code = AURORA_SHADER
 	_aurora_mat = ShaderMaterial.new()
 	_aurora_mat.shader = shader
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1100.0, 260.0)
-	quad.material = _aurora_mat
 	_aurora = MeshInstance3D.new()
-	_aurora.mesh = quad
-	_aurora.position = centre + Vector3(0.0, 190.0, -760.0)
+	_aurora.mesh = _curtain()
+	_aurora.material_override = _aurora_mat
+	_aurora.position = centre
+	_aurora.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_aurora.visible = false
 	add_child(_aurora)
 
@@ -65,6 +69,33 @@ func _ready() -> void:
 		_seeds.append(rng.randf() * TAU)
 		_seeds.append(rng.randf())
 		_seeds.append(rng.randf())
+
+
+## Stage 119: the aurora is a curved curtain along the northern horizon (about 150 degrees wide),
+## not a flat screen. Its lower hem waves, and the shader fades it at the sides and the top.
+func _curtain() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 48
+	var radius_far := 1200.0
+	for i in n:
+		var f0 := float(i) / float(n)
+		var f1 := float(i + 1) / float(n)
+		var p: Array = []
+		for f in [f0, f1]:
+			var a := deg_to_rad(lerpf(-75.0, 75.0, float(f)))
+			var hem := 150.0 + 40.0 * sin(float(f) * 11.0) + 25.0 * sin(float(f) * 27.0 + 1.0)
+			var x := sin(a) * radius_far
+			var z := -cos(a) * radius_far
+			p.append([Vector3(x, hem, z), Vector3(x, hem + 380.0, z)])
+		var b0: Vector3 = p[0][0]
+		var t0: Vector3 = p[0][1]
+		var b1: Vector3 = p[1][0]
+		var t1: Vector3 = p[1][1]
+		for v in [[b0, f0, 0.0], [t0, f0, 1.0], [t1, f1, 1.0], [b0, f0, 0.0], [t1, f1, 1.0], [b1, f1, 0.0]]:
+			st.set_uv(Vector2(float(v[1]), float(v[2])))
+			st.add_vertex(v[0] as Vector3)
+	return st.commit()
 
 
 func _process(delta: float) -> void:
