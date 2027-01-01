@@ -133,6 +133,7 @@ Back to [index](README.md).
 
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/ocean.gd` (path reference (preload/load/scene change))
 
 
@@ -271,6 +272,24 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scripts/hive_state.gd`
+
+**What it is:** Stage 119: the alien hive as a society, saved with the game (GameManager.hive). food       eaten-and-examined food the queen holds pending    food that raiders just carried home and the examiners have not looked at yet delivered  all food ever delivered; rejected  all food the examiners threw out daughters  hives founded by young queens: {id, angle, dist, born (game day), destroyed} A daughter hive is being built on its birth day, growing for the next days and mature after MATURE_DAYS, when it can launch raids of its own.
+
+**Script:** extends `RefCounted`.
+
+**Public functions:** `data()`, `geti()`, `bump()`, `deliver()`, `daughters()`, `state_of()`, `position_of()`, `alive()`, `mature()`, `compass()`
+
+**Constants:** `FOOD_PER_DAUGHTER`, `MAX_DAUGHTERS`, `BUILD_DAYS`, `MATURE_DAYS`
+
+**Used by:**
+
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
+- `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 
 
 ---

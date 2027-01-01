@@ -10,7 +10,7 @@ const ScoutScript := preload("res://scenes/enemies/scout.gd")
 const SoldierScript := preload("res://scenes/enemies/soldier.gd")
 const HeavyScript := preload("res://scenes/enemies/heavy.gd")
 const FlyerScript := preload("res://scenes/enemies/flyer.gd")
-const MothershipScript := preload("res://scenes/enemies/mothership.gd")
+const QueenScript := preload("res://scenes/enemies/queen.gd")
 const Builder := preload("res://scripts/level_builder.gd")
 const MissionData := preload("res://data/mission_data.gd")
 
@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 		"hunt":
 			objective = "Hunt %ss %d/%d" % [String(_mission["target"]), _target_kills, goal]
 		"boss":
-			objective = "Destroy the Mothership"
+			objective = "Destroy the Queen"
 			if _boss != null and is_instance_valid(_boss):
 				objective += "  [%d/%d, phase %d%s]" % [
 					maxi(_boss.health, 0), _boss.max_health, _boss.phase_number(),
@@ -168,7 +168,7 @@ func _pick_enemy() -> CharacterBody3D:
 
 
 func _spawn_boss() -> void:
-	_boss = MothershipScript.new()
+	_boss = QueenScript.new()
 	_boss.position = Vector3(0.0, 0.0, -10.0)
 	add_child(_boss)
 
@@ -258,7 +258,7 @@ func _on_enemy_killed(enemy_type: String) -> void:
 				if _target_kills >= goal:
 					_complete()
 		"boss":
-			if enemy_type == "mothership":
+			if enemy_type == "queen":
 				GameManager.broadcast("mothership_down")
 				_complete()
 

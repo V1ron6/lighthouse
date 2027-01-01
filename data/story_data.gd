@@ -139,8 +139,8 @@ const RADIO := {
 		"text": "A colony is ours again. The traders are returning, the lamps are being lit, and a banner with your rank on it has been hung over the gate. It is not a good banner. They are very proud of it.",
 	},
 	"mothership_down": {
-		"title": "Command: the Mothership is down",
-		"text": "Its hull is breaking up over the field. The swarm has lost its anchor. Whatever comes next, you made it possible.",
+		"title": "Command: the Queen is dead",
+		"text": "She is down in the dust and the hive has gone silent. The swarm has lost its mind. Whatever comes next, you made it possible.",
 	},
 	"mission_1": {
 		"title": "Command: well done, Recruit",

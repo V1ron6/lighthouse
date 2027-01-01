@@ -2,7 +2,7 @@ extends RefCounted
 ## Mission definitions: 20 main missions, the 10-mission "Hallucination" arc (Stage 99) and daily
 ## contracts that are generated fresh every game day (see make_contracts).
 ##   type             "eliminate" (kill `goal` aliens), "survive" (last `goal` seconds),
-##                    "hunt" (kill `goal` of `target`), "boss" (destroy the Mothership)
+##                    "hunt" (kill `goal` of `target`), "boss" (kill the Queen)
 ##   goal             kills, seconds, or number of the target type
 ##   target           alien type to hunt (hunt missions only)
 ##   mix              spawn weights: scout, soldier, flyer, heavy
@@ -392,8 +392,8 @@ const MISSIONS: Array[Dictionary] = [
 	},
 	{
 		"id": "the_mothership",
-		"name": "The Mothership",
-		"description": "It is above us. Kill its escorts to drop the shield, then break the core.",
+		"name": "The Queen",
+		"description": "She rules the hive: a huge, clever heavy with a crown of bone. Cut down her guards as she calls them and break her armour when her core opens.",
 		"type": "boss",
 		"goal": 1,
 		"mix": {"scout": 1},
@@ -502,7 +502,7 @@ static func objective_text(mission: Dictionary) -> String:
 		"defend":
 			return "Keep the relay alive for %d seconds" % goal
 		"boss":
-			return "Destroy the Mothership"
+			return "Destroy the Queen"
 	return "Complete the goal (%d)" % goal
 
 

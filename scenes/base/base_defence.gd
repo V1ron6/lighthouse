@@ -37,6 +37,7 @@ const CoachService := preload("res://scenes/base/coach_service.gd")
 const Layout := preload("res://scripts/station_layout.gd")
 const Coast := preload("res://scenes/base/coast.gd")
 const Ocean := preload("res://scenes/base/ocean.gd")
+const HiveMind := preload("res://scenes/base/hive_mind.gd")
 const ColonyLandmarks := preload("res://scenes/base/colony_landmarks.gd")
 const RoadFurniture := preload("res://scenes/base/road_furniture.gd")
 const GroundDetail := preload("res://scenes/base/ground_detail.gd")
@@ -261,6 +262,11 @@ func _ready() -> void:
 		raids.hud = _hud
 		raids.colonies = _colonies
 		raids.enemy_parent = self
+		var hive_mind := HiveMind.new()
+		hive_mind.colonies = _colonies
+		hive_mind.enemy_parent = self
+		hive_mind.chatter = _chatter
+		add_child(hive_mind)
 		var dispatch := DispatchService.new()
 		add_child(dispatch)
 		dispatch.setup(_colonies, _chatter, _hud, _player)

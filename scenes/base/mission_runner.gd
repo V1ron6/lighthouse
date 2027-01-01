@@ -12,7 +12,7 @@ const ScoutScript := preload("res://scenes/enemies/scout.gd")
 const SoldierScript := preload("res://scenes/enemies/soldier.gd")
 const HeavyScript := preload("res://scenes/enemies/heavy.gd")
 const FlyerScript := preload("res://scenes/enemies/flyer.gd")
-const MothershipScript := preload("res://scenes/enemies/mothership.gd")
+const QueenScript := preload("res://scenes/enemies/queen.gd")
 const Builder := preload("res://scripts/level_builder.gd")
 const MissionData := preload("res://data/mission_data.gd")
 const MissionSite := preload("res://scripts/mission_site.gd")
@@ -278,7 +278,7 @@ func _process(delta: float) -> void:
 	var risk := int(_mission["risk"])
 
 	if type == "boss" and _boss == null and d <= BOSS_WAKE_DISTANCE:
-		_boss = MothershipScript.new()
+		_boss = QueenScript.new()
 		_boss.position = _site + Vector3(0.0, 0.0, -10.0)
 		enemy_parent.add_child(_boss)
 		_boss.add_to_group("mission_enemy")
@@ -364,7 +364,7 @@ func status(here: Vector3) -> String:
 			if _relay != null and is_instance_valid(_relay):
 				objective += "   relay %d%%" % int(_relay.fraction() * 100.0)
 		"boss":
-			objective = "Destroy the Mothership"
+			objective = "Destroy the Queen"
 			if _boss != null and is_instance_valid(_boss):
 				objective += "  [%d/%d, phase %d%s]" % [
 					maxi(_boss.health, 0), _boss.max_health, _boss.phase_number(),
@@ -515,7 +515,7 @@ func _on_enemy_killed(enemy_type: String) -> void:
 		return
 	var type := String(_mission["type"])
 	if type == "boss":
-		if enemy_type == "mothership":
+		if enemy_type == "queen":
 			GameManager.broadcast("mothership_down")
 			_complete()
 		return

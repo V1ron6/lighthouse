@@ -49,6 +49,7 @@ Back to [index](README.md).
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/queen.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 
 
@@ -66,8 +67,24 @@ Back to [index](README.md).
 
 **Constants:** `MAX_HEALTH`, `ALTITUDES`, `CHUNK_PHASES`, `ORBIT_RADIUS`, `ORBIT_SPEED`, `SHIELD_FACTOR`, `FIRE_RANGE`, `BOLT_DAMAGE`, `FIRE_INTERVALS`, `LAUNCH_INTERVALS`, `MAX_ESCORTS`, `HULL_COLOR`, `ROCK_COLOR`, `TOP_COLOR`, `RING_COLOR`, `CORE_COLOR`
 
+**Used by:** nothing found in code (entry point, attached in the editor, or unused).
+
+
+---
+
+## `scenes/enemies/queen.gd`
+
+**What it is:** Stage 119: the Queen. No floating island any more: she is a huge, intelligent heavy that rules a hive. The old queen (the boss mission) is 2.4 times a man's size; a young queen, born when the hive has eaten enough, is 1.5 times and founds a daughter hive elsewhere (see hive_mind.gd). She fights like a heavy (flanks, judges the fight, exposed core after each swing) and calls her guards: a pair of soldiers every few seconds, faster when she is hurt.
+
+**Script:** extends `res://scenes/enemies/heavy.gd`.
+
+**Public functions:** `phase_number()`
+
+**Constants:** `MAX_GUARDS`
+
 **Used by:**
 
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 
@@ -114,10 +131,12 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/alien_nest.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scenes/base/wave_manager.gd` (path reference (preload/load/scene change))
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/heavy.gd` (path reference (preload/load/scene change))
 - `scenes/enemies/mothership.gd` (path reference (preload/load/scene change))
+- `scenes/enemies/queen.gd` (path reference (preload/load/scene change))
 - `scenes/missions/mission_level.gd` (path reference (preload/load/scene change))
 

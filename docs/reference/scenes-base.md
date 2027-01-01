@@ -39,6 +39,7 @@ Back to [index](README.md).
 - `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_assault.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/radio_chatter.gd` (path reference (preload/load/scene change))
 - `scenes/base/raid_director.gd` (path reference (preload/load/scene change))
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
@@ -343,6 +344,21 @@ Back to [index](README.md).
 **Public functions:** `setup()`
 
 **Constants:** `TOWERS`, `TOWER_HEALTH`, `FIRE_RANGE`, `WING_RANGE`, `WING_DROP`, `FLAK_DAMAGE`, `MORTAR_DAMAGE`, `WING_NAMES`, `WING_SLOTS`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
+## `scenes/base/hive_mind.gd`
+
+**What it is:** Stage 119: the hive behaves like a hive of bees. - Foragers: raiders are the foragers. Those that fly home alive carry food (raid_director.gd). - Examiners: the intelligent ones look at every load before the queen eats it. About one in four is rejected. What passes becomes hive food. - Chimera brood: with enough food the queen produces a young queen. She leaves the home hive with an escort and founds a daughter hive 3 to 16 km away. It is built by the next dawn, grows for a few days and then sends raids of its own. Humans taken when colonies fall come back as replicas (skin-toned soldiers) guarding the daughter hives. - Kill the young queen at her hive and it dies (points). Nothing runs once the home hive is down. Real bodies (the young queen and her replicas) exist only while the camera is within 700 m.
+
+**Script:** extends `Node`.
+
+**Constants:** `POLL`, `EXAM_TIME`, `REJECT_CHANCE`, `SPAWN_RANGE`, `FREE_RANGE`, `MAX_REPLICAS`, `SKIN`
 
 **Used by:**
 

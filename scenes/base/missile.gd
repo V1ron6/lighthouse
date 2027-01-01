@@ -21,7 +21,7 @@ const SPEED_LOSS := 0.12    ## fraction of speed lost per radian turned
 const LIFE := 60.0
 const BLAST_RADIUS := 42.0
 const BLAST_DAMAGE := 620
-const BOSS_DAMAGE := 380    ## heavy, but the Mothership survives one missile
+const BOSS_DAMAGE := 380    ## heavy, but the Queen survives one missile
 const ARM_TIME := 0.8       ## before this, a click does not detonate
 
 var _vel := Vector3.ZERO
@@ -308,7 +308,7 @@ func _explode(at: Vector3) -> void:
 		if distance > BLAST_RADIUS:
 			continue
 		var falloff := 1.0 - 0.5 * distance / BLAST_RADIUS
-		var boss := enemy.get_script() != null and str((enemy.get_script() as Script).resource_path).ends_with("mothership.gd")
+		var boss := enemy.get_script() != null and str((enemy.get_script() as Script).resource_path).ends_with("queen.gd")
 		enemy.call("take_hit", int(float(BOSS_DAMAGE if boss else BLAST_DAMAGE) * falloff))
 	_fireball(at)
 	global_position = at

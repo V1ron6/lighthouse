@@ -5,7 +5,7 @@ extends CanvasLayer
 const RibbonData := preload("res://data/ribbon_data.gd")
 const ACCENT := Color(0.3, 0.88, 1.0)
 const GOLD := Color(1.0, 0.8, 0.3)
-const KILL_KINDS := ["scout", "soldier", "heavy", "flyer", "mothership"]
+const KILL_KINDS := ["scout", "soldier", "heavy", "flyer", "queen"]
 
 
 func _ready() -> void:

@@ -13,6 +13,7 @@ const FlyerScript := preload("res://scenes/enemies/flyer.gd")
 const RaidTarget := preload("res://scenes/base/raid_target.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const ColonyData := preload("res://data/colony_data.gd")
+const HiveState := preload("res://scripts/hive_state.gd")
 
 const TRANSIT_SPEED := 210.0
 const CRUISE_ALT := 65.0
@@ -45,6 +46,9 @@ var _fell := false
 var _warned := false
 var _reached := false  # the swarm got to its colony (garrison losses count from here)
 var _fire_clock := 0.0
+## Stage 119: where this raid came from (the home hive, or a mature daughter hive) and what to call it.
+var _from := AlienNest.POS
+var _from_name := "the northern hive"
 
 
 func _ready() -> void:
@@ -132,8 +136,11 @@ func _process(delta: float) -> void:
 			elif _attack_left <= 0.0:
 				_go_home()
 		"home":
-			_prune()
-			if _raiders.is_empty() or _fly(delta, AlienNest.POS + Vector3(0.0, CRUISE_ALT, 0.0)):
+			var lost := _prune()
+			if lost > 0:
+				GameManager.add_points(30 * lost)
+				_say("Food recovered: a forager shot down. +%d points" % (30 * lost), 3.0)
+			if _raiders.is_empty() or _fly(delta, _from + Vector3(0.0, CRUISE_ALT, 0.0)):
 				_finish(false)
 
 
@@ -144,6 +151,13 @@ func _launch() -> void:
 			standing.append(entry)
 	_entry = {}
 	_fell = false
+	_from = AlienNest.POS
+	_from_name = "the northern hive"
+	var daughters := HiveState.mature()
+	if not daughters.is_empty() and randf() < 0.5:
+		var hive: Dictionary = daughters.pick_random()
+		_from = HiveState.position_of(hive)
+		_from_name = "a daughter hive to the %s" % HiveState.compass(float(hive["angle"]))
 	var at_colony := not standing.is_empty() and randf() < 0.6
 	_count = clampi(3 + floori(float(GameManager.missions_completed) / 3.0), 3, 8)
 	var target_name := "the lighthouse"
@@ -165,7 +179,7 @@ func _launch() -> void:
 		flyer.set_physics_process(false)
 		var a := TAU * float(i) / float(_count)
 		var offset := Vector3(cos(a) * 320.0, randf_range(-6.0, 6.0), sin(a) * 320.0)
-		flyer.global_position = AlienNest.POS + Vector3(0.0, CRUISE_ALT, 0.0) + offset
+		flyer.global_position = _from + Vector3(0.0, CRUISE_ALT, 0.0) + offset
 		if _anchor != null:
 			flyer.set("fixed_target", _anchor)
 		_raiders.append(flyer)
@@ -173,13 +187,13 @@ func _launch() -> void:
 	_phase = "out"
 	_warned = false
 	_attack_left = COLONY_ATTACK_TIME if at_colony else LIGHTHOUSE_ATTACK_TIME
-	var seconds := int(Vector2(_goal.x - AlienNest.POS.x, _goal.z - AlienNest.POS.z).length() / TRANSIT_SPEED)
+	var seconds := int(Vector2(_goal.x - _from.x, _goal.z - _from.z).length() / TRANSIT_SPEED)
 	EventBus.raid_launched.emit(target_name, _count, seconds, at_colony)
-	_say("RAID: %d aliens have left the northern hive for %s (about %d s away)" % [_count, target_name, seconds], 5.0)
+	_say("RAID: %d aliens have left %s for %s (about %d s away)" % [_count, _from_name, target_name, seconds], 5.0)
 	if at_colony:
-		GameManager.add_radio_entry("Raid on %s" % target_name, "A swarm of %d left the northern hive heading for %s. Fly there and shoot them down before they do real damage." % [_count, target_name])
+		GameManager.add_radio_entry("Raid on %s" % target_name, "A swarm of %d left %s heading for %s. Fly there and shoot them down before they do real damage." % [_count, _from_name, target_name])
 	else:
-		GameManager.add_radio_entry("Raid on the lighthouse", "A swarm of %d left the northern hive heading for us. Man the turrets." % _count)
+		GameManager.add_radio_entry("Raid on the lighthouse", "A swarm of %d left %s heading for us. Man the turrets." % [_count, _from_name])
 
 
 ## Moves every raider toward goal (plus its own offset). True when the lead raider is there.
@@ -221,6 +235,7 @@ func _go_home() -> void:
 		raider.set("fixed_target", null)
 		raider.set_physics_process(false)
 		raider.global_position.y = maxf(raider.global_position.y, 30.0)
+		_load_food(raider)
 
 
 ## Garrisoned colonies take longer to overrun: +60% per posted soldier.
@@ -266,7 +281,29 @@ func _colony_falls() -> void:
 	_go_home()
 
 
-func _prune() -> void:
+## A forager flying home with a glowing load of food.
+func _load_food(raider: Node3D) -> void:
+	raider.add_to_group("carrier")
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.7, 0.25)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.6, 0.2)
+	glow.emission_energy_multiplier = 2.5
+	var orb := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.7
+	ball.height = 1.4
+	ball.radial_segments = 8
+	ball.rings = 4
+	orb.mesh = ball
+	orb.material_override = glow
+	orb.position = Vector3(0.0, -1.0, 0.0)
+	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raider.add_child(orb)
+
+
+## Drops dead or freed raiders; returns how many were removed.
+func _prune() -> int:
 	var alive: Array[CharacterBody3D] = []
 	var kept: Array[Vector3] = []
 	for i in _raiders.size():
@@ -274,11 +311,16 @@ func _prune() -> void:
 		if is_instance_valid(raider) and raider.is_in_group("enemies"):
 			alive.append(raider)
 			kept.append(_offsets[i])
+	var removed := _raiders.size() - alive.size()
 	_raiders = alive
 	_offsets = kept
+	return removed
 
 
 func _finish(repelled: bool) -> void:
+	# Foragers that made it home hand their food to the examiners.
+	if _phase == "home" and not repelled and not AlienNest.defeated():
+		HiveState.deliver(_raiders.size())
 	if _reached and not _entry.is_empty() and dispatch != null:
 		dispatch.resolve_raid(str(_entry["id"]), _fell)
 	_reached = false

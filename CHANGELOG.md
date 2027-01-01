@@ -3,6 +3,17 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 119 - The hive
+
+- New `scenes/enemies/queen.gd` (extends the heavy): the Queen replaces the floating Mothership as the boss. 2.4 times man size, 1200 hp, intelligence 3, bone crown and glowing brood sac, calls two guard soldiers every 16 s (12 s under half health). The boss mission (`the_mothership` id kept, now named "The Queen") uses her in `mission_runner.gd` and `mission_level.gd`; kill credit is `queen`; ribbon "Queen Slayer" (`kills_queen`); texts, dialogue and story updated; the missile treats her as a boss. `mothership.gd` is left in the project, unused.
+- Foragers (`raid_director.gd`): raiders that fly home alive carry glowing loads of food (group `carrier`). Shoot one down on the way home for +30 points. Those that arrive hand their load to the hive. `_prune` now returns how many were removed.
+- New `scripts/hive_state.gd` and `GameManager.hive` (saved): food, pending loads, delivered, rejected, daughter hives.
+- New `scenes/base/hive_mind.gd`, added in free roam:
+  - Examiners: every 45 s the pending loads are inspected, about 1 in 4 thrown out, the rest becomes hive food (radio note).
+  - Chimera brood: at 5 food a young queen leaves with an escort and founds a daughter hive 3 to 16 km out (not near colonies, other hives, the coast or the south bay). A radio line gives her bearing. The hive is built by the next game day, grows for 3 days, then is mature.
+  - Mature daughter hives launch raids of their own (half of all raids; `_from` in the raid director).
+  - Within 700 m of a hive a real young queen (1.5x, 500 hp) spawns with replica guards: soldiers in human skin tone, 1 per fallen colony (2 when mature), up to 6. Killing the young queen destroys the hive (+400 points). Everything is freed beyond 1.4 km and stops when the home hive falls.
+
 ## Stage 118b - South bay opens into the ocean, curved aurora
 
 - The south sea (Stage 84) was a narrow wedge between two bearings that just stopped at 10 km. It is now a bay (`coast.gd`, `_sea`, `_bay_point`, `_bay_banks`): it starts as the old harbour beach and widens with wandering banks (`CoastRing.bay_width`, `bay_half_angle`, `bay_mouth_deg`) until it runs straight into the ocean sheet at the shoreline, about 19.7 degrees either side of the pier bearing at the mouth. Sand and foam strips and rocks follow both banks. The ocean's beach skips the bay mouth so the two waters join with no sand wall.

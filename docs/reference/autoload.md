@@ -109,6 +109,7 @@ Back to [index](README.md).
 - `scenes/base/dispatch_service.gd` (autoload `GameManager`)
 - `scenes/base/grounds_kit.gd` (autoload `GameManager`)
 - `scenes/base/hive_assault.gd` (autoload `GameManager`)
+- `scenes/base/hive_mind.gd` (autoload `GameManager`)
 - `scenes/base/lighthouse_base.gd` (autoload `GameManager`)
 - `scenes/base/missile_silo.gd` (autoload `GameManager`)
 - `scenes/base/mission_runner.gd` (autoload `GameManager`)
@@ -148,6 +149,7 @@ Back to [index](README.md).
 - `scripts/cloud_backup.gd` (autoload `GameManager`)
 - `scripts/dialogue_engine.gd` (autoload `GameManager`)
 - `scripts/game_clock.gd` (autoload `GameManager`)
+- `scripts/hive_state.gd` (autoload `GameManager`)
 - `scripts/loan_system.gd` (autoload `GameManager`)
 - `scripts/trade_sim.gd` (autoload `GameManager`)
 

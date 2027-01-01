@@ -13,7 +13,7 @@ const RIBBONS: Array[Dictionary] = [
 	{"id": "slayer", "name": "Slayer of the Swarm", "stat": "kills", "need": 500, "reward": 1500, "blurb": "500 aliens down."},
 	{"id": "heavy_hitter", "name": "Heavy Hitter", "stat": "kills_heavy", "need": 10, "reward": 500, "blurb": "10 heavies brought down."},
 	{"id": "sky_sweeper", "name": "Sky Sweeper", "stat": "kills_flyer", "need": 25, "reward": 350, "blurb": "25 flyers shot out of the sky."},
-	{"id": "island_breaker", "name": "Island Breaker", "stat": "kills_mothership", "need": 1, "reward": 2000, "blurb": "You brought down a Mothership."},
+	{"id": "island_breaker", "name": "Queen Slayer", "stat": "kills_queen", "need": 1, "reward": 2000, "blurb": "You killed the Queen."},
 	{"id": "operator", "name": "Field Operator", "stat": "missions", "need": 5, "reward": 250, "blurb": "5 missions won."},
 	{"id": "specialist", "name": "Mission Specialist", "stat": "missions", "need": 15, "reward": 600, "blurb": "15 missions won."},
 	{"id": "liberator", "name": "Liberator", "stat": "retaken", "need": 1, "reward": 400, "blurb": "You helped retake a colony."},
