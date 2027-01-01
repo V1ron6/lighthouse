@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 120b - Gap fixes
+
+- New `CoastRing.is_sea(x, z, margin)` (beyond the shoreline or inside the south bay).
+- Expedition jeeps now steer round lakes, rivers, the bay and the sea (`_steer`, `_wet`), and a jeep stuck for 10 minutes is moved to its site. Expedition sites are never placed in or beside water or the sea.
+- Daughter hive sites (`hive_mind.gd`) and the eight satellite nests (`alien_ecology.gd`) are never placed in the sea, the bay, a lake or a river. (The nest layout changes as a result.)
+
 ## Stage 120 - Expeditions and caves
 
 - New `scenes/base/expedition_service.gd` (free roam): twelve hidden sites fixed by a seed (six caves, three ore veins, three ruins), 2.5 to 15 km out, away from the coast, the south bay, colonies and the hive.

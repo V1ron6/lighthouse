@@ -248,6 +248,7 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 118b: south bay opens into the ocean, colonies moved off it, curved aurora. NOT TESTED.
 - Stage 119: the hive (Queen boss, foragers, examiners, daughter hives, replicas). NOT TESTED.
 - Stage 120: expeditions and enterable caves. NOT TESTED.
+- Stage 120b: jeeps, hives and nests keep out of water and the bay. NOT TESTED.
 - Roadmap: 121 environment overhaul, 122 testing (next year), 123 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.

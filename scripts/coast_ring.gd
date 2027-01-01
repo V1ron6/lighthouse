@@ -43,3 +43,17 @@ static func bay_half_angle(r: float) -> float:
 ## Half angle of the bay where it meets the ocean; the beach skips these bearings.
 static func bay_mouth_deg() -> float:
 	return bay_half_angle(shore_radius(BAY_C))
+
+
+## Is this spot sea: beyond the shoreline, or inside the south bay? `margin` pushes the test
+## inland (metres) so callers can keep clear of the shore.
+static func is_sea(x: float, z: float, margin: float = 0.0) -> bool:
+	var r := Vector2(x, z).length()
+	if r < 1.0:
+		return false
+	var angle := rad_to_deg(atan2(z, x))
+	if r > shore_radius(angle) - margin:
+		return true
+	var along := cos(deg_to_rad(angle - BAY_C))
+	var lateral := absf(r * sin(deg_to_rad(angle - BAY_C)))
+	return r > BAY_START - margin and along > 0.0 and lateral < bay_width(r) + margin

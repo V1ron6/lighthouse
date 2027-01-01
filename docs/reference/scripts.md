@@ -125,12 +125,13 @@ Back to [index](README.md).
 
 **Script:** extends `RefCounted`.
 
-**Public functions:** `shore_radius()`, `is_coastal()`, `bay_width()`, `bay_half_angle()`, `bay_mouth_deg()`
+**Public functions:** `shore_radius()`, `is_coastal()`, `bay_width()`, `bay_half_angle()`, `bay_mouth_deg()`, `is_sea()`
 
 **Constants:** `BASE`, `OUTER`, `COASTAL`, `BAY_C`, `BAY_W0`, `BAY_START`, `BAY_END`
 
 **Used by:**
 
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
 - `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
@@ -657,8 +658,11 @@ Back to [index](README.md).
 
 **Used by:**
 
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/ground_detail.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/road_furniture.gd` (path reference (preload/load/scene change))
 - `scenes/base/road_kit.gd` (path reference (preload/load/scene change))
 - `scenes/player/player.gd` (path reference (preload/load/scene change))

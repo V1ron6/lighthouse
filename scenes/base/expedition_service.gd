@@ -12,6 +12,7 @@ extends Node
 
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const CoastRing := preload("res://scripts/coast_ring.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 
 const SITE_COUNT := 12
 const PARTY_SPEED := 28.0
@@ -105,13 +106,9 @@ func _make_sites() -> void:
 
 
 func _ok(angle: float, dist: float) -> bool:
-	if dist > CoastRing.shore_radius(angle) - 1500.0:
-		return false
-	var along := cos(deg_to_rad(angle - CoastRing.BAY_C))
-	var lateral := absf(dist * sin(deg_to_rad(angle - CoastRing.BAY_C)))
-	if along > 0.0 and lateral < CoastRing.bay_width(dist) + 800.0:
-		return false
 	var pos := Vector3(cos(deg_to_rad(angle)), 0.0, sin(deg_to_rad(angle))) * dist
+	if CoastRing.is_sea(pos.x, pos.z, 1500.0) or _wet(pos.x, pos.z, 60.0):
+		return false
 	if Vector2(pos.x - AlienNest.POS.x, pos.z - AlienNest.POS.z).length() < 3000.0:
 		return false
 	for entry in colonies:
@@ -119,6 +116,18 @@ func _ok(angle: float, dist: float) -> bool:
 		if Vector2(pos.x - cp.x, pos.z - cp.z).length() < 1200.0:
 			return false
 	return true
+
+
+## Water a jeep cannot cross: the sea, the bay, a lake or a river (checked in a small ring).
+func _wet(x: float, z: float, pad: float = 0.0) -> bool:
+	if CoastRing.is_sea(x, z, 100.0) or WaterKit.in_water(x, z):
+		return true
+	if pad > 0.0:
+		for k in 6:
+			var a := TAU * float(k) / 6.0
+			if WaterKit.in_water(x + cos(a) * pad, z + sin(a) * pad):
+				return true
+	return false
 
 
 func _site(id: int) -> Dictionary:
@@ -198,16 +207,37 @@ func _move_party(delta: float) -> void:
 			_party["state"] = "dig"
 			_party["timer"] = 20.0
 			return
+		# A jeep that cannot find a dry way after ten minutes is taken to the site by its crew on foot.
+		_party["age"] = float(_party.get("age", 0.0)) + delta
+		if float(_party["age"]) > 600.0:
+			jeep.global_position = Vector3(target.x, _ground(target) + 0.6, target.z)
+			return
+		var heading := _steer(jeep.global_position, to.normalized())
 		var step := minf(PARTY_SPEED * delta, to.length())
-		var p := jeep.global_position + to.normalized() * step
+		var p := jeep.global_position + heading * step
 		p.y = _ground(p) + 0.6
-		jeep.look_at_from_position(p, p + to.normalized(), Vector3.UP)
+		jeep.look_at_from_position(p, p + heading, Vector3.UP)
 	else:
 		_party["timer"] = float(_party["timer"]) - delta
 		if float(_party["timer"]) <= 0.0:
 			_discover(site, str(_party["who"]), false)
 			jeep.queue_free()
 			_party = {}
+
+
+## Stage 120b: the jeep keeps its heading unless water is 30 m ahead, then swings away in steps
+## of 30 degrees (always to the same side, so it does not dither) until the way is dry.
+func _steer(from: Vector3, want: Vector3) -> Vector3:
+	var side := float(_party.get("side", 0.0))
+	if side == 0.0:
+		side = 1.0 if randf() < 0.5 else -1.0
+		_party["side"] = side
+	for k in 7:
+		var dir := want.rotated(Vector3.UP, side * deg_to_rad(30.0) * float(k))
+		var ahead := from + dir * 30.0
+		if not _wet(ahead.x, ahead.z):
+			return dir
+	return want.rotated(Vector3.UP, side * PI)
 
 
 func _ground(p: Vector3) -> float:

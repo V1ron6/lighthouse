@@ -7,6 +7,8 @@ extends Node
 ## Everything stops once the hive is destroyed.
 
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
+const CoastRing := preload("res://scripts/coast_ring.gd")
+const WaterKit := preload("res://scripts/water_kit.gd")
 const TradeSim := preload("res://scripts/trade_sim.gd")
 const FarColonies := preload("res://scenes/base/far_colonies.gd")
 const ScoutScript := preload("res://scenes/enemies/scout.gd")
@@ -59,6 +61,9 @@ func setup(colonies: Array, chatter: Node) -> void:
 
 
 func _too_close(pos: Vector3, colonies: Array) -> bool:
+	# Stage 120b: never in the sea, the south bay, a lake or a river.
+	if CoastRing.is_sea(pos.x, pos.z, 400.0) or WaterKit.in_water(pos.x, pos.z):
+		return true
 	if Vector2(pos.x, pos.z - AlienNest.POS.z).length() < 2500.0:
 		return true
 	for entry in colonies:
