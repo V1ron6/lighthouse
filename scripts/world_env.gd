@@ -16,6 +16,8 @@ var time := 0.45
 var cycle_speed := 0.0  ## time units per second; 1/600 = ten-minute day
 var fog_scale := 1.0  ## multiplies fog density; the base scene lowers it so far colonies can be seen
 var tint := Color(1, 1, 1)  ## biome tint on fog/ambient
+## Stage 121: follow GameManager.day_time (the game clock) instead of running its own clock.
+var follow_game_clock := false
 
 var _env: Environment
 var _sky: ProceduralSkyMaterial
@@ -50,6 +52,12 @@ func setup(start_time: float, speed: float = 0.0, biome_tint: Color = Color(1, 1
 
 
 func _process(delta: float) -> void:
+	if follow_game_clock:
+		var clock := GameManager.day_time
+		if absf(clock - time) > 0.0003:
+			time = clock
+			_apply()
+		return
 	if cycle_speed > 0.0:
 		time = fposmod(time + cycle_speed * delta, 1.0)
 		_apply()
@@ -77,7 +85,7 @@ func _apply() -> void:
 	var dusk := clampf(1.0 - absf(h) * 4.0, 0.0, 1.0) * 0.85
 
 	_sun.rotation_degrees = Vector3(-angle, 30.0, 0.0)
-	_sun.light_energy = lerpf(0.25, 1.1, day)  # at night the same light acts as faint moonlight
+	_sun.light_energy = lerpf(0.25, 1.0, day)  # at night the same light acts as faint moonlight
 	var warm := 1.0 - clampf(absf(h) * 2.5, 0.0, 1.0)
 	var sun_color := Color(1.0, 0.96, 0.86).lerp(Color(1.0, 0.55, 0.3), warm)
 	_sun.light_color = sun_color.lerp(Color(0.6, 0.7, 1.0), night)
@@ -93,7 +101,7 @@ func _apply() -> void:
 	_sky.ground_bottom_color = horizon.darkened(0.5)
 
 	_env.ambient_light_color = Color(0.25, 0.3, 0.55).lerp(Color(0.85, 0.9, 1.0), day) * tint
-	_env.ambient_light_energy = lerpf(0.3, 0.8, day)
+	_env.ambient_light_energy = lerpf(0.3, 0.65, day)
 	_env.fog_light_color = horizon * tint
 	# Vision: dense fog at night shortens how far you can see.
 	_env.fog_enabled = Quality.fog

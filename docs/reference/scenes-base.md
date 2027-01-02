@@ -136,6 +136,23 @@ Back to [index](README.md).
 
 ---
 
+## `scenes/base/coast_life.gd`
+
+**What it is:** Stage 121: life on the shore. The ocean (ocean.gd) and the south bay (coast.gd) had sand and foam but nothing living on them. This adds, all round the coast: - leaning coconut palms on the dry edge of the beach (none across the bay mouth), - reed and cattail beds in the shallows along both banks of the bay, - driftwood logs and dark kelp lines on the sand. Each of 24 sectors of the coast is one PropBatch (a handful of meshes) that switches off when you are far from it, so the whole coast costs a few dozen draw calls. Fixed seed.
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `at()`
+
+**Constants:** `SECTORS`, `VIEW`, `PALM_SPACING`, `REED_SPACING`
+
+**Used by:**
+
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scenes/base/colony_landmarks.gd`
 
 **What it is:** Stage 84: every colony gets its own landmark, standing just outside its mound on the side away from the lighthouse, so each one is recognisable from the air: silos, a radar tower, a twisted spire, a windmill, a harbour crane, a smokestack, a hill fort, a light tower, a water tower and an observatory. Glowing parts shine at night and go dark while the colony is lost. One batched mesh per material per landmark; nothing is solid.

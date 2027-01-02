@@ -17,6 +17,7 @@ const CrosshairScript := preload("res://scenes/ui/crosshair.gd")
 const Icons := preload("res://scripts/icons.gd")
 const WheelScript := preload("res://scenes/ui/weapon_wheel.gd")
 const PauseMenu := preload("res://scenes/ui/pause_menu.gd")
+const GameClock := preload("res://scripts/game_clock.gd")
 const HEALTH_COLOUR := Color(0.45, 0.95, 0.45)
 
 var _subtitle_panel: PanelContainer
@@ -34,6 +35,9 @@ var _weapon_icon: TextureRect
 var _crosshair: Control
 var _player = null
 var _status: Label
+## Stage 121: game time and date, bottom right.
+var _clock: Label
+var _clock_timer := 0.0
 var _banner: Label
 var _banner_tween: Tween
 var _alert: Label
@@ -124,6 +128,24 @@ func _ready() -> void:
 	_qubit_label = _stat_row(column, "qubit")
 	_rank_label.add_theme_font_size_override("font_size", 13)
 	_qubit_label.add_theme_font_size_override("font_size", 13)
+
+	_clock = Label.new()
+	_clock.anchor_left = 1.0
+	_clock.anchor_right = 1.0
+	_clock.anchor_top = 1.0
+	_clock.anchor_bottom = 1.0
+	_clock.offset_left = -260.0
+	_clock.offset_right = -24.0
+	_clock.offset_top = -78.0
+	_clock.offset_bottom = -20.0
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_clock.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_clock.add_theme_font_size_override("font_size", 18)
+	_clock.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_clock.add_theme_constant_override("outline_size", 6)
+	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_clock)
+	_refresh_clock()
 
 	_status = Label.new()
 	_status.position = Vector2(24.0, 150.0)
@@ -255,6 +277,30 @@ func bind_player(player) -> void:
 	_on_weapon_changed(player.rifle.weapon_name)
 	_last_health = player.health
 	_wheel.player = player
+
+
+func _process(delta: float) -> void:
+	_clock_timer -= delta
+	if _clock_timer <= 0.0:
+		_clock_timer = 0.5
+		_refresh_clock()
+
+
+## "14:30  Afternoon" over the date. One game day is 240 real seconds, so a second is six minutes.
+func _refresh_clock() -> void:
+	if _clock == null:
+		return
+	var hours := GameManager.day_time * 24.0
+	var hh := int(hours) % 24
+	var mm := int((hours - floorf(hours)) * 60.0)
+	var part := "Night"
+	if hh >= 5 and hh < 12:
+		part = "Morning"
+	elif hh >= 12 and hh < 17:
+		part = "Afternoon"
+	elif hh >= 17 and hh < 20:
+		part = "Evening"
+	_clock.text = "%02d:%02d  %s\n%s" % [hh, mm, part, GameClock.date_text(GameManager.day_count)]
 
 
 func set_status(text: String) -> void:

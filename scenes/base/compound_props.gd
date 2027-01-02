@@ -87,8 +87,8 @@ func _make_materials() -> void:
 		"rock": [Color(0.42, 0.42, 0.45), 0.0], "sand": [Color(0.62, 0.55, 0.38), 0.0],
 		"glass": [Color(0.18, 0.4, 0.5), 0.2], "tarmac": [Color(0.14, 0.15, 0.18), 0.0],
 		"lawn": [Color(0.15, 0.33, 0.2), 0.0], "green": [Color(0.3, 0.5, 0.3), 0.0],
-		"glow_cyan": [Color(0.3, 0.88, 1.0), 2.0], "glow_amber": [Color(1.0, 0.8, 0.4), 2.2],
-		"glow_red": [Color(1.0, 0.2, 0.15), 2.0],
+		"glow_cyan": [Color(0.3, 0.88, 1.0), 1.2], "glow_amber": [Color(1.0, 0.8, 0.4), 1.3],
+		"glow_red": [Color(1.0, 0.2, 0.15), 1.3],
 	}
 	for key in table:
 		var m := StandardMaterial3D.new()
@@ -101,8 +101,8 @@ func _make_materials() -> void:
 			m.emission_energy_multiplier = glow
 		_mats[key] = m
 	# Stage 113: lamps and signs that follow the time of day, and a light pool under each lamp.
-	_mats["glow_amber"] = DetailKit.lit(Color(1.0, 0.8, 0.4), 0.2, 2.2)
-	_mats["glow_cyan"] = DetailKit.lit(Color(0.3, 0.88, 1.0), 0.8, 2.0)
+	_mats["glow_amber"] = DetailKit.lit(Color(1.0, 0.8, 0.4), 0.1, 1.6)
+	_mats["glow_cyan"] = DetailKit.lit(Color(0.3, 0.88, 1.0), 0.3, 1.5)
 	_mats["pool"] = DetailKit.pool(Color(1.0, 0.8, 0.4), 0.2)
 
 

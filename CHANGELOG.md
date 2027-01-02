@@ -3,6 +3,14 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 121 - Environment, lighting and the game clock
+
+- Less glow: bloom threshold 1.0 to 1.6, intensity 0.9 to 0.45, strength 1.0 to 0.7, bloom 0.04 to 0.015 (`DetailKit.polish`). Emissive surfaces are 60% of their old energy (`DetailKit.GLOW_SCALE`, `GroundsKit._mat`), compound glow colours and lit windows lowered, light pools 30% fainter at night, daytime sun 1.1 to 1.0, ambient 0.8 to 0.65.
+- One clock: `WorldEnv.follow_game_clock` makes the sun, sky, fog, ambient light, stars, lamps and windows follow `GameManager.day_time` (the game clock), so sleeping, the room panel and colony visits move the sun too. Set in the base and in colony towns.
+- HUD game clock (`game_hud.gd`, bottom right): HH:MM, part of the day (Morning, Afternoon, Evening, Night) and the date.
+- New `scenes/base/coast_life.gd`: leaning coconut palms along the dry edge of the beach (none at the bay mouth), reed and cattail beds on both bay banks, driftwood and kelp on the sand. 24 sectors, one PropBatch each, hidden beyond 5.5 km.
+- New `docs/ENVIRONMENT_DECISIONS.md`: the tree-of-thought write-up (what was chosen, rejected and postponed, including terrain relief).
+
 ## Stage 120b - Gap fixes
 
 - New `CoastRing.is_sea(x, z, margin)` (beyond the shoreline or inside the south bay).

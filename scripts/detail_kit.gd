@@ -12,6 +12,10 @@ static var _lit: Array = []
 static var _pools: Array = []
 
 
+## Stage 121: every emissive surface is this much dimmer than its nominal energy.
+const GLOW_SCALE := 0.6
+
+
 static func mat(color: Color, glow: float = 0.0, metallic: float = 0.0, rough: float = 0.75) -> StandardMaterial3D:
 	var key := "%s_%s_%s_%s" % [color.to_html(true), glow, metallic, rough]
 	if _mats.has(key):
@@ -23,7 +27,7 @@ static func mat(color: Color, glow: float = 0.0, metallic: float = 0.0, rough: f
 	if glow > 0.0:
 		m.emission_enabled = true
 		m.emission = color
-		m.emission_energy_multiplier = glow
+		m.emission_energy_multiplier = glow * GLOW_SCALE
 	_mats[key] = m
 	return m
 
@@ -65,20 +69,21 @@ static func set_night(amount: float) -> void:
 	var n := clampf(amount, 0.0, 1.0)
 	for entry in _lit:
 		var m: StandardMaterial3D = entry["m"]
-		m.emission_energy_multiplier = lerpf(float(entry["day"]), float(entry["night"]), n)
+		m.emission_energy_multiplier = lerpf(float(entry["day"]), float(entry["night"]), n) * GLOW_SCALE
 	for entry2 in _pools:
 		var pm: StandardMaterial3D = entry2["m"]
 		var c: Color = entry2["color"]
-		pm.albedo_color = Color(c.r, c.g, c.b, float(entry2["alpha"]) * n)
+		pm.albedo_color = Color(c.r, c.g, c.b, float(entry2["alpha"]) * n * 0.7)
 
 
 ## Bloom and colour grading for an environment (the same look indoors and out).
 static func polish(env: Environment, glow_on: bool, night: float = 0.0) -> void:
 	env.glow_enabled = glow_on
-	env.glow_intensity = 0.9
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.0
+	# Stage 121: softer bloom (was 0.9 / 1.0 / 0.04 / 1.0): the compound was washing out.
+	env.glow_intensity = 0.45
+	env.glow_strength = 0.7
+	env.glow_bloom = 0.015
+	env.glow_hdr_threshold = 1.6
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
 	env.adjustment_contrast = lerpf(1.08, 1.14, night)

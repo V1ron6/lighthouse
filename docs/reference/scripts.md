@@ -133,6 +133,7 @@ Back to [index](README.md).
 
 - `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
+- `scenes/base/coast_life.gd` (path reference (preload/load/scene change))
 - `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
@@ -163,6 +164,8 @@ Back to [index](README.md).
 **Script:** extends `RefCounted`.
 
 **Public functions:** `mat()`, `lit()`, `pool()`, `set_night()`, `polish()`, `wall_box()`, `window()`, `door_frame()`, `house()`, `hall()`, `lighthouse()`
+
+**Constants:** `GLOW_SCALE`
 
 **Used by:**
 
@@ -242,6 +245,7 @@ Back to [index](README.md).
 - `scenes/base/dispatch_service.gd` (path reference (preload/load/scene change))
 - `scenes/colonies/colony_town.gd` (path reference (preload/load/scene change))
 - `scenes/interior/lighthouse_interior.gd` (path reference (preload/load/scene change))
+- `scenes/ui/game_hud.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -529,6 +533,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/coast.gd` (path reference (preload/load/scene change))
+- `scenes/base/coast_life.gd` (path reference (preload/load/scene change))
 - `scenes/base/colony_landmarks.gd` (path reference (preload/load/scene change))
 - `scenes/base/ocean.gd` (path reference (preload/load/scene change))
 - `scenes/base/road_furniture.gd` (path reference (preload/load/scene change))

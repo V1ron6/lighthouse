@@ -39,6 +39,7 @@ const Coast := preload("res://scenes/base/coast.gd")
 const Ocean := preload("res://scenes/base/ocean.gd")
 const HiveMind := preload("res://scenes/base/hive_mind.gd")
 const ExpeditionService := preload("res://scenes/base/expedition_service.gd")
+const CoastLife := preload("res://scenes/base/coast_life.gd")
 const ColonyLandmarks := preload("res://scenes/base/colony_landmarks.gd")
 const RoadFurniture := preload("res://scenes/base/road_furniture.gd")
 const GroundDetail := preload("res://scenes/base/ground_detail.gd")
@@ -404,6 +405,7 @@ func _build_environment() -> void:
 	_world = world
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH)
 	world.fog_scale = 0.2
+	world.follow_game_clock = true
 	var weather := WeatherKit.new()
 	weather.world = world
 	add_child(weather)
@@ -418,6 +420,7 @@ func _build_environment() -> void:
 	add_child(LandscapeKit.new())
 	add_child(Coast.new())
 	add_child(Ocean.new())
+	add_child(CoastLife.new())
 	add_child(ColonyLandmarks.new())
 	var herds := AnimalKit.new()
 	herds.fence_centre = FENCE_CENTRE

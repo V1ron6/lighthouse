@@ -120,7 +120,7 @@ static func _mat(color: Color, glow: float = 0.0, metallic: float = 0.0) -> Stan
 	if glow > 0.0:
 		m.emission_enabled = true
 		m.emission = color
-		m.emission_energy_multiplier = glow
+		m.emission_energy_multiplier = glow * 0.6
 	return m
 
 

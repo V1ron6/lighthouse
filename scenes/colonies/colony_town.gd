@@ -306,6 +306,7 @@ func _build_environment() -> void:
 	add_child(world)
 	var biome: Dictionary = BIOMES[_biome]
 	world.setup(GameManager.day_time, 1.0 / DAY_LENGTH, biome["tint"])
+	world.follow_game_clock = true
 	world.fog_scale = 0.25
 
 

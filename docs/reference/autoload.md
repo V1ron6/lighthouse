@@ -153,6 +153,7 @@ Back to [index](README.md).
 - `scripts/hive_state.gd` (autoload `GameManager`)
 - `scripts/loan_system.gd` (autoload `GameManager`)
 - `scripts/trade_sim.gd` (autoload `GameManager`)
+- `scripts/world_env.gd` (autoload `GameManager`)
 
 
 ---
