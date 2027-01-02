@@ -251,7 +251,8 @@ Lighthouse is built in stages. After each stage this file and `CHANGELOG.md` are
 - Stage 120b: jeeps, hives and nests keep out of water and the bay. NOT TESTED.
 - Stage 121: less glow, sun and lamps follow the game clock, HUD clock, coast life (palms, reeds, driftwood). NOT TESTED.
 - Stage 122: rolling ground (relief swells) and wind on coast plants. NOT TESTED.
-- Roadmap: 123 testing (next year), 124 export .exe.
+- Stage 123: outdoor reality - water, clouds, mountains. NOT TESTED.
+- Roadmap: 124 outdoor interface (waiting for what to change), 125 testing (next year), 126 export .exe.
 - Stage 86: human intelligence (A* paths, run to shelter in raids/storms, errands, E-conversations with ground crew). NOT TESTED.
 - Stage 87: similar lighthouse floors merged (25 floors to 16 stops, annex rooms joined by doorways). NOT TESTED.
 - Stage 88: rooms re-furnished (door lanes cleared, themed corner and wall props, guide strips, door signs, floor directory, annex lifts). NOT TESTED.

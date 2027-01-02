@@ -3,6 +3,12 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 123 - Outdoor reality: water, clouds, mountains
+
+- Water (`FarColonies.WATER_SHADER`, shared by the ocean, the bay, lakes, rivers and colony ponds): the repeating sine lattice you saw in the screenshots is gone. Three rotated, scrolling layers of value noise make wandering swells; the normal comes from the height slope and fades flat with distance (no far shimmer); crests pick up foam; sky reflection at grazing angles; a little glint on the tops.
+- Clouds (`weather_kit.gd`, `CLOUD_SHADER`): were flat white ellipsoids with a hard edge. Now 5 to 8 thicker, rounder puffs per clump (34 to 70 m), soft edges that fade where the blob turns away, bright tops and blue-grey undersides, noise-thinned. Darkening at night and in rain goes through the new `tint` parameter.
+- Mountains and cone hills (`LandscapeKit._massif`): were 3-ring pyramids. Now 5 rings that narrow unevenly, 2 to 4 ridges down the flanks, ragged vertices, a wandering snow line, 10 to 14 sides for mountains and 8 to 11 for hills.
+
 ## Stage 122 - Rolling ground and wind on the coast
 
 - New `scripts/relief_kit.gd`: 70 smooth swells of ground (350 to 1300 m wide, up to 42 m high, slopes 2 to 5 degrees). Height is the sum of the bells (`ReliefKit.height_at`); mesh blocks of 80 m cells (1600 m per block) are built from the same function, flat-shaded, coloured by height and steepness, with trimesh collision (layers 1 and 128). Added before the landscape in `base_defence.gd`.

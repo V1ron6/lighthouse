@@ -710,7 +710,7 @@ Back to [index](README.md).
 
 **Script:** extends `Node3D`.
 
-**Constants:** `TILE`, `CLOUD_HEIGHT`, `WIND`
+**Constants:** `TILE`, `CLOUD_HEIGHT`, `WIND`, `CLOUD_SHADER`
 
 **Used by:**
 

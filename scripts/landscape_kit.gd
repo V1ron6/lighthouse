@@ -158,29 +158,36 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color
 		st.add_vertex(v)
 
 
-## A jagged cone: three rings and an apex. `snow` turns the upper third white.
+## Stage 123: a rugged peak, not a pyramid. Five rings that narrow unevenly, three broad ridges
+## that run down the flanks (so the outline differs from every side), ragged vertices, and a snow
+## line that wanders. `snow` turns the upper rings white.
 func _massif(st: SurfaceTool, centre: Vector3, radius: float, height: float, base: Color, snow: bool, sides: int) -> void:
-	var rings := [[-0.05, 1.0], [0.45, 0.66], [0.78, 0.34]]
+	var rings := [[-0.05, 1.0], [0.2, 0.8], [0.44, 0.6], [0.66, 0.42], [0.85, 0.22]]
+	var ridge_phase := _rng.randf() * TAU
+	var ridge_count := float(_rng.randi_range(2, 4))
+	var ridge_depth := _rng.randf_range(0.18, 0.38)
 	var layers: Array = []
 	for r in rings:
 		var pts: Array[Vector3] = []
 		for k in sides:
-			var a := TAU * (float(k) + _rng.randf_range(-0.28, 0.28)) / float(sides)
-			var rad := radius * float(r[1]) * _rng.randf_range(0.8, 1.2)
-			var y := float(r[0]) * height * _rng.randf_range(0.92, 1.08)
+			var a := TAU * (float(k) + _rng.randf_range(-0.3, 0.3)) / float(sides)
+			var ridge := 1.0 + ridge_depth * sin(a * ridge_count + ridge_phase) * (1.0 - float(r[0]) * 0.5)
+			var rad := radius * float(r[1]) * ridge * _rng.randf_range(0.78, 1.22)
+			var y := float(r[0]) * height * _rng.randf_range(0.9, 1.1) * (1.0 + 0.15 * sin(a * ridge_count + ridge_phase))
 			pts.append(centre + Vector3(cos(a) * rad, y, sin(a) * rad))
 		layers.append(pts)
-	var apex := centre + Vector3(_rng.randf_range(-0.08, 0.08) * radius, height, _rng.randf_range(-0.08, 0.08) * radius)
+	var apex := centre + Vector3(_rng.randf_range(-0.1, 0.1) * radius, height, _rng.randf_range(-0.1, 0.1) * radius)
 	var out_from := centre + Vector3(0.0, 0.0, 0.0)
 	for li in layers.size() - 1:
 		var lower: Array[Vector3] = layers[li]
 		var upper: Array[Vector3] = layers[li + 1]
-		var shade := base.darkened(0.12 * float(li)) * _rng.randf_range(0.9, 1.1)
+		var shade := base.darkened(0.1 * float(maxi(0, 2 - li))) * _rng.randf_range(0.9, 1.1)
 		for k in sides:
 			var k2 := (k + 1) % sides
-			var col := shade
-			if snow and li == 1:
-				col = Color(0.93, 0.96, 1.0)
+			var col := shade * _rng.randf_range(0.93, 1.07)
+			if snow and (li >= 2 or (li == 1 and _rng.randf() < 0.4)):
+				col = Color(0.93, 0.96, 1.0).darkened(_rng.randf_range(0.0, 0.08))
+			col.a = 1.0
 			_tri(st, lower[k], lower[k2], upper[k], col, out_from)
 			_tri(st, lower[k2], upper[k2], upper[k], col, out_from)
 	var top: Array[Vector3] = layers[layers.size() - 1]
@@ -204,7 +211,7 @@ func _mountains(count: int) -> void:
 		var tone := _rng.randf_range(0.85, 1.0)
 		var base := Color(0.46, 0.5, 0.58) * tone
 		base.a = 1.0
-		_massif(st, Vector3(cos(angle) * r, 0.0, sin(angle) * r), radius, height, base, height > 900.0, _rng.randi_range(6, 9))
+		_massif(st, Vector3(cos(angle) * r, 0.0, sin(angle) * r), radius, height, base, height > 900.0, _rng.randi_range(10, 14))
 	var material := _vertex_material(false, true)
 	_haze_materials.append(material)
 	_mesh_node(st, material, 0.0, true)
@@ -221,7 +228,7 @@ func _hills(count: int) -> void:
 		var radius := _rng.randf_range(160.0, 420.0)
 		var height := radius * _rng.randf_range(0.18, 0.42)
 		var base: Color = palette[_rng.randi() % palette.size()]
-		_massif(st, p, radius, height, base, false, _rng.randi_range(7, 10))
+		_massif(st, p, radius, height, base, false, _rng.randi_range(8, 11))
 	var material := _vertex_material(false, false)
 	_mesh_node(st, material, 18000.0, true)
 

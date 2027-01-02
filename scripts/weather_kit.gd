@@ -11,6 +11,41 @@ const TILE := 1800.0
 const CLOUD_HEIGHT := 420.0
 const WIND := Vector2(6.0, 2.5)
 
+## Stage 123: soft, puffy clouds. Unlit, but shaded by the surface direction: bright tops, blue-grey
+## undersides, and edges that fade out where the blob turns away from you (no hard cut-out look).
+const CLOUD_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back;
+uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 0.85);
+varying vec3 wn;
+varying vec3 wp;
+float hash(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() {
+	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec3 v = normalize(CAMERA_POSITION_WORLD - wp);
+	float facing = clamp(dot(normalize(wn), v), 0.0, 1.0);
+	float soft = pow(facing, 0.7);
+	float n = vnoise(wp.xz * 0.02 + wp.y * 0.05 + TIME * 0.01);
+	float up = wn.y * 0.5 + 0.5;
+	vec3 shade = mix(vec3(0.55, 0.6, 0.7), vec3(1.0, 1.0, 1.0), up);
+	ALBEDO = shade * tint.rgb;
+	ALPHA = soft * tint.a * mix(0.65, 1.0, n) * 0.7;
+}
+"""
+
 ## The WorldEnv node, so rain can thicken the fog. Set before adding this node.
 var world = null
 
@@ -26,7 +61,7 @@ var _flash := 0.0
 var _flash_again := -1.0
 
 var _clouds: MultiMeshInstance3D
-var _cloud_material: StandardMaterial3D
+var _cloud_material: ShaderMaterial
 var _rain: GPUParticles3D
 var _rain_amount := 0.0
 var _rain_target := 0.0
@@ -74,13 +109,12 @@ func _build_clouds() -> void:
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
 	mesh.height = 2.0
-	mesh.radial_segments = 8
-	mesh.rings = 4
-	_cloud_material = StandardMaterial3D.new()
-	_cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_cloud_material.albedo_color = Color(1, 1, 1, 0.82)
-	_cloud_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	var cloud_shader := Shader.new()
+	cloud_shader.code = CLOUD_SHADER
+	_cloud_material = ShaderMaterial.new()
+	_cloud_material.shader = cloud_shader
 	mesh.material = _cloud_material
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5150
@@ -90,11 +124,11 @@ func _build_clouds() -> void:
 		var cx := rng.randf() * TILE
 		var cz := rng.randf() * TILE
 		var cy := CLOUD_HEIGHT + rng.randf_range(-40.0, 60.0)
-		for b in rng.randi_range(3, 5):
-			var sx := rng.randf_range(90.0, 210.0)
-			var sz := rng.randf_range(70.0, 150.0)
+		for b in rng.randi_range(5, 8):
+			var sx := rng.randf_range(70.0, 170.0)
+			var sz := rng.randf_range(60.0, 130.0)
 			var pos := Vector3(cx + rng.randf_range(-120.0, 120.0), cy + rng.randf_range(-10.0, 18.0), cz + rng.randf_range(-90.0, 90.0))
-			tile.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf() * TAU, 0.0)).scaled(Vector3(sx, rng.randf_range(16.0, 30.0), sz)), pos))
+			tile.append(Transform3D(Basis.from_euler(Vector3(0.0, rng.randf() * TAU, 0.0)).scaled(Vector3(sx, rng.randf_range(34.0, 70.0), sz)), pos))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -273,4 +307,4 @@ func _process(delta: float) -> void:
 	if world != null:
 		night = float(world.night_amount())
 	var grey := lerpf(1.0, 0.18, night) * lerpf(1.0, 0.62, _rain_amount)
-	_cloud_material.albedo_color = Color(grey, grey, grey * 1.04, lerpf(0.82, 0.95, _rain_amount))
+	_cloud_material.set_shader_parameter("tint", Color(grey, grey, grey * 1.04, lerpf(0.82, 0.95, _rain_amount)))

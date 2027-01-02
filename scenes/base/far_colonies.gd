@@ -145,30 +145,60 @@ static func _mound(root: Node3D, colony_id: String, elev: float, biome: String, 
 ## A lake round a shore colony; its causeway roads stand above it.
 ## Moving water: drifting ripples that tilt the surface normal, a deeper colour in the troughs,
 ## faint foam on the crests and a clearer edge at grazing angles.
+## Stage 123: no more repeating sine lattice. Three rotated, scrolling layers of value noise give
+## wandering swells; the normal comes from the slope of that height field, fades to flat with
+## distance (so far water does not shimmer), crests pick up foam, and the surface reflects the sky
+## at grazing angles.
 const WATER_SHADER := """
 shader_type spatial;
 render_mode blend_mix, cull_disabled;
-uniform vec4 deep : source_color = vec4(0.04, 0.24, 0.4, 0.92);
-uniform vec4 shallow : source_color = vec4(0.16, 0.52, 0.64, 0.86);
+uniform vec4 deep : source_color = vec4(0.03, 0.2, 0.36, 0.92);
+uniform vec4 shallow : source_color = vec4(0.14, 0.5, 0.6, 0.86);
 varying vec3 wpos;
+float hash(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash(i);
+	float b = hash(i + vec2(1.0, 0.0));
+	float c = hash(i + vec2(0.0, 1.0));
+	float d = hash(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float waves(vec2 p, float t) {
+	mat2 r = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+	float h = vnoise(p * 0.07 + vec2(t * 0.05, t * 0.03)) * 0.55;
+	h += vnoise(r * p * 0.19 + vec2(-t * 0.09, t * 0.06)) * 0.3;
+	h += vnoise(r * r * p * 0.53 + vec2(t * 0.17, -t * 0.12)) * 0.15;
+	return h;
+}
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
-	float a = wpos.x * 0.35 + TIME * 0.9;
-	float b = wpos.z * 0.28 - TIME * 0.7;
-	float c = (wpos.x + wpos.z) * 0.17 + TIME * 0.5;
-	float w = (sin(a) + sin(b) + sin(c)) / 3.0;
-	vec3 n = normalize(vec3(cos(a) * 0.09 + cos(c) * 0.04, 1.0, cos(b) * 0.09 + cos(c) * 0.04));
+	vec2 p = wpos.xz;
+	float dist = length(wpos - CAMERA_POSITION_WORLD);
+	float detail = 1.0 / (1.0 + dist * 0.0035);
+	float e = 0.6;
+	float h = waves(p, TIME);
+	float hx = waves(p + vec2(e, 0.0), TIME);
+	float hz = waves(p + vec2(0.0, e), TIME);
+	vec3 n = normalize(vec3(-(hx - h) / e * 0.45 * detail, 1.0, -(hz - h) / e * 0.45 * detail));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	vec4 col = mix(deep, shallow, 0.5 + 0.5 * w);
-	ALBEDO = col.rgb;
-	ALPHA = mix(col.a, 0.7, fres);
-	EMISSION = vec3(0.8, 0.9, 1.0) * smoothstep(0.78, 1.0, w) * 0.12;
-	ROUGHNESS = 0.08;
-	METALLIC = 0.2;
-	SPECULAR = 0.7;
+	vec4 col = mix(deep, shallow, smoothstep(0.3, 0.75, h) * 0.75 + 0.1);
+	float foam = smoothstep(0.66, 0.84, h + 0.12 * vnoise(p * 1.7 - TIME * 0.4)) * detail;
+	ALBEDO = mix(col.rgb, vec3(0.92, 0.97, 1.0), foam * 0.55);
+	ALPHA = mix(col.a, 0.75, fres);
+	EMISSION = vec3(0.8, 0.9, 1.0) * smoothstep(0.75, 0.95, h) * 0.05 * detail;
+	ROUGHNESS = mix(0.06, 0.6, foam);
+	METALLIC = 0.15;
+	SPECULAR = 0.6;
 }
 """
 
