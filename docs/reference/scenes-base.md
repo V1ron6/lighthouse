@@ -46,6 +46,7 @@ Back to [index](README.md).
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
+- `scripts/relief_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -144,7 +145,7 @@ Back to [index](README.md).
 
 **Public functions:** `at()`
 
-**Constants:** `SECTORS`, `VIEW`, `PALM_SPACING`, `REED_SPACING`
+**Constants:** `SWAY_CODE`, `SECTORS`, `VIEW`, `PALM_SPACING`, `REED_SPACING`
 
 **Used by:**
 
@@ -298,6 +299,7 @@ Back to [index](README.md).
 - `scenes/base/world_events.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
+- `scripts/relief_kit.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 
 

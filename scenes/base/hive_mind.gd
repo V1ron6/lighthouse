@@ -16,6 +16,7 @@ const QueenScript := preload("res://scenes/enemies/queen.gd")
 const SoldierScript := preload("res://scenes/enemies/soldier.gd")
 const CoastRing := preload("res://scripts/coast_ring.gd")
 const WaterKit := preload("res://scripts/water_kit.gd")
+const ReliefKit := preload("res://scripts/relief_kit.gd")
 
 const POLL := 2.0
 const EXAM_TIME := 45.0
@@ -106,7 +107,7 @@ func _found() -> void:
 
 func _site_ok(angle: float, dist: float) -> bool:
 	var pos := Vector3(cos(deg_to_rad(angle)), 0.0, sin(deg_to_rad(angle))) * dist
-	if CoastRing.is_sea(pos.x, pos.z, 1500.0) or WaterKit.in_water(pos.x, pos.z):
+	if CoastRing.is_sea(pos.x, pos.z, 1500.0) or WaterKit.in_water(pos.x, pos.z) or ReliefKit.blocked(pos.x, pos.z, 200.0):
 		return false
 	for entry in colonies:
 		var cp: Vector3 = entry["pos"]

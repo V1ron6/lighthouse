@@ -138,6 +138,7 @@ Back to [index](README.md).
 - `scenes/base/far_colonies.gd` (path reference (preload/load/scene change))
 - `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
 - `scenes/base/ocean.gd` (path reference (preload/load/scene change))
+- `scripts/relief_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -441,6 +442,7 @@ Back to [index](README.md).
 
 - `scenes/base/mission_runner.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+- `scripts/relief_kit.gd` (path reference (preload/load/scene change))
 
 
 ---
@@ -541,6 +543,27 @@ Back to [index](README.md).
 
 ---
 
+## `scripts/relief_kit.gd`
+
+**What it is:** Stage 122: rolling ground. The plains were a flat slab with cone hills stuck on top. This adds wide, gentle swells of ground (40 to 70 smooth bells, up to 42 m high and 350 to 1300 m wide, slopes of 2 to 5 degrees) so the land rolls. The height of the land is the SUM of the bells (`height_at`), so overlapping swells blend, and every block of mesh is cut from that same function, so nothing floats or sinks.  The swells are solid (stop on them, aircraft crash into them). They keep clear of: the compound (nothing within 2.3 km of the lighthouse plus the swell's own radius), every colony, mission site and the hive (1.3 km plus radius), every road and the straight lines from the lighthouse to the colonies (350 m plus radius), the sea and the south bay. Lakes, rivers, satellite nests, daughter hives and expedition sites in turn keep clear of the swells (`blocked`).
+
+**Script:** extends `Node3D`.
+
+**Public functions:** `bells()`, `height_at()`, `blocked()`
+
+**Constants:** `COUNT`, `CELL`, `BLOCK`, `VIEW`
+
+**Used by:**
+
+- `scenes/base/alien_ecology.gd` (path reference (preload/load/scene change))
+- `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/expedition_service.gd` (path reference (preload/load/scene change))
+- `scenes/base/hive_mind.gd` (path reference (preload/load/scene change))
+- `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+
+
+---
+
 ## `scripts/save_vault.gd`
 
 **What it is:** Save-file vault (Stage 98). Saves, the user list and the password hashes are written encrypted (AES-256 with an integrity check), so editing them in a text editor does nothing: a changed or broken file simply fails to open and the game falls back to the last good copy (.bak). Old plain-text files are still read once and are encrypted the next time the game saves.  Honest limit: the key lives inside the game, so this stops casual editing and copying of values (qubits, rank, items) but not someone who takes the game apart. Real protection against cheating would need a server that owns the save. Cloud backup already sends the save over https.
@@ -627,6 +650,7 @@ Back to [index](README.md).
 - `scenes/vehicles/road_bus.gd` (path reference (preload/load/scene change))
 - `scripts/animal_kit.gd` (path reference (preload/load/scene change))
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
+- `scripts/relief_kit.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 
 
@@ -645,6 +669,7 @@ Back to [index](README.md).
 **Used by:**
 
 - `scenes/base/base_defence.gd` (path reference (preload/load/scene change))
+- `scenes/base/coast_life.gd` (path reference (preload/load/scene change))
 - `scenes/base/telescope_view.gd` (path reference (preload/load/scene change))
 - `scripts/weather_kit.gd` (path reference (preload/load/scene change))
 

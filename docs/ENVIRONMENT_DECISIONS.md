@@ -1,4 +1,4 @@
-# Stage 121 - Environment decisions (tree of thought)
+# Stages 121 and 122 - Environment decisions (tree of thought)
 
 Goal from the brief: the world looked lifeless next to a Roblox map; make it realistic, needed, and worth showing off, without breaking a 4 GB-class budget.
 
@@ -30,9 +30,17 @@ Dead-looking world
 - C1 Keep the separate day/night loop in the scene. Rejected: it drifted from the game clock (sleeping, the room panel and colony visits change GameManager.day_time).
 - C2 One clock. Chosen: WorldEnv.follow_game_clock reads GameManager.day_time. Sun angle, sky colours, fog, ambient, stars, lamps and windows all follow it. The HUD shows the same clock (HH:MM, part of day, date).
 
-### D. Terrain relief (rejected for now)
-Real hills need collision, road and colony height matching, and landing-strip changes. Too much risk to ship untested. The far mountains and hills are already there. Candidate for a later stage after testing.
+### D. Terrain relief (stage 122)
+- D1 Displace the whole ground into a heightfield. Rejected: roads, colonies, the runway, lakes and rivers all assume flat ground at y 0; changing that everywhere is the risky part.
+- D2 Sculpt hills only where nothing else is. Chosen: 70 smooth bells (`relief_kit.gd`), 350 to 1300 m wide, up to 42 m high, slopes 2 to 5 degrees. The height is the sum of the bells (`ReliefKit.height_at`), so the mesh and every query agree.
+  - Placement: outside 2.3 km of the lighthouse, away from colonies, mission sites and the hive, clear of every road and of the straight lines from the lighthouse to the colonies, away from the sea and the south bay.
+  - Everything else keeps clear of the swells instead of snapping to them: lakes, rivers, cone hills, crystals (`LandscapeKit._clear`), satellite nests, daughter hives and expedition sites (`ReliefKit.blocked`).
+  - Solid collision, flat-shaded, coloured green low down, ochre on crests, grey where steep.
+- D3 Snap props to the ground. Rejected as the main method: dozens of systems place props at y 0. Avoidance is one rule.
+
+### E. Wind on the coast (stage 122)
+The palms and reeds use the same global wind as the inland plants (`wind_strength`, raised by storms), leaning by height above the sand, each with its own phase.
 
 ## What was not done and why
 - Nothing here has been run in Godot. Palm and reed densities, and the glow numbers, are first guesses.
-- Wind sway on palms: vegetation_kit has a wind shader for the inland plants. Coast plants are static for now.
+- Relief is gentle on purpose (no cliffs, no hills on roads). Steeper hills still come only from the cone hills and mountains.

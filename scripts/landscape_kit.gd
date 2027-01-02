@@ -15,6 +15,7 @@ const ColonyData := preload("res://data/colony_data.gd")
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const MissionSite := preload("res://scripts/mission_site.gd")
 const WaterKit := preload("res://scripts/water_kit.gd")
+const ReliefKit := preload("res://scripts/relief_kit.gd")
 
 const MOUNTAIN_RING := 27000.0
 const SKY_DISTANCE := 3000.0
@@ -83,6 +84,9 @@ func _collect_segments() -> void:
 func _clear(p: Vector3, colony_margin: float, road_margin: float) -> bool:
 	var flat := Vector2(p.x, p.z)
 	if flat.length() < 700.0:
+		return false
+	# Stage 122: lakes, cone hills and crystals keep off the rolling swells.
+	if ReliefKit.blocked(p.x, p.z, 500.0):
 		return false
 	for c in _colony_pos:
 		if flat.distance_to(Vector2(c.x, c.z)) < colony_margin:

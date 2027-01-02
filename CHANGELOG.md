@@ -3,6 +3,13 @@
 All notable changes to Lighthouse are recorded here, one entry per stage.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Stage 122 - Rolling ground and wind on the coast
+
+- New `scripts/relief_kit.gd`: 70 smooth swells of ground (350 to 1300 m wide, up to 42 m high, slopes 2 to 5 degrees). Height is the sum of the bells (`ReliefKit.height_at`); mesh blocks of 80 m cells (1600 m per block) are built from the same function, flat-shaded, coloured by height and steepness, with trimesh collision (layers 1 and 128). Added before the landscape in `base_defence.gd`.
+- Swells keep clear of the compound (2.3 km plus radius), colonies, mission sites, the hive, all roads and the lighthouse-to-colony lines, the sea and the south bay. Lakes, rivers, cone hills and crystals (`LandscapeKit._clear`), satellite nests, daughter hives and expedition sites keep clear of the swells (`ReliefKit.blocked`). Lake and nest layouts therefore change.
+- Palms, reeds and cattails now sway in the shared wind (`coast_life.gd`, shader with the global `wind_strength`).
+- `docs/ENVIRONMENT_DECISIONS.md` extended with the terrain and wind decisions.
+
 ## Stage 121 - Environment, lighting and the game clock
 
 - Less glow: bloom threshold 1.0 to 1.6, intensity 0.9 to 0.45, strength 1.0 to 0.7, bloom 0.04 to 0.015 (`DetailKit.polish`). Emissive surfaces are 60% of their old energy (`DetailKit.GLOW_SCALE`, `GroundsKit._mat`), compound glow colours and lit windows lowered, light pools 30% fainter at night, daytime sun 1.1 to 1.0, ambient 0.8 to 0.65.

@@ -13,6 +13,7 @@ extends Node
 const AlienNest := preload("res://scenes/base/alien_nest.gd")
 const CoastRing := preload("res://scripts/coast_ring.gd")
 const WaterKit := preload("res://scripts/water_kit.gd")
+const ReliefKit := preload("res://scripts/relief_kit.gd")
 
 const SITE_COUNT := 12
 const PARTY_SPEED := 28.0
@@ -107,7 +108,7 @@ func _make_sites() -> void:
 
 func _ok(angle: float, dist: float) -> bool:
 	var pos := Vector3(cos(deg_to_rad(angle)), 0.0, sin(deg_to_rad(angle))) * dist
-	if CoastRing.is_sea(pos.x, pos.z, 1500.0) or _wet(pos.x, pos.z, 60.0):
+	if CoastRing.is_sea(pos.x, pos.z, 1500.0) or _wet(pos.x, pos.z, 60.0) or ReliefKit.blocked(pos.x, pos.z, 200.0):
 		return false
 	if Vector2(pos.x - AlienNest.POS.x, pos.z - AlienNest.POS.z).length() < 3000.0:
 		return false

@@ -9,6 +9,29 @@ extends Node3D
 
 const CoastRing := preload("res://scripts/coast_ring.gd")
 const PropBatch := preload("res://scripts/prop_batch.gd")
+const VegetationKit := preload("res://scripts/vegetation_kit.gd")
+
+## Stage 122: the same global wind the inland plants use (weather raises it in storms). Every plant
+## leans by its height above the sand; each gets its own phase from where it stands.
+const SWAY_CODE := """
+shader_type spatial;
+global uniform float wind_strength;
+uniform vec4 albedo : source_color = vec4(0.3, 0.5, 0.3, 1.0);
+uniform float height = 10.0;
+uniform float amp = 0.4;
+void vertex() {
+	float phase = VERTEX.x * 0.09 + VERTEX.z * 0.11;
+	float h = clamp(VERTEX.y / height, 0.0, 1.0);
+	h = h * h;
+	float gust = 0.65 + 0.35 * sin(TIME * 0.35 + VERTEX.x * 0.004);
+	VERTEX.x += (sin(TIME * 1.4 + phase) + 0.5 * sin(TIME * 2.9 + phase * 1.7)) * amp * h * gust * wind_strength;
+	VERTEX.z += cos(TIME * 1.2 + phase * 1.3) * amp * 0.6 * h * gust * wind_strength;
+}
+void fragment() {
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = 0.9;
+}
+"""
 
 const SECTORS := 24
 const VIEW := 5500.0
@@ -43,8 +66,24 @@ func _ready() -> void:
 	_palms()
 	_reeds()
 	_driftwood()
+	VegetationKit.ensure_wind()
+	var shader := Shader.new()
+	shader.code = SWAY_CODE
+	# Trunk and fronds share one height and strength so the crown stays joined to the trunk.
+	var sway := {"palm_trunk": [10.0, 0.45], "palm_leaf": [10.0, 0.45], "palm_leaf2": [10.0, 0.45], "nut": [10.0, 0.45], "reed": [2.4, 0.14], "cattail": [2.4, 0.14]}
 	for s in SECTORS:
-		(_batches[s] as PropBatch).flush(self, VIEW, _origins[s])
+		var made: Dictionary = (_batches[s] as PropBatch).flush(self, VIEW, _origins[s])
+		for key in sway:
+			if not made.has(key):
+				continue
+			var mi: MeshInstance3D = made[key]
+			var source := mi.material_override as StandardMaterial3D
+			var wind := ShaderMaterial.new()
+			wind.shader = shader
+			wind.set_shader_parameter("albedo", source.albedo_color)
+			wind.set_shader_parameter("height", float(sway[key][0]))
+			wind.set_shader_parameter("amp", float(sway[key][1]))
+			mi.material_override = wind
 	_batches.clear()
 
 

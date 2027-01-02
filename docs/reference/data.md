@@ -43,6 +43,7 @@ Back to [index](README.md).
 - `scripts/landscape_kit.gd` (path reference (preload/load/scene change))
 - `scripts/loan_system.gd` (path reference (preload/load/scene change))
 - `scripts/mission_site.gd` (path reference (preload/load/scene change))
+- `scripts/relief_kit.gd` (path reference (preload/load/scene change))
 - `scripts/trade_sim.gd` (path reference (preload/load/scene change))
 - `scripts/vegetation_kit.gd` (path reference (preload/load/scene change))
 
